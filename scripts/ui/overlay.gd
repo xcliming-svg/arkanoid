@@ -65,16 +65,19 @@ func _add_bus(box: VBoxContainer, bus: String) -> void:
 		_first = slider
 	var number := Label.new()
 	number.custom_minimum_size.x = 55
-	number.text = Text.get_text(&"UI_VOLUME_FORMAT") % roundi(slider.value * 100.0)
+	number.text = _volume_text(slider.value)
 	row.add_child(number)
 	slider.value_changed.connect(func(value: float) -> void:
 		_settings.buses[bus].volume = value
-		number.text = Text.get_text(&"UI_VOLUME_FORMAT") % roundi(value * 100.0))
+		number.text = _volume_text(value))
 	var mute := CheckButton.new()
 	mute.text = Text.get_text(&"UI_MUTE")
 	mute.button_pressed = bool(_settings.buses[bus].muted)
 	row.add_child(mute)
 	mute.toggled.connect(func(value: bool) -> void: _settings.buses[bus].muted = value)
+
+func _volume_text(value: float) -> String:
+	return Text.get_text(&"UI_VOLUME_FORMAT").format({"percent": roundi(value * 100.0)})
 
 func settings_snapshot() -> Dictionary:
 	return _settings.duplicate(true)

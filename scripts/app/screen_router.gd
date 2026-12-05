@@ -6,11 +6,11 @@ const ALLOWED: Dictionary = {
 	"result": ["menu"]
 }
 const SCENES: Dictionary = {
-	"title": preload("res://scenes/title/title.tscn"),
-	"menu": preload("res://scenes/menu/menu.tscn"),
-	"battle": preload("res://scenes/battle/battle.tscn"),
-	"skill_tree": preload("res://scenes/skill_tree/skill_tree.tscn"),
-	"result": preload("res://scenes/result/result.tscn")
+	"title": "res://scenes/title/title.tscn",
+	"menu": "res://scenes/menu/menu.tscn",
+	"battle": "res://scenes/battle/battle.tscn",
+	"skill_tree": "res://scenes/skill_tree/skill_tree.tscn",
+	"result": "res://scenes/result/result.tscn"
 }
 var _host: Control
 var _scenes: Dictionary
@@ -34,6 +34,8 @@ func prepare(target: String, data: Dictionary) -> Screen:
 		return null
 	busy = true
 	var scene: Variant = _scenes.get(target)
+	if scene is String and ResourceLoader.exists(scene, "PackedScene"):
+		scene = ResourceLoader.load(scene, "PackedScene")
 	if not scene is PackedScene or not scene.can_instantiate():
 		return _reject(target)
 	var node: Node = scene.instantiate()
@@ -44,15 +46,15 @@ func prepare(target: String, data: Dictionary) -> Screen:
 	_candidate = node as Screen
 	if _candidate.screen_id != target:
 		abort()
-		return null
+		return _reject(target)
 	_candidate.configure(data)
 	_candidate.hide()
 	_candidate.process_mode = Node.PROCESS_MODE_DISABLED
 	_host.add_child(_candidate)
-	_candidate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if not _candidate.prepared:
+	if not is_instance_valid(_candidate) or _candidate.is_queued_for_deletion() or _candidate.get_parent() != _host or not _candidate.prepared:
 		abort()
-		return null
+		return _reject(target)
+	_candidate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return _candidate
 
 func _reject(target: String) -> Screen:
@@ -79,5 +81,5 @@ func commit() -> void:
 	_candidate = null
 	current.process_mode = Node.PROCESS_MODE_INHERIT
 	current.show()
-	busy = false
 	current.focus_default()
+	busy = false

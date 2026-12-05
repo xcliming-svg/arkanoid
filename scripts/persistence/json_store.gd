@@ -83,25 +83,32 @@ func _write_temp(path: String, data: Dictionary) -> Error:
 	file.close()
 	return error
 
-func write(data: Dictionary) -> String:
+## An explicit settings apply may archive malformed data. Progress uses the default.
+func write(data: Dictionary, archive_invalid: bool = false) -> String:
 	if _writing:
 		return IO_ERROR
 	var status: String = _validator.call(data)
 	if status != OK_STATUS:
 		return status
 	_writing = true
-	status = _write_transaction(data)
+	status = _write_transaction(data, archive_invalid)
 	_writing = false
 	if status != OK_STATUS:
 		push_warning("Save transaction failed: %s (%s)" % [_path.get_file(), status])
 	return status
 
-func _write_transaction(data: Dictionary) -> String:
+func _write_transaction(data: Dictionary, archive_invalid: bool) -> String:
 	var old: Dictionary = read()
-	if old.status != OK_STATUS and old.status != MISSING:
+	var archive: bool = archive_invalid and old.status == INVALID and FileAccess.file_exists(_path)
+	if old.status != OK_STATUS and old.status != MISSING and not archive:
 		return old.status
 	var tmp: String = _path + ".tmp"
-	var bak: String = _path + ".bak"
+	var backup: String = _path + ".bak"
+	var previous: String = backup
+	if archive:
+		previous = _path + ".invalid-" + Crypto.new().generate_random_bytes(16).hex_encode()
+		if FileAccess.file_exists(previous):
+			return IO_ERROR
 	if _write_temp(tmp, data) != OK:
 		_remove(tmp)
 		return IO_ERROR
@@ -109,16 +116,17 @@ func _write_transaction(data: Dictionary) -> String:
 	if verified.status != OK_STATUS or FileAccess.get_file_as_bytes(tmp) != JSON.stringify(data).to_utf8_buffer():
 		_remove(tmp)
 		return IO_ERROR
-	if old.status == OK_STATUS:
-		if _remove(bak) != OK or _rename(_path, bak) != OK:
+	var has_previous: bool = archive or old.status == OK_STATUS
+	if has_previous:
+		if (not archive and _remove(backup) != OK) or _rename(_path, previous) != OK:
 			_remove(tmp)
 			return IO_ERROR
 	if _rename(tmp, _path) != OK:
 		_remove(tmp)
-		if old.status == OK_STATUS and _rename(bak, _path) != OK:
-			push_warning("Primary restore failed; verified backup retained")
+		if has_previous and _rename(previous, _path) != OK:
+			push_warning("Primary restore failed; previous file retained: " + previous.get_file())
 		return IO_ERROR
-	# The validated temp is now the primary; no further fallible commit step.
-	if _remove(bak) != OK:
+	# The validated temp is now the primary. A malformed original remains archived.
+	if not archive and _remove(backup) != OK:
 		push_warning("Save committed; stale backup cleanup failed")
 	return OK_STATUS

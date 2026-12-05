@@ -9,7 +9,8 @@ const Store = preload("res://scripts/persistence/json_store.gd")
 const Schemas = preload("res://scripts/persistence/schemas.gd")
 const AudioSettings = preload("res://scripts/audio/audio_settings.gd")
 const Layout = preload("res://scripts/ui/ui_layout.gd")
-const OVERLAY_SCENE = preload("res://scenes/ui/overlay.tscn")
+const OVERLAY_PATH: String = "res://scenes/ui/overlay.tscn"
+const UI_FONT_PATH: String = "res://assets/ui/fonts/fusion-pixel-10px-proportional-ko.ttf"
 var _progress: Store
 var _settings_store: Store
 var _settings: Dictionary
@@ -35,7 +36,7 @@ func configure(progress: Store, settings: Store, scenes: Dictionary = {}) -> voi
 
 func _ready() -> void:
 	TranslationServer.set_locale("ko")
-	_configure_ui_font()
+	var font_ready: bool = _configure_ui_font()
 	if _progress == null:
 		_progress = Store.new("user://progress_v1.json", Schemas.progress)
 	if _settings_store == null:
@@ -48,46 +49,32 @@ func _ready() -> void:
 		push_warning("Settings load: " + String(stored.status))
 	if OS.has_feature("web") and not OS.is_userfs_persistent():
 		_initial_notice = &"UI_WEB_STORAGE"
-	if not _audio.apply(_settings) or not _open_initial_title():
+	if not font_ready or not _audio.apply(_settings) or not _open_initial_title():
 		var box: VBoxContainer = Layout.column(_screen_host)
 		Layout.label(box, &"UI_INIT_FAILED")
 		return
 	_initialized = true
 	print("ARKANOID_SETUP_READY")
 
-## Bundled multilingual Fusion Pixel fonts work on desktop and Web.
-func _configure_ui_font() -> void:
-	var locale: String = TranslationServer.get_locale().replace("-", "_").to_lower()
-	var variant: String = "latin"
-	if locale.begins_with("ko"):
-		variant = "ko"
-	elif locale.begins_with("ja"):
-		variant = "ja"
-	elif locale.begins_with("zh"):
-		if "hk" in locale:
-			variant = "zh_hk"
-		elif "tw" in locale:
-			variant = "zh_tw"
-		elif "hant" in locale or "mo" in locale:
-			variant = "zh_hant"
-		else:
-			variant = "zh_hans"
-	var base: String = "res://assets/ui/fonts/fusion-pixel-10px-proportional-"
-	var bundled: FontFile = load(base + variant + ".ttf") as FontFile if ResourceLoader.exists(base + variant + ".ttf") else null
-	if bundled == null:
-		push_error("Bundled Fusion Pixel font missing: " + variant)
-		return
-	bundled.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-	bundled.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-	bundled.oversampling = 1.0
+func _configure_ui_font() -> bool:
+	var bundled: FontFile = null
+	if ResourceLoader.exists(UI_FONT_PATH, "FontFile"):
+		bundled = ResourceLoader.load(UI_FONT_PATH, "FontFile") as FontFile
+	if bundled == null or theme == null:
+		push_error("Korean UI font or theme unavailable")
+		return false
+	for character in "시작메인메뉴새게임이어하기설정종료전장스킬트리일시정지음소거확인취소":
+		if not bundled.has_char(character.unicode_at(0)):
+			push_error("Required Korean UI glyph missing: U+%04X" % character.unicode_at(0))
+			return false
+	var ui_font := bundled.duplicate() as FontFile
+	ui_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	ui_font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	ui_font.oversampling = 1.0
 	theme = theme.duplicate() as Theme
-	theme.default_font = bundled
-	if locale.begins_with("ko"):
-		for character in "시작메인메뉴새게임이어하기설정종료전장스킬트리일시정지음소거확인취소":
-			if not bundled.has_char(character.unicode_at(0)):
-				push_error("Required Korean UI glyph missing: U+%04X" % character.unicode_at(0))
-				return
-	print("ARKANOID_UI_FONT_READY " + variant)
+	theme.default_font = ui_font
+	print("ARKANOID_UI_FONT_READY ko")
+	return true
 
 func _open_initial_title() -> bool:
 	var candidate: Screen = _prepare("title", {"notice": _initial_notice})
@@ -260,6 +247,19 @@ func _push_modal(kind: StringName) -> void:
 	if _modals.size() >= 2 or _router.busy:
 		return
 	var previous: Control = _top_modal() if not _modals.is_empty() else _router.current
+	if not is_instance_valid(previous):
+		return
+	var scene: PackedScene = null
+	if ResourceLoader.exists(OVERLAY_PATH, "PackedScene"):
+		scene = ResourceLoader.load(OVERLAY_PATH, "PackedScene") as PackedScene
+	var node: Node = scene.instantiate() if scene != null and scene.can_instantiate() else null
+	if not node is Overlay:
+		if node != null:
+			node.free()
+		push_warning("Overlay could not be prepared: " + String(kind))
+		_notice(&"UI_SCREEN_FAILED")
+		return
+	var modal: Overlay = node as Overlay
 	var owner: Control = get_viewport().gui_get_focus_owner()
 	var states: Dictionary = {}
 	_collect_focus(previous, states)
@@ -267,7 +267,6 @@ func _push_modal(kind: StringName) -> void:
 	previous.process_mode = Node.PROCESS_MODE_DISABLED
 	if previous is Overlay:
 		previous.hide()
-	var modal: Overlay = OVERLAY_SCENE.instantiate() as Overlay
 	modal.configure(kind, _settings)
 	modal.intent.connect(_on_modal_intent.bind(modal))
 	_modals.append(modal)
@@ -283,14 +282,14 @@ func _pop_modal() -> void:
 	_overlay_host.remove_child(modal)
 	modal.queue_free()
 	var saved: Dictionary = _focus_stack.pop_back()
-	var previous: Control = saved.previous
+	var previous: Variant = saved.previous
 	for control in saved.modes:
 		if is_instance_valid(control):
 			control.focus_mode = saved.modes[control]
 	if is_instance_valid(previous):
 		previous.process_mode = saved.process
 		previous.show()
-	var owner: Control = saved.owner
+	var owner: Variant = saved.owner
 	if is_instance_valid(owner) and owner.is_visible_in_tree() and owner.focus_mode != Control.FOCUS_NONE:
 		owner.grab_focus()
 	elif is_instance_valid(previous):
@@ -331,7 +330,7 @@ func _apply_settings(candidate: Dictionary) -> void:
 	if not _audio.can_apply(candidate):
 		_notice(&"UI_SETTINGS_FAILED")
 		return
-	if _settings_store.write(candidate) != Store.OK_STATUS:
+	if _settings_store.write(candidate, true) != Store.OK_STATUS:
 		_notice(&"UI_SAVE_FAILED")
 		return
 	if not _audio.apply(candidate):
@@ -339,6 +338,11 @@ func _apply_settings(candidate: Dictionary) -> void:
 		return
 	_settings = candidate.duplicate(true)
 	_pop_modal()
+	if _initial_notice == &"UI_SETTINGS_FAILED":
+		_initial_notice = &""
+		if current_screen_id() == "menu":
+			var menu: Dictionary = _menu_data()
+			_router.current.update_menu(menu.can_continue, menu.notice)
 
 func _notice(key: StringName) -> void:
 	var modal: Overlay = _top_modal()

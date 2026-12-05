@@ -44,6 +44,7 @@ func _run() -> void:
 		return
 	_test_storage()
 	await _test_app()
+	await _test_settings_repair()
 	await _test_failed_routes()
 	_cleanup()
 	print("ARKANOID_FOUNDATION_CHECKS %d failed=%d" % [_checks, _failed])
@@ -226,6 +227,31 @@ func _test_app() -> void:
 	app.free()
 	await process_frame
 
+func _test_settings_repair() -> void:
+	var path: String = _base.path_join("repair_settings.json")
+	var damaged: String = "{broken settings"
+	var settings := FaultStore.new(path, Schemas.settings)
+	var defaults: Dictionary = Schemas.default_settings()
+	_check(_put(path, damaged), "T08 damaged settings fixture")
+	settings.fail_promote = true
+	_check(settings.write(defaults, true) == Store.IO_ERROR and _raw(path) == damaged.to_utf8_buffer(), "T08 failed settings repair restores original")
+	settings.fail_promote = false
+	var progress := Store.new(_base.path_join("repair_progress.json"), Schemas.progress)
+	var app: App = _spawn(progress, settings)
+	_intent(app, &"start")
+	_intent(app, &"settings")
+	_modal(app, &"apply")
+	_check(app._top_modal() == null and settings.read().data == defaults, "T08 explicit Apply repairs damaged settings")
+	var archived: bool = false
+	for filename in DirAccess.get_files_at(_base):
+		if filename.begins_with(path.get_file() + ".invalid-"):
+			archived = _raw(_base.path_join(filename)) == damaged.to_utf8_buffer()
+	_check(archived and progress.read().status == Store.MISSING, "T08 malformed original archived and progress unchanged")
+	var future: String = '{"schema_version":2}'
+	_check(_put(path, future) and settings.write(defaults, true) == Store.UNSUPPORTED and _raw(path) == future.to_utf8_buffer(), "T08 newer settings version protected")
+	app.free()
+	await process_frame
+
 func _test_failed_routes() -> void:
 	var path: String = _base.path_join("failed_route.json")
 	var progress := FaultStore.new(path, Schemas.progress)
@@ -242,7 +268,9 @@ func _test_failed_routes() -> void:
 	_check(app.current_screen_id() == "battle", "T04 retry after failed save")
 	var snapshot: Dictionary = app.session_snapshot()
 	var old: Control = app._router.current
-	_check(not app.request_session_screen("skill_tree") and app._router.current == old and app.session_snapshot() == snapshot and not app._router.busy, "T07 missing scene keeps state")
+	_check(not app.request_session_screen("skill_tree") and app._router.current == old and app.session_snapshot() == snapshot and not app._router.busy, "T07 missing registration keeps state")
+	app._router._scenes["skill_tree"] = "res://tests/missing_skill_tree.tscn"
+	_check(not app.request_session_screen("skill_tree") and app._router.current == old and app.session_snapshot() == snapshot and not app._router.busy, "T07 unavailable scene path keeps state")
 	_escape(app)
 	_check(app._top_modal() != null, "T07 input restored after rejected route")
 	app.free()
