@@ -1,0 +1,2943 @@
+{
+  "source": "castle-arkanoid/demo/index.html",
+  "lineCount": 2849,
+  "method": "regex candidate index; not a parser or reachability proof; review false positives, dynamic paths and selector cascade manually",
+  "controls": [
+    {
+      "line": 859,
+      "value": "disabledCoinInk"
+    },
+    {
+      "line": 859,
+      "value": "upgradeCoinNoOutline"
+    },
+    {
+      "line": 859,
+      "value": "wrap"
+    },
+    {
+      "line": 859,
+      "value": "stage"
+    },
+    {
+      "line": 859,
+      "value": "combatSvgBall"
+    },
+    {
+      "line": 859,
+      "value": "castleControls"
+    },
+    {
+      "line": 859,
+      "value": "menuToggle"
+    },
+    {
+      "line": 859,
+      "value": "settings"
+    },
+    {
+      "line": 859,
+      "value": "debugBack"
+    },
+    {
+      "line": 859,
+      "value": "roof"
+    },
+    {
+      "line": 859,
+      "value": "floorStyle"
+    },
+    {
+      "line": 859,
+      "value": "sceneryStyle"
+    },
+    {
+      "line": 859,
+      "value": "marchPreview"
+    },
+    {
+      "line": 859,
+      "value": "resumeStyle"
+    },
+    {
+      "line": 859,
+      "value": "wallUnlockPreview"
+    },
+    {
+      "line": 859,
+      "value": "undo"
+    },
+    {
+      "line": 859,
+      "value": "clear"
+    },
+    {
+      "line": 859,
+      "value": "pause"
+    },
+    {
+      "line": 859,
+      "value": "restart"
+    },
+    {
+      "line": 859,
+      "value": "openTree"
+    },
+    {
+      "line": 859,
+      "value": "testWin"
+    },
+    {
+      "line": 859,
+      "value": "testLoss"
+    },
+    {
+      "line": 859,
+      "value": "playMode"
+    },
+    {
+      "line": 859,
+      "value": "editMode"
+    },
+    {
+      "line": 859,
+      "value": "fire"
+    },
+    {
+      "line": 859,
+      "value": "worldGridInfo"
+    },
+    {
+      "line": 859,
+      "value": "waveText"
+    },
+    {
+      "line": 859,
+      "value": "killText"
+    },
+    {
+      "line": 859,
+      "value": "breachText"
+    },
+    {
+      "line": 859,
+      "value": "ballText"
+    },
+    {
+      "line": 859,
+      "value": "barrierCount"
+    },
+    {
+      "line": 859,
+      "value": "hint"
+    },
+    {
+      "line": 859,
+      "value": "mainMenu"
+    },
+    {
+      "line": 860,
+      "value": "mainEmblemIcon"
+    },
+    {
+      "line": 860,
+      "value": "mainTitle"
+    },
+    {
+      "line": 860,
+      "value": "mainStatus"
+    },
+    {
+      "line": 861,
+      "value": "mainPlay"
+    },
+    {
+      "line": 861,
+      "value": "mainTree"
+    },
+    {
+      "line": 861,
+      "value": "mainSettings"
+    },
+    {
+      "line": 861,
+      "value": "mainNewRound"
+    },
+    {
+      "line": 864,
+      "value": "playerSettings"
+    },
+    {
+      "line": 865,
+      "value": "playerSettingsTitle"
+    },
+    {
+      "line": 865,
+      "value": "playerSettingsClose"
+    },
+    {
+      "line": 866,
+      "value": "gameFullscreen"
+    },
+    {
+      "line": 866,
+      "value": "gameScenery"
+    },
+    {
+      "line": 866,
+      "value": "gameMotion"
+    },
+    {
+      "line": 867,
+      "value": "gameSound"
+    },
+    {
+      "line": 867,
+      "value": "gameVolume"
+    },
+    {
+      "line": 867,
+      "value": "gameVolumeValue"
+    },
+    {
+      "line": 869,
+      "value": "settingsNotice"
+    },
+    {
+      "line": 870,
+      "value": "settingsResume"
+    },
+    {
+      "line": 870,
+      "value": "settingsMain"
+    },
+    {
+      "line": 870,
+      "value": "settingsDebug"
+    },
+    {
+      "line": 872,
+      "value": "battleResult"
+    },
+    {
+      "line": 873,
+      "value": "battleResultIcon"
+    },
+    {
+      "line": 873,
+      "value": "battleResultTitle"
+    },
+    {
+      "line": 873,
+      "value": "battleResultCaption"
+    },
+    {
+      "line": 874,
+      "value": "resultKills"
+    },
+    {
+      "line": 874,
+      "value": "resultHP"
+    },
+    {
+      "line": 874,
+      "value": "resultTime"
+    },
+    {
+      "line": 874,
+      "value": "resultCoin"
+    },
+    {
+      "line": 874,
+      "value": "resultCoins"
+    },
+    {
+      "line": 875,
+      "value": "resultTree"
+    },
+    {
+      "line": 875,
+      "value": "resultNext"
+    },
+    {
+      "line": 875,
+      "value": "resultMain"
+    },
+    {
+      "line": 876,
+      "value": "skillOverlay"
+    },
+    {
+      "line": 876,
+      "value": "skillResultIcon"
+    },
+    {
+      "line": 876,
+      "value": "skillResultTitle"
+    },
+    {
+      "line": 876,
+      "value": "skillResultSub"
+    },
+    {
+      "line": 876,
+      "value": "treeTitle"
+    },
+    {
+      "line": 876,
+      "value": "treeViewSelect"
+    },
+    {
+      "line": 876,
+      "value": "skillOwned"
+    },
+    {
+      "line": 876,
+      "value": "skillCoinIcon"
+    },
+    {
+      "line": 876,
+      "value": "skillCoinCount"
+    },
+    {
+      "line": 876,
+      "value": "skillTree"
+    },
+    {
+      "line": 876,
+      "value": "treeZoomOut"
+    },
+    {
+      "line": 876,
+      "value": "treeZoomValue"
+    },
+    {
+      "line": 876,
+      "value": "treeZoomIn"
+    },
+    {
+      "line": 876,
+      "value": "treeAll"
+    },
+    {
+      "line": 876,
+      "value": "treeDebugToggle"
+    },
+    {
+      "line": 876,
+      "value": "treeDebug"
+    },
+    {
+      "line": 876,
+      "value": "previewMax"
+    },
+    {
+      "line": 876,
+      "value": "previewEmpty"
+    },
+    {
+      "line": 876,
+      "value": "previewCoins"
+    },
+    {
+      "line": 876,
+      "value": "skillDetailPanel"
+    },
+    {
+      "line": 876,
+      "value": "skillDetailClose"
+    },
+    {
+      "line": 876,
+      "value": "detailEmpty"
+    },
+    {
+      "line": 876,
+      "value": "detailFrame"
+    },
+    {
+      "line": 876,
+      "value": "skillDetailTitle"
+    },
+    {
+      "line": 876,
+      "value": "detailState"
+    },
+    {
+      "line": 876,
+      "value": "skillDetailDesc"
+    },
+    {
+      "line": 876,
+      "value": "detailRankLabel"
+    },
+    {
+      "line": 876,
+      "value": "detailRank"
+    },
+    {
+      "line": 876,
+      "value": "detailExtraLabel"
+    },
+    {
+      "line": 876,
+      "value": "detailExtra"
+    },
+    {
+      "line": 876,
+      "value": "skillDetailReq"
+    },
+    {
+      "line": 876,
+      "value": "skillBuy"
+    },
+    {
+      "line": 876,
+      "value": "skillEquip"
+    },
+    {
+      "line": 876,
+      "value": "skillRefund"
+    },
+    {
+      "line": 876,
+      "value": "skillDetailHint"
+    },
+    {
+      "line": 876,
+      "value": "skillLoadout"
+    },
+    {
+      "line": 876,
+      "value": "loadoutTitle"
+    },
+    {
+      "line": 876,
+      "value": "loadoutCount"
+    },
+    {
+      "line": 876,
+      "value": "slotMessage"
+    },
+    {
+      "line": 876,
+      "value": "loadoutSlots"
+    },
+    {
+      "line": 876,
+      "value": "skillStats"
+    },
+    {
+      "line": 876,
+      "value": "skillFootNote"
+    },
+    {
+      "line": 876,
+      "value": "skillNext"
+    },
+    {
+      "line": 876,
+      "value": "skillNextIcon"
+    },
+    {
+      "line": 876,
+      "value": "skillNextLabel"
+    },
+    {
+      "line": 1223,
+      "value": "worldCanvas"
+    },
+    {
+      "line": 1967,
+      "value": "editIndicator"
+    },
+    {
+      "line": 1967,
+      "value": "resumeBattle"
+    },
+    {
+      "line": 1967,
+      "value": "equippedHud"
+    },
+    {
+      "line": 2084,
+      "value": "wallMode"
+    },
+    {
+      "line": 2084,
+      "value": "wallCount"
+    },
+    {
+      "line": 2084,
+      "value": "wallBuy"
+    }
+  ],
+  "functions": [
+    {
+      "line": 892,
+      "value": "uiIconSource"
+    },
+    {
+      "line": 898,
+      "value": "setUIIconTheme"
+    },
+    {
+      "line": 909,
+      "value": "setSettingsOpen"
+    },
+    {
+      "line": 934,
+      "value": "battlefieldLayout"
+    },
+    {
+      "line": 951,
+      "value": "currentSeasonScale"
+    },
+    {
+      "line": 952,
+      "value": "castleHudLayout"
+    },
+    {
+      "line": 961,
+      "value": "worldViewGeometry"
+    },
+    {
+      "line": 964,
+      "value": "syncBattlefieldView"
+    },
+    {
+      "line": 989,
+      "value": "wideBattlefield"
+    },
+    {
+      "line": 992,
+      "value": "wideSites"
+    },
+    {
+      "line": 1002,
+      "value": "setBattlefieldScale"
+    },
+    {
+      "line": 1017,
+      "value": "castleGeometry"
+    },
+    {
+      "line": 1018,
+      "value": "depthLayout"
+    },
+    {
+      "line": 1029,
+      "value": "towerLayout"
+    },
+    {
+      "line": 1065,
+      "value": "decorate"
+    },
+    {
+      "line": 1079,
+      "value": "groundLayout"
+    },
+    {
+      "line": 1095,
+      "value": "buildCell"
+    },
+    {
+      "line": 1100,
+      "value": "fenceCell"
+    },
+    {
+      "line": 1102,
+      "value": "geometry"
+    },
+    {
+      "line": 1113,
+      "value": "projectedSprite"
+    },
+    {
+      "line": 1121,
+      "value": "footprint"
+    },
+    {
+      "line": 1132,
+      "value": "connectedWallKey"
+    },
+    {
+      "line": 1148,
+      "value": "nativePaletteTile"
+    },
+    {
+      "line": 1166,
+      "value": "drawFence"
+    },
+    {
+      "line": 1174,
+      "value": "syncControls"
+    },
+    {
+      "line": 1176,
+      "value": "point"
+    },
+    {
+      "line": 1180,
+      "value": "piecesOf"
+    },
+    {
+      "line": 1181,
+      "value": "makeStroke"
+    },
+    {
+      "line": 1182,
+      "value": "overlapping"
+    },
+    {
+      "line": 1183,
+      "value": "canPlace"
+    },
+    {
+      "line": 1192,
+      "value": "saveEdit"
+    },
+    {
+      "line": 1193,
+      "value": "cancelStroke"
+    },
+    {
+      "line": 1194,
+      "value": "hitFence"
+    },
+    {
+      "line": 1195,
+      "value": "removeFence"
+    },
+    {
+      "line": 1196,
+      "value": "undoEdit"
+    },
+    {
+      "line": 1202,
+      "value": "finish"
+    },
+    {
+      "line": 1211,
+      "value": "normalMarchShape"
+    },
+    {
+      "line": 1226,
+      "value": "layer"
+    },
+    {
+      "line": 1232,
+      "value": "nativeTile32"
+    },
+    {
+      "line": 1246,
+      "value": "drawWorldTile"
+    },
+    {
+      "line": 1260,
+      "value": "painter"
+    },
+    {
+      "line": 1269,
+      "value": "groundPaletteTile"
+    },
+    {
+      "line": 1295,
+      "value": "wastelandDetail"
+    },
+    {
+      "line": 1309,
+      "value": "blendSnowPebbleAlpha"
+    },
+    {
+      "line": 1319,
+      "value": "drawScenery"
+    },
+    {
+      "line": 1341,
+      "value": "seasonHash"
+    },
+    {
+      "line": 1346,
+      "value": "seasonNoise"
+    },
+    {
+      "line": 1359,
+      "value": "summerGrass"
+    },
+    {
+      "line": 1374,
+      "value": "drawSummerGrass"
+    },
+    {
+      "line": 1378,
+      "value": "crackSegment"
+    },
+    {
+      "line": 1390,
+      "value": "drawSeasonCracks"
+    },
+    {
+      "line": 1414,
+      "value": "drawSeasonSnow"
+    },
+    {
+      "line": 1453,
+      "value": "wideDirtTile"
+    },
+    {
+      "line": 1474,
+      "value": "rebuildGround"
+    },
+    {
+      "line": 1508,
+      "value": "rebuild"
+    },
+    {
+      "line": 1531,
+      "value": "nativeWallShadows"
+    },
+    {
+      "line": 1555,
+      "value": "rebuildShadows"
+    },
+    {
+      "line": 1577,
+      "value": "monsterPose"
+    },
+    {
+      "line": 1583,
+      "value": "compositeMask"
+    },
+    {
+      "line": 1587,
+      "value": "drawShadows"
+    },
+    {
+      "line": 1608,
+      "value": "spawn"
+    },
+    {
+      "line": 1622,
+      "value": "restartMarch"
+    },
+    {
+      "line": 1630,
+      "value": "blockingSpans"
+    },
+    {
+      "line": 1636,
+      "value": "advanceMarchActor"
+    },
+    {
+      "line": 1659,
+      "value": "update"
+    },
+    {
+      "line": 1671,
+      "value": "crowdShape"
+    },
+    {
+      "line": 1675,
+      "value": "syncCrowdLabel"
+    },
+    {
+      "line": 1678,
+      "value": "makeCrowdActor"
+    },
+    {
+      "line": 1687,
+      "value": "makeCrowdFormation"
+    },
+    {
+      "line": 1698,
+      "value": "visibleMarchActors"
+    },
+    {
+      "line": 1699,
+      "value": "resetCrowdPreview"
+    },
+    {
+      "line": 1702,
+      "value": "setCrowdPreview"
+    },
+    {
+      "line": 1725,
+      "value": "updateCrowdPreview"
+    },
+    {
+      "line": 1739,
+      "value": "drawMonster"
+    },
+    {
+      "line": 1750,
+      "value": "ballLaunchPoint"
+    },
+    {
+      "line": 1751,
+      "value": "ballAimAngle"
+    },
+    {
+      "line": 1755,
+      "value": "resetBall"
+    },
+    {
+      "line": 1760,
+      "value": "launch"
+    },
+    {
+      "line": 1766,
+      "value": "refreshHUD"
+    },
+    {
+      "line": 1767,
+      "value": "hitBox"
+    },
+    {
+      "line": 1776,
+      "value": "burst"
+    },
+    {
+      "line": 1777,
+      "value": "updateBall"
+    },
+    {
+      "line": 1791,
+      "value": "drawCombat"
+    },
+    {
+      "line": 1803,
+      "value": "setMode"
+    },
+    {
+      "line": 1805,
+      "value": "combatPointer"
+    },
+    {
+      "line": 1830,
+      "value": "towerHudHalfWidth"
+    },
+    {
+      "line": 1846,
+      "value": "ancestors"
+    },
+    {
+      "line": 1847,
+      "value": "excluded"
+    },
+    {
+      "line": 1848,
+      "value": "missing"
+    },
+    {
+      "line": 1849,
+      "value": "skillState"
+    },
+    {
+      "line": 1852,
+      "value": "canEquip"
+    },
+    {
+      "line": 1853,
+      "value": "placeSkill"
+    },
+    {
+      "line": 1854,
+      "value": "removeSlot"
+    },
+    {
+      "line": 1855,
+      "value": "refundBlockers"
+    },
+    {
+      "line": 1856,
+      "value": "unlockSkill"
+    },
+    {
+      "line": 1857,
+      "value": "toggleEquip"
+    },
+    {
+      "line": 1858,
+      "value": "refundSkill"
+    },
+    {
+      "line": 1860,
+      "value": "resetDiscovery"
+    },
+    {
+      "line": 1861,
+      "value": "refreshDiscovery"
+    },
+    {
+      "line": 1862,
+      "value": "setPreview"
+    },
+    {
+      "line": 1866,
+      "value": "buyUpgrade"
+    },
+    {
+      "line": 1867,
+      "value": "wallUnlocked"
+    },
+    {
+      "line": 1868,
+      "value": "wallPack"
+    },
+    {
+      "line": 1869,
+      "value": "buyWallPack"
+    },
+    {
+      "line": 1870,
+      "value": "resetEconomy"
+    },
+    {
+      "line": 1881,
+      "value": "originalSlotProfile"
+    },
+    {
+      "line": 1885,
+      "value": "activeHudProfile"
+    },
+    {
+      "line": 1893,
+      "value": "rgbFromHex"
+    },
+    {
+      "line": 1894,
+      "value": "frameLuma"
+    },
+    {
+      "line": 1895,
+      "value": "recolorSelectionFrame"
+    },
+    {
+      "line": 1915,
+      "value": "selectedFrameSource"
+    },
+    {
+      "line": 1933,
+      "value": "syncOrbArtwork"
+    },
+    {
+      "line": 1942,
+      "value": "syncTreeSelectedArtwork"
+    },
+    {
+      "line": 1954,
+      "value": "syncCombatSvg"
+    },
+    {
+      "line": 1963,
+      "value": "combatStatusRow"
+    },
+    {
+      "line": 1982,
+      "value": "applyCoinTheme"
+    },
+    {
+      "line": 1998,
+      "value": "applyLockStyle"
+    },
+    {
+      "line": 2001,
+      "value": "syncBallPreview"
+    },
+    {
+      "line": 2004,
+      "value": "hudAction"
+    },
+    {
+      "line": 2007,
+      "value": "resumeStyle"
+    },
+    {
+      "line": 2008,
+      "value": "wallBuyResumes"
+    },
+    {
+      "line": 2015,
+      "value": "compactPrice"
+    },
+    {
+      "line": 2021,
+      "value": "glyphMetrics"
+    },
+    {
+      "line": 2028,
+      "value": "alignCentralInk"
+    },
+    {
+      "line": 2074,
+      "value": "renderEquippedHUD"
+    },
+    {
+      "line": 2090,
+      "value": "combatSlotGeometry"
+    },
+    {
+      "line": 2098,
+      "value": "positionEquippedHUD"
+    },
+    {
+      "line": 2103,
+      "value": "skillTreeBandGeometry"
+    },
+    {
+      "line": 2113,
+      "value": "positionSkillLoadout"
+    },
+    {
+      "line": 2118,
+      "value": "syncCastleHUD"
+    },
+    {
+      "line": 2135,
+      "value": "rightStatusBounds"
+    },
+    {
+      "line": 2141,
+      "value": "drawCastleHUD"
+    },
+    {
+      "line": 2156,
+      "value": "drawRedGuide"
+    },
+    {
+      "line": 2157,
+      "value": "buildGridBounds"
+    },
+    {
+      "line": 2159,
+      "value": "buildCellEdges"
+    },
+    {
+      "line": 2163,
+      "value": "clipBuildField"
+    },
+    {
+      "line": 2164,
+      "value": "drawBuildGrid"
+    },
+    {
+      "line": 2175,
+      "value": "drawBuildCellOutline"
+    },
+    {
+      "line": 2186,
+      "value": "buildPlacementState"
+    },
+    {
+      "line": 2196,
+      "value": "drawPlacementGuide"
+    },
+    {
+      "line": 2211,
+      "value": "paint"
+    },
+    {
+      "line": 2231,
+      "value": "frame"
+    },
+    {
+      "line": 2234,
+      "value": "loadImage"
+    },
+    {
+      "line": 2248,
+      "value": "recolorResumePixels"
+    },
+    {
+      "line": 2261,
+      "value": "brightenHoverPixels"
+    },
+    {
+      "line": 2265,
+      "value": "hoverBrightness"
+    },
+    {
+      "line": 2266,
+      "value": "makeHoverTexture"
+    },
+    {
+      "line": 2273,
+      "value": "prepareSharedHoverTextures"
+    },
+    {
+      "line": 2281,
+      "value": "prepareResumeButtonTextures"
+    },
+    {
+      "line": 2300,
+      "value": "syncLogicalScale"
+    },
+    {
+      "line": 2302,
+      "value": "slotGroupY"
+    },
+    {
+      "line": 2303,
+      "value": "syncGridHud"
+    },
+    {
+      "line": 2318,
+      "value": "applyCentralTheme"
+    },
+    {
+      "line": 2337,
+      "value": "alignTreeNodeRanks"
+    },
+    {
+      "line": 2345,
+      "value": "alignTreeHeaderInk"
+    },
+    {
+      "line": 2355,
+      "value": "setSkillNextLocale"
+    },
+    {
+      "line": 2372,
+      "value": "skillIcon"
+    },
+    {
+      "line": 2374,
+      "value": "skillIconMarkup"
+    },
+    {
+      "line": 2379,
+      "value": "applyCombatValues"
+    },
+    {
+      "line": 2380,
+      "value": "applyBattleSkills"
+    },
+    {
+      "line": 2381,
+      "value": "purchaseState"
+    },
+    {
+      "line": 2391,
+      "value": "skillDetailLocale"
+    },
+    {
+      "line": 2392,
+      "value": "detailMode"
+    },
+    {
+      "line": 2393,
+      "value": "detailRequirements"
+    },
+    {
+      "line": 2399,
+      "value": "selectionActive"
+    },
+    {
+      "line": 2400,
+      "value": "slotHelp"
+    },
+    {
+      "line": 2407,
+      "value": "applyTreeTransform"
+    },
+    {
+      "line": 2420,
+      "value": "treePopupPosition"
+    },
+    {
+      "line": 2431,
+      "value": "positionSkillDetailPanel"
+    },
+    {
+      "line": 2450,
+      "value": "treeUnit"
+    },
+    {
+      "line": 2454,
+      "value": "treeCameraGeometry"
+    },
+    {
+      "line": 2465,
+      "value": "treeCameraPanLimits"
+    },
+    {
+      "line": 2473,
+      "value": "resetTreeTransform"
+    },
+    {
+      "line": 2484,
+      "value": "focusTreeRoot"
+    },
+    {
+      "line": 2485,
+      "value": "revealSelectedBranch"
+    },
+    {
+      "line": 2486,
+      "value": "changeTreeZoom"
+    },
+    {
+      "line": 2494,
+      "value": "treeViewportPoint"
+    },
+    {
+      "line": 2499,
+      "value": "visibleNodes"
+    },
+    {
+      "line": 2500,
+      "value": "isConcealedSkill"
+    },
+    {
+      "line": 2506,
+      "value": "treeStateIcon"
+    },
+    {
+      "line": 2512,
+      "value": "renderSkillGraph"
+    },
+    {
+      "line": 2535,
+      "value": "skillCoinMarkup"
+    },
+    {
+      "line": 2536,
+      "value": "renderSkillTree"
+    },
+    {
+      "line": 2578,
+      "value": "finishBattle"
+    },
+    {
+      "line": 2586,
+      "value": "openSkillPreparation"
+    },
+    {
+      "line": 2597,
+      "value": "resetBattleOverlay"
+    },
+    {
+      "line": 2603,
+      "value": "renderLoadout"
+    },
+    {
+      "line": 2615,
+      "value": "updateSlots"
+    },
+    {
+      "line": 2616,
+      "value": "selectSlot"
+    },
+    {
+      "line": 2621,
+      "value": "validSlotDrop"
+    },
+    {
+      "line": 2622,
+      "value": "slotPreviewMarkup"
+    },
+    {
+      "line": 2623,
+      "value": "clearSlotHighlights"
+    },
+    {
+      "line": 2628,
+      "value": "showSlotHighlight"
+    },
+    {
+      "line": 2641,
+      "value": "clearSlotDrag"
+    },
+    {
+      "line": 2648,
+      "value": "beginSlotDrag"
+    },
+    {
+      "line": 2699,
+      "value": "syncTreeViewControls"
+    },
+    {
+      "line": 2704,
+      "value": "setTreeViewMode"
+    },
+    {
+      "line": 2707,
+      "value": "resetTreeProgress"
+    },
+    {
+      "line": 2711,
+      "value": "handleTreeViewSelection"
+    },
+    {
+      "line": 2725,
+      "value": "endTreeDrag"
+    },
+    {
+      "line": 2768,
+      "value": "ensureGameAudio"
+    },
+    {
+      "line": 2772,
+      "value": "playGameSound"
+    },
+    {
+      "line": 2779,
+      "value": "applyPlayerPrefs"
+    },
+    {
+      "line": 2785,
+      "value": "syncMainMenu"
+    },
+    {
+      "line": 2789,
+      "value": "syncFullscreenButton"
+    },
+    {
+      "line": 2790,
+      "value": "showGameScreen"
+    },
+    {
+      "line": 2802,
+      "value": "showMainMenu"
+    },
+    {
+      "line": 2803,
+      "value": "resumeMainMenu"
+    },
+    {
+      "line": 2809,
+      "value": "openPlayerSettings"
+    },
+    {
+      "line": 2810,
+      "value": "closePlayerSettings"
+    },
+    {
+      "line": 2811,
+      "value": "startNextBattle"
+    },
+    {
+      "line": 2812,
+      "value": "renderBattleResult"
+    }
+  ],
+  "listeners": [
+    {
+      "line": 1175,
+      "event": "change",
+      "excerpt": "roof.addEventListener('change',()=>render());"
+    },
+    {
+      "line": 1198,
+      "event": "pointerdown",
+      "excerpt": "stage.addEventListener('pointerdown',e=>{if(!editing||e.button!==0||active)return;const p=point(e);if(!bui"
+    },
+    {
+      "line": 1199,
+      "event": "pointermove",
+      "excerpt": "stage.addEventListener('pointermove',e=>{if(!editing)return;const p=point(e);hoverPoint=buildCell(p)?p:nul"
+    },
+    {
+      "line": 1200,
+      "event": "pointerleave",
+      "excerpt": "stage.addEventListener('pointerleave',()=>{hoverPoint=null;paint();});"
+    },
+    {
+      "line": 1201,
+      "event": "contextmenu",
+      "excerpt": "stage.addEventListener('contextmenu',e=>{if(editing)e.preventDefault();});"
+    },
+    {
+      "line": 1203,
+      "event": "pointerup",
+      "excerpt": "stage.addEventListener('pointerup',finish);stage.addEventListener('pointercancel',finish);stage.addEventLi"
+    },
+    {
+      "line": 1203,
+      "event": "pointercancel",
+      "excerpt": "stage.addEventListener('pointerup',finish);stage.addEventListener('pointercancel',finish);stage.addEventListener('lostpointercapture',finish);"
+    },
+    {
+      "line": 1203,
+      "event": "lostpointercapture",
+      "excerpt": ");stage.addEventListener('pointercancel',finish);stage.addEventListener('lostpointercapture',finish);"
+    },
+    {
+      "line": 1204,
+      "event": "click",
+      "excerpt": "undo.addEventListener('click',undoEdit);clear.addEventListener('click',()=>{cancelStroke();const n=stroke"
+    },
+    {
+      "line": 1204,
+      "event": "click",
+      "excerpt": "undo.addEventListener('click',undoEdit);clear.addEventListener('click',()=>{cancelStroke();const n=strokes.reduce((n,stroke)=>n+stroke.count,0);if"
+    },
+    {
+      "line": 1495,
+      "event": "change",
+      "excerpt": "document.getElementById('sceneryStyle').addEventListener('change',()=>{if(ready){rebuildGround();paint();}});"
+    },
+    {
+      "line": 1496,
+      "event": "change",
+      "excerpt": "document.getElementById('floorStyle').addEventListener('change',()=>{"
+    },
+    {
+      "line": 1724,
+      "event": "change",
+      "excerpt": "crowdPreviewSelect.addEventListener('change',()=>setCrowdPreview(crowdPreviewSelect.value==='crowd'));"
+    },
+    {
+      "line": 1811,
+      "event": "pointermove",
+      "excerpt": "stage.addEventListener('pointermove',combatPointer);"
+    },
+    {
+      "line": 1812,
+      "event": "pointerdown",
+      "excerpt": "stage.addEventListener('pointerdown',e=>{"
+    },
+    {
+      "line": 1819,
+      "event": "pointerup",
+      "excerpt": "stage.addEventListener('pointerup',e=>{"
+    },
+    {
+      "line": 1824,
+      "event": "keydown",
+      "excerpt": "window.addEventListener('keydown',e=>{"
+    },
+    {
+      "line": 2004,
+      "event": "pointerdown",
+      "excerpt": "function hudAction(id,fn){const button=el(id);button.addEventListener('pointerdown',e=>{e.stopPropagation();});button.addEventListener('click',()=>{if(bu"
+    },
+    {
+      "line": 2004,
+      "event": "click",
+      "excerpt": "stener('pointerdown',e=>{e.stopPropagation();});button.addEventListener('click',()=>{if(button.disabled)return;fn();button.blur();paint();});}"
+    },
+    {
+      "line": 2005,
+      "event": "resumeBattle",
+      "excerpt": "hudAction('resumeBattle',()=>setMode(false));"
+    },
+    {
+      "line": 2009,
+      "event": "change",
+      "excerpt": "resumeStyleSelect.addEventListener('change',()=>{hudSignature='';syncCastleHUD();paint();});"
+    },
+    {
+      "line": 2011,
+      "event": "pointerenter",
+      "excerpt": "el('editIndicator').addEventListener('pointerenter',()=>{hoverPoint=null;paint();});"
+    },
+    {
+      "line": 2012,
+      "event": "keydown",
+      "excerpt": "window.addEventListener('keydown',e=>{if(battleEnded||!editing||!settingsPanel.hidden||['INPUT','SELECT','T"
+    },
+    {
+      "line": 2013,
+      "event": "keydown",
+      "excerpt": "window.addEventListener('keydown',e=>{if(!battleEnded&&!e.repeat&&e.code==='KeyB'&&!['INPUT','SELECT','TEXT"
+    },
+    {
+      "line": 2085,
+      "event": "wallMode",
+      "excerpt": "  hudAction('wallMode',()=>setMode(!editing));hudAction('wallBuy',()=>{if(wallBuyResumes())setMode(false);els"
+    },
+    {
+      "line": 2085,
+      "event": "wallBuy",
+      "excerpt": "  hudAction('wallMode',()=>setMode(!editing));hudAction('wallBuy',()=>{if(wallBuyResumes())setMode(false);else buyWallPack();});"
+    },
+    {
+      "line": 2087,
+      "event": "buy",
+      "excerpt": "nSlots.length;i++)if(runSlots[i]&&i<runCapacity)hudAction('buy'+i,()=>buyUpgrade(runSlots[i]));"
+    },
+    {
+      "line": 2143,
+      "event": "pointerdown",
+      "excerpt": "stage.addEventListener('pointerdown',e=>{if(point(e).y>=WALL_TOP){e.stopImmediatePropagation();e.preventDe"
+    },
+    {
+      "line": 2144,
+      "event": "pointermove",
+      "excerpt": "stage.addEventListener('pointermove',e=>{const p=point(e);stage.style.cursor=p.y>=WALL_TOP?'default':'cros"
+    },
+    {
+      "line": 2145,
+      "event": "keydown",
+      "excerpt": "window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tag"
+    },
+    {
+      "line": 2232,
+      "event": "click",
+      "excerpt": "useButton=document.getElementById('pause');pauseButton.addEventListener('click',()=>{paused=!paused;pauseButton.textContent=paused?'계속 재생':'일시정지';pauseButt"
+    },
+    {
+      "line": 2233,
+      "event": "click",
+      "excerpt": "document.getElementById('restart').addEventListener('click',()=>restartMarch(true));"
+    },
+    {
+      "line": 2531,
+      "event": "check",
+      "excerpt": "an class=\"nodeStateMark nodeEquippedMark\">${treeStateIcon('check','장착 중')}</span>`:newlyAccessible?`<span class=\"nodeStateMark nodeNewMark\">${treeStateIcon"
+    },
+    {
+      "line": 2531,
+      "event": "warning",
+      "excerpt": "?`<span class=\"nodeStateMark nodeNewMark\">${treeStateIcon('warning','신규 접근 가능')}</span>`:''}</button>`;"
+    },
+    {
+      "line": 2557,
+      "event": "check",
+      "excerpt": ":tr.unmet);if(condition.met)check.innerHTML=treeStateIcon('check');row.append(label,check);req.append(row);}"
+    },
+    {
+      "line": 2610,
+      "event": "close",
+      "excerpt": "name} 장착 해제\" aria-label=\"${n.name} 장착 해제\">${treeStateIcon('close')}</button>`:''}</div>`;"
+    },
+    {
+      "line": 2618,
+      "event": "click",
+      "excerpt": "loadoutHost.addEventListener('click',e=>{const r=e.target.closest('[data-remove]');if(r){const i=+r.dataset.remo"
+    },
+    {
+      "line": 2619,
+      "event": "contextmenu",
+      "excerpt": "loadoutHost.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-slot]');if(!b)return;e.preventDef"
+    },
+    {
+      "line": 2667,
+      "event": "dragstart",
+      "excerpt": "treeCanvas.addEventListener('dragstart',e=>{const b=e.target.closest('[data-skill]');if(b)beginSlotDrag(e,b.dat"
+    },
+    {
+      "line": 2668,
+      "event": "dragstart",
+      "excerpt": "loadoutHost.addEventListener('dragstart',e=>{const b=e.target.closest('[data-slot]');if(b)beginSlotDrag(e,equipp"
+    },
+    {
+      "line": 2669,
+      "event": "dragover",
+      "excerpt": "loadoutHost.addEventListener('dragover',e=>{"
+    },
+    {
+      "line": 2675,
+      "event": "dragleave",
+      "excerpt": "loadoutHost.addEventListener('dragleave',e=>{"
+    },
+    {
+      "line": 2680,
+      "event": "drop",
+      "excerpt": "loadoutHost.addEventListener('drop',e=>{"
+    },
+    {
+      "line": 2686,
+      "event": "dragend",
+      "excerpt": "document.addEventListener('dragend',()=>{if(treeDragPayload||slotDragOrigin)clearSlotDrag();},true);"
+    },
+    {
+      "line": 2687,
+      "event": "pointerover",
+      "excerpt": "loadoutHost.addEventListener('pointerover',e=>{"
+    },
+    {
+      "line": 2691,
+      "event": "pointerout",
+      "excerpt": "loadoutHost.addEventListener('pointerout',e=>{"
+    },
+    {
+      "line": 2698,
+      "event": "click",
+      "excerpt": "skillEl('treeDebugToggle').addEventListener('click',()=>{const d=skillEl('treeDebug');d.hidden=!d.hidden;skillEl('treeDebugTogg"
+    },
+    {
+      "line": 2718,
+      "event": "change",
+      "excerpt": "skillEl('treeViewSelect').addEventListener('change',handleTreeViewSelection);"
+    },
+    {
+      "line": 2719,
+      "event": "click",
+      "excerpt": "skillEl('treeAll').addEventListener('click',()=>setTreeViewMode(!showAllTree));"
+    },
+    {
+      "line": 2721,
+      "event": "click",
+      "excerpt": "skillEl('treeZoomIn').addEventListener('click',()=>changeTreeZoom(TREE_CAMERA.step));skillEl('treeZoomOut').addEventListen"
+    },
+    {
+      "line": 2721,
+      "event": "click",
+      "excerpt": "angeTreeZoom(TREE_CAMERA.step));skillEl('treeZoomOut').addEventListener('click',()=>changeTreeZoom(-TREE_CAMERA.step));"
+    },
+    {
+      "line": 2722,
+      "event": "wheel",
+      "excerpt": "treeCanvas.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY)changeTreeZoom(e.deltaY<0?TREE_CAMERA.st"
+    },
+    {
+      "line": 2723,
+      "event": "pointerdown",
+      "excerpt": "treeCanvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;treeDragged=false;if(e.target.closest('[da"
+    },
+    {
+      "line": 2724,
+      "event": "pointermove",
+      "excerpt": "treeCanvas.addEventListener('pointermove',e=>{if(!treeDrag||e.pointerId!==treeDrag.id)return;const dx=e.clientX"
+    },
+    {
+      "line": 2726,
+      "event": "pointerup",
+      "excerpt": "treeCanvas.addEventListener('pointerup',endTreeDrag);treeCanvas.addEventListener('pointercancel',endTreeDrag);t"
+    },
+    {
+      "line": 2726,
+      "event": "pointercancel",
+      "excerpt": "s.addEventListener('pointerup',endTreeDrag);treeCanvas.addEventListener('pointercancel',endTreeDrag);treeCanvas.addEventListener('lostpointercapture',endTr"
+    },
+    {
+      "line": 2726,
+      "event": "lostpointercapture",
+      "excerpt": "dEventListener('pointercancel',endTreeDrag);treeCanvas.addEventListener('lostpointercapture',endTreeDrag);"
+    },
+    {
+      "line": 2727,
+      "event": "click",
+      "excerpt": "skillEl('skillDetailClose').addEventListener('click',()=>{skillEl('skillDetailPanel').hidden=true;slotSource=null;slotNotice='';"
+    },
+    {
+      "line": 2728,
+      "event": "click",
+      "excerpt": "skillEl('skillTree').addEventListener('click',e=>{if(treeDragged){treeDragged=false;return;}const node=e.target.closest('"
+    },
+    {
+      "line": 2729,
+      "event": "click",
+      "excerpt": "skillEl('skillBuy').addEventListener('click',()=>{if(unlockSkill(selectedSkill)){slotSource=null;slotNotice='';renderSki"
+    },
+    {
+      "line": 2730,
+      "event": "click",
+      "excerpt": " skillEl('skillEquip').addEventListener('click',()=>{if(toggleEquip(selectedSkill))updateSlots();});"
+    },
+    {
+      "line": 2731,
+      "event": "click",
+      "excerpt": " skillEl('skillRefund').addEventListener('click',()=>{if(refundSkill(selectedSkill)){slotSource=null;slotNotice='';renderSki"
+    },
+    {
+      "line": 2732,
+      "event": "click",
+      "excerpt": " skillEl('previewMax').addEventListener('click',()=>{setPreview(true);skillEl('skillDetailPanel').hidden=true;slotSource=nu"
+    },
+    {
+      "line": 2733,
+      "event": "click",
+      "excerpt": " skillEl('previewEmpty').addEventListener('click',resetTreeProgress);"
+    },
+    {
+      "line": 2734,
+      "event": "click",
+      "excerpt": "skillEl('previewCoins').addEventListener('click',()=>{coinBalance+=100;renderSkillTree();});"
+    },
+    {
+      "line": 2735,
+      "event": "change",
+      "excerpt": "skillEl('wallUnlockPreview').addEventListener('change',e=>{"
+    },
+    {
+      "line": 2742,
+      "event": "click",
+      "excerpt": "skillEl('skillNext').addEventListener('click',startNextBattle);"
+    },
+    {
+      "line": 2743,
+      "event": "click",
+      "excerpt": "skillEl('openTree').addEventListener('click',()=>{if(!ready||battleEnded)return;finishBattle(true,true,true);});"
+    },
+    {
+      "line": 2744,
+      "event": "click",
+      "excerpt": "skillEl('testWin').addEventListener('click',()=>finishBattle(true,true));skillEl('testLoss').addEventListener('click',("
+    },
+    {
+      "line": 2744,
+      "event": "click",
+      "excerpt": "lick',()=>finishBattle(true,true));skillEl('testLoss').addEventListener('click',()=>finishBattle(false,true));"
+    },
+    {
+      "line": 2745,
+      "event": "keydown",
+      "excerpt": "window.addEventListener('keydown',e=>{if(gameScreen!=='tree'||!battleEnded)return;if(e.target instanceof HT"
+    },
+    {
+      "line": 2752,
+      "event": "close",
+      "excerpt": "skillEl('skillDetailClose').innerHTML=treeStateIcon('close');"
+    },
+    {
+      "line": 2759,
+      "event": "resize",
+      "excerpt": "window.addEventListener('resize',()=>{if(gameScreen==='tree'&&battleEnded)renderSkillTree();});"
+    },
+    {
+      "line": 2818,
+      "event": "close",
+      "excerpt": "');skillEl('playerSettingsClose').innerHTML=treeStateIcon('close');skillEl('resultCoin').src=willosunaRole('coin');uiWrap.style.setProperty('--game-check',"
+    },
+    {
+      "line": 2819,
+      "event": "click",
+      "excerpt": "skillEl('mainPlay').addEventListener('click',resumeMainMenu);"
+    },
+    {
+      "line": 2820,
+      "event": "click",
+      "excerpt": "skillEl('mainTree').addEventListener('click',()=>{if(!ready)return;if(menuReturn==='combat'&&roundStarted&&!window.confi"
+    },
+    {
+      "line": 2821,
+      "event": "click",
+      "excerpt": "skillEl('mainSettings').addEventListener('click',()=>openPlayerSettings('main'));"
+    },
+    {
+      "line": 2822,
+      "event": "click",
+      "excerpt": "skillEl('mainNewRound').addEventListener('click',()=>{if(menuReturn==='combat'&&roundStarted&&!window.confirm('현재 전투를 종료하고 새"
+    },
+    {
+      "line": 2823,
+      "event": "click",
+      "excerpt": "menuToggle.addEventListener('click',()=>{if(gameScreen==='combat')openPlayerSettings('combat');});"
+    },
+    {
+      "line": 2824,
+      "event": "click",
+      "excerpt": "skillEl('playerSettingsClose').addEventListener('click',closePlayerSettings);skillEl('settingsResume').addEventListener('click',clo"
+    },
+    {
+      "line": 2824,
+      "event": "click",
+      "excerpt": "'click',closePlayerSettings);skillEl('settingsResume').addEventListener('click',closePlayerSettings);skillEl('settingsMain').addEventListener('click',()=>s"
+    },
+    {
+      "line": 2824,
+      "event": "click",
+      "excerpt": "r('click',closePlayerSettings);skillEl('settingsMain').addEventListener('click',()=>showMainMenu('combat'));"
+    },
+    {
+      "line": 2825,
+      "event": "click",
+      "excerpt": "skillEl('settingsDebug').addEventListener('click',()=>showGameScreen('debug'));skillEl('debugBack').addEventListener('click',"
+    },
+    {
+      "line": 2825,
+      "event": "click",
+      "excerpt": "ick',()=>showGameScreen('debug'));skillEl('debugBack').addEventListener('click',()=>openPlayerSettings('combat'));"
+    },
+    {
+      "line": 2826,
+      "event": "click",
+      "excerpt": "skillEl('resultTree').addEventListener('click',openSkillPreparation);skillEl('resultNext').addEventListener('click',startN"
+    },
+    {
+      "line": 2826,
+      "event": "click",
+      "excerpt": "er('click',openSkillPreparation);skillEl('resultNext').addEventListener('click',startNextBattle);skillEl('resultMain').addEventListener('click',()=>showMai"
+    },
+    {
+      "line": 2826,
+      "event": "click",
+      "excerpt": "istener('click',startNextBattle);skillEl('resultMain').addEventListener('click',()=>showMainMenu('result'));"
+    },
+    {
+      "line": 2827,
+      "event": "change",
+      "excerpt": "skillEl('gameScenery').addEventListener('change',e=>{playerPrefs.scenery=e.target.checked;applyPlayerPrefs();});"
+    },
+    {
+      "line": 2828,
+      "event": "change",
+      "excerpt": "skillEl('gameMotion').addEventListener('change',e=>{playerPrefs.motion=e.target.checked;applyPlayerPrefs();});"
+    },
+    {
+      "line": 2829,
+      "event": "change",
+      "excerpt": "skillEl('gameSound').addEventListener('change',e=>{playerPrefs.sound=e.target.checked;applyPlayerPrefs();if(playerPrefs.s"
+    },
+    {
+      "line": 2830,
+      "event": "input",
+      "excerpt": "skillEl('gameVolume').addEventListener('input',e=>{playerPrefs.volume=Number(e.target.value);applyPlayerPrefs();});"
+    },
+    {
+      "line": 2831,
+      "event": "change",
+      "excerpt": "skillEl('gameVolume').addEventListener('change',()=>{const a=ensureGameAudio();if(a)a.resume().then(()=>playGameSound('pre"
+    },
+    {
+      "line": 2832,
+      "event": "change",
+      "excerpt": "skillEl('sceneryStyle').addEventListener('change',e=>{playerPrefs.scenery=e.target.value==='on';applyPlayerPrefs(false);});"
+    },
+    {
+      "line": 2833,
+      "event": "click",
+      "excerpt": "skillEl('gameFullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen()"
+    },
+    {
+      "line": 2834,
+      "event": "fullscreenchange",
+      "excerpt": "document.addEventListener('fullscreenchange',syncFullscreenButton);"
+    },
+    {
+      "line": 2835,
+      "event": "pointerdown",
+      "excerpt": "document.addEventListener('pointerdown',()=>{ensureGameAudio();},{capture:true,passive:true});document.addEve"
+    },
+    {
+      "line": 2835,
+      "event": "keydown",
+      "excerpt": "ureGameAudio();},{capture:true,passive:true});document.addEventListener('keydown',()=>{ensureGameAudio();},true);"
+    },
+    {
+      "line": 2836,
+      "event": "keydown",
+      "excerpt": "window.addEventListener('keydown',e=>{"
+    }
+  ],
+  "resourceReferences": {
+    "assets/hud/floor-hp-frame.png": [
+      159
+    ],
+    "assets/hud/floor-hp-fill.png": [
+      160
+    ],
+    "assets/skill-tree/panel.png": [
+      224
+    ],
+    "assets/skill-tree/normal.png": [
+      224
+    ],
+    "assets/skill-tree/locked.png": [
+      224
+    ],
+    "assets/skill-tree/owned.png": [
+      224
+    ],
+    "assets/skill-tree/button.png": [
+      224
+    ],
+    "assets/skill-tree/pressed.png": [
+      224
+    ],
+    "assets/skill-tree/disabled.png": [
+      224
+    ],
+    "assets/hud/floor-hp-frame-32.png": [
+      320
+    ],
+    "assets/hud/floor-hp-fill-32.png": [
+      321
+    ],
+    "assets/gui/original/normal.png": [
+      384,
+      1883
+    ],
+    "assets/gui/original/hover.png": [
+      384,
+      1883
+    ],
+    "assets/gui/original/pressed.png": [
+      384,
+      1883
+    ],
+    "assets/gui/original/disabled.png": [
+      384,
+      1883
+    ],
+    "assets/gui/original/focus.png": [
+      384,
+      1883
+    ],
+    "assets/gui/original/panel.png": [
+      384,
+      1883
+    ],
+    "assets/gui/original/popup.png": [
+      384,
+      1883
+    ],
+    "assets/gui/original/arrow.png": [
+      384,
+      1883
+    ],
+    "assets/gui/original/lock.png": [
+      384
+    ],
+    "assets/gui/shared/arrow.png": [
+      567,
+      878
+    ],
+    "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-ko.ttf.woff2": [
+      613
+    ],
+    "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-latin.ttf.woff2": [
+      614
+    ],
+    "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-ko.ttf.woff2": [
+      615
+    ],
+    "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-latin.ttf.woff2": [
+      616
+    ],
+    "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-ko.ttf.woff2": [
+      617
+    ],
+    "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-latin.ttf.woff2": [
+      618
+    ],
+    "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-ja.ttf.woff2": [
+      707
+    ],
+    "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-zh_hans.ttf.woff2": [
+      709
+    ],
+    "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-zh_hant.ttf.woff2": [
+      711
+    ],
+    "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-ja.ttf.woff2": [
+      766
+    ],
+    "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-zh_hans.ttf.woff2": [
+      767
+    ],
+    "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-zh_hant.ttf.woff2": [
+      768
+    ],
+    "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-ja.ttf.woff2": [
+      769
+    ],
+    "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-zh_hans.ttf.woff2": [
+      770
+    ],
+    "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-zh_hant.ttf.woff2": [
+      771
+    ],
+    "assets/slot-border-palettes/stone/b/slot.png": [
+      809,
+      1880
+    ],
+    "assets/icon-pack16/coin.png": [
+      878
+    ],
+    "assets/icon-pack16/hourglass.png": [
+      878
+    ],
+    "assets/icon-pack16/lock.png": [
+      878
+    ],
+    "assets/icon-pack16/unlock.png": [
+      878
+    ],
+    "assets/icon-pack16/heart.png": [
+      878
+    ],
+    "assets/icon-pack16/skull.png": [
+      878
+    ],
+    "assets/icon-pack16/blood1.png": [
+      878
+    ],
+    "assets/icon-pack16/plus.png": [
+      878
+    ],
+    "assets/icon-pack16/minus.png": [
+      878
+    ],
+    "assets/icon-pack16/check.png": [
+      878
+    ],
+    "assets/icon-pack16/warning.png": [
+      878
+    ],
+    "assets/icon-pack16/close.png": [
+      878
+    ],
+    "assets/icon-pack16/menu.png": [
+      878
+    ],
+    "assets/icon-pack16/next.png": [
+      878
+    ],
+    "assets/icon-pack16/reset.png": [
+      878
+    ],
+    "assets/icon-pack16/gear.png": [
+      878
+    ],
+    "assets/icon-pack16/crown.png": [
+      878
+    ],
+    "assets/icon-pack16/speed.png": [
+      878
+    ],
+    "assets/icon-pack16/size.png": [
+      878
+    ],
+    "assets/icon-pack16/def.png": [
+      878
+    ],
+    "assets/icon-pack16/wall.png": [
+      878
+    ],
+    "assets/icon-pack16/gizmo-coin-pile.png": [
+      878
+    ],
+    "pixel-cursors-icons-r4/x1/": [
+      882
+    ],
+    "assets/source.png": [
+      911
+    ],
+    "assets/monster-source.png": [
+      1206
+    ],
+    "assets/gui-management-assets/normal.png": [
+      1875
+    ],
+    "assets/gui-management-assets/hover.png": [
+      1875
+    ],
+    "assets/gui-management-assets/pressed.png": [
+      1875
+    ],
+    "assets/gui-management-assets/disabled.png": [
+      1875
+    ],
+    "assets/original-gui-profiles/b/buttons/normal.png": [
+      1878
+    ],
+    "assets/original-gui-profiles/b/buttons/hover.png": [
+      1878
+    ],
+    "assets/original-gui-profiles/b/buttons/pressed.png": [
+      1878
+    ],
+    "assets/original-gui-profiles/b/buttons/disabled.png": [
+      1878
+    ],
+    "assets/original-gui-profiles/b/focus.png": [
+      1878
+    ],
+    "assets/slot-border-palettes/stone/base/slot.png": [
+      1880
+    ],
+    "assets/slot-border-palettes/stone/base/selected.png": [
+      1880
+    ],
+    "assets/slot-border-palettes/stone/b/selected.png": [
+      1880
+    ],
+    "assets/fixed-slot-source.png": [
+      1886
+    ]
+  },
+  "inlinePngs": [
+    {
+      "id": "inline-1",
+      "lineNumbers": [
+        741
+      ],
+      "size": [
+        9,
+        8
+      ],
+      "base64Length": 180,
+      "status": "static_reference_runtime_unverified"
+    },
+    {
+      "id": "inline-2",
+      "lineNumbers": [
+        876
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "base64Length": 208,
+      "status": "static_reference_runtime_unverified"
+    },
+    {
+      "id": "inline-3",
+      "lineNumbers": [
+        1874
+      ],
+      "size": [
+        7,
+        7
+      ],
+      "base64Length": 156,
+      "status": "static_reference_runtime_unverified"
+    },
+    {
+      "id": "inline-4",
+      "lineNumbers": [
+        2335
+      ],
+      "size": [
+        7,
+        8
+      ],
+      "base64Length": 216,
+      "status": "static_reference_runtime_unverified"
+    },
+    {
+      "id": "inline-5",
+      "lineNumbers": [
+        2504
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "base64Length": 192,
+      "status": "static_reference_runtime_unverified"
+    }
+  ],
+  "skillNodes": [
+    {
+      "id": "attack",
+      "name": "공격력",
+      "req": [],
+      "reqLevels": {},
+      "max": 5,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "rate",
+      "name": "발사주기",
+      "req": [],
+      "reqLevels": {},
+      "max": 5,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "crit",
+      "name": "치명타 확률",
+      "req": [
+        "attack"
+      ],
+      "reqLevels": {
+        "attack": 1
+      },
+      "max": 5,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "size",
+      "name": "크기",
+      "req": [
+        "attack"
+      ],
+      "reqLevels": {
+        "attack": 1
+      },
+      "max": 5,
+      "extra": 3,
+      "group": "attack"
+    },
+    {
+      "id": "speed",
+      "name": "공 속도",
+      "req": [
+        "rate"
+      ],
+      "reqLevels": {
+        "rate": 1
+      },
+      "max": 5,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "count",
+      "name": "공 개수",
+      "req": [
+        "rate"
+      ],
+      "reqLevels": {
+        "rate": 1
+      },
+      "max": 3,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "coin",
+      "name": "코인 획득량",
+      "req": [],
+      "reqLevels": {},
+      "max": 5,
+      "extra": 1,
+      "group": "economy"
+    },
+    {
+      "id": "critd",
+      "name": "치명타 피해",
+      "req": [
+        "crit"
+      ],
+      "reqLevels": {
+        "crit": 1
+      },
+      "max": 3,
+      "extra": 0,
+      "group": "attack"
+    },
+    {
+      "id": "knock",
+      "name": "넉백",
+      "req": [
+        "size"
+      ],
+      "reqLevels": {
+        "size": 1
+      },
+      "max": 3,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "frag",
+      "name": "파편",
+      "req": [
+        "size"
+      ],
+      "reqLevels": {
+        "size": 1
+      },
+      "max": 3,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "split",
+      "name": "분열",
+      "req": [
+        "size"
+      ],
+      "reqLevels": {
+        "size": 1
+      },
+      "max": 3,
+      "extra": 1,
+      "group": "attack"
+    },
+    {
+      "id": "pierce",
+      "name": "관통",
+      "req": [
+        "speed"
+      ],
+      "reqLevels": {
+        "speed": 1
+      },
+      "max": 3,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "life",
+      "name": "공 수명",
+      "req": [
+        "speed"
+      ],
+      "reqLevels": {
+        "speed": 1
+      },
+      "max": 5,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "bomb",
+      "name": "폭탄",
+      "req": [
+        "size",
+        "speed"
+      ],
+      "reqLevels": {
+        "size": 1,
+        "speed": 1
+      },
+      "max": 5,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "fire",
+      "name": "화염공",
+      "req": [
+        "size",
+        "speed"
+      ],
+      "reqLevels": {
+        "size": 1,
+        "speed": 1
+      },
+      "max": 1,
+      "extra": 0,
+      "group": "attack"
+    },
+    {
+      "id": "ice",
+      "name": "얼음공",
+      "req": [
+        "size",
+        "speed"
+      ],
+      "reqLevels": {
+        "size": 1,
+        "speed": 1
+      },
+      "max": 1,
+      "extra": 0,
+      "group": "attack"
+    },
+    {
+      "id": "fragp",
+      "name": "파편 관통",
+      "req": [
+        "frag",
+        "pierce"
+      ],
+      "reqLevels": {
+        "frag": 2,
+        "pierce": 1
+      },
+      "max": 3,
+      "extra": 1,
+      "group": "attack"
+    },
+    {
+      "id": "resplit",
+      "name": "재분열",
+      "req": [
+        "split"
+      ],
+      "reqLevels": {
+        "split": 2
+      },
+      "max": 1,
+      "extra": 0,
+      "group": "attack"
+    },
+    {
+      "id": "aux",
+      "name": "보조공",
+      "req": [
+        "count",
+        "life"
+      ],
+      "reqLevels": {
+        "count": 1,
+        "life": 1
+      },
+      "max": 1,
+      "extra": 0,
+      "group": "attack"
+    },
+    {
+      "id": "burn",
+      "name": "지속피해",
+      "req": [
+        "fire"
+      ],
+      "reqLevels": {
+        "fire": 1
+      },
+      "max": 3,
+      "extra": 0,
+      "group": "attack"
+    },
+    {
+      "id": "firefrag",
+      "name": "불꽃 파편",
+      "req": [
+        "fire",
+        "frag"
+      ],
+      "reqLevels": {
+        "fire": 1,
+        "frag": 1
+      },
+      "max": 3,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "slow",
+      "name": "이동속도 감소",
+      "req": [
+        "ice"
+      ],
+      "reqLevels": {
+        "ice": 1
+      },
+      "max": 3,
+      "extra": 0,
+      "group": "attack"
+    },
+    {
+      "id": "icicle",
+      "name": "고드름",
+      "req": [
+        "frost",
+        "frag"
+      ],
+      "reqLevels": {
+        "frost": 1,
+        "frag": 1
+      },
+      "max": 5,
+      "extra": 3,
+      "group": "attack"
+    },
+    {
+      "id": "def",
+      "name": "성 방어력",
+      "req": [],
+      "reqLevels": {},
+      "max": 5,
+      "extra": 2,
+      "group": "defense"
+    },
+    {
+      "id": "field",
+      "name": "불바다",
+      "req": [
+        "burn"
+      ],
+      "reqLevels": {
+        "burn": 2
+      },
+      "max": 5,
+      "extra": 3,
+      "group": "attack"
+    },
+    {
+      "id": "frost",
+      "name": "서리장판",
+      "req": [
+        "slow"
+      ],
+      "reqLevels": {
+        "slow": 1
+      },
+      "max": 3,
+      "extra": 2,
+      "group": "attack"
+    },
+    {
+      "id": "repair",
+      "name": "자동수리",
+      "req": [
+        "def"
+      ],
+      "reqLevels": {
+        "def": 1
+      },
+      "max": 5,
+      "extra": 2,
+      "group": "defense"
+    },
+    {
+      "id": "shield",
+      "name": "보호막",
+      "req": [
+        "def"
+      ],
+      "reqLevels": {
+        "def": 1
+      },
+      "max": 3,
+      "extra": 0,
+      "group": "defense"
+    },
+    {
+      "id": "wallUnlock",
+      "name": "가벽",
+      "req": [
+        "def"
+      ],
+      "reqLevels": {
+        "def": 1
+      },
+      "max": 1,
+      "extra": 0,
+      "group": "defense"
+    },
+    {
+      "id": "wall",
+      "name": "가벽 내구도",
+      "req": [
+        "wallUnlock"
+      ],
+      "reqLevels": {
+        "wallUnlock": 1
+      },
+      "max": 5,
+      "extra": 2,
+      "group": "defense"
+    },
+    {
+      "id": "wallpass",
+      "name": "가벽 통과",
+      "req": [
+        "wall"
+      ],
+      "reqLevels": {
+        "wall": 1
+      },
+      "max": 3,
+      "extra": 0,
+      "group": "defense"
+    },
+    {
+      "id": "coinpass",
+      "name": "코인 가벽 통과",
+      "req": [
+        "wallpass",
+        "coin"
+      ],
+      "reqLevels": {
+        "wallpass": 1,
+        "coin": 1
+      },
+      "max": 3,
+      "extra": 0,
+      "group": "economy"
+    },
+    {
+      "id": "chainbomb",
+      "name": "연쇄 폭발",
+      "req": [
+        "bomb"
+      ],
+      "reqLevels": {
+        "bomb": 2
+      },
+      "max": 5,
+      "extra": 3,
+      "group": "attack"
+    },
+    {
+      "id": "auxexpand",
+      "name": "보조포대 확장",
+      "req": [
+        "aux"
+      ],
+      "reqLevels": {
+        "aux": 1
+      },
+      "max": 1,
+      "extra": 0,
+      "group": "attack"
+    },
+    {
+      "id": "emergency",
+      "name": "긴급 복구",
+      "req": [
+        "repair"
+      ],
+      "reqLevels": {
+        "repair": 1
+      },
+      "max": 3,
+      "extra": 0,
+      "group": "defense"
+    },
+    {
+      "id": "heart",
+      "name": "하트 드롭량",
+      "req": [],
+      "reqLevels": {},
+      "max": 5,
+      "extra": 2,
+      "group": "economy"
+    },
+    {
+      "id": "wideShield",
+      "name": "광역 보호막",
+      "req": [
+        "shield"
+      ],
+      "reqLevels": {
+        "shield": 2
+      },
+      "max": 5,
+      "extra": 2,
+      "group": "defense"
+    },
+    {
+      "id": "coinfountain",
+      "name": "코인 분수",
+      "req": [
+        "coinpass"
+      ],
+      "reqLevels": {
+        "coinpass": 1
+      },
+      "max": 5,
+      "extra": 0,
+      "group": "economy"
+    },
+    {
+      "id": "wallknock",
+      "name": "가벽 넉백",
+      "req": [
+        "wall",
+        "knock"
+      ],
+      "reqLevels": {
+        "wall": 1,
+        "knock": 1
+      },
+      "max": 3,
+      "extra": 2,
+      "group": "defense"
+    },
+    {
+      "id": "wallheal",
+      "name": "가벽 회복",
+      "req": [
+        "wall",
+        "heart"
+      ],
+      "reqLevels": {
+        "wall": 1,
+        "heart": 1
+      },
+      "max": 3,
+      "extra": 0,
+      "group": "defense"
+    }
+  ],
+  "extendedResourceScan": {
+    "scriptTags": [
+      "<script>"
+    ],
+    "externalLinkTags": [],
+    "syntax": "PASS (prior current-turn new Function parse, no execution)",
+    "quotedPathCandidates": {
+      "assets/hud/floor-hp-frame.png": [
+        159
+      ],
+      "assets/hud/floor-hp-fill.png": [
+        160
+      ],
+      "assets/skill-tree/panel.png": [
+        224
+      ],
+      "assets/skill-tree/normal.png": [
+        224
+      ],
+      "assets/skill-tree/locked.png": [
+        224
+      ],
+      "assets/skill-tree/owned.png": [
+        224
+      ],
+      "assets/skill-tree/button.png": [
+        224
+      ],
+      "assets/skill-tree/pressed.png": [
+        224
+      ],
+      "assets/skill-tree/disabled.png": [
+        224
+      ],
+      "assets/hud/floor-hp-frame-32.png": [
+        320
+      ],
+      "assets/hud/floor-hp-fill-32.png": [
+        321
+      ],
+      "assets/gui/original/normal.png": [
+        384,
+        1883
+      ],
+      "assets/gui/original/hover.png": [
+        384,
+        1883
+      ],
+      "assets/gui/original/pressed.png": [
+        384,
+        1883
+      ],
+      "assets/gui/original/disabled.png": [
+        384,
+        1883
+      ],
+      "assets/gui/original/focus.png": [
+        384,
+        1883
+      ],
+      "assets/gui/original/panel.png": [
+        384,
+        1883
+      ],
+      "assets/gui/original/popup.png": [
+        384,
+        1883
+      ],
+      "assets/gui/original/arrow.png": [
+        384,
+        1883
+      ],
+      "assets/gui/original/lock.png": [
+        384
+      ],
+      "assets/gui/shared/arrow.png": [
+        567,
+        878
+      ],
+      "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-ko.ttf.woff2": [
+        613
+      ],
+      "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-latin.ttf.woff2": [
+        614
+      ],
+      "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-ko.ttf.woff2": [
+        615
+      ],
+      "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-latin.ttf.woff2": [
+        616
+      ],
+      "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-ko.ttf.woff2": [
+        617
+      ],
+      "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-latin.ttf.woff2": [
+        618
+      ],
+      "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-ja.ttf.woff2": [
+        707
+      ],
+      "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-zh_hans.ttf.woff2": [
+        709
+      ],
+      "fusion-pixel-font-10px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-10px-proportional-zh_hant.ttf.woff2": [
+        711
+      ],
+      "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-ja.ttf.woff2": [
+        766
+      ],
+      "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-zh_hans.ttf.woff2": [
+        767
+      ],
+      "fusion-pixel-font-8px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-8px-proportional-zh_hant.ttf.woff2": [
+        768
+      ],
+      "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-ja.ttf.woff2": [
+        769
+      ],
+      "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-zh_hans.ttf.woff2": [
+        770
+      ],
+      "fusion-pixel-font-12px-proportional-ttf.woff2-v2026.11.10/fusion-pixel-12px-proportional-zh_hant.ttf.woff2": [
+        771
+      ],
+      "assets/slot-border-palettes/stone/b/slot.png": [
+        809,
+        1880
+      ],
+      "assets/icon-pack16/coin.png": [
+        878
+      ],
+      "assets/icon-pack16/hourglass.png": [
+        878
+      ],
+      "assets/icon-pack16/lock.png": [
+        878
+      ],
+      "assets/icon-pack16/unlock.png": [
+        878
+      ],
+      "assets/icon-pack16/heart.png": [
+        878
+      ],
+      "assets/icon-pack16/skull.png": [
+        878
+      ],
+      "assets/icon-pack16/blood1.png": [
+        878
+      ],
+      "assets/icon-pack16/plus.png": [
+        878
+      ],
+      "assets/icon-pack16/minus.png": [
+        878
+      ],
+      "assets/icon-pack16/check.png": [
+        878
+      ],
+      "assets/icon-pack16/warning.png": [
+        878
+      ],
+      "assets/icon-pack16/close.png": [
+        878
+      ],
+      "assets/icon-pack16/menu.png": [
+        878
+      ],
+      "assets/icon-pack16/next.png": [
+        878
+      ],
+      "assets/icon-pack16/reset.png": [
+        878
+      ],
+      "assets/icon-pack16/gear.png": [
+        878
+      ],
+      "assets/icon-pack16/crown.png": [
+        878
+      ],
+      "assets/icon-pack16/speed.png": [
+        878
+      ],
+      "assets/icon-pack16/size.png": [
+        878
+      ],
+      "assets/icon-pack16/def.png": [
+        878
+      ],
+      "assets/icon-pack16/wall.png": [
+        878
+      ],
+      "assets/icon-pack16/gizmo-coin-pile.png": [
+        878
+      ],
+      "assets/source.png": [
+        911
+      ],
+      "%F0%9F%8F%B0%20MEDIEVAL%20KINGDOMS%20%E2%80%94%20SIDE-SCROLLER%20TILESET/3.%20Medieval%20Castles%20%26%20Royal%20Architecture.png": [
+        912
+      ],
+      "%F0%9F%8F%B0%20MEDIEVAL%20KINGDOMS%20%E2%80%94%20SIDE-SCROLLER%20TILESET/9.%20Medieval%20Nature%2C%20Forest%20Edges%20%26%20Farmland.png": [
+        913
+      ],
+      "assets/monster-source.png": [
+        1206
+      ],
+      "assets/gui-management-assets/normal.png": [
+        1875
+      ],
+      "assets/gui-management-assets/hover.png": [
+        1875
+      ],
+      "assets/gui-management-assets/pressed.png": [
+        1875
+      ],
+      "assets/gui-management-assets/disabled.png": [
+        1875
+      ],
+      "assets/original-gui-profiles/b/buttons/normal.png": [
+        1878
+      ],
+      "assets/original-gui-profiles/b/buttons/hover.png": [
+        1878
+      ],
+      "assets/original-gui-profiles/b/buttons/pressed.png": [
+        1878
+      ],
+      "assets/original-gui-profiles/b/buttons/disabled.png": [
+        1878
+      ],
+      "assets/original-gui-profiles/b/focus.png": [
+        1878
+      ],
+      "assets/slot-border-palettes/stone/base/slot.png": [
+        1880
+      ],
+      "assets/slot-border-palettes/stone/base/selected.png": [
+        1880
+      ],
+      "assets/slot-border-palettes/stone/b/selected.png": [
+        1880
+      ],
+      "assets/fixed-slot-source.png": [
+        1886
+      ]
+    },
+    "embeddedWillosuna": {
+      "sourceLine": 886,
+      "keys": [
+        "coin",
+        "clock",
+        "lock",
+        "key",
+        "heart",
+        "skull",
+        "plus",
+        "minus",
+        "check",
+        "exclamation",
+        "cross",
+        "menu",
+        "arrow_down",
+        "arrow_right",
+        "refresh",
+        "gear",
+        "crown",
+        "boots",
+        "orb",
+        "armor",
+        "shield",
+        "home",
+        "sword",
+        "lightning",
+        "dagger",
+        "arrow_item",
+        "bomb",
+        "fire",
+        "snowflake",
+        "crystal",
+        "hammer",
+        "plus_heart",
+        "cursor_hourglass"
+      ],
+      "cacheFileKeys": [
+        "coin",
+        "clock",
+        "lock",
+        "key",
+        "heart",
+        "skull",
+        "plus",
+        "minus",
+        "check",
+        "exclamation",
+        "cross",
+        "menu",
+        "arrow_down",
+        "arrow_right",
+        "refresh",
+        "gear"
+      ]
+    },
+    "comparisonPngSourceLine": 880,
+    "limitations": "static candidate extraction, runtime requests and generated URLs still require browser trace"
+  }
+}

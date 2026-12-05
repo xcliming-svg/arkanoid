@@ -1,0 +1,34 @@
+# 에셋 표준 및 계보
+우선순위: 실제 사용 custom 표현 → 원본과 비교 → 개선 승인 → 프로젝트 approved asset. raw GuiAssets 직접 적용 금지. 일반 아이콘/커서는 Willosuna x1 우선, GuiAssets 아이콘 제외; 기존 스킬 그림은 미채택. public repo에 원본 팩 또는 재배포 불명확한 가공 이미지 등록 금지.
+
+## 확인된 표본
+| 원본/커스텀 | 실제 확인 | 계보/다음 |
+|---|---|---|
+| GuiAssets/GuiAssets/sprites/gdp_styles.png | PNG 헤더 256×256 | atlas source 후보; 정확한 rect, 저작권/license 미확인 |
+| assets/slot-border-palettes/stone/b/slot.png | 40×40 이미지 열람 | 회색 석재·어두운 내부; 원본 rect 확인 필요, 4 ring 유지 후보 |
+| .../stone/b/selected.png | 40×40 이미지 열람 | 저장 파일 색과 selectedFrameSource 런타임 결과가 같은지 비교 필요 |
+| assets/gui/original/normal.png | 13×13 이미지 열람 | resume용 palette/alpha/nine-slice 변환 대상 |
+| assets/original-gui-profiles/b/buttons/normal.png | 40×18 이미지 열람 | 구매 전용 녹색 계열 기존 custom; resume 버튼과 용도 구별 |
+| assets/hud/floor-hp-frame-32.png | PNG 헤더 1024×6 | HP fill/trim과 실제 1px border 검증 필요 |
+| Willosuna x1 manifest | 121 항목, coin 9×9, lock 7×8, check 9×8, cross 8×8 | 원본 manifest 기반 크기, 파일 픽셀 전수검사 아님 |
+| Fusion Pixel | 대상 assets/ui/fonts 7 지역 10px TTF + OFL/SOURCE/LICENSES 존재 | 8/12 기존 demo는 WOFF2/TTF; 라이선스 및 locale 실제 glyph test |
+
+UI_ASSET_MANIFEST.json: 188 historical extracted manifest entries(해시 재계산 아님), 75 literal reference 후보의 별도 기록, 원본 아이콘 catalog 121, inline PNG header 5, derived rule. 런타임 role mapping/embedded cache/문자열 조합, 전체 원본 atlas 좌표와 alpha bounding box는 아직 미검증. catalog_only ≠ 미사용. 레거시 제거 승인 별도.
+
+## 파일 및 변경 정책
+예정 assets/ui/approved/{frames,buttons,icons,cursors,fonts,hud}, assets/ui/generated/ (derived; generated hash), source packs는 프로젝트 외부 또는 별도 private storage. 승인 manifest ID, source pack/version/license URL or local text, SHA-256, exact region, operations/order, source & ink bounds, pixel pivot, display/hit size, scale, state, source evidence, consumers, Godot res path, approval/review 기록. 파일 snake_case, 의미 기반 예: slot_stone_normal.png. 원본 파일명과 의미는 manifest에서 연결.
+- 원본 PNG alpha 유지, nearest sampling, mipmap/filter 정책 per asset; 1x/2x 정수 배율 우선. 실제 DPR/fractional/scale 비교. 투명 padding과 실제 ink 중심 따로 기록.
+- Nine-patch: corner border 보존, center 반복/확장 비교, texture_margin ≠ content_margin; 13px source의 border slice는 픽셀 측정 후 결정.
+- 호버 생성 A-D02, selected A-D01, resume alpha A-D03, check mask A-D04, coin filter A-D05. runtime마다 재가공하지 말고 재현 가능한 오프라인 파생 규칙 후보; palette 변경 시 재생성 및 golden diff. 생성물 자체 승인·권리 필요.
+- Cursor hotspot: 이미지 원점/aim tip/hand tip 개별 측정, OS/DPI 제한·web fallback 검사. manifest 크기만으로 hotspot 확정 금지.
+- 원본 Willosuna LICENSE 개인·상업 이용 및 수정 가능, 독립 asset pack/collection 재배포 금지. 게임 내 이용과 공개 source tree/추출 가능한 배포는 별도 검토. GuiAssets faq는 라이선스 아님. Chaicon MIT 기록/다른 비교팩은 UI_RULES에 기록된 권리 주장과 실제 원문을 확인할 때까지 승인 보류. 대상 Fusion Pixel OFL의 실제 지역 라이선스 확인 후 유지.
+- 이번 Gallery는 source sibling 참조만; 복사/변형 파일 출력 없음. 브라우저 파일 제한/다른 위치에서는 누락 표시. 정식 Godot Gallery는 approved res://만 사용.
+
+## 0.1.1 실측 보완
+- Willosuna inline 33종과 실제 x1 파일 바이트 33/33 일치, PNG CRC/IHDR 33/33, 비교 테마 33종 CRC 통과, 별도 cache 16/16 일치. 기존 스킬 그림 파일의 재사용 승인을 의미하지 않음.
+- 8종 실제 PNG 및 내장 33종의 zlib/deflate, Adler32, CRC, scanline filter 복원 후 alpha/ink/dominant colors/alpha-weighted center 기록. alpha-weighted center는 광학 중심과 다른 계산값이다.
+- atlas normal(1,29), pressed(1,57) 각 13×13 crop의 기존 PNG와 RGBA 169/169 일치. .tres 원본 left/right 10/10; 실제 source button border-image slice top/right/bottom/left 3/3/3/4. Godot texture_margin과 content margin 분리. Normal alpha opaque157/transparent12; pressed opaque40/partial117/transparent12; corner 12px 보존하고 nonzero alpha를 기존 palette의 panel 색으로 flatten하는 목적이 확인됨.
+- stone/b slot opaque1600, interior #2B2F36 1024px; selected 저장 파일의 밝은 링 #E4E4D8로 gold runtime과 다름. source 변환(링 1,2, alpha255, luminance threshold 및 두 주색 mapping)을 기준으로 파생물 비교 후 승인. Gallery에서 원본·저장 파일·runtime 파생·개선 후보를 구분.
+- coin 9×9, opaque57/transparent24, 중심 [4.5,4.5], 주색 #FAD246 25px, 외곽 #181420 20px, 음영 #BE8C1E 12px. exclamation 7×8, ink [2,0,5,8], opaque18, 중심 [3.5,3.833]. 사각 canvas 크기와 유효 그림 폭 다름. 기존 9px 원본을 임의 늘리거나 모든 mark를 같은 크기 PNG로 저장하지 않음.
+- 구매 normal 40×18, opaque708/transparent12, #35452F 502px(녹색). HP frame/fill 1024×6, 각각 opaque6144; 기존 HP fill의 복수 red tone과 단색 후보를 구별.
+- 전체 추출 파일 188개 재해시, 나머지 88개 x1 아이콘 픽셀/alpha, 전체 원본 TRES 의존 관계, 화면별 최종 표시 크기 및 cursor hotspot은 qa_review.mjs 실행 및 실제 화면 검사 필요. 원본 GuiAssets 권리는 여전히 미확정.

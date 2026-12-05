@@ -1,0 +1,2 @@
+# Private local review captures and isolated browser profile; never commit.
+/.qa/

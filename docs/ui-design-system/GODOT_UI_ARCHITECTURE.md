@@ -1,0 +1,33 @@
+# Godot UI 구현 설계 — Phase 6 예정
+실제 config/features 4.7, README 4.7.2 Standard/GDScript/GL Compatibility, viewport 1024×576, canvas_items/keep, default filter nearest 설정. 설치 바이너리 --version 이번 미실행. Godot 공식 4.7 Control/Theme/StyleBoxTexture/Transforms/Multiple resolutions 근거는 UI_DECISIONS E01~03. 기존 scenes/main.tscn + scripts/main.gd의 composition root, ScreenHost/OverlayHost, Router prepare→commit/abort, modal stack, user:// v1 persistence, font duplication, audio services 유지. UI 스타일 전환과 기능 변경 분리.
+
+## 예정 파일 구조
+```
+docs/ui-design-system/            # 분석·SSOT·레퍼런스 (.gdignore)
+assets/ui/fonts/                  # 기존 승인된 10px TTF, 향후 variant 검토
+assets/ui/approved/               # 권리 승인 이후에만
+assets/ui/generated/arkanoid_theme.tres
+assets/ui/generated/ui_tokens.tres
+scenes/ui/components/             # game_button, slot_frame, stat_row, ...
+scenes/ui/gallery/ui_gallery.tscn
+scripts/ui/components/            # typed state + commands/signals
+scripts/ui/geometry/              # world/HUD/tree geometry adapters (필요 시)
+tools/ui/                         # generation & lint tools (예정)
+tests/ui/                         # gallery/scenario tests (예정)
+```
+경로 실존 주장 금지. 기존 ui_layout.gd helper는 migrate consumers 후 점진적 교체; 임의 삭제 금지. 기존 foundation_theme.tres 유지하다 approved theme 사용 전환(rollback 가능). Theme type variations: GameButton, PrimaryButton, PurchaseButton, IconButton, StonePanel, HudLabel, ResourceLabel 등 후보. Theme 적용은 기존 root theme 상속(필요시 project custom theme 검토); branch override는 documented exception/variant만. 같은 스타일 텍스처 공유하고 상태별 StyleBoxTexture(9-patch), texture_margin/content_margin 별도. StyleBoxFlat은 실제 평면 색/단순 focus/scrim, 원본 픽셀 프레임 대체로 무조건 사용 금지. TextureRect for icon, NinePatchRect는 noninteractive surface. FontFile TTF no AA/subpixel/oversampling 1 기존 설정 확인; regional FontFile fallback을 검증. Label 실제 glyph metrics와 theme font size 정렬; 전체 문자열별 임의 translate offset 대신 common helper.
+
+## 생성 및 사용 계약
+DESIGN_TOKENS.json 원본은 docs .gdignore에 있어 runtime 직접 로드하지 않음. 승인된 생성기는 alias DFS, types/ranges, semantic/component dependency graph, validate → deterministically serialize .tres + CSS/JS preview → source hash 비교; 에셋 recipe는 별도 manifest에 기반. 필요한 것만 Resource 생성: theme에 표현 못하는 geometry/scale/time은 typed UiTokens Resource. 외부 tooling 의존성 추가 승인. runtime에는 generated .tres와 approved textures만. generated resource 경로 수동 override 금지. 기존 main의 font override가 새 typography role를 덮지 않도록 theme inheritance와 지역폰트 선택 대조.
+
+## Scene 및 레이아웃
+- Root/CanvasLayer 또는 기존 ScreenHost에 Control 루트 anchor full rect. 월드(Node2D)와 HUD(CanvasLayer/Control) 분리, 전장 카메라에 UI 스케일 종속 금지. 컨테이너 Margin/HBox/VBox/Grid/Center로 가능한 영역, 정확한 월드 동기화는 geometry adapter에서만 절대 좌표 계산.
+- WorldGeometry immutable snapshot: wall body bounds, cap, tower shaft bounds/centers, world cell, view transform. world → canvas → UI local 역변환을 실제 viewport/canvas transform으로 계산하고 letterbox 제외. HUD alignment는 R-L02 수식; HP bar는 hit ignore. 계절 변경/창 resize signal 때만 geometry 갱신, 불필요한 매 프레임 계산 금지.
+- Tree graph: nodes Control/PackedScene, 연결선 Node2D/Control _draw batch, root+visible node center 좌표. transform을 한 content parent에 적용하고 pointer inverse transform으로 hit. zoom/pan clamped. 픽셀 선은 zoom에 따른 기존 방식과 screen-space 고정 2px 비교; 승인 전 선택 금지. 상세 panel은 zoom 밖 overlay, anchor node rect → viewport clamp; 내부 scroll when content exceeds.
+- Modal: 기존 _push_modal/_pop_modal/clear_modals 및 focus stack 유지, lower process disabled; _gui_input, mouse_filter, _unhandled_input 순서와 router ESC owner를 검증. Drag built-in _get_drag_data/_can_drop_data/_drop_data 후보; preview size logical, cancellation NOTIFICATION_DRAG_END/OS focus/screen exit. Custom click move은 같은 typed command, double commit 금지.
+- Render-only components signals intent(StringName 또는 typed payload). 모델은 rank/coin/capacity/paid costs/eligibility/round snapshot을 소유. UI에서 mutate 금지. 화면 변경 candidate 준비 → 검증/저장 → commit, 실패 abort; stale UI signal guard 유지. 데이터 저장 버전 변경 필요 시 D11 별도 승인.
+- 성능: state/geometry signals로 diff 갱신, 공유 Resource, 그래프 node count/edge count와 p95 frame time/메모리 실제 측정. scene exit 시 연결/tween/gesture 정리, resource cache 재사용. pool/virtualization은 병목 확인 후에만.
+
+## 기존 구조 연결
+Screen intent 및 Screen.prepared contract 보존, 신규 battle/tree scene는 기존 Screen 타입 계약 만족 또는 router 계약 승인 변경. Result 다음/재도전/tree 이동은 현재 ALLOWED 제한으로 불가하므로 세션 완료 후 명시적인 새 round 계약 설계 필요. Target v1 schema: 4개 progress field(session_id,resume_point_id,growth,schema_version), growth int dictionary 최대128, settings buses(Master/BGM/SFX)만. 기존 HTML paid history, equip order, coin, discovery, active round 등 저장 의미 미확정. 저장 호환·임시 세션·IO failure 시나리오 승인 전 변경 금지.
+Phase 6 공통 theme/asset/scene/Gallery 시범 구현 후 representative screen (result/settings 및 HUD fixture)에서 visual/function gate; 이 후 전 화면 전환. 실제 Godot UI Gallery는 생산과 같은 PackedScene/Theme, force fixture, valid state matrix, UI scale, locale, focus/drag events. 디버그 기능 출시 경로 분리 및 export 제외 여부 확인. 실제 렌더 승인 없이는 HTML Gallery를 final 기준으로 삼지 않는다.

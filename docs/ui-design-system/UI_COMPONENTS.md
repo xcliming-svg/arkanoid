@@ -1,0 +1,29 @@
+# 공통 컴포넌트 계약 (후보)
+UI는 읽기 전용 typed snapshot과 command signal을 사용하고 게임 데이터를 직접 수정하지 않는다. 기존 Screen.intent 계약과 함께 단계적 확장. 경로 예정. ID와 허용 variant를 공개하고 임의로 새 상태를 만들지 않는다.
+
+| ID / 후보 Scene | 역할·구조/입력 | 출력·변형·상태 | 토큰/검증 |
+|---|---|---|---|
+| C01 GameButton | BaseButton + 라벨/선택 아이콘; text_key, variant, enabled, disabled_reason | intent; primary/secondary/menu/purchase/confirm; normal, hover, pressed, focus, disabled; selected는 toggle만 | component.button, semantic colors; pressed 1회, disabled no action, 긴 번역 |
+| C02 IconButton | C01 변형; icon_role, accessible_label, hit size | close/zoom/menu; tooltip, enabled 상태 | component.icon/button; 실측 hit/간섭 |
+| C03 StonePanel | PanelContainer+MarginContainer | surface, header/body/footer 슬롯; none/noninteractive | component.detail/modal; 4px nine-slice/최소크기 |
+| C04 ModalDialog | scrim+panel+heading/actions; content + confirm/cancel | focus restore, modal only, pending/error; settings/result/confirmation | component.modal; ESC/Tab/중복/하위 입력 |
+| C05 ResourceValue/StatRow | 아이콘 셀, label, value, full value; role/format | coin/kills/time/HP; 변화/부족 보조 단서 | component.icon, semantic.type/color; 우측 숫자 열 |
+| C06 SkillSlotFrame | TextureRect/NinePatch or StyleBox, artwork placeholder, rank, badge | visual-only combat variant / loadout interactive variant; locked, empty, owned, selected, dragging, drop target | component.slot; 40/32, rank inset, disabled etc |
+| C07 UpgradeCard | C06 visual + C01 purchase; skill_id, slot_index, bonus, limit, cost, affordability | buy(slot_index); normal/poor/max/ended. 프레임 클릭은 전투 조작 아님 | purchase dims; 0~6 및 sparse indices |
+| C08 BarrierCard | C06+C01; unlocked, stock, pack, edit_mode, cost, resume variant | edit/buy/resume intent; hidden/zero/selected/invalid/MAX; zero는 유지 | gap 16; B/ESC·비용·회수 |
+| C09 HealthBar | TextureProgressBar 또는 마스크; hp/max | normal/damage/empty/full; 숫자/접근 가능한 설명 후보 | component.hp; 0/1/99/100, hit ignore |
+| C10 SkillNode | C06+node-specific hit; id, discovery, rank, eligible, equipped, selected | inspect/drag; hidden/concealed/available/new/owned, purchase state 독립 | slot, tree zoom; 숨김 및 비밀 유지 정책 확인 |
+| C11 SkillGraph | node host, edge draw layer, camera controls | inspect/pan/zoom; no model mutation. edge locked/ready/owned | component.tree; 보이는 노드 관계만, 40+ 확장 |
+| C12 SkillDetail | C03 + preview + status/description + requirement rows + actions | unlock/equip/unequip/upgrade/refund/close; required/met, full/poor/blockers/max | component.detail; width 228 후보, 32 preview 고정, edge clamp |
+| C13 LoadoutBar | C06 interactive ×6 + C08 별도; capacity, slot IDs, current selection | move/swap/replace/remove, locked/empty/occupied, valid/invalid drag | component.slot; thresholds는 모델 |
+| C14 SettingRow | label + CheckButton/CheckBox/HSlider/OptionButton; value | change/apply/cancel 계약은 target에 맞춤; enabled, focus, pressed | common text/space; label과 value 연동 |
+| C15 RequirementRow | static check indicator + text | met/unmet/unknown; 조작 금지 | requirementBox, color/icon; 비색상 단서 |
+| C16 StatusNotice/Tooltip | text + anchor + severity, full value | info/warn/error; show/hide, edge clamp, no input steal | semantic/type; 중요 오류는 persistent, tooltip 대체 접근 |
+| C17 BuildGuide | world draw grid/preview + cursor state | valid/invalid/remove; confirm placement intent via controller, stock snapshot | component.build + world geometry; no double action |
+| C18 Menu/ResultComposition | C03/C01/C05/C04 조합 | route intent; loading, ready, win/loss, native/web | common layout; 기존 기능 매핑 유지 |
+| C19 NavigationSelect | OptionButton with label/arrow | selected value, open/close, disabled; reset action 확인 | C01 styling; 키/마우스·Esc |
+| C20 CursorService | approved role asset + hotspot table; world/UI mode | default/aim/pointer/forbidden/grab; native cursor fallback | A01; hotspot/DPI 실측 후 승인 |
+
+## 상태 및 확장
+C06/C10/C13은 시각 프레임을 공유하되 실제 상호작용은 별도 adapter로 구성. locked node는 inspect 가능할 수 있고 locked loadout은 drop 불가: disabled와 혼동 금지. 신규 스킬 그림은 art_key, native size, ink bounds, alignment, fallback initials/label/neutral placeholder, 상태 tint를 데이터로 주입. 그림 자체는 기존 것 미평가·미승인. 스킬 노드의 랭크 n/max와 전투 +n, 가격 MAX는 서로 다른 의미. 구매 버튼 가격은 포맷 함수 공유, tooltip/accessible label에 원래 값.
+모든 C01~C20은 valid state fixture, invalid combination test, min/max data, locale, focus route 및 visual baseline을 가져야 한다. 상태표는 UI_INTERACTION_SPEC. Panel/Row/graph line에 버튼 hover 강제 금지. 기존 컴포넌트의 variant/slot/property로 해결 못할 때만 확장/신규 제안. Scene 내부에서 원시 색/여백 복제 금지; 공통 resource/variation으로 적용. 화면 조합은 container/anchors, 데이터/명령 연결만 담당.
