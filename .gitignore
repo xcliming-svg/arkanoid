@@ -1,0 +1,24 @@
+# Godot generated files
+.godot/
+.import/
+*.translation
+# Build output and local tools
+/build/
+/dist/
+/local/
+/demo/
+/reference/
+*.tmp
+*.log
+*.zip
+*.tpz
+*.exe
+*.pck
+*.wasm
+.env
+.env.*
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
