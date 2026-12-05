@@ -1,0 +1,5 @@
+Release: 2026.11.10
+URL: https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/fusion-pixel-font-10px-proportional-ttf-v2026.11.10.zip
+Archive SHA256: cccdaef5abca366b014895981c1856e7831e617a0cff7f2326515848fd5c0935
+Source: upstream release (unmodified)
+License: OFL.txt and LICENSES/

@@ -1,0 +1,92 @@
+# Arkanoid 기반 구조 — 구현 계약
+
+## 구성 및 의존 방향
+
+- `scenes/main.tscn` / `scripts/main.gd`: 앱 루트, 화면/오버레이 호스트, 초기화, 세션 및 서비스 수명. 정상 Title 부착 후에만 `ARKANOID_SETUP_READY`를 한 번 출력한다.
+- `scripts/app/screen_router.gd`: 화면 ID와 씬 매핑, 허용 전이, 숨은 후보 준비, commit/abort. 기존 화면은 후보와 저장 준비가 완료되기 전까지 제거하지 않는다.
+- `scenes/{title,menu,battle,skill_tree,result}/`: 독립 씬. `scripts/ui/screen.gd`는 공통 프레젠테이션 및 StringName 의도 시그널을 담당한다. Battle/Skill Tree는 기반 구조용 표시만 있고 실제 전투/스킬 규칙은 없다.
+- `scenes/ui/overlay.tscn`, `scripts/ui/overlay.gd`: Pause/Settings/Confirm. 앱이 최대 두 단계의 스택, ESC 소비, 이전 process mode 및 포커스의 저장/복원을 소유한다.
+- `scripts/session/game_session.gd`: 세션 ID, 재개 지점, 복제된 성장 Dictionary, 최종 결과의 소유자. UI/파일/SceneTree 참조 없음.
+- `scripts/persistence/json_store.gd` / `schemas.gd`: 버전별 데이터 경계, 트랜잭션 및 오류 반환. 앱에 Store를 주입할 수 있다.
+- `scripts/audio/audio_settings.gd`, `default_bus_layout.tres`: Master/BGM/SFX 설정. 곡이나 효과음, 재생 정책의 최종 연출은 없음.
+- `assets/ui/foundation_theme.tres`, `assets/i18n/ko.po`, `scripts/ui/ui_text.gd`: 임시 공통 Theme, 한국어 메시지 키, 누락 키 진단. en/ja/zh/es 추가 예정. 중국어 간체/번체 미확정.
+- `tests/`: 별도의 시나리오 러너와 장애 주입 Store. 런타임에서 참조하지 않는다. `tools/check_pack.gd`는 격리된 패키지 내용 점검용이며 tools는 .gdignore 및 export 제외 상태다.
+
+UI 의도 → 앱 → 라우터/세션/저장/오디오 → 표시 데이터. Autoload, 외부 애드온, Steam SDK를 추가하지 않았다.
+
+## 화면과 명령
+
+Title → Menu → Battle 또는 Skill Tree(유효 Continue). 세션이 있는 상태에서 Battle↔Skill Tree, 두 화면에서 최종 Result 또는 Pause. Result → Menu. Pause → Resume/Settings/메뉴 확인/종료 확인. 설정을 닫으면 원래 화면/모달로 돌아온다. Web Exit 버튼은 비활성. ESC 키 반복은 무시하고 가장 위 모달만 닫는다. 창 포커스 상실 시 현재 pause 액션을 해제한다. 자동 일시정지는 미확정이다.
+
+미래 게임플레이 컨트롤러가 사용하는 앱 명령:
+- `request_session_screen(target)` — 등록된 세션 화면으로 전환, 성공 시 재개 지점 갱신.
+- `record_battle_outcome(won)` — 개별 전투 결과 알림 `battle_outcome_recorded(won)`; 세션 최종 분기를 일으키지 않는다.
+- `request_final_result(success)` — 세션 결과 확정 및 Result 화면.
+- `save_checkpoint()` — 명시적 진행 저장. 임시 세션에서는 거부.
+- `session_snapshot()` — UI/호출자에게 Dictionary 복사본 제공.
+
+위 명령은 실제 전투/스킬 규칙이 구현될 때 소비자를 추가한다. 릴리스 UI에 강제 전환/결과 버튼은 없다. 일시정지 동안 원래 화면 및 자식 노드는 유지하고 처리와 포커스를 막는다. 실제 전투 런타임의 세부 수명/물리 상태 보존 정책은 후속 기획이다.
+
+## 저장
+
+`user://progress_v1.json`: schema_version=1, session_id(1~64자 ASCII 영숫자/밑줄/하이픈), resume_point_id(battle/skill_tree), growth(최대 128개 안정 ID → 0~2147483647 정수). 성장 값 범위는 구조 검증용일 뿐 실제 게임 밸런스가 아니다.
+
+`user://settings_v1.json`: schema_version=1, buses(Master/BGM/SFX), volume(0~1 선형 유한 수), muted(bool). 기본 1.0 및 false. 선형 0은 실효 음소거 처리한다.
+
+두 파일은 64 KiB 상한, 엄격한 루트/필드/버전/ID 및 값 검증을 갖는다. JSON 해석 후 전체 검증을 통과한 경우에만 스키마 버전과 성장 값을 int, 볼륨을 float로 정규화한다. 쓰기 전 유효성 검사는 호출자 데이터를 변경하지 않는다. 반환: ok, missing, invalid, unsupported_version, io_error. 진행 파일이 없으면 Continue 비활성. 정상 진행이 있으면 명시 확인 후에만 덮어쓰기. invalid/unsupported는 원본을 유지하고 임시 세션으로 진입할 수 있다. 설정이 손상되면 기본값으로 실행하되 손상 원본을 자동 덮어쓰지 않는다.
+
+같은 디렉터리 .tmp 기록/flush/close/내용 검증 → 정상 본파일 .bak 이동 → .tmp 승격 → .bak 정리. 승격 실패 시 .bak 복구, 실패 시 .bak 보존. 다음 읽기에서 본파일이 없을 때만 유효한 .bak 복구. 본파일이 손상/미지원 상태면 .bak으로 조용히 대체하지 않는다. .tmp만으로 정상 저장을 인정하지 않는다. 동일 Store의 재진입 쓰기 방지. 프로세스 간 파일 잠금/전원 차단 시 OS 수준 fsync 내구성은 제공하지 않으며 실제 Windows rename 및 Web IndexedDB 지속성 확인이 필요하다. 향후 버전 추가 시 현재 스키마 검증을 별도 버전 함수로 유지하고 명시적인 마이그레이션을 테스트한다. 슬롯 수, 자동 저장, 실패 시 영구 진행 삭제는 미확정.
+
+## UI·번역·오디오 확장
+
+Container와 anchor, 공통 Theme 기반의 최소 화면. 공식 Fusion Pixel Font 10px proportional TTF v2026.11.10의 지역별 7종을 assets/ui/fonts에 포함하고, 앱 초기화에서 locale에 해당하는 폰트를 공통 Theme에 지정한다. 안티앨리어싱 및 서브픽셀 위치를 비활성화하고 기반 UI의 글자 크기는 10px의 정수배를 사용한다. 한국어 기본 locale에서 PC/Web 실제 렌더링 정상 확인. 8/12px 및 다른 언어의 번역 UI는 후속 범위다. 출처, 공식 archive SHA256, OFL 및 원천 라이선스 3종은 assets/ui/fonts의 SOURCE.txt 및 LICENSES에 기록한다. 공식 다운로드 재현: tools/install_fusion_font.ps1. 기존 참조 폰트 파일을 복사하지 않았다. 문구는 ko.po의 안정 키로 정의하고 UiText.get_text를 사용한다. 숫자 퍼센트 표시는 설정 UI에서 계산한다. 번역 누락은 공통 문구/진단으로 대체한다.
+
+앱 루트의 오디오 설정은 장면 교체와 독립이다. 실제 콘텐츠 도입 시 앱 소유 BGM 플레이어에 트랙 ID를 두어 동일 트랙을 중복 재생하지 않고, 화면 소유 SFX를 해당 수명 종료에 정리한다. Web에서는 사용자 제스처 후 재생을 시작한다. 현재 오디오 파일/플레이어와 페이드는 도입하지 않는다.
+
+## 콘텐츠 및 에셋 추가
+
+전장/스테이지/적/공·발사체/스킬/성장/효과/이벤트/규칙/오디오 정의는 실제 소비자 구현 시 Resource로 추가한다. 고정 ID를 명시하고 등록 경계에서 타입, 중복 ID, 필수 경로 및 누락을 검증한다. 원형 Resource는 읽기 전용으로 다루고 가변 상태는 전투 런타임·세션 인스턴스에 보관한다. 지금은 재개 지점 외 소비 가능한 콘텐츠 정의가 없어 별도 콘텐츠 등록기를 추가하지 않았다.
+
+추가 화면: 독립 씬 생성 → 화면 ID/라우터 SCENES 및 허용 전이 명시 → UI 의도 및 앱 처리 → 표시 데이터 연결 → 전환 실패, 포커스, 이전 화면 해제, export 포함 여부 테스트.
+
+에셋 등록 양식: ID | 원본 위치/URL | 제작자 | 라이선스/증빙 | 가공 이력 | 공개 Git 원본 재배포 허용 여부 | 최종 패키지 배포 허용 여부 | 소비 씬/리소스. 미확인 에셋은 공개 저장소에 넣지 않는다. 기존 참조 데모를 복사하지 않았다.
+
+## 검증 (저장소 루트)
+
+```powershell
+git status --short --branch
+git diff --check
+godot --version
+.\tools\verify.ps1
+godot --headless --path . --script res://tests/foundation_runner.gd
+.\tools\verify.ps1 -Export
+```
+
+시나리오 러너의 FOUNDATION_PASS/FOUNDATION_FAIL, ARKANOID_FOUNDATION_OK, 종료 코드와 SCRIPT ERROR/ERROR/누수 로그를 함께 확인한다. 예상된 장애 주입 경고는 별도 검토한다. PCK 검사: 먼저 verify -Export로 새 PCK를 부팅하고, 소스 프로젝트 외 임시 디렉터리에서 패키지에 접근해 `tools/check_pack.gd`를 실행한다. 검사 스크립트는 격리된 위치에서 실행해야 소스 res://가 결과를 오염시키지 않는다. 검사 마커는 ARKANOID_PACK_ISOLATION_OK이며 기존 CI 성공 마커와 별개다.
+
+```powershell
+$pack = (Resolve-Path .\build\web\index.pck).Path
+$checker = (Resolve-Path .\tools\check_pack.gd).Path
+$tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("arkanoid-pack-" + [guid]::NewGuid())
+New-Item -ItemType Directory $tmp | Out-Null
+Copy-Item $checker (Join-Path $tmp "check_pack.gd")
+Set-Content -Path (Join-Path $tmp "project.godot") -Encoding ASCII -Value 'config_version=5'
+godot --headless --path $tmp --script res://check_pack.gd -- $pack
+```
+
+실행 후 임시 검사 디렉터리는 사용자가 정리할 수 있다. 검사기는 ProjectSettings.load_resource_pack으로 PCK를 읽으며 별도 빈 프로젝트에서 패키지 리소스의 존재 여부를 검사한다. 해당 명령의 실제 동작 확인은 필요하다.
+
+Native: F5 또는 godot --path .; Title/Menu, 키보드/마우스, 모달 포커스, 16:9, 축소, 한국어, Exit를 실제 창에서 확인. Web: 최신 export 산출물 기준 `python -m http.server 8000 --bind 127.0.0.1 --directory build/web`, http://127.0.0.1:8000/에서 동일 origin 리로드, 입력/포커스/ESC, 저장, console, 한국어, Web Exit 검사. 헤드리스 검사는 시각·브라우저 검사를 대체하지 않는다.
+
+## 상태
+
+2026-12-06: 실제 Godot 4.7.2.stable.official.ed1daf0bf 및 단일 스레드 Web 템플릿, 기존 verify.ps1와 -Export, PCK 기동 PASS. 초기 시나리오 9개 실패를 JSON 숫자 타입 정규화로 수정하고 85개 assertion 모두 PASS. 실제 Windows 파일 교체/주입 실패 복구 및 UID 생성 확인. 이전 build 리소스 재패킹 방지를 위해 export 제외 필터와 로컬 build/.gdignore 적용. 신규 네이티브 UI 러너(`godot --path . --script res://tests/native_ui_runner.gd`)는 별도 user:// 픽스처를 쓰며 캡처는 build/ui_qa에 저장한다. 네이티브 실제 UI/독립 PCK 검사/브라우저 및 전체 인수는 아직 미확인. 기존 verify.ps1 및 CI는 변경하지 않았다. 상세 실행 기록은 foundation_implementation_plan.md 참조.
+
+### 3차 검증 추가 결과
+13개 GDScript 개별 --check-only, 독립 PCK 검사, 기존 verify -Export 및 실제 네이티브 Viewport GUI 22개 assertion 통과. build/ui_qa 캡처 5개에서 한국어 및 화면 배치 확인. Web은 tools/web_qa.mjs로 로컬 HTTP/격리 Chromium 프로필을 사용해 점검할 수 있도록 구성했다(`node --check tools/web_qa.mjs`, `node tools/web_qa.mjs`). 설치 브라우저와 Node WebSocket 지원 필요. Web 실행은 명령 승인 전 미실행이다.
+
+### Fusion Pixel 적용 및 최종 검증 (2026-12-06)
+공식 v2026.11.10 archive SHA256 cccdaef5abca366b014895981c1856e7831e617a0cff7f2326515848fd5c0935 일치. 7개 지역 TTF 원본 및 4개 라이선스 동봉. 이전 Web 시스템 폰트 글리프 결함을 해결했다. Godot 4.7.2 import/verify/Export/PCK boot, 85/85 foundation, 13/13 --check-only, 22/22 native, 독립 PCK(font/import 및 license 포함, tests/tools/docs/build 제외), 16/16 Chrome Web QA 통과. Web QA는 저장된 session ID, BGM 42% 및 SFX mute 적용/동일 origin reload 유지, Continue 화면, 비활성 Exit 클릭 후 ESC 재개, console errors=0 확인. 캡처: build/ui_qa 및 build/web_qa_viijEW. PCK 14,044,224 bytes. 실제 오디오 콘텐츠/자동재생·별도 네이티브 프로세스 재실행·OS 포커스 상실/입력 경쟁·모든 언어 번역의 실물 검사는 미실행 또는 범위 밖이며 전체 T 판정은 계획서 참조. CI/verify.ps1 변경 없음.
+
+### 잔여 인수 검증 완료
+2026-12-06: 네이티브 러너가 실제 별도 Godot 프로세스 두 개를 순차 기동하여 같은 격리 저장 파일의 새 게임/이어하기 스냅샷 및 PID/종료 코드 대조. 창 focus_exited, ESC held action 해제, Pause 유지 및 Battle processing 차단, echo와 빠른 중복 클릭을 검증했다. 최초 자식 검사 3건 실패 원인은 미확정; 로그 보강 후 29/29 및 30/30 재실행 PASS. 최종 verify -Export, 13개 parser, PCK 격리, native 30/30, Web 16/16 재확인. 생산 코드 변경 없이 T02/T06 인수 PASS로 갱신하여 계획서 T01–T12 12/12 PASS. 검사 범위 및 미확정 사항은 계획서 12절 참조.

@@ -1,0 +1,36 @@
+extends SceneTree
+## Run inside a minimal isolated project with the pack as the sole user argument.
+func _initialize() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.size() != 1 or not ProjectSettings.load_resource_pack(args[0], true):
+		print("PACK_MOUNT_FAILED")
+		quit(1)
+		return
+	var forbidden: Array[String] = [
+		"res://tests", "res://tests/foundation_runner.gd", "res://tests/fault_store.gd",
+		"res://tests/foundation_runner.gdc", "res://tests/fault_store.gdc",
+		"res://tests/native_ui_runner.gd", "res://tests/native_ui_runner.gdc",
+		"res://tests/foundation_runner.gd.remap", "res://tests/fault_store.gd.remap",
+		"res://tests/native_ui_runner.gd.remap",
+		"res://tools", "res://docs", "res://build"
+	]
+	var failed: bool = false
+	for path in forbidden:
+		if DirAccess.dir_exists_absolute(path) or FileAccess.file_exists(path) or ResourceLoader.exists(path):
+			print("PACK_FORBIDDEN " + path)
+			failed = true
+	if not ResourceLoader.exists("res://scenes/main.tscn") and not FileAccess.file_exists("res://scenes/main.tscn.remap"):
+		print("PACK_MAIN_MISSING")
+		failed = true
+	for variant in ["ko", "latin", "ja", "zh_hans", "zh_hant", "zh_hk", "zh_tw"]:
+		var font_path: String = "res://assets/ui/fonts/fusion-pixel-10px-proportional-" + variant + ".ttf"
+		if not ResourceLoader.exists(font_path) and not FileAccess.file_exists(font_path + ".import"):
+			print("PACK_FONT_MISSING " + variant)
+			failed = true
+	for notice in ["OFL.txt", "LICENSES/ark-pixel/OFL.txt", "LICENSES/boutique-bitmap-9x9/OFL.txt", "LICENSES/galmuri/LICENSE.txt"]:
+		if not FileAccess.file_exists("res://assets/ui/fonts/" + notice):
+			print("PACK_FONT_LICENSE_MISSING " + notice)
+			failed = true
+	if not failed:
+		print("ARKANOID_PACK_ISOLATION_OK")
+	quit(1 if failed else 0)

@@ -5,7 +5,7 @@ Godot 4.7.2 Standard / GDScript / Compatibility
 [GitHub](https://github.com/xcliming-svg/arkanoid) · [Actions](https://github.com/xcliming-svg/arkanoid/actions) · [Pages preview (after deployment)](https://xcliming-svg.github.io/arkanoid/)
 
 ## Current scope
-Development environment only. Gameplay and artwork are not implemented. The startup scene is a temporary validation screen. The old HTML demo is a visual reference only: see [reference notes](docs/reference.md).
+Foundation implementation: title, main menu, battle/skill-tree placeholders, result, pause/settings/confirmation overlays, session routing, versioned progress/settings files, Korean UI with bundled Fusion Pixel Font 10px proportional (2026.11.10), and audio bus settings. Gameplay, final artwork and actual audio content remain separate. See [architecture](docs/architecture.md), [implementation plan](docs/foundation_implementation_plan.md), and [read-only reference notes](docs/reference.md).
 
 ## Local run
 Open project.godot with Godot 4.7.2 Standard and press F5. Install matching export templates for local export. Set the console binary on PATH as godot (or godot_console), or supply its path to tools/verify.ps1.
@@ -14,7 +14,16 @@ PowerShell, from this directory:
 ```powershell
 .\tools\verify.ps1
 .\tools\verify.ps1 -Godot "C:\path\Godot_v4.7.2-stable_win64_console.exe" -Export
+godot --headless --path . --script res://tests/foundation_runner.gd
 ```
+
+The scenario runner uses a random isolated user:// test directory and prints
+`ARKANOID_FOUNDATION_OK` only when every assertion passes. It never accesses the
+normal progress or settings files. It is excluded from Web exports. This does
+not substitute for real native-window or browser QA. See architecture for
+additional checks and known limitations.
+
+Font provenance: [official Fusion Pixel release](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10), `assets/ui/fonts/SOURCE.txt`, `OFL.txt` and `LICENSES/`. The seven original regional TTFs are included. To independently retrieve and verify them, run `.\tools\install_fusion_font.ps1` from the repository root. Native GUI QA: `godot --path . --script res://tests/native_ui_runner.gd`; local Chrome/Edge Web QA after export: `node tools/web_qa.mjs` (Node with built-in WebSocket, no extra packages). QA output is under ignored `build/`.
 
 ## GitHub Pages
 Configure Settings > Pages > Build and deployment > Source = GitHub Actions. Push to main triggers import, startup smoke test, Web export and deploy. PRs build but do not deploy. Verify the Actions job succeeded, then open the Pages URL. Web export is single-threaded for static hosting; no cross-origin isolation headers are required for threads.

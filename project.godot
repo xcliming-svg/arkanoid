@@ -12,6 +12,17 @@ window/size/viewport_height=576
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
+[input]
+
+pause={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194305)]
+}
+
+[internationalization]
+locale/translations=PackedStringArray("res://assets/i18n/ko.po")
+locale/fallback="ko"
+
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

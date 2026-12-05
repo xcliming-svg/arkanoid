@@ -1,0 +1,107 @@
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "UI_UNKNOWN"
+msgstr "표시할 수 없는 정보입니다."
+
+msgid "UI_TITLE"
+msgstr "ARKANOID"
+
+msgid "UI_START"
+msgstr "시작"
+
+msgid "UI_MENU"
+msgstr "메인 메뉴"
+
+msgid "UI_NEW"
+msgstr "새 게임"
+
+msgid "UI_CONTINUE"
+msgstr "이어하기"
+
+msgid "UI_SETTINGS"
+msgstr "설정"
+
+msgid "UI_EXIT"
+msgstr "종료"
+
+msgid "UI_EXIT_WEB"
+msgstr "종료 (웹에서 지원되지 않음)"
+
+msgid "UI_BATTLE"
+msgstr "전장"
+
+msgid "UI_TREE"
+msgstr "스킬 트리"
+
+msgid "UI_FOUNDATION"
+msgstr "기반 구조 — 게임플레이 미구현"
+
+msgid "UI_PAUSE"
+msgstr "일시정지"
+
+msgid "UI_SUCCESS"
+msgstr "세션 성공"
+
+msgid "UI_FAILURE"
+msgstr "세션 실패"
+
+msgid "UI_RESUME"
+msgstr "계속"
+
+msgid "UI_APPLY"
+msgstr "적용"
+
+msgid "UI_CANCEL"
+msgstr "취소"
+
+msgid "UI_CONFIRM"
+msgstr "확인"
+
+msgid "UI_CONFIRM_NEW"
+msgstr "기존 진행 데이터를 덮어쓰겠습니까?"
+
+msgid "UI_CONFIRM_MENU"
+msgstr "메인 메뉴로 돌아가겠습니까?"
+
+msgid "UI_CONFIRM_EXIT"
+msgstr "게임을 종료하겠습니까?"
+
+msgid "UI_BUS_MASTER"
+msgstr "전체"
+
+msgid "UI_BUS_BGM"
+msgstr "배경음"
+
+msgid "UI_BUS_SFX"
+msgstr "효과음"
+
+msgid "UI_MUTE"
+msgstr "음소거"
+
+msgid "UI_INVALID_SAVE"
+msgstr "진행 파일을 사용할 수 없습니다. 원본은 보존됩니다."
+
+msgid "UI_TEMP_SESSION"
+msgstr "임시 세션: 기존 진행 파일을 보존합니다."
+
+msgid "UI_SAVE_FAILED"
+msgstr "저장하지 못했습니다. 기존 상태를 유지합니다."
+
+msgid "UI_SCREEN_FAILED"
+msgstr "화면 전환에 실패했습니다."
+
+msgid "UI_SETTINGS_FAILED"
+msgstr "설정 파일을 사용할 수 없습니다. 기본 설정을 사용합니다."
+
+msgid "UI_WEB_STORAGE"
+msgstr "이 브라우저에서 저장 지속성을 보장할 수 없습니다."
+
+msgid "UI_INIT_FAILED"
+msgstr "초기화 실패. 게임을 다시 시작해 주세요."
+
+msgid "UI_VOLUME_FORMAT"
+msgstr "%d%%"
