@@ -1,4 +1,83 @@
 {
+  "phase6": {
+    "status": "product_standard_candidate_unvalidated",
+    "slot": "{component.slot.size}",
+    "slot_frame": "{component.slot.frame}",
+    "slot_inset": "{component.slot.rankInset}",
+    "preview": "{component.slot.previewSize}",
+    "purchase_height": "{component.button.purchaseHeight}",
+    "button_height": "{component.button.height}",
+    "button_compact": "{component.button.secondaryHeight}",
+    "button_menu": "{component.button.menuHeight}",
+    "button_min_width": "{component.button.minWidth}",
+    "button_padding": "{component.button.paddingX}",
+    "button_compact_padding": "{component.button.compactPadding}",
+    "button_icon_gap": "{component.button.iconGap}",
+    "icon_hit": "{component.button.closeHit}",
+    "gap": "{layout.space.normal}",
+    "micro": "{layout.space.micro}",
+    "tight": "{layout.space.tight}",
+    "panel_padding": "{layout.space.panel}",
+    "group_gap": "{layout.space.group}",
+    "buy_gap": "{component.button.purchaseGap}",
+    "hp_height": "{component.hp.height}",
+    "hp_border": "{component.hp.border}",
+    "wall_gap": "{component.slot.wallGap}",
+    "safe": "{layout.tree.sidePadding}",
+    "body": "{semantic.type.body}",
+    "micro_text": "{semantic.type.micro}",
+    "heading": "{semantic.type.sectionTitle}",
+    "screen_title": "{semantic.type.mainTitle}",
+    "brand_title": "{semantic.type.brandTitle}",
+    "detail_title": "{semantic.type.detailTitle}",
+    "detail": "{component.detail.width}",
+    "detail_padding": "{component.detail.padding}",
+    "detail_gap": "{component.detail.sectionGap}",
+    "modal_width": "{component.modal.width}",
+    "modal_padding": "{component.modal.padding}",
+    "hud_padding": "{component.panel.hudPadding}",
+    "status_row": "{component.status.rowHeight}",
+    "status_width": "{component.status.minWidth}",
+    "status_gap": "{component.status.gap}",
+    "icon_cell": "{component.icon.hudCell}",
+    "coin_icon": "{component.icon.coinSmall}",
+    "grid": "{component.tree.grid}",
+    "node_caption_width": "{component.tree.captionWidth}",
+    "node_caption_height": "{component.tree.captionHeight}",
+    "node_min": "{component.tree.nodeMin}",
+    "pan_margin": "{component.tree.panMargin}",
+    "setting_label": "{component.setting.labelWidth}",
+    "setting_value": "{component.setting.valueWidth}",
+    "setting_slider": "{component.setting.sliderMin}",
+    "setting_row": "{component.setting.rowHeight}",
+    "zoom_min": "{primitive.number.treeFitMin}",
+    "zoom_max": "{component.tree.zoomMax}",
+    "zoom_step": "{component.tree.zoomStep}",
+    "zoom_default": "{component.tree.zoomDefault}",
+    "colors": {
+      "surface": "{semantic.color.surface}",
+      "world": "{semantic.color.world}",
+      "band": "{semantic.color.band}",
+      "text": "{semantic.color.textPrimary}",
+      "muted": "{semantic.color.textMuted}",
+      "frame": "{semantic.color.frameSecondary}",
+      "focus": "{semantic.color.focus}",
+      "selected": "{semantic.color.selection}",
+      "coin": "{semantic.color.resourceCoin}",
+      "danger": "{semantic.color.danger}",
+      "edge_locked": "{semantic.color.edgeLocked}",
+      "edge_ready": "{semantic.color.edgeReady}",
+      "edge_owned": "{semantic.color.edgeOwned}",
+      "scrim": "{semantic.color.scrim}"
+    },
+    "edge_width": "{component.tree.edgeWidth}",
+    "grid_alpha": "{component.tree.gridOpacity}",
+    "scrim_alpha": "{component.modal.opacity}",
+    "drag_alpha": "{semantic.interaction.dragOpacity}",
+    "hover_factor": "{primitive.number.frameHoverLighten}",
+    "menu_text": "{semantic.type.readableMenu}",
+    "small_body": "{semantic.type.smallScreenBody}"
+  },
   "schema": "arkanoid.ui.tokens/1",
   "version": "0.1.1-draft",
   "status": "candidate_not_approved",
@@ -59,7 +138,17 @@
       "p48": 48,
       "p168": 168,
       "p260": 260,
-      "p300": 300
+      "p300": 300,
+      "p30": 30,
+      "p44": 44,
+      "p56": 56,
+      "p80": 80,
+      "p88": 88,
+      "p96": 96,
+      "p120": 120,
+      "p156": 156,
+      "p288": 288,
+      "p360": 360
     },
     "number": {
       "hover": 1.25,
@@ -73,7 +162,9 @@
       "treeZoomDefault": 0.8,
       "treeZoomMin": 0.6,
       "treeZoomMax": 1.5,
-      "treeZoomStep": 0.1
+      "treeZoomStep": 0.1,
+      "treeFitMin": 0.35,
+      "frameHoverLighten": 0.1
     },
     "time": {
       "pulse": 1600,
@@ -113,14 +204,16 @@
       "scrim": "{primitive.color.overlay}"
     },
     "type": {
-      "micro": "{primitive.size.p8}",
-      "hudLabel": "{primitive.size.p9}",
+      "micro": "{primitive.size.p10}",
+      "hudLabel": "{primitive.size.p10}",
       "hudValue": "{primitive.size.p10}",
       "body": "{primitive.size.p10}",
-      "detailTitle": "{primitive.size.p12}",
-      "sectionTitle": "{primitive.size.p16}",
-      "mainTitle": "{primitive.size.p32}",
-      "readableMenu": "{primitive.size.p20}"
+      "detailTitle": "{primitive.size.p20}",
+      "sectionTitle": "{primitive.size.p20}",
+      "mainTitle": "{primitive.size.p30}",
+      "readableMenu": "{primitive.size.p20}",
+      "brandTitle": "{primitive.size.p40}",
+      "smallScreenBody": "{primitive.size.p12}"
     },
     "interaction": {
       "hoverBrightness": "{primitive.number.hover}",
@@ -133,37 +226,40 @@
   },
   "component": {
     "slot": {
-      "size": "{primitive.size.p40}",
-      "interior": "{primitive.size.p32}",
+      "size": "{primitive.size.p48}",
+      "interior": "{primitive.size.p40}",
       "frame": "{primitive.size.p4}",
       "gap": "{primitive.size.p8}",
       "wallGap": "{primitive.size.p16}",
       "rankInset": "{primitive.size.p4}",
-      "previewSize": "{primitive.size.p32}",
+      "previewSize": "{component.slot.size}",
       "compareCompact": "{primitive.size.p36}",
       "compareLarge": "{primitive.size.p48}"
     },
     "button": {
       "height": "{primitive.size.p32}",
-      "minWidth": "{primitive.size.p100}",
+      "minWidth": "{primitive.size.p96}",
       "paddingX": "{primitive.size.p12}",
-      "secondaryHeight": "{primitive.size.p26}",
+      "secondaryHeight": "{primitive.size.p24}",
       "purchaseWidth": "{component.slot.size}",
-      "purchaseHeight": "{primitive.size.p18}",
-      "purchaseGap": "{primitive.size.p3}",
-      "menuHeight": "{primitive.size.p42}",
-      "closeHit": "{primitive.size.p18}"
+      "purchaseHeight": "{primitive.size.p24}",
+      "purchaseGap": "{primitive.size.p4}",
+      "menuHeight": "{primitive.size.p40}",
+      "closeHit": "{primitive.size.p24}",
+      "compactPadding": "{primitive.size.p4}",
+      "iconGap": "{primitive.size.p4}",
+      "compactWidth": "{primitive.size.p24}"
     },
     "detail": {
-      "width": "{primitive.size.p228}",
+      "width": "{primitive.size.p288}",
       "padding": "{primitive.size.p12}",
-      "sectionGap": "{primitive.size.p10}",
+      "sectionGap": "{primitive.size.p8}",
       "headerGap": "{primitive.size.p8}",
       "requirementBox": "{primitive.size.p11}",
-      "previewSize": "{component.slot.previewSize}"
+      "previewSize": "{component.slot.size}"
     },
     "icon": {
-      "hudCell": "{primitive.size.p9}",
+      "hudCell": "{primitive.size.p12}",
       "coinSmall": "{primitive.size.p9}",
       "coinLarge": "{primitive.size.p18}",
       "close": "{primitive.size.p8}"
@@ -179,7 +275,11 @@
       "zoomDefault": "{primitive.number.treeZoomDefault}",
       "zoomMin": "{primitive.number.treeZoomMin}",
       "zoomMax": "{primitive.number.treeZoomMax}",
-      "zoomStep": "{primitive.number.treeZoomStep}"
+      "zoomStep": "{primitive.number.treeZoomStep}",
+      "captionWidth": "{primitive.size.p88}",
+      "captionHeight": "{primitive.size.p16}",
+      "nodeMin": "{primitive.size.p24}",
+      "panMargin": "{primitive.size.p32}"
     },
     "build": {
       "gridOpacity": "{primitive.number.buildGridAlpha}",
@@ -187,15 +287,32 @@
       "invalidFill": "{primitive.number.invalidFillAlpha}"
     },
     "modal": {
-      "padding": "{primitive.size.p12}",
+      "padding": "{primitive.size.p16}",
       "opacity": "{primitive.number.modalAlpha}",
-      "width": "{primitive.size.p300}"
+      "width": "{primitive.size.p360}"
     },
     "menu": {
-      "width": "{primitive.size.p260}",
+      "width": "{primitive.size.p360}",
       "actionWidth": "{primitive.size.p168}",
       "emblem": "{primitive.size.p48}",
       "emblemArt": "{primitive.size.p27}"
+    },
+    "panel": {
+      "frame": "{primitive.size.p4}",
+      "hudPadding": "{primitive.size.p8}",
+      "sectionGap": "{primitive.size.p8}",
+      "groupGap": "{primitive.size.p16}"
+    },
+    "status": {
+      "rowHeight": "{primitive.size.p16}",
+      "minWidth": "{primitive.size.p156}",
+      "gap": "{primitive.size.p4}"
+    },
+    "setting": {
+      "labelWidth": "{primitive.size.p80}",
+      "valueWidth": "{primitive.size.p56}",
+      "sliderMin": "{primitive.size.p96}",
+      "rowHeight": "{primitive.size.p32}"
     }
   },
   "layout": {

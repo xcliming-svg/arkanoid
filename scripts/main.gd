@@ -9,6 +9,7 @@ const Store = preload("res://scripts/persistence/json_store.gd")
 const Schemas = preload("res://scripts/persistence/schemas.gd")
 const AudioSettings = preload("res://scripts/audio/audio_settings.gd")
 const Layout = preload("res://scripts/ui/ui_layout.gd")
+const ProductUI = preload("res://scripts/ui/components/phase6_ui.gd")
 const OVERLAY_PATH: String = "res://scenes/ui/overlay.tscn"
 const UI_FONT_PATH: String = "res://assets/ui/fonts/fusion-pixel-10px-proportional-ko.ttf"
 var _progress: Store
@@ -35,6 +36,7 @@ func configure(progress: Store, settings: Store, scenes: Dictionary = {}) -> voi
 	_scene_overrides = scenes.duplicate()
 
 func _ready() -> void:
+	get_window().focus_exited.connect(_clear_held_pause)
 	TranslationServer.set_locale("ko")
 	var font_ready: bool = _configure_ui_font()
 	if _progress == null:
@@ -73,6 +75,7 @@ func _configure_ui_font() -> bool:
 	ui_font.oversampling = 1.0
 	theme = theme.duplicate() as Theme
 	theme.default_font = ui_font
+	ProductUI.apply(self)
 	print("ARKANOID_UI_FONT_READY ko")
 	return true
 
@@ -136,6 +139,12 @@ func _on_screen_intent(action: StringName, source: Screen) -> void:
 		&"pause":
 			if current_screen_id() in Session.RESUME_IDS:
 				_push_modal(&"pause")
+		&"skill_tree":
+			if current_screen_id() == Session.BATTLE and _session != null:
+				_transition_session_screen(Session.SKILL_TREE)
+		&"battle":
+			if current_screen_id() == Session.SKILL_TREE and _session != null:
+				_transition_session_screen(Session.BATTLE)
 		&"menu":
 			if current_screen_id() == "result":
 				_go_menu()
@@ -165,7 +174,7 @@ func _new_game(overwrite: bool) -> bool:
 	if Schemas.progress(candidate.snapshot()) != Store.OK_STATUS:
 		_notice(&"UI_SAVE_FAILED")
 		return false
-	var data: Dictionary = {"session_id": candidate.session_id(), "notice": &"UI_TEMP_SESSION" if temporary else &""}
+	var data: Dictionary = {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "notice": &"UI_TEMP_SESSION" if temporary else &""}
 	if _prepare(Session.BATTLE, data) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
@@ -178,6 +187,7 @@ func _new_game(overwrite: bool) -> bool:
 	_session = candidate
 	_temporary_session = temporary
 	_router.commit()
+	_session.ui_model().activate(Session.BATTLE)
 	return true
 
 func _continue_game() -> bool:
@@ -187,24 +197,31 @@ func _continue_game() -> bool:
 		return false
 	var data: Dictionary = saved.data
 	var candidate := Session.new(data.session_id, data.resume_point_id, data.growth)
-	if _prepare(candidate.resume_point(), {"session_id": candidate.session_id()}) == null:
+	if _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model()}) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
 	_session = candidate
 	_temporary_session = false
 	_router.commit()
+	_session.ui_model().activate(candidate.resume_point())
 	return true
 
 ## Future gameplay controller commands. No test buttons or game rules in release UI.
 func request_session_screen(target: String) -> bool:
 	if not _can_command_session() or not (target in Session.RESUME_IDS):
 		return false
-	var data: Dictionary = {"session_id": _session.session_id(), "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
+	return _transition_session_screen(target)
+
+# Called only from the public guarded command or the guarded screen intent.
+func _transition_session_screen(target: String) -> bool:
+	var data: Dictionary = {"session_id": _session.session_id(), "ui_model": _session.ui_model(), "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
 	if _prepare(target, data) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
+	_router.current.clear_local()
 	_session.move_to(target)
 	_router.commit()
+	_session.ui_model().activate(target)
 	return true
 
 func record_battle_outcome(won: bool) -> bool:
@@ -220,8 +237,10 @@ func request_final_result(success: bool) -> bool:
 	if _prepare("result", {"session_id": _session.session_id(), "success": success}) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
+	_router.current.clear_local()
 	_session.finish(Session.Outcome.SUCCESS if success else Session.Outcome.FAILURE)
 	_router.commit()
+	_session.ui_model().activate("result")
 	return true
 
 func save_checkpoint() -> String:
@@ -260,6 +279,10 @@ func _push_modal(kind: StringName) -> void:
 		_notice(&"UI_SCREEN_FAILED")
 		return
 	var modal: Overlay = node as Overlay
+	if previous is Screen:
+		previous.clear_local()
+		if _session != null:
+			_session.ui_model().set_interactive(false)
 	var owner: Control = get_viewport().gui_get_focus_owner()
 	var states: Dictionary = {}
 	_collect_focus(previous, states)
@@ -289,6 +312,8 @@ func _pop_modal() -> void:
 	if is_instance_valid(previous):
 		previous.process_mode = saved.process
 		previous.show()
+	if _modals.is_empty() and _session != null:
+		_session.ui_model().set_interactive(true)
 	var owner: Variant = saved.owner
 	if is_instance_valid(owner) and owner.is_visible_in_tree() and owner.focus_mode != Control.FOCUS_NONE:
 		owner.grab_focus()
@@ -361,9 +386,13 @@ func _input(event: InputEvent) -> void:
 	if not _modals.is_empty():
 		_pop_modal()
 	elif current_screen_id() in Session.RESUME_IDS:
-		_push_modal(&"pause")
+		if not _router.current.cancel_local():
+			_push_modal(&"pause")
 	_handling = false
+
+func _clear_held_pause() -> void:
+	Input.action_release(&"pause")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		Input.action_release(&"pause")
+		_clear_held_pause()

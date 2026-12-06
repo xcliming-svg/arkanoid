@@ -137,6 +137,7 @@ func _restart_child(mode: String, fixture: String) -> void:
 	root.add_child(_app)
 	root.grab_focus()
 	await _settle()
+	print("RESTART_CHILD_FOCUS mode=%s has_focus=%s" % [mode, root.has_focus()])
 	var expected: Dictionary = progress.read()
 	await _key(KEY_ENTER)
 	if mode == "seed":
@@ -187,6 +188,54 @@ func _restart_and_focus() -> void:
 	Input.action_press(&"pause")
 	var pid: int = OS.create_process(OS.get_executable_path(), _child_args("seed"))
 	var seed_ok: bool = await _wait_child(pid)
+	print("NATIVE_UI_FOCUS parent_initial=%s focus_exited=%d parent_after=%s pause_held=%s" % [had_focus, focus_events[0], root.has_focus(), Input.is_action_pressed(&"pause")])
+	# Windows may keep the parent foreground when a child is started by automation.
+	# If that stimulus produces no event, minimize only this QA window and require
+	# the same genuine OS focus_exited and action-release assertions before restoring.
+	if had_focus and focus_events[0] == 0 and root.has_focus():
+		var prior_mode: Window.Mode = root.mode
+		root.mode = Window.MODE_MINIMIZED
+		var minimize_deadline: int = Time.get_ticks_msec() + 2000
+		while focus_events[0] == 0 and Time.get_ticks_msec() < minimize_deadline:
+			await create_timer(0.05).timeout
+		print("NATIVE_UI_FOCUS_MINIMIZE focus_exited=%d has_focus=%s pause_held=%s" % [focus_events[0], root.has_focus(), Input.is_action_pressed(&"pause")])
+		root.mode = prior_mode
+		root.grab_focus()
+		await _settle()
+	# Keep the real OS focus assertion intact. A second native OS window can
+	# provide a different stimulus if Windows denies child-process activation.
+	if had_focus and focus_events[0] == 0:
+		var embed_before: bool = root.gui_embed_subwindows
+		root.gui_embed_subwindows = false
+		var probe := Window.new()
+		probe.title = "Arkanoid QA focus target"
+		probe.visible = false
+		probe.size = Vector2i(320, 160)
+		root.add_child(probe)
+		root.grab_focus()
+		await create_timer(0.15).timeout
+		var prior_focus: bool = root.has_focus()
+		probe.show()
+		probe.grab_focus()
+		var probe_deadline: int = Time.get_ticks_msec() + 3000
+		while focus_events[0] == 0 and Time.get_ticks_msec() < probe_deadline:
+			await create_timer(0.05).timeout
+		print("NATIVE_UI_FOCUS_SECOND_WINDOW native_id=%d initial=%s target=%s root=%s focus_exited=%d pause_held=%s" % [probe.get_window_id(), prior_focus, probe.has_focus(), root.has_focus(), focus_events[0], Input.is_action_pressed(&"pause")])
+		probe.hide()
+		root.remove_child(probe)
+		probe.queue_free()
+		root.gui_embed_subwindows = embed_before
+		root.grab_focus()
+		await _settle()
+	# Optional interactive run, never synthetic focus or a relaxed assertion.
+	if had_focus and focus_events[0] == 0 and OS.get_environment("ARKANOID_MANUAL_FOCUS") == "1":
+		print("NATIVE_UI_FOCUS_MANUAL: switch away from this QA window using Alt+Tab or click another window, then return.")
+		var manual_deadline: int = Time.get_ticks_msec() + 20000
+		while focus_events[0] == 0 and Time.get_ticks_msec() < manual_deadline:
+			await create_timer(0.05).timeout
+		print("NATIVE_UI_FOCUS_MANUAL_RESULT events=%d pause_held=%s" % [focus_events[0], Input.is_action_pressed(&"pause")])
+		root.grab_focus()
+		await _settle()
 	_check(seed_ok, "T02 separate native seed process exited successfully")
 	_check(had_focus and focus_events[0] > 0, "T06 actual OS window focus loss observed")
 	_check(not Input.is_action_pressed(&"pause"), "T06 focus loss clears held pause action")

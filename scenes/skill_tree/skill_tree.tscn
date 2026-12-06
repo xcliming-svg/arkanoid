@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/screen.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/skill_tree_screen.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/components/phase6_tree_grid.gd" id="2"]
 
 [node name="SkillTree" type="Control"]
 layout_mode = 3
@@ -11,3 +12,64 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 screen_id = "skill_tree"
+
+[node name="Bands" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.062745, 0.074510, 0.105882, 1)
+
+[node name="Layout" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Header" type="HBoxContainer" parent="Layout"]
+layout_mode = 1
+anchor_right = 1.0
+
+[node name="GraphRegion" type="Control" parent="Layout"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Graph" type="Control" parent="Layout/GraphRegion"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+clip_contents = true
+
+[node name="Grid" type="Control" parent="Layout/GraphRegion/Graph"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Footer" type="Control" parent="Layout"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Loadout" type="CenterContainer" parent="Layout/Footer"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Tools" type="HBoxContainer" parent="Layout/Footer"]
+layout_mode = 0
+
+[node name="Actions" type="HBoxContainer" parent="Layout/Footer"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0

@@ -44,3 +44,12 @@ README/architecture의 과거 native/headless/web PASS는 기록 확인이며 �
 
 ## 과거 별도 실행 증거 (2026-12-04)
 기존 프로젝트 루트의 docs/ui-mock-audit.md, docs/ui-g1-review.md, docs/ui-asset-catalog.md, docs/ui-design-system.md 및 .tools/ui-review-update/ui-before-after.html 확인. 11쌍(전투, 메뉴, 설정, 승리, 패배, 트리, 상세, 방벽 수량0, 잠금/재화부족/최대 상세) + Gallery 이미지 1의 목록 확인. 12개 이미지 직접 관찰: I01/I02/I04/I05–I08/I12/I14/I15의 일부 상태가 과거 실제 캡처에 존재. 승패/방벽/잠금 일부는 debug fixture 상태이며 자연 게임플레이 도달 증거가 아님. 기존 코드의 source title/caption과 실제 외형 대조 보완. 최신 실행 도달 확인 상태는 NOT_RUN 유지. Source root의 별도 후보 scripts/ui 등은 기존 작업이며 target에 자동 반입하지 않는다.
+
+## Phase 6 — 신규 조사 (2026-12-06)
+- 대상 HEAD 5c17d76, main ahead 2, staged/unstaged diff 없음. 사용자 제공 PHASE_6_EXECUTION_PLAN.md만 untracked: 보존. 상위 C:/GPT-Workspace/AGENTS.md 없음, 대상 루트 및 UI 문서 하위 규약 확인.
+- 대상 screen.gd의 battle/tree는 동일 자리표시자. Router.prepare는 숨김/처리 비활성 후보를 configure→ready/prepared→commit 또는 abort. main.gd의 _handling 가드와 모달 focus stack 확인. GameSession의 growth 복사 및 v1 키 유지 필요.
+- 원본 2849행: L1838–1869 성장/가격/배타/환급/슬롯/발견, L2498 활성 지도, L2090–2116 가시 슬롯 그룹/방벽 및 tree 밴드, L2118–2141 HP/우측 bay, L2548–2576 상세, L2603–2696 장착/드래그, L2722–2745 pan/ESC, L2790–2811 앱 수명. L1863 setPreview는 디버그 초기 상태로 제외; applyCombatValues는 실제 효과 미구현. 원본 종료/재시작 로직은 이식하지 않음. 슬롯/HP/가격/그래프 관계는 이식, 실제 전투 효과/설치/시간/geometry는 공급자 경계.
+- Willosuna LICENSE.txt 직접 읽음: 게임 사용·수정 허용, 이미지 자체 asset pack/library/collection 재배포 제한. 공개 Git 반입 승인 없음. PNG/파생/스킬 artwork 모두 미반입, 도형/문자 대체. 실제 cascade, PNG 해시 및 브라우저 조작 미검증.
+- 기존 4.7.2 Standard/Compatibility, 1024×576 canvas_items/keep, ko, Fusion Pixel 10px, 단일 스레드 Web. 이번 기준선 실행은 PowerShell 명시 승인 대기.
+
+- 추출 검사: 40개 고유 ID, req 기반 45개 edge, 41개 위치, 5개 root, DAG 및 선행 레벨 범위 확인. 레거시 progressionData.edges는 44개로 def→wall이 남고 def→wallUnlock / wallUnlock→wall 누락. 활성 renderSkillGraph L2519는 req를 사용하므로 req를 권위 데이터로 선택. 첫 비교의 edge 배열 불일치 수정 후 req 기반 검사 통과. 기존 edge path는 미이식.

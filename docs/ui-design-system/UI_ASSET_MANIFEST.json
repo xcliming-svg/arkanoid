@@ -1,4 +1,40 @@
 {
+  "phase6Placeholders": {
+    "status": "temporary_not_approved",
+    "sourceReadOnly": true,
+    "redistribution": "No third-party image import; original image redistribution rights unconfirmed. Willosuna LICENSE.txt permits game use and modifications but restricts redistribution as an asset pack, library or collection.",
+    "roles": [
+      {
+        "id": "slot_frame",
+        "source": "demo/assets/slot-border-palettes/stone/b/slot.png; activeHudProfile / selectedFrameSource",
+        "replacement": "res://scripts/ui/components/phase6_ui.gd Phase6Slot/Phase6Buy/Phase6Command/Phase6SlotFrame/Phase6Detail/Phase6Status",
+        "recipe": "Original procedural 12x12 RGBA 9-slice frame, 4px slot/detail rings and 2px action rings, semantic palette; no copied pixels",
+        "approval": "pending"
+      },
+      {
+        "id": "hp",
+        "source": "demo/assets/hud/floor-hp-{frame,fill}-32.png",
+        "replacement": "res://scripts/ui/components/phase6_health.gd",
+        "recipe": "programmatic frame/fill; source PNG not copied",
+        "approval": "pending"
+      },
+      {
+        "id": "status_actions",
+        "source": "demo/pixel-cursors-icons-r4/x1 (Willosuna), lock/check/close/warning/coin/skull/hourglass/hammer",
+        "replacement": "res://scripts/ui/components/phase6_status_icon.gd original coin/skull/hourglass pictograms plus translated text; default Godot cursor",
+        "recipe": "Procedural semantic pictograms; no imported PNG or third-party derived bitmap; original cursor hotspot not used",
+        "approval": "pending"
+      },
+      {
+        "id": "skill_artwork",
+        "source": "demo/index.html skillIconMarkup / willosunaSkillMap",
+        "replacement": "res://assets/ui/data/skill_definitions.gd artwork key (empty)",
+        "recipe": "Square production slot frames with rank and separate clipped name caption, empty artwork key; artwork not imported",
+        "approval": "pending"
+      }
+    ],
+    "originalMeasurements": "Current source paths and candidate legacy measurements are separate; no new binary hashes, crops, ink bounds or hotspots measured."
+  },
   "schema": "arkanoid.ui.assets/1",
   "version": "0.1.1-draft",
   "status": "not_approved",

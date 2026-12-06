@@ -35,3 +35,7 @@ UI_ASSET_MANIFEST.json: 188 historical extracted manifest entries(해시 재계�
 - coin 9×9, opaque57/transparent24, 중심 [4.5,4.5], 주색 #FAD246 25px, 외곽 #181420 20px, 음영 #BE8C1E 12px. exclamation 7×8, ink [2,0,5,8], opaque18, 중심 [3.5,3.833]. 사각 canvas 크기와 유효 그림 폭 다름. 기존 9px 원본을 임의 늘리거나 모든 mark를 같은 크기 PNG로 저장하지 않음.
 - 구매 normal 40×18, opaque708/transparent12, #35452F 502px(녹색). HP frame/fill 1024×6, 각각 opaque6144; 기존 HP fill의 복수 red tone과 단색 후보를 구별.
 - 전체 추출 파일 188개 재해시, 나머지 88개 x1 아이콘 픽셀/alpha, 전체 원본 TRES 의존 관계, 화면별 최종 표시 크기 및 cursor hotspot은 qa_review.mjs 실행 및 실제 화면 검사 필요. 원본 GuiAssets 권리는 여전히 미확정.
+
+
+## Phase 6 임시 에셋 운용 (2026-12-06)
+UI_ASSET_MANIFEST.json의 phase6Placeholders와 함께 관리. 원본 Willosuna LICENSE.txt는 게임 사용/수정 허용 및 이미지 자체 재배포 제한을 명시한다. GuiAssets faq.txt는 이번에 읽었으나 렌더 설정 안내이며 공개 저장소 재배포 권리 증거가 아니다. 원본/파생 이미지·스킬 artwork는 복사하지 않았다. 공통 Theme의 StyleBox, 색, 텍스트 및 기본 입력 표현으로 검증 후보를 구현했다. 권리 확인 후 역할별 원본/출처·라이선스·크기·해시·파생 규칙 및 승인 기록을 추가하고 skill_definitions.gd artwork 및 공통 컴포넌트 소비자를 연결한다.

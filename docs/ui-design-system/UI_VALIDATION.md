@@ -64,3 +64,33 @@ qa_review.mjs: Node global WebSocket + 기존 Edge/Chrome 설치 필요. 별도 
 node .\docs\ui-design-system\qa_review.mjs
 ```
 실행 시 .qa/review-*/review-report.json 및 실제 캡처/격리 browser profile 생성. .qa/는 Git 제외. 원본/제품 소스·설정·에셋 및 기존 저장 파일을 수정하지 않는다. loopback HTTP 경로 allowlist만 서빙하며 기존 사용자 브라우저 profile 사용 안 함. 소스 ready/main/settings/combat/ESC 및 debug-assisted wall/win/loss/tree all/locked detail, Gallery canvas/fonts/images/클릭 이동, 30개 화면/letterbox DOM rect, 모든 allowlist PNG 실제 디코딩·alpha/ink, SHA-256 및 source TRES refs를 검사하는 준비 도구다. 실제 사용자 입력과 synthetic fixture 이벤트를 구분 기록. 일부 상태·자연 플레이/드래그/OS·native Godot는 별도. Exit 1=검사 실패, 2=NOT_RUN 존재, 0=해당 runner 내 모든 검사 완료(현재 계획은 Godot native NOT_RUN 기록이므로 2 이상). report 개별 결과 및 오류를 확인한다. 이 스크립트는 실행 전 구문 검토만 완료; Windows 실행 결과는 아직 없음. 현재 Godot production QA는 승인된 별도 명령으로 실행.
+
+
+## Phase 6 현재 검증 경로 (2026-12-06)
+실행 위치 C:/GPT-Workspace/arkanoid. 정확한 SE PowerShell 명령은 실행 전 사용자 명시 승인 필요. 아래는 실행 계획이며 실제 실행 결과 아님.
+- godot --version; node --version; git diff --check
+- node --check tools/ui/generate_tokens.mjs; node tools/ui/generate_tokens.mjs --check; node --check tools/web_qa.mjs
+- .\tools\verify.ps1 (Import/Smoke), 변경 .gd --headless --path . --check-only --script res://실경로
+- godot --headless --path . --script res://tests/foundation_runner.gd
+- godot --headless --path . --script res://tests/ui/phase6_model_runner.gd
+- godot --path . --script res://tests/native_ui_runner.gd
+- godot --path . --script res://tests/ui/phase6_native_runner.gd
+- godot --path . res://tests/ui/ui_gallery.tscn (독립 Gallery 실제 조작/비교)
+- .\tools\verify.ps1 -Export; docs/architecture.md의 별도 빈 프로젝트 PCK 검사 방식으로 tools/check_pack.gd 실행.
+- node tools/web_qa.mjs (최신 Web export, localhost Chromium). 기존 assertion 외 신규 경로 및 캡처 검사. Web의 구매/장착/드래그 등 남은 실제 GUI 케이스는 추가 검사 필요.
+엔진 실행 파일과 Node/브라우저 설치·버전은 이번에 확인하지 못했다. 계획서 지정 환경과 실제 환경을 확인한 뒤 명령을 확정한다. 실제 결과는 UI_VALIDATION_LOG.md 참조.
+
+## Phase 6 실제 환경 및 재검증 경로 — 실행 요청 7
+실제 엔진 4.7.2.stable.official.ed1daf0bf, Node v24.13.1, Chrome/158.0.8127.108. 엔진은 PATH 미등록으로 C:/GPT-Workspace/not use/godot/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe 절대 경로 사용. 검증 로그: build/phase6_retest_a6ab1893-ba32-42d8-8c13-c521d2e77d9b/, Native 캡처 build/ui_qa 및 build/phase6_ui, Web build/web_qa_xVvMGq/console.json(개별 assertion 포함). 기존 Native 자동 실행에서 자식 창 및 최소화에도 실제 OS focus_exited 미관측. 동일 SE 자동 실행만 반복하여 통과로 간주하지 않으며 실제 대화형 데스크톱에서 별도 재검증 필요. 비정수 853x480 글리프 결함 유지. 실제 범위 및 판정 UI_VALIDATION_LOG.md 참조.
+
+## Loop 5 최종 실행 결과 — 2026-12-06
+사용자 요청에 따른 원본 의도 기반 공통 제품 규격 적용 및 검증·수정 5회 실행 완료. 최종 모델 125/125, Foundation 91/91, 제품 Native 218/218, 기존 Native 28/30, Web 41/41; 총 503/505, Export/PCK PASS, 콘솔 오류 0. 공통 캡션 수정 후 재검증 PASS. 최신 증거 build/ui_standard_l5/ (35 PNG 및 assertions.json/로그), build/web_qa_iR1MPX/ (32 PNG 및 console.json). 상세 판정 UI_VALIDATION_LOG.md. 실제 OS focus 이벤트 미관측(2 FAIL), 853x480 비정수 배율 glyph 손상, 전체 V01–V10 세부 인수 및 디자인 승인 미완료. 기존 world/효과/경제, 성장 영속화, 개별 artwork 권리는 별도 계약. 현 구현은 실제 제품 UI 검증 후보이며 최종 승인 아님. 원본 및 Git stage/commit/push/배포 변경 없음. 이전 0/5 및 NOT_RUN 전 실행 기록은 역사적 기록이며 현재 상태는 5/5 실제 실행 완료.
+
+## Loop 6 후속 검증 결과
+최신 모델 135/135, Foundation 91/91, 제품 Native 255/255, 기존 Native 28/30, Web 41/41(합 550/552), Export/PCK PASS, 콘솔 오류 0. HP 실제 pixel 및 클릭, 1~6 입력, 환급·용량 감소·stale drag, 모의 window focus 해제 PASS. 실제 OS 이벤트 미관측 2 FAIL 유지. 동일 853x480 A/B에서 폰트 래스터화 후보의 유의미한 시각 개선 확인 못함, V10 FAIL 유지. 전체 인수 미완료. build/ui_standard_l6/ PNG 37개 및 로그, build/web_qa_sa48k1/ PNG 32개 및 console.json. 구체 근거 UI_VALIDATION_LOG.md. 신규 월드/경제/효과, 성장 저장 및 artwork 정책은 별도 범위. 제품 코드 추가 변경 없이 결과만 기록.
+
+## Loop 11 최신 최종 결과 — 2026-12-06
+추가 5회 L7~11 및 이전 L1~6 실행 완료. 최종 통합 941/941 (model 376, Foundation 91, product Native 396, legacy Native 30, Web 48), token/import/smoke/export/isolated PCK PASS, 콘솔 오류 0, exit 0. 실제 OS 포커스, 상세 scroll, Native/Web 853x480 구매/max 차단 재검증 완료. 증거 build/ui_standard_l11/ (44 PNG, assertions.json, 로그), build/web_qa_cSHCY8/ (38 PNG, console.json), build/web/. 최신 V01~V10 판정/잔여 항목은 UI_ACCEPTANCE_CLOSURE.md와 UI_VALIDATION_LOG.md 참조. 이전 FAIL/NOT_RUN은 역사적 기록이며 최신 실행 실패 0건. 전체 디자인 승인 및 미검증 세부 조합은 미완료, 미확정 artwork/world/경제/효과/신규 성장 저장 별도. 최종 100% 자동화 통과와 전체 인수는 구분. 원본/제품 코드 추가 변경 및 Git stage/commit/push/배포 없음.
+
+## 최신 최종 요구사항 인수 — 2026-12-06
+이전 L11 이후 V01 원본 직접 비교(480 field/41 map position 차이0), V04 전체64 mask/0~6 GUI, V05 wall poor/stock/실제 ESC·전이/보상·승패 분리, V08 실제40-node keyboard/scroll/focus, V10 여섯 해상도 최대 밀도 및 Web all/growth 추가. tools/ui/final_acceptance.ps1 실제 실행 종료0, 1991/1991(model969, Foundation91, product Native843, legacy30, Web58), 11단계 PASS, Web 오류0. 상세 UI_REMAINING_ACCEPTANCE.md, UI_VALIDATION_LOG.md, 증거 build/ui_standard_final/ 및 build/web_qa_sKR3PX/. 현재 공통 UI의 기술 인수 완료, 이전 부분/FAIL 판정은 역사적 기록. 실제 월드/효과/경제/성장 저장, 미채택 원본 artwork 권리 및 사용자 주관 디자인 승인은 별도. 원본 변경 없음. 사용자 요청에 따른 로컬 커밋 진행, push/배포 없음.

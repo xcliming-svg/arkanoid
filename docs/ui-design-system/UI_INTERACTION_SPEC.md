@@ -41,3 +41,7 @@
 ## 입력/애니메이션
 Godot _gui_input/accept_event + mouse_filter STOP/PASS/IGNORE 의미 검증; noninteractive overlays IGNORE, 필요한 modal scrim STOP; world _unhandled_input + explicit gameplay active/gesture guard, 기존 _input의 ESC는 router 권한으로만. UI hover 드래그/월드 aim에 전파 금지. 포커스 상실 시 held action clear 및 drag cancel; 포커스 복귀 시 자동 commit 금지. controller/keyboard traversal은 screen order, graph에는 키 기반 노드 탐색 후보(지원 범위 승인). click/double-click 별개 신규 의미를 임의 부여하지 않음. touch는 별도 실측. 비가시/비활성 상태에서 key shortcuts 금지.
 Pulse는 기존 1.6초씩 2회 + 2초 휴지; frame only, no selected/hover/focus/pressed/drag, 설정 OFF/reduced motion respect. 다른 feedback은 애니메이션 없이도 상태 즉시 표시; 120ms 실험 후보, delay를 입력 lock과 혼동하지 않음. 중단·역전 시 최종 model 상태로 정리, screen exit tween kill. 효과음 중복/음소거/볼륨은 기존 audio settings로 통합하고 실제 음원 별도 승인. modal 중 화면 전환·fast double click·focus loss·동시 mouse/keyboard 검증을 필수 게이트로 둔다.
+
+
+## Phase 6 구현 후보 계약 (2026-12-06)
+Battle↔Tree는 main의 기존 Router prepare/commit 경로와 같은 GameSession의 phase6_model을 사용한다. 입력은 활성 화면/모달 및 revision 확인 후 모델 명령에 전달한다. HP, 해금·강화·환급·장착, 전투 구매, 벽 구매/설치 상태를 직접 UI에서 변경하지 않는다. 키 1–6은 원래 슬롯 인덱스, B는 방벽 설치 모드; ESC는 화면 내부 취소 후 기존 Pause 처리. Tree는 성장/전체 보기, pan·zoom·fit·reset 및 클릭/드래그 장착과 고정 도킹 상세를 제공하는 후보이다. 상세는 그래프 확대와 독립이며 close 시 보이는 이전 노드로 포커스 복귀한다. 실제 키보드/마우스/포커스 경쟁·드래그 테스트는 미실행이다.

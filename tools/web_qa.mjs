@@ -11,6 +11,8 @@ const project = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const web = join(project, 'build', 'web');
 const qa = mkdtempSync(join(project, 'build', 'web_qa_'));
 const profile = join(qa, 'profile');
+const geometryPath = process.env.ARKANOID_UI_GEOMETRY;
+// Never silently reuse a measurement from an older product revision.
 mkdirSync(profile);
 console.log('WEB_QA_DIR ' + qa);
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.wasm': 'application/wasm', '.pck': 'application/octet-stream', '.png': 'image/png' };
@@ -27,9 +29,10 @@ const paths = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], proce
 const candidates = paths.flatMap(p => [join(p, 'Microsoft', 'Edge', 'Application', 'msedge.exe'), join(p, 'Google', 'Chrome', 'Application', 'chrome.exe')]);
 const browser = candidates.find(existsSync);
 let child, socket, checks = 0, failures = 0, sequence = 0;
-const pending = new Map(), logs = [], errors = [];
+const pending = new Map(), logs = [], errors = [], assertions = [];
 function check(value, name) {
   checks++;
+  assertions.push({ name, passed: !!value });
   if (!value) failures++;
   console.log((value ? 'WEB_QA_PASS ' : 'WEB_QA_FAIL ') + name);
 }
@@ -75,6 +78,39 @@ async function click(x, y) {
   await sleep(70);
   await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
   await sleep(350);
+}
+function loadGeometry() {
+  if (!geometryPath) throw Error('Set ARKANOID_UI_GEOMETRY to the current passing native assertions.json');
+  const report = JSON.parse(readFileSync(geometryPath, 'utf8'));
+  const g = report.web_geometry;
+  if (report.failed !== 0 || !g || JSON.stringify(g.viewport) !== '[1024,576]') throw Error('Run passing native product QA at 1024x576 first');
+  for (const k of ['pause_settings','pause_exit','bgm_volume','sfx_mute','settings_apply','tree_attack','tree_coin','tree_slot0','tree_done','tree_unlock','tree_equip','battle_buy','battle_coin','tree_growth','tree_all']) {
+    const r = g[k];
+    if (!Array.isArray(r) || r.length !== 4 || !r.every(Number.isFinite) || r[0] < 0 || r[1] < 0 || r[2] <= 0 || r[3] <= 0 || r[0] + r[2] > 1024 || r[1] + r[3] > 576) throw Error('Invalid native UI geometry: '+k);
+  }
+  if (JSON.stringify(g.small_viewport) !== '[853,480]') throw Error('Current native report lacks small viewport measurement');
+  for (const k of ['small_battle_buy','small_battle_coin','small_battle_tree','small_tree_attack','small_tree_done','small_tree_detail']) {
+    const r = g[k];
+    if (!Array.isArray(r) || r.length !== 4 || !r.every(Number.isFinite) || r[0] < 0 || r[1] < 0 || r[2] <= 0 || r[3] <= 0 || r[0] + r[2] > 1024 || r[1] + r[3] > 576) throw Error('Invalid small native geometry: '+k);
+  }
+  console.log('WEB_QA_NATIVE_GEOMETRY ' + resolve(geometryPath) + ' passed=' + report.passed);
+  logs.push('WEB_QA_NATIVE_GEOMETRY passed=' + report.passed);
+  return g;
+}
+// The product retains the 1024x576 logical viewport and keep aspect policy.
+async function canvasMapper() {
+  const r = await evaluate("(()=>{const r=document.getElementById('canvas').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()");
+  if (!r || r[2] <= 0 || r[3] <= 0) throw Error('Missing Web canvas bounds');
+  const scale = Math.min(r[2]/1024,r[3]/576);
+  const x = r[0]+(r[2]-1024*scale)/2, y = r[1]+(r[3]-576*scale)/2;
+  return ([left,top,width,height]) => [x+left*scale,y+top*scale,width*scale,height*scale];
+}
+async function clickRect(r, rx=0.5, ry=0.5) { await click(Math.round(r[0]+r[2]*rx), Math.round(r[1]+r[3]*ry)); }
+async function region(r) {
+  await sleep(350);
+  const x = Math.floor(r[0]), y = Math.floor(r[1]);
+  const clip = {x,y,width:Math.ceil(r[0]+r[2])-x,height:Math.ceil(r[1]+r[3])-y,scale:1};
+  return (await cdp('Page.captureScreenshot',{format:'png',clip})).data;
 }
 // Inspect only the isolated origin's persisted Godot save files.
 async function stored(fileName) {
@@ -133,6 +169,9 @@ try {
     if (m.method === 'Runtime.exceptionThrown') errors.push(JSON.stringify(m.params.exceptionDetails));
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(m.params.entry.text);
   });
+  const browserVersion = await cdp('Browser.getVersion');
+  console.log('WEB_QA_BROWSER_VERSION ' + browserVersion.product);
+  logs.push('WEB_QA_BROWSER_VERSION ' + browserVersion.product);
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Log.enable');
@@ -155,14 +194,15 @@ try {
   await key('Escape');
   const pause = await capture('web_pause');
   check(!battle.equals(pause), 'ESC changes rendered screen');
-  await click(512, 288);
+  const geometry = loadGeometry();
+  await clickRect(geometry.pause_settings);
   const settings = await capture('web_settings');
   check(!pause.equals(settings), 'mouse settings changes rendered screen');
-  // Fusion 10px layout at 1024x576: BGM slider and SFX mute switch.
-  await click(458, 254);
-  await click(620, 303);
+  // Use the current product's measured logical controls; browser behavior is verified independently.
+  await clickRect(geometry.bgm_volume,0.25);
+  await clickRect(geometry.sfx_mute);
   await capture('web_settings_changed');
-  await click(512, 350);
+  await clickRect(geometry.settings_apply);
   const savedSettings = await until(async () => { const value = await settingsFile(); return value?.buses?.BGM?.volume < 1 && value?.buses?.SFX?.muted === true && value; });
   check(!!savedSettings, 'Web volume and mute apply and persist');
   check((await progress())?.session_id === before.session_id, 'settings do not overwrite progress');
@@ -186,22 +226,105 @@ try {
   await capture('web_exit_disabled_before');
   // Compare stable UI regions, excluding the previously focused Resume button.
   // Clicking disabled controls may release focus without executing their action.
-  const clip = { x: 321, y: 310, width: 382, height: 128, scale: 1 };
+  const [exitX,exitY,exitW,exitH] = geometry.pause_exit;
+  const clip = { x: exitX, y: exitY, width: exitW, height: exitH, scale: 1 };
   const beforeExit = (await cdp('Page.captureScreenshot', {format:'png', clip})).data;
-  await click(512, 397);
+  await clickRect(geometry.pause_exit);
   await capture('web_exit_disabled_after');
   const afterExit = (await cdp('Page.captureScreenshot', {format:'png', clip})).data;
   check(beforeExit === afterExit && await evaluate("!document.getElementById('status')"), 'Web Exit disabled and page remains open');
   await key('Escape');
   const resumedAfterExit = await capture('web_resume_after_exit');
   check(resumedAfterExit.equals(battle), 'ESC still resumes battle after disabled Exit click');
+  // Phase 6 product navigation: the focused battle action opens the tree;
+  // the tree's default action returns to the same session without changing v1.
+  await key('Enter');
+  const tree = await capture('web_phase6_tree');
+  check(!tree.equals(battle), 'Phase 6 Battle to Tree rendered transition');
+  await key('Enter');
+  const returned = await capture('web_phase6_return');
+  check(returned.equals(battle), 'Phase 6 Tree to Battle returns to prior HUD');
+  check(JSON.stringify(await progress()) === JSON.stringify(before), 'Phase 6 UI navigation preserves stored v1');
+  for (const [width,height] of [[1280,720],[1920,1080],[2048,1152],[853,480],[1024,768]]) {
+    await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    const label = width+'x'+height;
+    const resizedBattle = await capture('web_phase6_battle_'+label);
+    check(resizedBattle.readUInt32BE(16) === width && resizedBattle.readUInt32BE(20) === height, 'Battle PNG size '+label);
+    await key('Enter');
+    const resizedTree = await capture('web_phase6_tree_'+label);
+    check(resizedTree.readUInt32BE(16) === width && resizedTree.readUInt32BE(20) === height, 'Tree PNG size '+label);
+    check(!resizedTree.equals(resizedBattle), 'Battle to Tree changes rendered screen '+label);
+    const map = await canvasMapper();
+    await clickRect(map(geometry.tree_all));
+    const allTree = await capture('web_phase6_all_'+label);
+    check(!allTree.equals(resizedTree), 'All graph actually rendered '+label);
+    await clickRect(map(geometry.tree_growth));
+    const growthTree = await capture('web_phase6_growth_'+label);
+    check(!growthTree.equals(allTree), 'Growth graph actually restored '+label);
+    await clickRect(map(geometry.tree_done));
+  }
+  // Exercise the real production controls, not a debug fixture or injected model.
+  await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:576,deviceScaleFactor:1,mobile:false});
+  await capture('web_functional_battle_empty');
+  await key('Enter');
+  const functionalTree = await capture('web_functional_tree_initial');
+  check(!functionalTree.equals(battle), 'functional Tree visible at baseline size');
+  await clickRect(geometry.tree_attack);
+  const detail = await capture('web_functional_detail');
+  check(!detail.equals(functionalTree), 'actual node click displays detail');
+  const coinBeforeUnlock = await region(geometry.tree_coin);
+  await clickRect(geometry.tree_unlock);
+  await capture('web_functional_unlocked');
+  check((await region(geometry.tree_coin)) !== coinBeforeUnlock, 'unlock changes rendered coin region');
+  const slotBefore = await region(geometry.tree_slot0);
+  await clickRect(geometry.tree_equip);
+  await capture('web_functional_equipped');
+  check((await region(geometry.tree_slot0)) !== slotBefore, 'equip changes rendered slot region');
+  await key('Escape');
+  await clickRect(geometry.tree_done);
+  const armedBattle = await capture('web_functional_battle_equipped');
+  check(!armedBattle.equals(battle), 'equipped skill changes rendered Battle HUD');
+  const coinBeforePurchase = await region(geometry.battle_coin);
+  await clickRect(geometry.battle_buy);
+  await capture('web_functional_purchase');
+  check((await region(geometry.battle_coin)) !== coinBeforePurchase, 'purchase changes rendered coin region');
+  check(JSON.stringify(await progress()) === JSON.stringify(before), 'Web functional commands preserve v1 checkpoint');
+  // Repeat actual product interaction under the responsive small-screen profile.
+  await cdp('Emulation.setDeviceMetricsOverride',{width:853,height:480,deviceScaleFactor:1,mobile:false});
+  const smallArmed = await capture('web_small_battle_equipped');
+  const mapSmall = await canvasMapper();
+  check(smallArmed.readUInt32BE(16) === 853 && smallArmed.readUInt32BE(20) === 480, 'small equipped Battle PNG size');
+  const smallCoin = mapSmall(geometry.small_battle_coin);
+  const beforeSmallPurchase = await region(smallCoin);
+  await clickRect(mapSmall(geometry.small_battle_buy));
+  const smallPurchased = await capture('web_small_battle_purchase');
+  const afterSmallPurchase = await region(smallCoin);
+  check(afterSmallPurchase !== beforeSmallPurchase, 'small viewport actual purchase changes coin region');
+  await clickRect(mapSmall(geometry.small_battle_buy));
+  check((await region(smallCoin)) === afterSmallPurchase, 'small viewport maximum purchase preserves coin region');
+  await clickRect(mapSmall(geometry.small_battle_tree));
+  const smallTree = await capture('web_small_tree');
+  check(!smallTree.equals(smallPurchased), 'small viewport actual Battle to Tree');
+  const detailRegion = mapSmall(geometry.small_tree_detail);
+  const beforeSmallDetail = await region(detailRegion);
+  await clickRect(mapSmall(geometry.small_tree_attack));
+  await capture('web_small_tree_detail');
+  check((await region(detailRegion)) !== beforeSmallDetail, 'small viewport actual node opens detail');
+  await key('Escape');
+  await clickRect(mapSmall(geometry.small_tree_done));
+  const smallReturned = await capture('web_small_return');
+  check((await region(smallCoin)) === afterSmallPurchase && !smallReturned.equals(smallTree), 'small viewport Tree to Battle preserves purchased coin region');
+  await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:576,deviceScaleFactor:1,mobile:false});
+  await capture('web_standard_restored');
+  check(JSON.stringify(await progress()) === JSON.stringify(before), 'small viewport interactions preserve v1 checkpoint');
   check(!errors.length, 'browser console and runtime errors absent');
 } catch (e) {
   failures++;
+  assertions.push({ name: 'runner exception: ' + e.message, passed: false });
   console.log('WEB_QA_FAIL ' + e.message);
   if (socket?.readyState === 1) { try { await capture('web_failure'); } catch {} }
 } finally {
-  writeFileSync(join(qa,'console.json'),JSON.stringify({logs,errors},null,2));
+  writeFileSync(join(qa,'console.json'),JSON.stringify({logs,errors,checks,failures,assertions},null,2));
   for (const error of errors) console.log('WEB_QA_CONSOLE_ERROR ' + error);
   if (socket) socket.close();
   if (child) child.kill();

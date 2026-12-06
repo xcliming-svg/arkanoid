@@ -12,7 +12,9 @@ func _initialize() -> void:
 		"res://tests/native_ui_runner.gd", "res://tests/native_ui_runner.gdc",
 		"res://tests/foundation_runner.gd.remap", "res://tests/fault_store.gd.remap",
 		"res://tests/native_ui_runner.gd.remap",
-		"res://tools", "res://docs", "res://build"
+		"res://tests/ui", "res://tests/ui/ui_gallery.tscn", "res://tests/ui/ui_gallery.tscn.remap",
+		"res://tests/ui/phase6_model_runner.gd", "res://tests/ui/phase6_native_runner.gd",
+		"res://tests/ui/phase6_fixture.gd", "res://tools", "res://docs", "res://build"
 	]
 	var failed: bool = false
 	for path in forbidden:
@@ -30,6 +32,10 @@ func _initialize() -> void:
 	for notice in ["OFL.txt", "LICENSES/ark-pixel/OFL.txt", "LICENSES/boutique-bitmap-9x9/OFL.txt", "LICENSES/galmuri/LICENSE.txt"]:
 		if not FileAccess.file_exists("res://assets/ui/fonts/" + notice):
 			print("PACK_FONT_LICENSE_MISSING " + notice)
+			failed = true
+	for required in ["res://assets/ui/generated/arkanoid_theme.tres", "res://assets/ui/generated/phase6_tokens.gd", "res://assets/ui/data/skill_definitions.gd", "res://assets/ui/data/skill_map.gd", "res://scripts/session/phase6_model.gd", "res://scripts/ui/battle_screen.gd", "res://scripts/ui/skill_tree_screen.gd", "res://scripts/ui/components/phase6_battle_backdrop.gd", "res://scripts/ui/components/phase6_tree_grid.gd", "res://scripts/ui/components/phase6_status_icon.gd", "res://scripts/ui/components/phase6_ui.gd", "res://scripts/ui/components/phase6_slot_face.gd", "res://scripts/ui/components/phase6_font_scale.gd"]:
+		if not ResourceLoader.exists(required) and not FileAccess.file_exists(required + ".remap"):
+			print("PACK_PHASE6_MISSING " + required)
 			failed = true
 	if not failed:
 		print("ARKANOID_PACK_ISOLATION_OK")

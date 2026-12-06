@@ -2,6 +2,7 @@ extends Control
 ## Each screen scene selects its presentation; only typed intentions leave the UI.
 signal intent(action: StringName)
 @export var screen_id: String
+const T = preload("res://assets/ui/generated/phase6_tokens.gd")
 const Layout = preload("res://scripts/ui/ui_layout.gd")
 const Text = preload("res://scripts/ui/ui_text.gd")
 var _data: Dictionary = {}
@@ -17,25 +18,25 @@ func _ready() -> void:
 	var box: VBoxContainer = Layout.column(self)
 	match screen_id:
 		"title":
-			Layout.label(box, &"UI_TITLE", 40)
+			Layout.label(box, &"UI_TITLE", T.BRAND_TITLE)
 			_first_focus = _button(box, &"UI_START", &"start")
 		"menu":
-			Layout.label(box, &"UI_MENU", 32)
+			Layout.label(box, &"UI_MENU", T.SCREEN_TITLE)
 			_first_focus = _button(box, &"UI_NEW", &"new_game")
 			_continue_button = _button(box, &"UI_CONTINUE", &"continue")
 			_button(box, &"UI_SETTINGS", &"settings")
 			var exit_button: Button = _button(box, &"UI_EXIT_WEB" if OS.has_feature("web") else &"UI_EXIT", &"exit")
 			exit_button.disabled = OS.has_feature("web")
 		"battle", "skill_tree":
-			Layout.label(box, &"UI_BATTLE" if screen_id == "battle" else &"UI_TREE", 32)
+			Layout.label(box, &"UI_BATTLE" if screen_id == "battle" else &"UI_TREE", T.SCREEN_TITLE)
 			Layout.label(box, &"UI_FOUNDATION")
 			_first_focus = _button(box, &"UI_PAUSE", &"pause")
 		"result":
-			Layout.label(box, &"UI_SUCCESS" if _data.get("success", false) else &"UI_FAILURE", 32)
+			Layout.label(box, &"UI_SUCCESS" if _data.get("success", false) else &"UI_FAILURE", T.SCREEN_TITLE)
 			_first_focus = _button(box, &"UI_MENU", &"menu")
 		_:
 			return
-	_notice = Layout.label(box, &"UI_UNKNOWN", 16)
+	_notice = Layout.label(box, &"UI_UNKNOWN", T.BODY)
 	_notice.hide()
 	prepared = true
 	if screen_id == "menu":
@@ -45,6 +46,13 @@ func _ready() -> void:
 
 func _button(box: VBoxContainer, key: StringName, action: StringName) -> Button:
 	return Layout.button(box, key, func() -> void: intent.emit(action))
+
+## Optional screen-owned transient interaction, delegated by the app.
+func cancel_local() -> bool:
+	return false
+
+func clear_local() -> void:
+	pass
 
 func focus_default() -> void:
 	if is_instance_valid(_first_focus):

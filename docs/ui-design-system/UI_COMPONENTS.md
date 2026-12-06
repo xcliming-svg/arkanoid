@@ -30,3 +30,16 @@ UI는 읽기 전용 typed snapshot과 command signal을 사용하고 게임 데�
 ## 상태 및 확장
 C06/C10/C13은 시각 프레임을 공유하되 실제 상호작용은 별도 adapter로 구성. locked node는 inspect 가능할 수 있고 locked loadout은 drop 불가: disabled와 혼동 금지. 신규 스킬 그림은 art_key, native size, ink bounds, alignment, fallback initials/label/neutral placeholder, 상태 tint를 데이터로 주입. 그림 자체는 기존 것 미평가·미승인. 스킬 노드의 랭크 n/max와 전투 +n, 가격 MAX는 서로 다른 의미. 구매 버튼 가격은 포맷 함수 공유, tooltip/accessible label에 원래 값.
 모든 C01~C20은 valid state fixture, invalid combination test, min/max data, locale, focus route 및 visual baseline을 가져야 한다. 상태표는 UI_INTERACTION_SPEC. Panel/Row/graph line에 버튼 hover 강제 금지. 기존 컴포넌트의 variant/slot/property로 해결 못할 때만 확장/신규 제안. Scene 내부에서 원시 색/여백 복제 금지; 공통 resource/variation으로 적용. 화면 조합은 container/anchors, 데이터/명령 연결만 담당.
+
+
+## Phase 6 공통 컴포넌트 구현 후보 (2026-12-06)
+- assets/ui/generated/phase6_tokens.gd, arkanoid_theme.tres: 후보 생성물. 원본 DESIGN_TOKENS.json의 phase6 키를 수정하고 tools/ui/generate_tokens.mjs로 두 생성물을 함께 갱신/검사한다.
+- scripts/ui/components/phase6_ui.gd: 공통 버튼/패널/레이블/상태 행, Phase6Button·Phase6Panel 변형. 기존 UI Theme와 폰트 계약 보존.
+- phase6_health.gd: 모델 HP/max 소비, 비대화형 fill 및 숫자 표현. phase6_graph_edges.gd: req 기반 edge 및 grid. phase6_skill_button.gd: 슬롯·노드 드래그와 revision/owner 검증 데이터, 임시 상태 표기.
+- 신규 화면은 phase6_screen.gd의 configure/refresh/cancel_local 계약을 사용한다. battle_screen.gd·skill_tree_screen.gd 및 tests/ui/ui_gallery.tscn이 실제 컴포넌트 소비자다. 재사용 후보 A 40/18, B 44/28은 시각 승인 전이다.
+
+## 제품 배치 공통 컴포넌트 재작업
+Phase6Slot(4px frame), Phase6Buy/Phase6Command(2px frame, 구매만 금색), Phase6SlotFrame/Phase6Detail/Phase6Status(4px frame, 역할별 padding). phase6_status_icon.gd 12px semantic pictograms. SkillButton rank/status square와 별도 이름 caption; full tooltip. 6px floor HP, 3px 구매 gap. UI 적용점은 Battle/Tree 실제 씬; Gallery는 동일 실행 경로. 현재 후보, 실물 QA 미실행.
+
+## 최신 공통 제품 표준
+최신 사용자 요구에 따른 UI_PRODUCT_STANDARD.md가 이 파일의 과거 제품 배치 후보/40·18 및 A/B, 원본 절대좌표 일치 기준보다 우선한다. 단일 Theme·SlotFace·공통 크기 및 여백과 실제 화면 조합 구현 후보가 작성되었으며 실행 검증 0/5, 최종 승인 미완료. 이전 관측과 테스트 결과는 삭제하지 않는다.

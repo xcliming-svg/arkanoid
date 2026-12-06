@@ -1,5 +1,6 @@
 extends RefCounted
 ## Pure session state; no SceneTree or persistence dependency.
+const UiModel = preload("res://scripts/session/phase6_model.gd")
 const BATTLE: String = "battle"
 const SKILL_TREE: String = "skill_tree"
 const RESUME_IDS: Array[String] = [BATTLE, SKILL_TREE]
@@ -8,6 +9,11 @@ var _id: String
 var _resume: String
 var _growth: Dictionary
 var _outcome: Outcome = Outcome.NONE
+var _ui_model: UiModel = UiModel.new()
+
+## Ephemeral Phase 6 provider; deliberately excluded from the v1 snapshot.
+func ui_model() -> UiModel:
+	return _ui_model
 
 func _init(id: String, resume: String = BATTLE, growth: Dictionary = {}) -> void:
 	_id = id

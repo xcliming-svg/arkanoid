@@ -34,3 +34,13 @@ DESIGN_TOKENS.json 원본은 docs .gdignore에 있어 runtime 직접 로드하�
 ## 기존 구조 연결
 Screen intent 및 Screen.prepared contract 보존, 신규 battle/tree scene는 기존 Screen 타입 계약 만족 또는 router 계약 승인 변경. Result 다음/재도전/tree 이동은 현재 ALLOWED 제한으로 불가하므로 세션 완료 후 명시적인 새 round 계약 설계 필요. Target v1 schema: 4개 progress field(session_id,resume_point_id,growth,schema_version), growth int dictionary 최대128, settings buses(Master/BGM/SFX)만. 기존 HTML paid history, equip order, coin, discovery, active round 등 저장 의미 미확정. 저장 호환·임시 세션·IO failure 시나리오 승인 전 변경 금지.
 Phase 6 공통 theme/asset/scene/Gallery 시범 구현 후 representative screen (result/settings 및 HUD fixture)에서 visual/function gate; 이 후 전 화면 전환. 실제 Godot UI Gallery는 생산과 같은 PackedScene/Theme, force fixture, valid state matrix, UI scale, locale, focus/drag events. 디버그 기능 출시 경로 분리 및 export 제외 여부 확인. 실제 렌더 승인 없이는 HTML Gallery를 final 기준으로 삼지 않는다.
+
+
+## Phase 6 연결 후보 (2026-12-06)
+GameSession.ui_model()은 세션 수명의 RefCounted phase6_model.gd를 반환한다. v1 snapshot/저장 schema는 변경하지 않고 UI 공급자 상태를 직렬화하지 않는다. 따라서 기존 v1 Continue 경로의 호환은 보존하도록 연결하였으나 실제 회귀 미검증이며 신규 성장/구매의 영속화는 추후 저장 계약 승인 대상이다. 모델의 set_health, credit_coins, set_wall_inventory, set_combat_status를 향후 실제 게임 공급자에 연결한다. 전투 geometry는 battle_screen의 별도 공급자 경계를 사용한다. 실제 전투·경제·스킬 효과·보상 및 결과 판정 변경은 하지 않는다. 스킬 정의와 graph 좌표는 assets/ui/data/skill_definitions.gd와 skill_map.gd로 분리, 실제 표시명/설명은 ko.po, artwork는 빈 연결 지점이다. Gallery와 테스트는 tests/ui/에 배치하여 운영 씬과 구성은 공유하고 저장은 분리한다.
+
+## 제품 배치 레이어 (재작업)
+Battle tscn World/LayoutGeometry/Hud/Navigation/Arsenal. Geometry 표시 provider 연결 전만 존재. HUD는 기존 model snapshot/commands 소비. SkillTree tscn Bands/Layout/Header/GraphRegion/Graph/Grid/Footer/Loadout/Tools/Actions; 상세 panel은 GraphRegion 내 Graph sibling으로 변환 독립, 노드 근접 popup. UI.apply는 토큰 기반 자체 StyleBoxTexture 변형 설치. 기존 Router/session/v1 불변. 실제 실행 및 시각 확인은 승인 대기.
+
+## 최신 공통 제품 표준
+최신 사용자 요구에 따른 UI_PRODUCT_STANDARD.md가 이 파일의 과거 제품 배치 후보/40·18 및 A/B, 원본 절대좌표 일치 기준보다 우선한다. 단일 Theme·SlotFace·공통 크기 및 여백과 실제 화면 조합 구현 후보가 작성되었으며 실행 검증 0/5, 최종 승인 미완료. 이전 관측과 테스트 결과는 삭제하지 않는다.

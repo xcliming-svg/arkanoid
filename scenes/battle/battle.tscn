@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/screen.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/battle_screen.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/components/phase6_battle_backdrop.gd" id="2"]
 
 [node name="Battle" type="Control"]
 layout_mode = 3
@@ -9,5 +10,37 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1")
 screen_id = "battle"
+
+[node name="World" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.082353, 0.098039, 0.137255, 1)
+
+[node name="LayoutGeometry" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Hud" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Navigation" type="HBoxContainer" parent="Hud"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Arsenal" type="HBoxContainer" parent="Hud"]
+layout_mode = 0
+mouse_filter = 2

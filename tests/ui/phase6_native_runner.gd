@@ -1,0 +1,981 @@
+extends SceneTree
+const T = preload("res://assets/ui/generated/phase6_tokens.gd")
+const FontScale = preload("res://scripts/ui/components/phase6_font_scale.gd")
+const Face = preload("res://scripts/ui/components/phase6_slot_face.gd")
+const Gallery = preload("res://tests/ui/ui_gallery.tscn")
+const GalleryScript = preload("res://tests/ui/ui_gallery.gd")
+const Fixture = preload("res://tests/ui/phase6_fixture.gd")
+const App = preload("res://scripts/main.gd")
+const MainScene = preload("res://scenes/main.tscn")
+const Store = preload("res://scripts/persistence/json_store.gd")
+const Schemas = preload("res://scripts/persistence/schemas.gd")
+const BattleScreen = preload("res://scripts/ui/battle_screen.gd")
+const TreeScreen = preload("res://scripts/ui/skill_tree_screen.gd")
+var _out: String = "res://build/ui_standard_l1"
+var gallery: GalleryScript
+var failed: int = 0
+var passed: int = 0
+var assertions: Array[Dictionary] = []
+var web_geometry: Dictionary = {}
+
+func _initialize() -> void:
+	var loop: String = OS.get_environment("ARKANOID_UI_QA_LOOP")
+	if loop in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]:
+		_out = "res://build/ui_standard_l" + loop
+	elif loop == "final":
+		_out = "res://build/ui_standard_final"
+	call_deferred("_run")
+
+func check(condition: bool, name: String) -> void:
+	assertions.append({"name": name, "passed": condition})
+	if condition:
+		passed += 1
+		print("PHASE6_NATIVE_PASS ", name)
+	else:
+		failed += 1
+		printerr("PHASE6_NATIVE_FAIL ", name)
+
+func settle() -> void:
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+
+func capture(name: String) -> void:
+	await settle()
+	var img: Image = root.get_texture().get_image()
+	check(img != null and not img.is_empty() and img.save_png(_out.path_join(name + ".png")) == OK, "capture " + name)
+	if img != null:
+		print("PHASE6_NATIVE_CAPTURE ", _out.path_join(name + ".png"), " window=", root.size, " image=", img.get_size(), " locale=", TranslationServer.get_locale())
+
+func _shared_style_audit(theme: Theme) -> void:
+	var focus: StyleBox = theme.get_stylebox(&"focus", &"Phase6Button")
+	for role in [&"Phase6Slot", &"Phase6Buy", &"Phase6Command", &"Phase6Compact", &"Phase6MenuButton", &"Phase6IconButton"]:
+		var padding: int = T.SLOT_INSET if role == &"Phase6Slot" else T.BUTTON_COMPACT_PADDING if role in [&"Phase6Buy", &"Phase6Compact", &"Phase6IconButton"] else T.BUTTON_PADDING
+		var frames: Array[StyleBox] = []
+		for state in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+			var frame: StyleBoxTexture = theme.get_stylebox(state, role) as StyleBoxTexture
+			check(frame != null and frame.texture != null and is_equal_approx(frame.get_margin(SIDE_LEFT), padding) and is_equal_approx(frame.get_margin(SIDE_RIGHT), padding) and is_equal_approx(frame.get_margin(SIDE_TOP), T.TIGHT) and is_equal_approx(frame.get_margin(SIDE_BOTTOM), T.TIGHT), "shared state frame/insets " + String(role) + "/" + String(state))
+			frames.append(frame)
+		check(frames[0] != frames[1] and frames[0] != frames[2] and frames[0] != frames[4] and theme.get_stylebox(&"focus", role) == focus, "shared state identity and focus " + String(role))
+	for role in [&"Phase6SlotFrame", &"Phase6Detail", &"Phase6Status", &"Phase6MenuPanel"]:
+		var expected: int = 0 if role == &"Phase6SlotFrame" else T.DETAIL_PADDING if role == &"Phase6Detail" else T.HUD_PADDING if role == &"Phase6Status" else T.MODAL_PADDING
+		var panel: StyleBox = theme.get_stylebox(&"panel", role)
+		check(is_equal_approx(panel.get_margin(SIDE_LEFT), expected) and is_equal_approx(panel.get_margin(SIDE_RIGHT), expected) and is_equal_approx(panel.get_margin(SIDE_TOP), expected) and is_equal_approx(panel.get_margin(SIDE_BOTTOM), expected), "shared panel inset " + String(role))
+	for foreground in [T.TEXT, T.MUTED, T.COIN]:
+		for background in [T.WORLD, T.SURFACE, T.BAND]:
+			var l1: float = foreground.srgb_to_linear().get_luminance()
+			var l2: float = background.srgb_to_linear().get_luminance()
+			check((maxf(l1, l2) + 0.05) / (minf(l1, l2) + 0.05) >= 4.5, "text contrast " + foreground.to_html(false) + "/" + background.to_html(false))
+
+func _face_content(face: Face, label: String) -> void:
+	check(face._key.visible and face._name.visible and face._value.visible, label + " identity/index/value visible")
+	var bounds := Rect2(Vector2.ONE * T.SLOT_INSET, face.size - Vector2.ONE * 2 * T.SLOT_INSET)
+	check(bounds.encloses(face._name.get_rect()) and bounds.encloses(face._key.get_rect()) and bounds.encloses(face._value.get_rect()), label + " common inset")
+	check(not face._key.get_rect().intersects(face._value.get_rect()) and not face._key.get_rect().intersects(face._name.get_rect()) and not face._value.get_rect().intersects(face._name.get_rect()), label + " no text overlap")
+	check(is_equal_approx(face._name.position.y - face._key.get_rect().end.y, T.MICRO), label + " common text row gap")
+	var font: Font = face._name.get_theme_font("font")
+	var width: float = font.get_string_size(face._name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, face._name.get_theme_font_size("font_size")).x
+	check(width <= face._name.size.x + 0.01, label + " compact identity fits without clipping")
+
+func _graph_bounds(tree: TreeScreen, tag: String) -> void:
+	var region: Rect2 = tree._view.get_global_rect()
+	check(region.encloses(tree._castle.get_global_rect()), tag + " root fully visible")
+	var clipped: Array[String] = []
+	for id in tree._nodes:
+		var node: Button = tree._nodes[id]
+		if not node.visible:
+			continue
+		var caption: Label = tree._captions[id]
+		if not region.encloses(node.get_global_rect()) or not region.encloses(caption.get_global_rect()):
+			clipped.append(id)
+	check(clipped.is_empty(), tag + " visible graph nodes/captions inside viewport " + str(clipped))
+	var caption: Label = tree._captions.attack
+	var style: StyleBoxFlat = caption.get_theme_stylebox("normal") as StyleBoxFlat
+	check(caption.theme_type_variation == &"Phase6GraphCaption" and style != null and style.bg_color == T.WORLD, tag + " shared opaque caption backing")
+
+func _run() -> void:
+	if DisplayServer.get_name() == "headless":
+		printerr("Native display required")
+		quit(1)
+		return
+	if DirAccess.make_dir_recursive_absolute(_out) != OK:
+		quit(1)
+		return
+	gallery = Gallery.instantiate() as GalleryScript
+	root.add_child(gallery)
+	gallery.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.size = Vector2i(1024, 576)
+	gallery.set_chrome_visible(false)
+	await settle()
+	check(gallery.screen.prepared, "battle prepared")
+	_shared_style_audit(gallery.theme)
+	await capture("battle_empty")
+	gallery.model = Fixture.source_preview()
+	gallery.show_page("battle")
+	await capture("matched_source_battle")
+	var matched: BattleScreen = gallery.screen as BattleScreen
+	check(matched.model.snapshot().coins == 300 and matched.model.snapshot().capacity == 6, "matched source preview coins/capacity")
+	check(Rect2(Vector2.ZERO, matched.size).encloses(matched._status.get_rect()) and not matched._group.get_rect().intersects(matched._status.get_rect()), "shared HUD status inside safe layout and disjoint")
+	check(is_equal_approx(matched._group.get_rect().get_center().x, matched.size.x / 2.0), "arsenal centered on world reference")
+	check(matched._status.get_theme_stylebox("panel").get_margin(SIDE_LEFT) == T.HUD_PADDING, "HUD panel role padding")
+	for i in range(6):
+		var card: VBoxContainer = matched._cards[i]
+		var face: Face = matched._faces[i]
+		check(face.size.is_equal_approx(Vector2.ONE * T.SLOT) and face.mouse_filter == Control.MOUSE_FILTER_IGNORE, "shared passive slot face %d" % i)
+		_face_content(face, "battle slot %d" % i)
+		check(matched._buys[i].size.is_equal_approx(Vector2(T.SLOT, T.PURCHASE_HEIGHT)), "purchase role hit size %d" % i)
+		check(is_equal_approx(matched._buys[i].position.y, T.SLOT + T.BUY_GAP), "shared slot/purchase gap %d" % i)
+		if i > 0:
+			check(is_equal_approx(card.position.x - matched._cards[i - 1].get_rect().end.x, T.GAP), "shared arsenal spacing %d" % i)
+	gallery.show_page("skill_tree")
+	await capture("matched_source_tree")
+	var matched_tree: TreeScreen = gallery.screen as TreeScreen
+	_graph_bounds(matched_tree, "growth initial fit")
+	for i in range(6):
+		var slot: Button = matched_tree._slots[i]
+		check(slot.size.is_equal_approx(Vector2.ONE * T.SLOT) and matched_tree._loadout_faces[i].size.is_equal_approx(slot.size), "shared interactive slot face %d" % i)
+		_face_content(matched_tree._loadout_faces[i], "loadout slot %d" % i)
+		if i > 0:
+			check(is_equal_approx(slot.get_global_rect().position.x - matched_tree._slots[i - 1].get_global_rect().end.x, T.GAP), "shared loadout spacing %d" % i)
+	check(matched_tree._details.get_theme_stylebox("panel").get_margin(SIDE_LEFT) == T.DETAIL_PADDING, "detail role padding")
+	matched_tree._set_view(true)
+	await capture("matched_source_tree_all")
+	_graph_bounds(matched_tree, "all initial fit")
+	matched_tree._select("fragp")
+	await capture("matched_source_tree_detail")
+	# Rank total 36 -> 35 must lock slot six and clear only that occupant.
+	matched_tree._select("crit")
+	await settle()
+	var refund_before: Dictionary = matched_tree.model.snapshot()
+	var paid: int = matched_tree.model.refund_value("crit")
+	await _click(matched_tree._refund_button)
+	var refunded: Dictionary = matched_tree.model.snapshot()
+	check(refunded.coins == refund_before.coins + paid and matched_tree.model.rank("crit") == 0, "V06 actual refund returns recorded payment")
+	check(refunded.capacity == 5 and String(refunded.slots[5]).is_empty() and matched_tree._slots[5].disabled, "V06/V07 refund capacity shrink clears sixth slot")
+	for i in range(5):
+		check(refunded.slots[i] == refund_before.slots[i], "V07 refund preserves other slot " + str(i + 1))
+	await capture("tree_refund_capacity")
+	matched_tree._close()
+	await settle()
+	var locked_before: Dictionary = matched_tree.model.snapshot()
+	var locked_start: Vector2 = matched_tree._slots[0].get_global_rect().get_center()
+	var locked_end: Vector2 = matched_tree._slots[5].get_global_rect().get_center()
+	check(await _drag_begin(locked_start, locked_end), "V07 locked target pointer drag started")
+	await _mouse_button(locked_end, false)
+	await settle()
+	check(matched_tree.model.snapshot() == locked_before, "V07 actual locked target rejects drop")
+	gallery.model = Fixture.source_preview(true)
+	gallery.show_page("battle")
+	await capture("matched_source_battle_wall")
+	var wall_battle: BattleScreen = gallery.screen as BattleScreen
+	_face_content(wall_battle._wall_face, "wall slot")
+	await _click(wall_battle._wall_mode)
+	check(wall_battle.model.snapshot().building, "V05 wall actual mode button")
+	await _key(KEY_B)
+	check(not wall_battle.model.snapshot().building, "V05 wall actual B toggles mode")
+	await _key(KEY_B)
+	check(wall_battle.model.snapshot().building and wall_battle.cancel_local(), "V05 local cancel handled")
+	check(not wall_battle.model.snapshot().building, "V05 local cancel clears building")
+	await _click(wall_battle._wall_mode)
+	# Deterministic signal delivery test, NOT an actual OS focus transition.
+	root.focus_exited.emit()
+	await settle()
+	check(not wall_battle.model.snapshot().building, "V05 simulated window focus signal clears building")
+	await _click(wall_battle._wall_mode)
+	check(wall_battle.model.snapshot().building, "V05 build active before actual OS transition")
+	var build_focus: bool = await _real_focus_transfer("wall")
+	check(build_focus and not wall_battle.model.snapshot().building and not wall_battle._wall_mode.button_pressed, "V05 actual OS focus clears building and selection")
+	await _battle_boundaries(wall_battle)
+	await _remaining_battle_cases()
+	gallery.set_fixture(1)
+	await capture("battle_sparse")
+	var sparse: BattleScreen = gallery.screen as BattleScreen
+	var sparse_before: Dictionary = sparse.model.snapshot()
+	for index in [1, 2, 4]:
+		check(not sparse._cards[index].visible, "V04 sparse empty card " + str(index + 1))
+	for key in [KEY_2, KEY_3, KEY_5]:
+		await _key(key)
+	check(sparse.model.snapshot() == sparse_before, "V04 actual empty index keys preserve sparse model")
+	await _key(KEY_4)
+	check(int(sparse.model.snapshot().bonus.get("def", 0)) == int(sparse_before.bonus.get("def", 0)) + 1, "V04 sparse key four maps to original slot")
+	var tight = Fixture.create(0)
+	for i in range(5):
+		tight.buy_rank("attack", int(tight.snapshot().revision))
+	tight.buy_rank("rate", int(tight.snapshot().revision))
+	tight.buy_rank("def", int(tight.snapshot().revision))
+	tight.equip_first("attack", int(tight.snapshot().revision))
+	gallery.model = tight
+	gallery.show_page("battle")
+	await settle()
+	var poor: BattleScreen = gallery.screen as BattleScreen
+	var poor_before: Dictionary = poor.model.snapshot()
+	check(poor._buys[0].disabled, "V04 actual poor purchase disabled")
+	await _click_point(poor._buys[0].get_global_rect().get_center())
+	await _key(KEY_1)
+	check(poor.model.snapshot() == poor_before and not poor._feedback.text.is_empty(), "V04 poor click/key preserve model and feedback")
+	await capture("battle_poor")
+	gallery.set_fixture(2)
+	for hp in [0.0, 1.0, 50.0, 99.0, 100.0]:
+		gallery.model.set_health(hp, 100.0)
+		await capture("battle_hp_" + str(int(hp)))
+		_check_hp_pixels(gallery.screen as BattleScreen, hp / 100.0)
+	await capture("battle_full")
+	var full_battle: BattleScreen = gallery.screen as BattleScreen
+	check(Rect2(Vector2.ZERO, full_battle.size).encloses(full_battle._status.get_rect()) and not full_battle._group.get_rect().intersects(full_battle._status.get_rect()), "V10 long number status fits")
+	await _hp_input_probe(full_battle)
+	full_battle.model.set_health(40.0, 200.0)
+	await capture("battle_hp_damage_max")
+	_check_hp_pixels(full_battle, 0.2)
+	check(full_battle._health._hp == 40.0 and full_battle._health._maximum == 200.0, "V03 maximum update reaches rendered component")
+	var health_before: Dictionary = full_battle.model.snapshot()
+	full_battle.model.set_health(NAN, 200.0)
+	full_battle.model.set_health(10.0, 0.0)
+	await settle()
+	check(full_battle.model.snapshot() == health_before and full_battle._health._hp == 40.0, "V03 invalid health retains display")
+	full_battle.model.set_health(150.0, 200.0)
+	await capture("battle_hp_recovery")
+	_check_hp_pixels(full_battle, 0.75)
+	gallery.show_page("skill_tree")
+	await capture("tree_growth")
+	var tree: TreeScreen = gallery.screen as TreeScreen
+	tree._set_view(true)
+	await capture("tree_all")
+	_graph_bounds(tree, "all full fixture fit")
+	var attack_node: Button = tree._nodes.attack
+	check(attack_node.get_global_transform().get_scale().is_equal_approx(Vector2.ONE), "V08 fit keeps graph glyph scale 1")
+	check(attack_node.tooltip_text.contains("\n") and not attack_node.text.contains("\n"), "V08 low zoom name/rank separated and full tooltip")
+	check((tree._captions.attack as Label).text.length() > 0 and (tree._captions.attack as Label).visible, "V08 graph name caption retained")
+	var pivot: Vector2 = tree._view.size / 2.0
+	var map_point: Vector2 = (pivot - tree._pan) / tree._zoom
+	tree._zoom_at(0.2, pivot)
+	await settle()
+	check((tree._pan + map_point * tree._zoom).is_equal_approx(pivot), "V08 zoom preserves pivot")
+	check(attack_node.get_global_transform().get_scale().is_equal_approx(Vector2.ONE), "V08 zoom keeps graph glyph scale 1")
+	tree._fit()
+	tree._select("icicle")
+	await capture("tree_detail")
+	var selected_center: Vector2 = tree._pan + tree._positions.icicle * tree._zoom
+	check(Rect2(Vector2.ZERO, tree._view.size).has_point(selected_center), "V08 detail keeps selected node visible")
+	check(Rect2(Vector2.ZERO, tree._view.size).encloses(tree._details.get_rect()), "V08 detail inside graph region")
+	check(not tree._details.get_rect().has_point(selected_center), "V08 adjacent detail does not cover selected node")
+	var raster: FontScale = gallery.get_node("UIFontScale") as FontScale
+	for res in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2048, 1152), Vector2i(853, 480), Vector2i(1024, 768)]:
+		root.size = res
+		await settle()
+		var ratio: float = minf(float(root.size.x) / 1024.0, float(root.size.y) / 576.0)
+		var fractional: bool = ratio < 1.0 or not is_equal_approx(ratio, roundf(ratio))
+		var body: int = T.SMALL_BODY if ratio < 1.0 else T.BODY
+		check(raster.fractional_active == fractional, "font rasterization policy at " + str(res))
+		check(gallery.texture_filter == (CanvasItem.TEXTURE_FILTER_LINEAR if fractional else CanvasItem.TEXTURE_FILTER_NEAREST), "responsive UI sampling at " + str(res))
+		check(gallery.theme.default_font_size == body and tree._detail_desc.get_theme_font_size("font_size") == body, "responsive body role at " + str(res))
+		if res == Vector2i(853, 480):
+			# Compare the exact same scene with the original full policy.
+			gallery.theme.default_font = raster._pixel
+			gallery.theme.default_font_size = T.BODY
+			gallery.theme.set_font_size(&"font_size", &"Phase6Command", T.BODY)
+			gallery.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			await capture("tree_853x480_pixel_reference")
+			raster._sync()
+			await settle()
+			check(tree._detail_desc.get_theme_font_size("font_size") == T.SMALL_BODY, "small screen body restored")
+			for i in range(6):
+				_face_content(tree._loadout_faces[i], "small screen slot " + str(i + 1))
+		await capture("tree_" + str(res.x) + "x" + str(res.y))
+		check(Rect2(Vector2.ZERO, tree._view.size).encloses(tree._details.get_rect()), "detail bounded at " + str(res))
+		check(not tree._tools.get_global_rect().intersects((tree._loadout.get_child(0) as Control).get_global_rect()), "footer groups disjoint at " + str(res))
+	root.size = Vector2i(1024, 576)
+	await settle()
+	check(not raster.fractional_active and gallery.theme.default_font == raster._pixel and gallery.theme.default_font_size == T.BODY and gallery.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "font pixel mode restored at integer size")
+	tree._close()
+	tree._fit()
+	await settle()
+	await _drag_cases(tree)
+	await _graph_interaction_cases(tree)
+	await _keyboard_graph_cases(tree)
+	await _responsive_matrix()
+	gallery.show_page("states")
+	await capture("states")
+	root.remove_child(gallery)
+	gallery.queue_free()
+	await process_frame
+	await _integration()
+	var report: FileAccess = FileAccess.open(_out.path_join("assertions.json"), FileAccess.WRITE)
+	if report != null:
+		report.store_string(JSON.stringify({"passed": passed, "failed": failed, "assertions": assertions, "web_geometry": web_geometry}, "\t"))
+		report.close()
+	else:
+		check(false, "assertion report written")
+	print("ARKANOID_PHASE6_NATIVE_CHECKS ", passed + failed, " failed=", failed)
+	if failed == 0:
+		print("ARKANOID_PHASE6_NATIVE_OK ", passed, "/", passed)
+	else:
+		printerr("ARKANOID_PHASE6_NATIVE_FAIL ", failed)
+	quit(0 if failed == 0 else 1)
+
+func _remaining_battle_cases() -> void:
+	var keys: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
+	# Actual UI for every count, alternating holes. All 64 masks are tested in model runner.
+	var order: Array[int] = [5, 0, 3, 1, 4, 2]
+	for count in range(7):
+		var model = Fixture.source_preview()
+		for i in range(count, 6):
+			model.unequip(order[i], int(model.snapshot().revision))
+		model.credit_coins(10000)
+		gallery.model = model
+		gallery.show_page("battle")
+		await settle()
+		var battle: BattleScreen = gallery.screen as BattleScreen
+		var visible_count: int = 0
+		for i in range(6):
+			var before: Dictionary = model.snapshot()
+			var id: String = before.slots[i]
+			check(battle._cards[i].visible == (not id.is_empty()), "V04 count %d visibility %d" % [count, i + 1])
+			if id.is_empty():
+				await _key(keys[i])
+				check(model.snapshot() == before, "V04 count %d empty key %d" % [count, i + 1])
+			else:
+				visible_count += 1
+				await _key(keys[i])
+				var after: Dictionary = model.snapshot()
+				check(after.coins == before.coins - model.price(id, 0) and int(after.bonus.get(id, 0)) == 1 and int(after.revision) == int(before.revision) + 1, "V04 count %d original key %d" % [count, i + 1])
+		check(visible_count == count and (count == 0 or is_equal_approx(battle._group.get_rect().get_center().x, battle.size.x / 2.0)), "V04 count %d centered" % count)
+		await capture("battle_count_" + str(count))
+	gallery.model = Fixture.poor_wall()
+	gallery.show_page("battle")
+	await settle()
+	var poor: BattleScreen = gallery.screen as BattleScreen
+	poor.model.set_wall_inventory(0, 0)
+	await settle()
+	var poor_before: Dictionary = poor.model.snapshot()
+	check(poor._wall.visible and poor._wall_buy.disabled and poor_before.coins == 5, "V05 actual poor wall disabled")
+	await _click_point(poor._wall_buy.get_global_rect().get_center())
+	check(poor.model.snapshot() == poor_before, "V05 actual poor wall click atomic")
+	await capture("battle_wall_poor")
+	gallery.model = Fixture.source_preview()
+	gallery.show_page("battle")
+	await settle()
+	var race: BattleScreen = gallery.screen as BattleScreen
+	check(not race._wall.visible, "V05 unearned wall hidden")
+	var before: Dictionary = race.model.snapshot()
+	await _key(KEY_B)
+	check(race.model.snapshot() == before, "V05 unearned wall key atomic")
+	await _key(KEY_1)
+	before = race.model.snapshot()
+	var point: Vector2 = race._buys[0].get_global_rect().get_center()
+	await _mouse_motion(point, point)
+	await _mouse_button(point, true)
+	await _key(KEY_1)
+	await _mouse_button(point, false)
+	await settle()
+	var after: Dictionary = race.model.snapshot()
+	check(int(after.bonus.get("attack", 0)) == 2 and after.coins == before.coins - race.model.price("attack", 1) and int(after.revision) == int(before.revision) + 1, "V04 held mouse plus key at max commits only once")
+	await capture("battle_purchase_race")
+
+func _keyboard_graph_cases(tree: TreeScreen) -> void:
+	tree._close()
+	tree._set_view(true)
+	await settle()
+	var expected: Array[Control] = []
+	for id in tree._nodes:
+		expected.append(tree._nodes[id])
+	expected[0].grab_focus()
+	await settle()
+	for i in range(expected.size()):
+		check(root.gui_get_focus_owner() == expected[i], "V08 keyboard tab graph node " + str(i + 1))
+		check(tree._view.get_global_rect().encloses(expected[i].get_global_rect()), "V08 keyboard node visible " + str(i + 1))
+		if i + 1 < expected.size():
+			await _key(KEY_TAB)
+	var attack: Button = tree._nodes.attack
+	attack.grab_focus()
+	await _key(KEY_ENTER)
+	check(tree._selected == "attack" and tree._details.visible, "V08 keyboard node activates detail")
+	await _key(KEY_TAB)
+	check(root.gui_get_focus_owner() == tree._detail_close, "V08 keyboard detail close reachable")
+	await _key(KEY_TAB)
+	check(root.gui_get_focus_owner() == tree._detail_scroll, "V08 keyboard detail scroll reachable")
+	tree._detail_desc.text = (tree._detail_desc.text + "\n").repeat(24)
+	await settle()
+	await settle()
+	var prior: int = tree._detail_scroll.scroll_vertical
+	await _key(KEY_PAGEDOWN)
+	check(tree._detail_scroll.scroll_vertical > prior, "V08 keyboard page scroll")
+	await _key(KEY_HOME)
+	check(tree._detail_scroll.scroll_vertical == 0, "V08 keyboard home scroll reset")
+	tree._detail_close.grab_focus()
+	await _key(KEY_ENTER)
+	check(not tree._details.visible and root.gui_get_focus_owner() == attack, "V08 keyboard close restores graph node")
+	await capture("tree_keyboard_focus")
+
+func _responsive_matrix() -> void:
+	# Actual UI, representative maximum-density state at each supported size.
+	gallery.model = Fixture.source_preview(true)
+	for res in [Vector2i(1024,576), Vector2i(1280,720), Vector2i(1920,1080), Vector2i(2048,1152), Vector2i(853,480), Vector2i(1024,768)]:
+		root.size = res
+		gallery.show_page("battle")
+		await settle()
+		var battle: BattleScreen = gallery.screen as BattleScreen
+		var bounds := Rect2(Vector2.ZERO, battle.size)
+		check(bounds.encloses(battle._group.get_rect()) and bounds.encloses(battle._status.get_rect()) and not battle._group.get_rect().intersects(battle._status.get_rect()) and not battle._group.get_rect().intersects(battle._health.get_rect()), "V10 dense HUD layout " + str(res))
+		for i in range(6):
+			_face_content(battle._faces[i], "V10 dense slot " + str(res) + "/" + str(i + 1))
+		_face_content(battle._wall_face, "V10 dense wall " + str(res))
+		await capture("acceptance_battle_" + str(res.x) + "x" + str(res.y))
+		gallery.show_page("skill_tree")
+		await settle()
+		var tree: TreeScreen = gallery.screen as TreeScreen
+		tree._set_view(true)
+		await settle()
+		_graph_bounds(tree, "V10 dense graph " + str(res))
+		await capture("acceptance_tree_" + str(res.x) + "x" + str(res.y))
+	root.size = Vector2i(1024,576)
+	await settle()
+
+func _check_hp_pixels(battle: BattleScreen, ratio: float) -> void:
+	var image: Image = root.get_texture().get_image()
+	var bounds: Rect2 = battle._health.get_global_rect().grow(-T.HP_BORDER)
+	var first: int = int(bounds.position.x)
+	var y: int = int(bounds.get_center().y)
+	var filled: int = 0
+	for x in range(first, int(bounds.end.x)):
+		var color: Color = image.get_pixel(x, y)
+		if absf(color.r - T.DANGER.r) < 0.02 and absf(color.g - T.DANGER.g) < 0.02 and absf(color.b - T.DANGER.b) < 0.02:
+			filled += 1
+	var expected: int = 0 if ratio == 0.0 else maxi(1, floori(bounds.size.x * ratio))
+	check(absi(filled - expected) <= 1, "V03 rendered HP fill ratio " + str(ratio) + " pixels=" + str(filled))
+
+func _hp_input_probe(battle: BattleScreen) -> void:
+	var probe := Control.new()
+	probe.mouse_filter = Control.MOUSE_FILTER_STOP
+	var hits: Array[int] = [0]
+	probe.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			hits[0] += 1
+	)
+	battle._hud.add_child(probe)
+	battle._hud.move_child(probe, battle._health.get_index())
+	probe.position = battle._health.position
+	probe.size = battle._health.size
+	await settle()
+	await _click_point(probe.get_global_rect().get_center())
+	check(hits[0] == 1, "V03 HP passes actual pointer through to underlying control")
+	probe.queue_free()
+	await settle()
+
+func _battle_boundaries(battle: BattleScreen) -> void:
+	var model = battle.model
+	# Full fixture with positive coin budget and all six original indices.
+	model.credit_coins(10000)
+	await settle()
+	var keys: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
+	for i in range(6):
+		var before: Dictionary = model.snapshot()
+		var id: String = before.slots[i]
+		await _key(keys[i])
+		var after: Dictionary = model.snapshot()
+		check(int(after.bonus.get(id, 0)) == int(before.bonus.get(id, 0)) + 1 and after.coins == before.coins - model.price(id, int(before.bonus.get(id, 0))) and int(after.revision) == int(before.revision) + 1, "V04 keyboard original index " + str(i + 1))
+	model.set_wall_inventory(0, 0)
+	await settle()
+	var cost: int = model.wall_pack()
+	var coins: int = model.snapshot().coins
+	await _click(battle._wall_buy)
+	check(model.snapshot().stock == cost and model.snapshot().coins == coins - cost, "V05 zero stock actual purchase")
+	model.set_wall_inventory(50, 0)
+	await settle()
+	check(battle._wall_buy.disabled, "V05 maximum stock disables button")
+	var full: Dictionary = model.snapshot()
+	await _click_point(battle._wall_buy.get_global_rect().get_center())
+	check(model.snapshot() == full, "V05 disabled purchase preserves data")
+	model.set_combat_status(0, 0, 0, true)
+	await settle()
+	var ended: Dictionary = model.snapshot()
+	await _key(KEY_1)
+	await _key(KEY_B)
+	check(model.snapshot() == ended and battle._wall_mode.disabled and battle._buys[0].disabled, "V04/V05 ended blocks actual keys and buttons")
+
+func _key(code: Key, echo: bool = false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	event.echo = echo
+	root.push_input(event, true)
+	await process_frame
+	event = event.duplicate() as InputEventKey
+	event.pressed = false
+	root.push_input(event, true)
+	await settle()
+
+func _click(button: BaseButton) -> void:
+	if not is_instance_valid(button) or button.disabled or not button.is_visible_in_tree():
+		check(false, "click target unavailable")
+		return
+	await _click_point(button.get_global_rect().get_center())
+
+func _click_point(point: Vector2) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = point
+	move.global_position = point
+	root.push_input(move, true)
+	await process_frame
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.global_position = point
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	event.pressed = true
+	root.push_input(event, true)
+	await process_frame
+	event = event.duplicate() as InputEventMouseButton
+	event.pressed = false
+	event.button_mask = 0
+	root.push_input(event, true)
+	await settle()
+
+func _mouse_motion(point: Vector2, previous: Vector2, held: bool = false) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = point
+	move.global_position = point
+	move.relative = point - previous
+	move.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	root.push_input(move, true)
+	await process_frame
+
+func _mouse_button(point: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.global_position = point
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	event.pressed = pressed
+	root.push_input(event, true)
+	await process_frame
+
+func _drag_begin(start: Vector2, end: Vector2) -> bool:
+	await _mouse_motion(start, start)
+	await _mouse_button(start, true)
+	var previous: Vector2 = start
+	for step in range(1, 9):
+		var point: Vector2 = start.lerp(end, float(step) / 8.0)
+		await _mouse_motion(point, previous, true)
+		previous = point
+	await settle()
+	return root.gui_is_dragging()
+
+# Exercise an actual independent Windows window. No synthetic focus emission.
+func _real_focus_transfer(tag: String) -> bool:
+	var signals: Array[int] = [0]
+	var count_focus := func() -> void: signals[0] += 1
+	root.focus_exited.connect(count_focus)
+	var embed_before: bool = root.gui_embed_subwindows
+	root.gui_embed_subwindows = false
+	var probe := Window.new()
+	probe.title = "Arkanoid QA " + tag
+	probe.visible = false
+	probe.size = Vector2i(320, 160)
+	root.add_child(probe)
+	root.grab_focus()
+	await create_timer(0.15).timeout
+	var initial: bool = root.has_focus()
+	probe.show()
+	probe.grab_focus()
+	var deadline: int = Time.get_ticks_msec() + 3000
+	while signals[0] == 0 and Time.get_ticks_msec() < deadline:
+		await create_timer(0.05).timeout
+	var observed: bool = initial and probe.get_window_id() != root.get_window_id() and probe.has_focus() and not root.has_focus() and signals[0] > 0
+	print("PHASE6_REAL_FOCUS tag=%s initial=%s target=%s root=%s signals=%d" % [tag, initial, probe.has_focus(), root.has_focus(), signals[0]])
+	probe.hide()
+	root.remove_child(probe)
+	probe.queue_free()
+	root.gui_embed_subwindows = embed_before
+	root.focus_exited.disconnect(count_focus)
+	root.grab_focus()
+	await settle()
+	return observed
+
+func _drag_cases(tree: TreeScreen) -> void:
+	var before: Dictionary = tree.model.snapshot()
+	var start: Vector2 = tree._slots[0].get_global_rect().get_center()
+	var end: Vector2 = tree._slots[1].get_global_rect().get_center()
+	var active: bool = await _drag_begin(start, end)
+	check(active, "V07 real pointer drag started")
+	await _mouse_button(end, false)
+	await settle()
+	var swapped: Dictionary = tree.model.snapshot()
+	check(swapped.slots[0] == before.slots[1] and swapped.slots[1] == before.slots[0] and int(swapped.revision) == int(before.revision) + 1, "V07 drag swap atomic")
+	check(not root.gui_is_dragging(), "V07 drag ends after drop")
+	await capture("tree_drag_swap")
+	var same_before: Dictionary = tree.model.snapshot()
+	active = await _drag_begin(start, end)
+	check(active, "V07 same-slot pointer drag started")
+	await _mouse_motion(start, end, true)
+	await _mouse_button(start, false)
+	await settle()
+	check(tree.model.snapshot() == same_before, "V07 actual same slot drop preserves model")
+	var outside_before: Dictionary = tree.model.snapshot()
+	var outside: Vector2 = tree._view.get_global_rect().position + Vector2(T.GAP, T.GAP)
+	active = await _drag_begin(start, outside)
+	check(active, "V07 outside target pointer drag started")
+	await _mouse_button(outside, false)
+	await settle()
+	check(tree.model.snapshot() == outside_before, "V07 actual non-slot drop preserves model")
+	var stale_before: Dictionary = tree.model.snapshot()
+	active = await _drag_begin(start, end)
+	check(active, "V07 stale drag started")
+	tree.model.credit_coins(1)
+	await settle()
+	var changed: Dictionary = tree.model.snapshot()
+	await _mouse_button(end, false)
+	await settle()
+	check(tree.model.snapshot() == changed and changed.slots == stale_before.slots, "V07 actual stale drop preserves model")
+	var cancel_before: Dictionary = tree.model.snapshot()
+	active = await _drag_begin(start, end)
+	check(active, "V07 cancel drag started")
+	if active:
+		check(tree.cancel_local(), "V07 local cancel handled")
+	await _mouse_button(end, false)
+	await settle()
+	check(not root.gui_is_dragging() and tree.model.snapshot().slots == cancel_before.slots, "V07 canceled drag preserves slots")
+	var focus_before: Dictionary = tree.model.snapshot()
+	active = await _drag_begin(start, end)
+	check(active, "V07 simulated focus drag started")
+	root.focus_exited.emit()
+	await _mouse_button(end, false)
+	await settle()
+	check(not root.gui_is_dragging() and tree.model.snapshot().slots == focus_before.slots, "V07 simulated window focus signal cancels drag")
+	var actual_before: Dictionary = tree.model.snapshot()
+	active = await _drag_begin(start, end)
+	check(active, "V07 actual OS focus drag started")
+	var transferred: bool = await _real_focus_transfer("drag")
+	await _mouse_button(end, false)
+	await settle()
+	check(transferred and not root.gui_is_dragging() and tree.model.snapshot() == actual_before, "V07 actual OS focus cancels drag atomically")
+	if tree._details.visible:
+		tree._close()
+	tree._fit()
+	await settle()
+	var remove_before: Dictionary = tree.model.snapshot()
+	await _click(tree._remove_buttons[0])
+	check(tree.model.snapshot().slots[0].is_empty() and int(tree.model.snapshot().revision) == int(remove_before.revision) + 1, "V07 actual remove once")
+	await _click(tree._slots[1])
+	await _click(tree._slots[0])
+	check(tree.model.snapshot().slots[0] == remove_before.slots[1] and tree.model.snapshot().slots[1].is_empty(), "V07 actual click move into empty")
+	await capture("tree_click_move")
+	tree._close()
+	tree._fit()
+	await settle()
+	var replace_before: Dictionary = tree.model.snapshot()
+	var replace_start: Vector2 = (tree._nodes.speed as Control).get_global_rect().get_center()
+	var replace_end: Vector2 = tree._slots[0].get_global_rect().get_center()
+	active = await _drag_begin(replace_start, replace_end)
+	check(active, "V07 unequipped graph node pointer drag started")
+	await _mouse_button(replace_end, false)
+	await settle()
+	check(tree.model.snapshot().slots[0] == "speed" and int(tree.model.snapshot().revision) == int(replace_before.revision) + 1, "V07 actual node drop replaces occupant once")
+	await capture("tree_drag_replace")
+
+func _wheel(point: Vector2, direction: MouseButton) -> void:
+	await _mouse_motion(point, point)
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.global_position = point
+	event.button_index = direction
+	event.factor = 1.0
+	event.pressed = true
+	root.push_input(event, true)
+	await process_frame
+	var release: InputEventMouseButton = event.duplicate() as InputEventMouseButton
+	release.pressed = false
+	root.push_input(release, true)
+	await settle()
+
+func _graph_interaction_cases(tree: TreeScreen) -> void:
+	tree._close()
+	tree._set_view(false)
+	await settle()
+	# Use blank graph space, not a skill node, for real pointer pan.
+	var start: Vector2 = tree._view.get_global_rect().position + Vector2(T.GROUP_GAP, T.GROUP_GAP)
+	var end: Vector2 = start + Vector2(T.SLOT, T.SLOT)
+	var before: Vector2 = tree._pan
+	await _mouse_motion(start, start)
+	await _mouse_button(start, true)
+	await _mouse_motion(end, start, true)
+	await _mouse_button(end, false)
+	await settle()
+	check((tree._pan - before).is_equal_approx(end - start) and not tree._pan_down, "V08 real pointer pan and release")
+	var pivot: Vector2 = end - tree._view.get_global_rect().position
+	var map_point: Vector2 = (pivot - tree._pan) / tree._zoom
+	var zoom_before: float = tree._zoom
+	await _wheel(end, MOUSE_BUTTON_WHEEL_UP)
+	check(tree._zoom > zoom_before and (tree._pan + map_point * tree._zoom).is_equal_approx(pivot), "V08 actual wheel zoom preserves cursor")
+	tree._set_view(true)
+	await settle()
+	var hidden: String = ""
+	for id in tree._nodes:
+		if not tree.model.snapshot().discovered.has(id):
+			hidden = id
+			break
+	check(not hidden.is_empty(), "V08 hidden selection fixture")
+	if not hidden.is_empty():
+		tree._select(hidden)
+		await settle()
+		check(tree._details.visible, "V08 all mode hidden node detail opens")
+		tree._set_view(false)
+		await settle()
+		check(not tree._details.visible and tree._selected.is_empty() and root.gui_get_focus_owner() == tree._first_focus, "V08 hidden selection closes and restores focus")
+	tree._set_view(true)
+	tree._select("attack")
+	await settle()
+	# Stress the same live ScrollContainer using longer test-only content.
+	var description: String = tree._detail_desc.text
+	tree._detail_desc.text = (description + "\n").repeat(24)
+	await settle()
+	await settle()
+	var bar: VScrollBar = tree._detail_scroll.get_v_scroll_bar()
+	check(bar.visible and bar.max_value > bar.page, "V08 long content creates scrollbar")
+	var prior_zoom: float = tree._zoom
+	var prior_pan: Vector2 = tree._pan
+	var prior_scroll: int = tree._detail_scroll.scroll_vertical
+	for i in range(4):
+		await _wheel(tree._detail_scroll.get_global_rect().get_center(), MOUSE_BUTTON_WHEEL_DOWN)
+	print("PHASE6_DETAIL_SCROLL before=%d after=%d zoom_before=%f zoom_after=%f pan_before=%s pan_after=%s" % [prior_scroll, tree._detail_scroll.scroll_vertical, prior_zoom, tree._zoom, prior_pan, tree._pan])
+	check(tree._detail_scroll.scroll_vertical > prior_scroll, "V08 actual detail wheel scroll moves content")
+	check(is_equal_approx(tree._zoom, prior_zoom) and tree._pan.is_equal_approx(prior_pan), "V08 detail wheel leaves graph zoom and pan unchanged")
+	check(bar.get_theme_stylebox("grabber") is StyleBoxTexture, "V08 scrollbar uses common frame role")
+	await capture("tree_long_scroll")
+	tree._select("rate")
+	await settle()
+	check(tree._detail_scroll.scroll_vertical == 0, "V08 different selection resets detail scroll")
+	tree._close()
+	await settle()
+
+func _rect_data(item: Control) -> Array[float]:
+	var rect: Rect2 = item.get_global_rect()
+	return [rect.position.x, rect.position.y, rect.size.x, rect.size.y]
+
+func _integration() -> void:
+	root.size = Vector2i(1024, 576)
+	var base: String = "user://phase6_native_" + Crypto.new().generate_random_bytes(12).hex_encode()
+	if DirAccess.make_dir_recursive_absolute(base) != OK:
+		check(false, "isolated store directory")
+		return
+	var progress := Store.new(base.path_join("progress.json"), Schemas.progress)
+	var app: App = MainScene.instantiate() as App
+	app.configure(progress, Store.new(base.path_join("settings.json"), Schemas.settings))
+	root.add_child(app)
+	await settle()
+	await capture("product_title")
+	var title_button: Control = app._router.current._first_focus
+	check(title_button.theme_type_variation == &"Phase6MenuButton" and title_button.size.y >= T.BUTTON_MENU, "title uses common menu button")
+	check(title_button.get_theme_stylebox("normal") == app.theme.get_stylebox("normal", &"Phase6MenuButton"), "title inherits product theme")
+	check(title_button.get_theme_font_size("font_size") == T.MENU_TEXT, "menu typography role")
+	await _key(KEY_ENTER)
+	await capture("product_menu")
+	await _key(KEY_ENTER)
+	check(app.current_screen_id() == "battle", "V09 title menu battle")
+	if app.current_screen_id() != "battle":
+		app.queue_free()
+		return
+	var saved: Dictionary = app.session_snapshot()
+	var model = app._session.ui_model()
+	var battle: BattleScreen = app._router.current as BattleScreen
+	await capture("product_battle_empty")
+	check(battle.slot_size() == T.SLOT and battle.buy_height() == T.PURCHASE_HEIGHT, "V10 shared slot and purchase dimensions")
+	check(battle._health.position.is_equal_approx(Vector2(0, battle.size.y - T.HP_HEIGHT)) and battle._health.size.is_equal_approx(Vector2(battle.size.x, T.HP_HEIGHT)), "V03 full-width physical bottom HP")
+	check(battle._backdrop.wall_top < battle._group.position.y and battle._backdrop.wall_bottom <= battle._health.position.y, "V10 HUD inside preview geometry")
+	check(battle._status.position.x > battle.size.x / 2.0 and battle._status.get_rect().end.x <= battle.size.x, "V05 status in right bay")
+	await _click(battle._first_focus as Button)
+	check(app.current_screen_id() == "skill_tree", "V09 mouse battle to tree")
+	if app.current_screen_id() != "skill_tree":
+		app.queue_free()
+		return
+	var tree: TreeScreen = app._router.current as TreeScreen
+	await capture("product_tree_initial")
+	web_geometry = {"viewport": [1024, 576], "tree_attack": _rect_data(tree._nodes.attack as Control), "tree_coin": _rect_data(tree._coin_header), "tree_slot0": _rect_data(tree._slots[0]), "tree_done": _rect_data(tree._first_focus)}
+	check(is_equal_approx(tree._view.position.y, 0.0) and is_equal_approx(tree._split.position.y, TreeScreen.HEADER_HEIGHT) and is_equal_approx(tree._split.get_rect().end.y, tree.size.y - TreeScreen.FOOTER_HEIGHT), "V10 tree graph between derived top and bottom bands")
+	web_geometry["tree_growth"] = _rect_data(tree._tools.get_child(0) as Control)
+	web_geometry["tree_all"] = _rect_data(tree._tools.get_child(1) as Control)
+	check(not tree._tools.get_global_rect().intersects((tree._loadout.get_child(0) as Control).get_global_rect()), "V10 map tools do not overlap slots")
+	await _click(tree._nodes.attack as Button)
+	check(tree._selected == "attack" and tree._details.visible, "V08 actual node click")
+	await capture("product_tree_detail")
+	web_geometry["tree_unlock"] = _rect_data(tree._buy_button)
+	print("PHASE6_DETAIL_RECT ", tree._details.get_rect(), " info_min=", tree._detail_info.get_combined_minimum_size(), " scroll_min=", tree._detail_scroll.get_combined_minimum_size())
+	check(tree._details.size.y < 340.0, "V08 detail short content compact height")
+	check(Rect2(Vector2.ZERO, tree._view.size).encloses(tree._details.get_rect()), "V08 product detail inside graph")
+	await _click(tree._buy_button)
+	check(model.rank("attack") == 1 and model.snapshot().coins == 280, "V06 GUI unlock")
+	web_geometry["tree_equip"] = _rect_data(tree._equip_button)
+	await _click(tree._equip_button)
+	check(model.snapshot().slots[0] == "attack", "V07 GUI equip")
+	await capture("product_tree_equipped")
+	await _key(KEY_ESCAPE)
+	check(not tree._details.visible and app._top_modal() == null, "V08 local escape before pause")
+	check(root.gui_get_focus_owner() == tree._nodes.attack, "V08 close restores node focus")
+	await _click(tree._first_focus as Button)
+	check(app.current_screen_id() == "battle" and app._session.ui_model() == model, "V09 tree to same battle provider")
+	if app.current_screen_id() != "battle":
+		app.queue_free()
+		return
+	battle = app._router.current as BattleScreen
+	await settle()
+	web_geometry["battle_buy"] = _rect_data(battle._buys[0])
+	web_geometry["battle_coin"] = _rect_data(battle._coin)
+	check(battle._cards[0].get_global_rect().size.is_equal_approx(Vector2(T.SLOT, T.SLOT + T.BUY_GAP + T.PURCHASE_HEIGHT)), "V04 actual shared card dimensions")
+	check(is_equal_approx(battle._group.get_rect().end.y + T.TIGHT, battle._backdrop.wall_bottom), "V04 actual slot relationship to wall baseline")
+	check(not battle._group.get_rect().intersects(battle._status.get_rect()), "V10 arsenal and status separate")
+	await _key(KEY_1)
+	check(model.snapshot().bonus.get("attack", 0) == 1, "V04 actual key upgrade")
+	var before_echo: Dictionary = model.snapshot()
+	await _key(KEY_1, true)
+	check(model.snapshot() == before_echo, "V04 echo ignored")
+	check(progress.read().data == saved and app.session_snapshot().growth == saved.growth, "V09 v1 progress unchanged")
+	await capture("app_battle_purchase")
+	# Measure the responsive production layout at the same physical size
+	# used by the Web QA. Logical rects are mapped through the canvas scale.
+	root.size = Vector2i(853, 480)
+	await settle()
+	var raster: FontScale = app.get_node("UIFontScale") as FontScale
+	check(root.size == Vector2i(853, 480) and raster.small_active, "V10 actual small product viewport and profile")
+	web_geometry["small_viewport"] = [root.size.x, root.size.y]
+	web_geometry["small_battle_buy"] = _rect_data(battle._buys[0])
+	web_geometry["small_battle_coin"] = _rect_data(battle._coin)
+	web_geometry["small_battle_tree"] = _rect_data(battle._first_focus)
+	check(Rect2(Vector2.ZERO, battle.size).encloses(battle._buys[0].get_global_rect()), "V10 small battle buy within logical viewport")
+	var small_before: Dictionary = model.snapshot()
+	var small_cost: int = model.price("attack", int(small_before.bonus.get("attack", 0)))
+	await _click(battle._buys[0])
+	var small_after: Dictionary = model.snapshot()
+	check(small_after.bonus.get("attack", 0) == 2, "V04 GUI purchase")
+	check(small_after.coins == small_before.coins - small_cost and int(small_after.revision) == int(small_before.revision) + 1, "V10 small actual purchase exact cost and revision")
+	check(battle._buys[0].disabled, "V10 small maximum purchase disabled")
+	await _click_point(battle._buys[0].get_global_rect().get_center())
+	check(model.snapshot() == small_after, "V10 small maximum click atomic")
+	await capture("product_battle_853x480")
+	await _click(battle._first_focus as Button)
+	check(app.current_screen_id() == "skill_tree", "V10 actual small product Battle to Tree")
+	if app.current_screen_id() != "skill_tree":
+		root.size = Vector2i(1024, 576)
+		app.queue_free()
+		return
+	tree = app._router.current as TreeScreen
+	await settle()
+	web_geometry["small_tree_attack"] = _rect_data(tree._nodes.attack as Control)
+	web_geometry["small_tree_done"] = _rect_data(tree._first_focus)
+	await _click(tree._nodes.attack as Button)
+	check(tree._selected == "attack" and tree._details.visible, "V10 actual small product node detail")
+	check(Rect2(Vector2.ZERO, tree._view.size).encloses(tree._details.get_rect()), "V10 small product detail within graph")
+	web_geometry["small_tree_detail"] = _rect_data(tree._details)
+	await capture("product_tree_detail_853x480")
+	await _key(KEY_ESCAPE)
+	await _click(tree._first_focus as Button)
+	check(app.current_screen_id() == "battle", "V10 actual small product Tree to Battle")
+	root.size = Vector2i(1024, 576)
+	await settle()
+	if app.current_screen_id() != "battle":
+		app.queue_free()
+		return
+	battle = app._router.current as BattleScreen
+	check(not raster.small_active and app.theme.default_font_size == T.BODY, "V10 product restores standard font profile")
+	check(app.session_snapshot() == saved and progress.read().data == saved, "V10 small product navigation preserves checkpoint")
+	Input.action_press(&"pause")
+	# Explicitly simulated signal; legacy real-OS test is still independent.
+	root.focus_exited.emit()
+	check(not Input.is_action_pressed(&"pause"), "V09 simulated window focus signal releases held pause")
+	await _key(KEY_ESCAPE)
+	check(app._top_modal() != null, "V09 pause")
+	await capture("product_pause")
+	if app._top_modal() == null:
+		app.queue_free()
+		return
+	var pause_first: Control = app._top_modal()._first
+	check(pause_first.get_theme_stylebox("normal") == app.theme.get_stylebox("normal", &"Phase6MenuButton"), "pause inherits same menu style")
+	var pause_settings: Button = app._top_modal().find_child("Action_settings", true, false) as Button
+	var pause_exit: Button = app._top_modal().find_child("Action_confirm_exit", true, false) as Button
+	if is_instance_valid(pause_settings) and is_instance_valid(pause_exit):
+		web_geometry["pause_settings"] = _rect_data(pause_settings)
+		web_geometry["pause_exit"] = _rect_data(pause_exit)
+		await _click(pause_settings)
+		check(app._top_modal() != null and app._top_modal().mode == &"settings", "V09 settings via common menu button")
+		if app._top_modal() != null and app._top_modal().mode == &"settings":
+			await capture("product_settings")
+			var settings: Control = app._top_modal()
+			var bgm: Control = settings.find_child("Bus_BGM", true, false) as Control
+			var sfx: Control = settings.find_child("Bus_SFX", true, false) as Control
+			var apply: Button = settings.find_child("Action_apply", true, false) as Button
+			if is_instance_valid(bgm) and is_instance_valid(sfx) and is_instance_valid(apply):
+				var slider: HSlider = bgm.get_node("Volume") as HSlider
+				var mute: CheckButton = sfx.get_node("Mute") as CheckButton
+				web_geometry["bgm_volume"] = _rect_data(slider)
+				web_geometry["sfx_mute"] = _rect_data(mute)
+				web_geometry["settings_apply"] = _rect_data(apply)
+				check(slider.size.x >= T.SETTING_SLIDER and is_equal_approx(bgm.size.y, sfx.size.y), "settings common row sizes")
+				check(apply.size.y >= T.BUTTON_MENU, "settings common action height")
+				await _click_point(slider.get_global_rect().position + slider.size * Vector2(0.25, 0.5))
+				await _click(mute)
+				check(slider.value < 1.0 and mute.button_pressed, "settings actual slider and toggle")
+				await _click(apply)
+				check(app._top_modal() != null and app._top_modal().mode == &"pause", "settings apply returns to pause")
+			else:
+				check(false, "settings geometry found")
+				await _key(KEY_ESCAPE)
+	else:
+		check(false, "pause geometry found")
+	await _key(KEY_ESCAPE)
+	check(app._top_modal() == null and app.current_screen_id() == "battle", "V09 resume")
+	await _key(KEY_ESCAPE)
+	if app._top_modal() != null:
+		var menu_action: Button = app._top_modal().find_child("Action_confirm_menu", true, false) as Button
+		await _click(menu_action)
+		check(app._top_modal() != null and app._top_modal().mode == &"confirm_menu", "confirm modal opens")
+		if app._top_modal() != null and app._top_modal().mode == &"confirm_menu":
+			await capture("product_confirm")
+			var cancel: Button = app._top_modal()._first as Button
+			check(cancel.get_theme_font_size("font_size") == T.MENU_TEXT and cancel.size.y >= T.BUTTON_MENU, "confirm common action")
+			await _click(cancel)
+		await _key(KEY_ESCAPE)
+	# Battle outcome notifications and provider status are not session completion.
+	var outcome_events: Array[bool] = []
+	app.battle_outcome_recorded.connect(func(won: bool) -> void: outcome_events.append(won))
+	var before_outcome: Dictionary = model.snapshot()
+	check(app.record_battle_outcome(false) and app.record_battle_outcome(true) and outcome_events == [false, true] and app.current_screen_id() == "battle" and model.snapshot() == before_outcome and app.session_snapshot() == saved, "V05 battle outcomes independent of UI and final result")
+	model.credit_coins(50)
+	model.set_combat_status(123, 3723, 0, false)
+	await settle()
+	check(model.snapshot().coins == before_outcome.coins + 50 and battle._coin.text == str(model.snapshot().coins) and battle._kills.text == "123" and battle._time.text == "62:03" and app.current_screen_id() == "battle" and app.session_snapshot() == saved, "V05 provider rewards and long timer independent of session")
+	await _click(battle._first_focus as Button)
+	check(app.current_screen_id() == "skill_tree", "V05 wall test enters tree")
+	if app.current_screen_id() == "skill_tree":
+		tree = app._router.current as TreeScreen
+		model.buy_rank("def", int(model.snapshot().revision))
+		model.buy_rank("wallUnlock", int(model.snapshot().revision))
+		await settle()
+		await _click(tree._first_focus as Button)
+		check(app.current_screen_id() == "battle", "V05 wall test returns battle")
+		if app.current_screen_id() == "battle":
+			battle = app._router.current as BattleScreen
+			await settle()
+			check(battle._wall.visible, "V05 unlocked wall visible in actual app")
+			await _key(KEY_B)
+			check(model.snapshot().building, "V05 actual app B activates wall")
+			await _key(KEY_ESCAPE)
+			check(not model.snapshot().building and app._top_modal() == null, "V05 actual app ESC cancels wall before pause")
+			await _key(KEY_B)
+			await _click(battle._first_focus as Button)
+			check(app.current_screen_id() == "skill_tree" and not model.snapshot().building, "V05 route clears wall mode")
+			if app.current_screen_id() == "skill_tree":
+				tree = app._router.current as TreeScreen
+				await _click(tree._first_focus as Button)
+				check(app.current_screen_id() == "battle" and not model.snapshot().building, "V05 route return stays out of wall mode")
+	check(app.request_final_result(true) and app.current_screen_id() == "result", "result scene via existing contract")
+	if app.current_screen_id() == "result":
+		await capture("product_result")
+		var result_action: Control = app._router.current._first_focus
+		check(result_action.get_theme_stylebox("normal") == app.theme.get_stylebox("normal", &"Phase6MenuButton") and result_action.get_theme_font_size("font_size") == T.MENU_TEXT, "result common action")
+	root.remove_child(app)
+	app.queue_free()
+	await process_frame
+	var dir: DirAccess = DirAccess.open(base)
+	if dir != null:
+		for name in dir.get_files():
+			dir.remove(name)
+	DirAccess.remove_absolute(base)
