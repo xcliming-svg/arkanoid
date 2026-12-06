@@ -666,6 +666,12 @@ msgstr "접근 가능"
 msgid "P6_EXCLUDED"
 msgstr "전문화 배타 조건"
 
+msgid "P6_REQUIRED_UNOWNED"
+msgstr "%s 미해금"
+
+msgid "P6_NEW_AVAILABLE"
+msgstr "새로 접근 가능"
+
 msgid "P6_UPGRADE"
 msgstr "강화"
 
@@ -723,6 +729,12 @@ msgstr "긴 값과 상세 설명 · 렌더링 후보"
 
 msgid "P6_BUILD_SHORT"
 msgstr "설치 중"
+
+msgid "P6_BUILD_EXIT_SHORT"
+msgstr "종료"
+
+msgid "P6_BUILD_EXIT"
+msgstr "설치 모드 종료 [B / Esc]"
 
 msgid "P6_LEVEL"
 msgstr "레벨"

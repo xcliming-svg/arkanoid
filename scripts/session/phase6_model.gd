@@ -65,16 +65,26 @@ func _ancestors(id: String, out: Dictionary) -> void:
 			out[parent] = true
 			_ancestors(parent, out)
 
+func incompatible_specializations(id: String) -> Array[String]:
+	var result: Array[String] = []
+	if not _defs.has(id):
+		return result
+	var ancestors: Dictionary = {}
+	_ancestors(id, ancestors)
+	for branch in SPECIAL:
+		if branch != id and not ancestors.has(branch):
+			continue
+		for other in SPECIAL:
+			if other != branch and not other in result:
+				result.append(other)
+	return result
+
 func excluded(id: String) -> bool:
 	if not _defs.has(id):
 		return true
-	var ancestors: Dictionary = {}
-	_ancestors(id, ancestors)
-	for spec in SPECIAL:
-		if rank(spec) > 0:
-			for branch in SPECIAL:
-				if branch != spec and (branch == id or ancestors.has(branch)):
-					return true
+	for other in incompatible_specializations(id):
+		if rank(other) > 0:
+			return true
 	return false
 
 func missing(id: String) -> Array[String]:

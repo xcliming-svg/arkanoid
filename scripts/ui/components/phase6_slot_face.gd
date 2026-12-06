@@ -4,11 +4,20 @@ const T = preload("res://assets/ui/generated/phase6_tokens.gd")
 var _key: Label
 var _name: Label
 var _value: Label
+var _artwork: TextureRect
+var _artwork_texture: Texture2D
 var _content: Array[String] = ["", "", ""]
 var _accent: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_artwork = TextureRect.new()
+	_artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_artwork.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_artwork.texture = _artwork_texture
+	add_child(_artwork)
 	_key = _make_label(HORIZONTAL_ALIGNMENT_LEFT, T.MUTED)
 	_name = _make_label(HORIZONTAL_ALIGNMENT_CENTER, T.TEXT)
 	_value = _make_label(HORIZONTAL_ALIGNMENT_RIGHT, T.TEXT)
@@ -33,6 +42,15 @@ func present(key: String, caption: String, value: String, accent: bool = false) 
 	_accent = accent
 	if is_instance_valid(_key):
 		_apply_content()
+
+## Optional skill art occupies the identity area while the rank remains separate.
+func set_artwork(texture: Texture2D) -> void:
+	if texture == _artwork_texture:
+		return
+	_artwork_texture = texture
+	if is_instance_valid(_artwork):
+		_artwork.texture = texture
+		_layout()
 
 func _apply_content() -> void:
 	_key.text = _content[0]
@@ -74,10 +92,12 @@ func _layout() -> void:
 	var has_key: bool = not _key.text.is_empty()
 	var has_name: bool = not _name.text.is_empty()
 	var has_value: bool = not _value.text.is_empty()
-	var two_rows: bool = has_name and (has_key or has_value) and height >= 2.0 * line + T.MICRO
+	var has_artwork: bool = _artwork_texture != null
+	var two_rows: bool = (has_name or has_artwork) and (has_key or has_value) and height >= 2.0 * line + T.MICRO
 	_key.visible = two_rows and has_key
-	_name.visible = has_name and (two_rows or not has_value)
+	_name.visible = not has_artwork and has_name and (two_rows or not has_value)
 	_value.visible = has_value
+	_artwork.visible = has_artwork and (two_rows or not (has_key or has_value))
 	var top: float = inset + floorf(maxf(0.0, height - (2.0 * line + T.MICRO if two_rows else line)) / 2.0)
 	var key_width: float = minf(width, T.ICON_CELL) if _key.visible else 0.0
 	var value_left: float = key_width + T.MICRO if _key.visible else 0.0
@@ -88,3 +108,7 @@ func _layout() -> void:
 	_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if two_rows and has_key else HORIZONTAL_ALIGNMENT_CENTER
 	_name.position = Vector2(inset, top + line + T.MICRO if two_rows else top)
 	_name.size = Vector2(width, line)
+	if _artwork.visible:
+		var art_top: float = inset + line + T.MICRO if two_rows else inset
+		_artwork.position = Vector2(inset, art_top)
+		_artwork.size = Vector2(width, size.y - inset - art_top)

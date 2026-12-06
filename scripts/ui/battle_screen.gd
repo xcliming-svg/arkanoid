@@ -20,6 +20,7 @@ var _cards: Array[VBoxContainer] = []
 var _faces: Array[Face] = []
 var _wall_face: Face
 var _buys: Array[Button] = []
+var _pending_buys: Dictionary = {}
 var _wall: VBoxContainer
 var _wall_mode: Button
 var _wall_buy: Button
@@ -53,7 +54,8 @@ func _build() -> void:
 		frame.custom_minimum_size = Vector2(slot_size(), slot_size())
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_faces.append(UI.slot_face(frame))
-		var buy: Button = UI.role_button(card, "", _buy.bind(i), Vector2(slot_size(), buy_height()), &"Phase6Buy")
+		var buy: Button = UI.role_button(card, "", _complete_buy.bind(i), Vector2(slot_size(), buy_height()), &"Phase6Buy")
+		buy.button_down.connect(_begin_buy.bind(i))
 		buy.add_theme_constant_override("h_separation", T.BUTTON_ICON_GAP)
 		_buys.append(buy)
 		_cards.append(card)
@@ -131,11 +133,16 @@ func _relayout() -> void:
 	# The wall preview responds to shared component height and world-space baseline.
 	# Original spring coordinates are observation only, not required product coordinates.
 	var group_height: float = slot_size() + T.BUY_GAP + buy_height()
-	var bottom: float = clampf(float(_geometry.get("baseline", size.y - T.HP_HEIGHT - T.HP_BORDER - WALL_EDGE)), float(T.SLOT + T.BUTTON_HEIGHT), size.y - T.HP_HEIGHT - T.HP_BORDER)
+	var minimum_bottom: float = safe.position.y + group_height
+	var fallback_hp := Rect2(0, size.y - T.HP_HEIGHT, size.x, T.HP_HEIGHT)
+	if fallback_hp.position.y - T.HP_BORDER < minimum_bottom:
+		return
+	var hp_rect: Rect2 = _geometry.get("hp_rect", fallback_hp)
+	if not viewport.encloses(hp_rect) or hp_rect.size.y < T.HP_HEIGHT or hp_rect.position.y - T.HP_BORDER < minimum_bottom:
+		hp_rect = fallback_hp
+	var maximum_bottom: float = hp_rect.position.y - T.HP_BORDER
+	var bottom: float = clampf(float(_geometry.get("baseline", maximum_bottom - WALL_EDGE)), minimum_bottom, maximum_bottom)
 	var center: float = float(_geometry.get("center_x", field.get_center().x))
-	var hp_rect: Rect2 = _geometry.get("hp_rect", Rect2(0, size.y - T.HP_HEIGHT, size.x, T.HP_HEIGHT))
-	if not viewport.encloses(hp_rect) or hp_rect.size.y < T.HP_HEIGHT:
-		hp_rect = Rect2(0, size.y - T.HP_HEIGHT, size.x, T.HP_HEIGHT)
 	_health.position = hp_rect.position
 	_health.size = hp_rect.size
 	var group_size: Vector2 = _group.get_combined_minimum_size()
@@ -147,9 +154,10 @@ func _relayout() -> void:
 	_backdrop.present(wall_top, wall_bottom, towers, _geometry.is_empty())
 	var status_size: Vector2 = _status.get_combined_minimum_size().max(Vector2(T.STATUS_WIDTH, group_height))
 	var bay: Rect2 = _geometry.get("right_bay", Rect2(towers[2] + Backdrop.SHAFT_HALF, wall_top + WALL_CAP, towers[3] - towers[2] - 2.0 * Backdrop.SHAFT_HALF, wall_bottom - wall_top - WALL_CAP))
-	_status.size = Vector2(maxf(status_size.x, bay.size.x), maxf(status_size.y, bay.size.y))
-	_status.position = bay.position
-	if not viewport.encloses(_status.get_rect()) or _status.get_rect().intersects(_group.get_rect()):
+	if viewport.encloses(bay) and bay.size.x >= status_size.x and bay.size.y >= status_size.y and not bay.intersects(_group.get_rect()):
+		_status.size = bay.size
+		_status.position = bay.position
+	else:
 		_status.size = status_size
 		_status.position = Vector2(safe.end.x - status_size.x, maxf(safe.position.y + T.BUTTON_HEIGHT + T.GROUP_GAP, _group.position.y - status_size.y - T.GAP))
 
@@ -161,6 +169,7 @@ func _refresh() -> void:
 		if id.is_empty():
 			continue
 		var bonus: int = int(_display.bonus.get(id, 0))
+		_faces[i].set_artwork(UI.artwork_of(model, id))
 		_faces[i].present(str(i + 1), UI.compact_name(model, id), "+%d" % bonus, true)
 		(_faces[i].get_parent() as Control).tooltip_text = UI.name_of(model, id)
 		var reason: StringName = model.upgrade_reason(i)
@@ -174,8 +183,8 @@ func _refresh() -> void:
 		has_skills = has_skills or not String(id).is_empty()
 	var wall_gap: Control = _group.get_node("WallGap") as Control
 	wall_gap.visible = _wall.visible and has_skills
-	_wall_face.present("B", Text.get_text(&"P6_BUILD_SHORT" if _display.building else &"P6_WALL"), str(_display.stock))
-	_wall_mode.tooltip_text = Text.get_text(&"P6_BUILD_ON") if _display.building else Text.get_text(&"P6_WALL") + " [B]"
+	_wall_face.present("B", Text.get_text(&"P6_BUILD_EXIT_SHORT" if _display.building else &"P6_WALL"), str(_display.stock))
+	_wall_mode.tooltip_text = Text.get_text(&"P6_BUILD_EXIT") if _display.building else Text.get_text(&"P6_WALL") + " [B]"
 	_wall_mode.mouse_default_cursor_shape = Control.CURSOR_CROSS if _display.building else Control.CURSOR_POINTING_HAND
 	_wall_mode.toggle_mode = true
 	_wall_mode.set_pressed_no_signal(_display.building)
@@ -190,6 +199,18 @@ func _refresh() -> void:
 	_time.text = "%02d:%02d" % [int(float(_display.seconds) / 60.0), int(_display.seconds) % 60]
 	_health.present(float(_display.hp), float(_display.max_hp))
 	_relayout.call_deferred()
+
+func _begin_buy(i: int) -> void:
+	var id: String = _display.slots[i]
+	_pending_buys[i] = {"id": id, "bonus": int(_display.bonus.get(id, 0))}
+
+func _complete_buy(i: int) -> void:
+	var pending: Dictionary = _pending_buys.get(i, {})
+	_pending_buys.erase(i)
+	var id: String = _display.slots[i]
+	# A shortcut may have bought the same offer while this button was held.
+	if not pending.is_empty() and pending.id == id and pending.bonus == int(_display.bonus.get(id, 0)):
+		_buy(i)
 
 func _buy(i: int) -> void:
 	_show_result(model.buy_upgrade(i, _display.slots[i], int(_display.revision)))
@@ -207,6 +228,7 @@ func cancel_local() -> bool:
 	return false
 
 func clear_local() -> void:
+	_pending_buys.clear()
 	cancel_local()
 
 func _unhandled_key_input(event: InputEvent) -> void:

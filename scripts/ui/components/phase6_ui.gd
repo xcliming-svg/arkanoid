@@ -78,6 +78,10 @@ static func name_of(model: Model, id: String) -> String:
 	var data: Dictionary = model.definition(id)
 	return Text.get_text(StringName(data.get("name_key", "UI_UNKNOWN")))
 
+static func artwork_of(model: Model, id: String) -> Texture2D:
+	var artwork: Variant = model.definition(id).get("artwork")
+	return artwork as Texture2D if artwork is Texture2D else null
+
 # Original procedural 9-slice frame. Four one-pixel rings are kept at logical scale.
 static func _pixel_frame(fill: Color, rim: Color, padding: float, rings: int = T.SLOT_FRAME, vertical_padding: float = -1.0) -> StyleBoxTexture:
 	var image: Image = Image.create_empty(12, 12, false, Image.FORMAT_RGBA8)

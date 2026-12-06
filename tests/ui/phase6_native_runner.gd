@@ -359,8 +359,6 @@ func _remaining_battle_cases() -> void:
 	var before: Dictionary = race.model.snapshot()
 	await _key(KEY_B)
 	check(race.model.snapshot() == before, "V05 unearned wall key atomic")
-	await _key(KEY_1)
-	before = race.model.snapshot()
 	var point: Vector2 = race._buys[0].get_global_rect().get_center()
 	await _mouse_motion(point, point)
 	await _mouse_button(point, true)
@@ -368,7 +366,9 @@ func _remaining_battle_cases() -> void:
 	await _mouse_button(point, false)
 	await settle()
 	var after: Dictionary = race.model.snapshot()
-	check(int(after.bonus.get("attack", 0)) == 2 and after.coins == before.coins - race.model.price("attack", 1) and int(after.revision) == int(before.revision) + 1, "V04 held mouse plus key at max commits only once")
+	check(int(after.bonus.get("attack", 0)) == 1 and after.coins == before.coins - race.model.price("attack", 0) and int(after.revision) == int(before.revision) + 1, "V04 held mouse plus key commits once with another rank still available")
+	await _click(race._buys[0])
+	check(int(race.model.snapshot().bonus.get("attack", 0)) == 2, "V04 a fresh click can buy the next rank")
 	await capture("battle_purchase_race")
 
 func _keyboard_graph_cases(tree: TreeScreen) -> void:

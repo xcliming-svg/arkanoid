@@ -15,8 +15,11 @@ var _header: HBoxContainer
 var _summary: Label
 var _split: Control
 var _coin_header: Label
+var _price_icon: Texture2D
 var _loadout: CenterContainer
 var _tools: HBoxContainer
+var _growth_view: Button
+var _all_view: Button
 var _actions: HBoxContainer
 var _captions: Dictionary = {}
 var _view: Control
@@ -72,12 +75,15 @@ func _build() -> void:
 	UI.label(_header, Text.get_text(&"UI_TREE"), T.HEADING)
 	_summary = UI.label(_header, "")
 	_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_coin_header = UI.label(_header, "", T.HEADING)
+	_coin_header = UI.status_row(_header, Text.get_text(&"P6_COINS"), "", "coin")
 	_coin_header.add_theme_color_override("font_color", T.COIN)
+	_price_icon = _header.get_theme_icon("coin", &"Phase6Resources")
 	UI.role_button(_header, Text.get_text(&"UI_PAUSE"), func() -> void: intent.emit(&"pause"), Vector2(T.BUTTON_MIN_WIDTH, T.BUTTON_HEIGHT), &"Phase6Command")
 	_tools = $Layout/Footer/Tools
-	UI.role_button(_tools, Text.get_text(&"P6_GROWTH"), _set_view.bind(false), Vector2(0, T.BUTTON_COMPACT), &"Phase6Compact")
-	UI.role_button(_tools, Text.get_text(&"P6_ALL"), _set_view.bind(true), Vector2(0, T.BUTTON_COMPACT), &"Phase6Compact")
+	_growth_view = UI.role_button(_tools, Text.get_text(&"P6_GROWTH"), _set_view.bind(false), Vector2(0, T.BUTTON_COMPACT), &"Phase6Compact")
+	_all_view = UI.role_button(_tools, Text.get_text(&"P6_ALL"), _set_view.bind(true), Vector2(0, T.BUTTON_COMPACT), &"Phase6Compact")
+	_growth_view.toggle_mode = true
+	_all_view.toggle_mode = true
 	UI.role_button(_tools, "+", _zoom_center.bind(T.ZOOM_STEP), Vector2(T.ICON_HIT, T.BUTTON_COMPACT), &"Phase6IconButton")
 	UI.role_button(_tools, "-", _zoom_center.bind(-T.ZOOM_STEP), Vector2(T.ICON_HIT, T.BUTTON_COMPACT), &"Phase6IconButton")
 	UI.role_button(_tools, Text.get_text(&"P6_FIT"), _fit, Vector2(0, T.BUTTON_COMPACT), &"Phase6Compact")
@@ -302,8 +308,10 @@ func _on_graph_resize() -> void:
 
 func _refresh() -> void:
 	_display = model.snapshot()
-	_summary.text = "%s %d/40  |  %s %d/%d" % [Text.get_text(&"P6_OWNED"), _owned_count(), Text.get_text(&"P6_EQUIPPED"), _equipped_count(), _display.capacity]
-	_coin_header.text = "%s  %d" % [Text.get_text(&"P6_COINS"), _display.coins]
+	_summary.text = "%s %d/%d  |  %s %d/%d" % [Text.get_text(&"P6_OWNED"), _owned_count(), _nodes.size(), Text.get_text(&"P6_EQUIPPED"), _equipped_count(), _display.capacity]
+	_coin_header.text = str(_display.coins)
+	_growth_view.set_pressed_no_signal(not _show_all)
+	_all_view.set_pressed_no_signal(_show_all)
 	var shown: Dictionary = {"root": true}
 	for id in _nodes:
 		var node: SkillButton = _nodes[id]
@@ -315,12 +323,19 @@ func _refresh() -> void:
 			shown[id] = true
 		var concealed: bool = status in ["locked", "excluded"]
 		var mark: String = ""
+		var state_hint: String = ""
 		if id in _display.slots or (id == "wallUnlock" and model.rank(id) > 0):
 			mark = " +"
+			state_hint = Text.get_text(&"P6_EQUIPPED")
 		elif status == "available" and not _display.seen.has(id):
 			mark = " !"
+			state_hint = Text.get_text(&"P6_NEW_AVAILABLE")
 		var node_name: String = Text.get_text(&"P6_LOCKED") if concealed else UI.name_of(model, id)
-		var full: String = node_name if concealed else "%s\n%d/%d%s" % [node_name, model.rank(id), data.max, mark]
+		var full: String = node_name if concealed else "%s\n%d/%d" % [node_name, model.rank(id), data.max]
+		if not state_hint.is_empty():
+			full += " · " + state_hint
+		var face: Face = _node_faces[id]
+		face.set_artwork(null if concealed else UI.artwork_of(model, id))
 		node.set_meta(&"graph_name", node_name)
 		node.set_meta(&"graph_rank", Text.get_text(&"P6_LOCKED") if concealed else "%d/%d%s" % [model.rank(id), data.max, mark])
 		node.tooltip_text = full
@@ -334,6 +349,7 @@ func _refresh() -> void:
 		var id: String = _display.slots[i]
 		item.skill_id = id
 		item.disabled = i >= int(_display.capacity)
+		_loadout_faces[i].set_artwork(null if item.disabled or id.is_empty() else UI.artwork_of(model, id))
 		_loadout_faces[i].present(str(i + 1), Text.get_text(&"P6_LOCKED") if item.disabled else Text.get_text(&"P6_EMPTY") if id.is_empty() else UI.compact_name(model, id), "Lv.%d" % Model.THRESHOLDS[i] if item.disabled else "" if id.is_empty() else "Lv.%d" % model.rank(id))
 		var slot_caption: String = Text.get_text(&"P6_LOCKED") + " Lv.%d" % Model.THRESHOLDS[i] if item.disabled else Text.get_text(&"P6_EMPTY") if id.is_empty() else UI.name_of(model, id) + " · Lv.%d" % model.rank(id)
 		item.tooltip_text = "%d · %s" % [i + 1, slot_caption]
@@ -341,6 +357,7 @@ func _refresh() -> void:
 		item.set_click_move({} if _moving.is_empty() else {"owner": model.get_instance_id(), "id": _moving, "source": _display.slots.find(_moving), "revision": _move_revision})
 		var remove_button: Button = _remove_buttons[i]
 		remove_button.disabled = id.is_empty()
+		remove_button.mouse_filter = Control.MOUSE_FILTER_IGNORE if id.is_empty() else Control.MOUSE_FILTER_STOP
 		remove_button.modulate.a = 0.0 if id.is_empty() else 1.0
 	_wall.visible = model.rank("wallUnlock") > 0
 	var wall_gap: Control = _wall.get_parent().get_child(6) as Control
@@ -435,7 +452,9 @@ func _refresh_detail() -> void:
 	var status: String = model.state(_selected)
 	var rank: int = model.rank(_selected)
 	_detail_title.text = UI.name_of(model, _selected)
-	_detail_preview.present("", "?" if status in ["locked", "excluded"] else UI.compact_name(model, _selected), "" if status in ["locked", "excluded"] else str(rank))
+	var concealed: bool = status in ["locked", "excluded"]
+	_detail_preview.set_artwork(null if concealed else UI.artwork_of(model, _selected))
+	_detail_preview.present("", "?" if concealed else UI.compact_name(model, _selected), "" if concealed else str(rank))
 	_detail_state.text = Text.get_text(StringName("P6_" + status.to_upper()))
 	_detail_rank.text = "%s\n%d/%d" % [Text.get_text(&"P6_LEVEL"), rank, data.max]
 	_detail_extra.text = "%s\n+%d" % [Text.get_text(&"P6_EXTRA"), data.extra]
@@ -444,12 +463,17 @@ func _refresh_detail() -> void:
 	for parent in data.req:
 		var needed: int = int(data.reqLevels[parent])
 		conditions.append("%s %s Lv.%d (%d)" % ["[+]" if model.rank(parent) >= needed else "[ ]", UI.name_of(model, parent), needed, model.rank(parent)])
-	if model.excluded(_selected):
-		conditions.append(Text.get_text(&"P6_EXCLUDED"))
+	for other in model.incompatible_specializations(_selected):
+		var condition: String = Text.get_text(&"P6_REQUIRED_UNOWNED") % UI.name_of(model, other)
+		conditions.append("%s %s" % ["[+]" if model.rank(other) == 0 else "[ ]", condition])
 	var reason: StringName = model.purchase_reason(_selected)
-	_buy_button.text = "%s · %d" % [Text.get_text(&"P6_UPGRADE" if rank > 0 else &"P6_UNLOCK"), model.price(_selected, rank)]
+	var show_price: bool = reason.is_empty() or reason == &"P6_POOR"
+	var action: String = Text.get_text(&"P6_UPGRADE" if rank > 0 else &"P6_UNLOCK")
+	_buy_button.text = "%s · %d" % [action, model.price(_selected, rank)] if show_price else Text.get_text(reason)
+	_buy_button.icon = _price_icon if show_price else null
 	_buy_button.disabled = not reason.is_empty()
-	if not reason.is_empty():
+	_buy_button.tooltip_text = Text.get_text(reason) if not reason.is_empty() else ""
+	if not reason.is_empty() and reason != &"P6_MAX":
 		conditions.append(Text.get_text(reason))
 	var slot: int = _display.slots.find(_selected)
 	_equip_button.visible = model.eligible(_selected)
@@ -458,8 +482,10 @@ func _refresh_detail() -> void:
 	if _equip_button.visible and _equip_button.disabled:
 		conditions.append(Text.get_text(&"P6_FULL"))
 	_refund_button.visible = rank > 0
-	_refund_button.text = "%s · %d" % [Text.get_text(&"P6_REFUND"), model.refund_value(_selected)]
-	_refund_button.disabled = model.refund_value(_selected) == 0 or not model.refund_blockers(_selected).is_empty()
+	var refund_value: int = model.refund_value(_selected)
+	_refund_button.text = "%s · %d" % [Text.get_text(&"P6_REFUND"), refund_value]
+	_refund_button.icon = _price_icon if refund_value > 0 else null
+	_refund_button.disabled = refund_value == 0 or not model.refund_blockers(_selected).is_empty()
 	if _refund_button.visible and _refund_button.disabled:
 		conditions.append(Text.get_text(&"P6_REFUND_BLOCKED"))
 	_detail_conditions.text = "" if conditions.is_empty() else Text.get_text(&"P6_REQUIREMENTS") + "\n" + "\n".join(conditions)
