@@ -10,9 +10,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const project = resolve(fileURLToPath(new URL('..', import.meta.url)));
 // Only the two explicit migration baseline builds may override the usual export root.
 const webTag = process.env.ARKANOID_UI_WEB_BUILD ?? 'web';
-if (!['web','web_guiassets_before','web_guiassets_after'].includes(webTag)) throw Error('Invalid Web QA build tag');
+const renderingTag = ['ui_rendering_quality/before/export','ui_rendering_quality/after/export','ui_rendering_quality/after_retry1/export'].includes(webTag);
+if (!renderingTag && !['web','web_guiassets_before','web_guiassets_after'].includes(webTag)) throw Error('Invalid Web QA build tag');
 const web = join(project, 'build', webTag);
-const qa = mkdtempSync(join(project, 'build', 'web_qa_'));
+const qaParent = renderingTag ? resolve(web, '..', 'web') : join(project, 'build');
+if (renderingTag) mkdirSync(qaParent, { recursive: true });
+const qa = mkdtempSync(join(qaParent, 'web_qa_'));
 const profile = join(qa, 'profile');
 const geometryPath = process.env.ARKANOID_UI_GEOMETRY;
 // Never silently reuse a measurement from an older product revision.
@@ -65,6 +68,10 @@ async function capture(name) {
   const result = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   const bytes = Buffer.from(result.data, 'base64');
   writeFileSync(join(qa, name + '.png'), bytes);
+  if (renderingTag) {
+    const metrics = await evaluate(`(() => { const c=document.getElementById('canvas'); if (!c) throw Error('canvas missing'); const r=c.getBoundingClientRect(); return {canvas_backing:[c.width,c.height],canvas_css:[r.x,r.y,r.width,r.height],device_pixel_ratio:devicePixelRatio,inner:[innerWidth,innerHeight],outer:[outerWidth,outerHeight],screen:[screen.width,screen.height],visual_viewport:visualViewport ? [visualViewport.width,visualViewport.height,visualViewport.scale] : null}; })()`);
+    writeFileSync(join(qa, name + '.metrics.json'), JSON.stringify({...metrics,capture:name,png:[bytes.readUInt32BE(16),bytes.readUInt32BE(20)],logical:[1024,576]},null,2));
+  }
   console.log('WEB_QA_CAPTURE ' + name);
   return bytes;
 }

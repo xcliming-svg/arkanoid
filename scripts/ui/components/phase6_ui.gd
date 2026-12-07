@@ -3,6 +3,7 @@ const T = preload("res://assets/ui/generated/phase6_tokens.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
 const Text = preload("res://scripts/ui/ui_text.gd")
 const FontScale = preload("res://scripts/ui/components/phase6_font_scale.gd")
+const SplitFrame = preload("res://scripts/ui/components/phase6_split_frame.gd")
 const SlotFace = preload("res://scripts/ui/components/phase6_slot_face.gd")
 const StatusIcon = preload("res://scripts/ui/components/phase6_status_icon.gd")
 const GENERATED = preload("res://assets/ui/generated/arkanoid_theme.tres")
@@ -13,6 +14,7 @@ static func apply(root: Control) -> void:
 	local.default_font = inherited_font
 	# Approved roles come from generated resources; unresolved roles retain their fallback.
 	_install_frames(local)
+	_correct_frames(local)
 	root.theme = local
 	if inherited_font is FontFile:
 		var rasterizer := FontScale.new()
@@ -141,6 +143,33 @@ static func _install_frames(local: Theme) -> void:
 	# Keep the shared visible keyboard focus overlay; all slider/toggle/scroll
 	# textures are now inherited from the generated Theme, not overridden here.
 	local.set_stylebox(&"focus", &"ScrollContainer", local.get_stylebox(&"focus", &"Phase6Button"))
+
+# Source access for provenance/QA; rendering continues through the installed StyleBox.
+static func source_frame(style: StyleBox) -> StyleBoxTexture:
+	if style is SplitFrame:
+		return (style as SplitFrame).original
+	return style as StyleBoxTexture
+
+static func _correct_frames(local: Theme) -> void:
+	# Explicit approved roles only; do not alter generated assets or their hash.
+	for role in [&"Phase6Button", &"Phase6Command", &"Phase6MenuButton", &"Phase6Compact", &"Phase6IconButton", &"Phase6Buy", &"Phase6Slot"]:
+		for state in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+			var source: StyleBoxTexture = source_frame(local.get_stylebox(state, role))
+			if source != null:
+				local.set_stylebox(state, role, SplitFrame.from_texture(source, role == &"Phase6Slot"))
+	for role in [&"Phase6SlotFrame", &"Phase6Detail", &"Phase6Status", &"Phase6MenuPanel"]:
+		var source: StyleBoxTexture = source_frame(local.get_stylebox(&"panel", role))
+		if source != null:
+			local.set_stylebox(&"panel", role, SplitFrame.from_texture(source, true))
+	var control_styles: Dictionary = {
+		&"VScrollBar": [&"scroll", &"scroll_focus", &"grabber", &"grabber_highlight", &"grabber_pressed"],
+		&"HSlider": [&"slider", &"grabber_area", &"grabber_area_highlight"]
+	}
+	for role in control_styles:
+		for state in control_styles[role]:
+			var source: StyleBoxTexture = source_frame(local.get_stylebox(state, role))
+			if source != null:
+				local.set_stylebox(state, role, SplitFrame.from_texture(source))
 
 static func slot_face(parent: Control) -> SlotFace:
 	var face := SlotFace.new()

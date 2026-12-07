@@ -6,13 +6,16 @@ const MAIN = preload("res://scenes/main.tscn")
 const Store = preload("res://scripts/persistence/json_store.gd")
 const Schemas = preload("res://scripts/persistence/schemas.gd")
 const Text = preload("res://scripts/ui/ui_text.gd")
-const CAPTURE_DIR: String = "res://build/ui_qa"
+var _capture_dir: String = "res://build/ui_qa"
 var _app: App
 var _base: String
 var _failed: int = 0
 var _checks: int = 0
 
 func _initialize() -> void:
+	var stage: String = OS.get_environment("ARKANOID_UI_QA_LOOP")
+	if stage in ["rendering_after", "rendering_after_retry1"]:
+		_capture_dir = "res://build/ui_rendering_quality/" + stage.trim_prefix("rendering_") + "/legacy_native"
 	call_deferred("_run")
 
 func _check(value: bool, name: String) -> void:
@@ -29,7 +32,7 @@ func _settle() -> void:
 func _capture(name: String) -> void:
 	await _settle()
 	var img: Image = root.get_texture().get_image()
-	_check(img != null and not img.is_empty() and img.save_png(CAPTURE_DIR.path_join(name + ".png")) == OK, "capture " + name)
+	_check(img != null and not img.is_empty() and img.save_png(_capture_dir.path_join(name + ".png")) == OK, "capture " + name)
 
 func _find_button(node: Node, key: StringName) -> Button:
 	if node is Button:
@@ -159,7 +162,7 @@ func _restart_child(mode: String, fixture: String) -> void:
 	quit(0 if _failed == 0 else 1)
 
 func _child_args(mode: String) -> PackedStringArray:
-	var log_path: String = ProjectSettings.globalize_path(CAPTURE_DIR.path_join("restart_" + mode + ".log"))
+	var log_path: String = ProjectSettings.globalize_path(_capture_dir.path_join("restart_" + mode + ".log"))
 	return PackedStringArray(["--path", ProjectSettings.globalize_path("res://"), "--log-file", log_path, "--script", "res://tests/native_ui_runner.gd", "--", mode, _base])
 
 func _wait_child(pid: int) -> bool:
@@ -262,7 +265,7 @@ func _run() -> void:
 	if not args.is_empty():
 		quit(1)
 		return
-	if DirAccess.make_dir_recursive_absolute(CAPTURE_DIR) != OK:
+	if DirAccess.make_dir_recursive_absolute(_capture_dir) != OK:
 		print("NATIVE_UI_FAIL capture directory")
 		quit(1)
 		return

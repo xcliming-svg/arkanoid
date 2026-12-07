@@ -33,7 +33,7 @@ func _initialize() -> void:
 		if not FileAccess.file_exists("res://assets/ui/fonts/" + notice):
 			print("PACK_FONT_LICENSE_MISSING " + notice)
 			failed = true
-	for required in ["res://assets/ui/generated/arkanoid_theme.tres", "res://assets/ui/generated/phase6_tokens.gd", "res://assets/ui/data/skill_definitions.gd", "res://assets/ui/data/skill_map.gd", "res://scripts/session/phase6_model.gd", "res://scripts/ui/battle_screen.gd", "res://scripts/ui/skill_tree_screen.gd", "res://scripts/ui/components/phase6_battle_backdrop.gd", "res://scripts/ui/components/phase6_tree_grid.gd", "res://scripts/ui/components/phase6_status_icon.gd", "res://scripts/ui/components/phase6_ui.gd", "res://scripts/ui/components/phase6_slot_face.gd", "res://scripts/ui/components/phase6_font_scale.gd"]:
+	for required in ["res://assets/ui/generated/arkanoid_theme.tres", "res://assets/ui/generated/phase6_tokens.gd", "res://assets/ui/data/skill_definitions.gd", "res://assets/ui/data/skill_map.gd", "res://scripts/session/phase6_model.gd", "res://scripts/ui/battle_screen.gd", "res://scripts/ui/skill_tree_screen.gd", "res://scripts/ui/components/phase6_battle_backdrop.gd", "res://scripts/ui/components/phase6_tree_grid.gd", "res://scripts/ui/components/phase6_status_icon.gd", "res://scripts/ui/components/phase6_ui.gd", "res://scripts/ui/components/phase6_slot_face.gd", "res://scripts/ui/components/phase6_font_scale.gd", "res://scripts/ui/components/phase6_split_frame.gd"]:
 		if not ResourceLoader.exists(required) and not FileAccess.file_exists(required + ".remap"):
 			print("PACK_PHASE6_MISSING " + required)
 			failed = true

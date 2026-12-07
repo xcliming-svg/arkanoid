@@ -150,3 +150,9 @@
 
 ## 2026-12-07 GuiAssets 부분 이전 실행 결과
 신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.
+
+## 2026-12-07 렌더링 품질 교정 (제품 코드 적용, 최종 인수 대기)
+공통 프레임은 승인 원본의 상태·콘텐츠 여백·테두리 색상과 최소 크기를 보존한다. phase6_split_frame.gd는 불투명 단색 내부를 텍스처 확장과 분리하고, 절차형 4px ring을 원본 팔레트 사각형으로 직접 그린다. 부분 투명/비균일 내부는 원래 StyleBoxTexture 유지. 기존 정수 Nearest/비정수 Linear 및 폰트 프로파일 유지, graph root/node/caption의 표시 좌표만 실제 stretch 기준 정렬. 월드·모델·저장·입력 계약 변경 없음. 기존 실험과 PS014/015 합격 증거, 미완료 전수 인수는 UI_RENDERING_QUALITY_CORRECTION_PLAN.md 참조.
+
+## 2026-12-07 렌더링 교정 최종 실행 결과
+PS-017 최종 retry1 통합 48/48 PASS, 모델969 + Foundation91 + 제품 Native1044 + legacy30 + 실제 Web58 = 2192/2192. Native/Web 각각 procedural30, asset preservation312(균일 불투명 center168/168, center N/A144), tree input96, roles204 및 독립 Range12, HUD6 모두 지정 검사 기준 통과. 원본 전체 텍스처를 그린 뒤 균일 불투명 center만 독립 fill하여 center/outline raster tie의 배경 노출 Native444+Web16픽셀도 제거. 원본/Theme/hash 변경 없음, RGB0 기준 유지; Web 실제 SUBPIXEL_BITS=4의 경계 ownership 반영, 기존 실패 증거 보존. 최종 증거 build/ui_rendering_quality/after_retry1/, 상세 UI_RENDERING_QUALITY_CORRECTION_PLAN.md §22. 위 과거 미실행 표기는 해당 시점의 기록. 일반 입력/상태 자동 검증 및 대표 시각 비교 통과를 전체 디자인의 개별 육안 승인, screen-reader focus, DPR1 이외 환경 또는 비정수 배율에서 모든 글꼴/texture 흐림 제거로 해석하지 않는다. 기존 폰트 AA 및 853px 밀집 캡션 제한 유지. 실제 공개 배포 상태는 GitHub Actions/배포 URL에서 별도 확인.

@@ -50,3 +50,9 @@ Flatus / Generic Dark Pixel UI / CC0-1.0: https://flatus.itch.io/generic-dark-pi
 
 ## 2026-12-07 GuiAssets 부분 이전 실행 결과
 신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.
+
+## 2026-12-07 렌더링 품질 보존 정책
+승인 GuiAssets 26 output, generated Theme 및 source crop 해시는 변경하지 않는다. 런타임 보정은 원본 StyleBoxTexture를 provenance로 보유하며 불투명 균일 center에만 직접 색상 채우기를 적용한다. 기존 margin/axis/content padding, 부분 투명 state 및 원본 icon 유지. 절차형 프레임의 12×12 원본 RGBA8 4px ring은 팔레트 기반 직접 그리기. 원본 재생성 및 Native 312행(168 적용/144 center N/A) 단색 내부 일치, 제품 Web 기능/패키지 통과. 밝고 어두운 배경에서 변경되지 않아야 하는 alpha/edge 영역의 전후 일치 여부는 통합 검사에서 별도로 판정. 에셋 권리 및 보류 범위 확대 금지.
+
+## 2026-12-07 렌더링 교정 최종 실행 결과
+PS-017 최종 retry1 통합 48/48 PASS, 모델969 + Foundation91 + 제품 Native1044 + legacy30 + 실제 Web58 = 2192/2192. Native/Web 각각 procedural30, asset preservation312(균일 불투명 center168/168, center N/A144), tree input96, roles204 및 독립 Range12, HUD6 모두 지정 검사 기준 통과. 원본 전체 텍스처를 그린 뒤 균일 불투명 center만 독립 fill하여 center/outline raster tie의 배경 노출 Native444+Web16픽셀도 제거. 원본/Theme/hash 변경 없음, RGB0 기준 유지; Web 실제 SUBPIXEL_BITS=4의 경계 ownership 반영, 기존 실패 증거 보존. 최종 증거 build/ui_rendering_quality/after_retry1/, 상세 UI_RENDERING_QUALITY_CORRECTION_PLAN.md §22. 위 과거 미실행 표기는 해당 시점의 기록. 일반 입력/상태 자동 검증 및 대표 시각 비교 통과를 전체 디자인의 개별 육안 승인, screen-reader focus, DPR1 이외 환경 또는 비정수 배율에서 모든 글꼴/texture 흐림 제거로 해석하지 않는다. 기존 폰트 AA 및 853px 밀집 캡션 제한 유지. 실제 공개 배포 상태는 GitHub Actions/배포 URL에서 별도 확인.

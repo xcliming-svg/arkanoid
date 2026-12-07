@@ -615,6 +615,17 @@ func _apply_transform() -> void:
 	_update_graph_nodes()
 	_position_detail()
 
+# Snap only rendered control origins; keep the model positions, zoom and pan continuous.
+# Godot reports canvas coordinates separately from the window stretch transform.
+func _pixel_aligned_position(parent: Control, local_position: Vector2) -> Vector2:
+	var window: Window = get_window()
+	if window == null or not parent.is_inside_tree():
+		return local_position
+	var transform: Transform2D = window.get_stretch_transform() * parent.get_global_transform_with_canvas()
+	if is_zero_approx(transform.determinant()):
+		return local_position
+	return transform.affine_inverse() * (transform * local_position).round()
+
 # Keep caption and rank glyphs at native logical scale while the square frame follows zoom.
 # Caption widths follow the original node spacing, leaving a distinct artwork replacement area.
 func _update_graph_nodes() -> void:
@@ -623,7 +634,7 @@ func _update_graph_nodes() -> void:
 	var inverse: Vector2 = Vector2.ONE / _zoom
 	_castle.scale = inverse
 	_castle.size = (ROOT_SIZE * _zoom).round().max(_castle.get_combined_minimum_size())
-	_castle.position = _positions.root - _castle.size * inverse / 2.0
+	_castle.position = _pixel_aligned_position(_content, _positions.root - _castle.size * inverse / 2.0)
 	for id in _nodes:
 		var node: Button = _nodes[id]
 		var target: Vector2 = (NODE_SIZE * _zoom).round().max(Vector2(T.NODE_MIN, T.NODE_MIN))
@@ -632,7 +643,7 @@ func _update_graph_nodes() -> void:
 		node.custom_minimum_size = target
 		node.scale = inverse
 		node.size = target.max(node.get_combined_minimum_size())
-		node.position = _positions[id] - node.size * inverse / 2.0
+		node.position = _pixel_aligned_position(_content, _positions[id] - node.size * inverse / 2.0)
 		var caption: Label = _captions[id]
 		var full_name: String = String(node.get_meta(&"graph_name", ""))
 		var available_width: float = maxf(float(T.NODE_MIN), roundf(NODE_CAPTION.x * _zoom))
@@ -650,7 +661,7 @@ func _update_graph_nodes() -> void:
 			caption.add_theme_font_size_override("font_size", font_size)
 		caption.text = caption_text
 		caption.size = Vector2(minf(available_width, ceilf(width) + 2 * T.MICRO), maxf(NODE_CAPTION.y, caption.get_combined_minimum_size().y))
-		caption.position = Vector2((node.size.x - caption.size.x) / 2.0, node.size.y + T.MICRO)
+		caption.position = _pixel_aligned_position(node, Vector2((node.size.x - caption.size.x) / 2.0, node.size.y + T.MICRO))
 		caption.visible = node.visible
 
 # Panel is a sibling of the clipped graph, never a child of the zoomed content.

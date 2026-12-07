@@ -58,3 +58,9 @@ Export/독립 PCK/Web 34/34 PASS, console 오류 0, Web PNG 25개. 2배 정수/4
 
 ## 2026-12-07 GuiAssets 부분 이전 실행 결과
 신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.
+
+## 2026-12-07 UI 렌더링 교정 구현
+기존 승인 화면 규격, 48px 슬롯, 24/32/40px 버튼, 288px 상세, 4px 절차형 프레임 및 명암 색상 유지. 단색 내부의 보간 색상 번짐을 공통 컴포넌트에서 제거; 절차형 테두리 직접 렌더링 및 그래프 표시 위치 정렬. 폰트 프로파일/줌 범위/입력·모델·저장 정책 변경 없음. Native 제품1044/1044, Web 제품58/58, 원본/토큰 재생성, 격리 패키지 및 Native 프레임·내부 검사 합격(PS014/015). 비정수 글꼴 안티앨리어싱은 유지; DPR1 이외/전체 미학 인수 및 나머지 전수 상태 검사는 완료 선언 금지. 증거 및 잔여 게이트는 UI_RENDERING_QUALITY_CORRECTION_PLAN.md.
+
+## 2026-12-07 렌더링 교정 최종 실행 결과
+PS-017 최종 retry1 통합 48/48 PASS, 모델969 + Foundation91 + 제품 Native1044 + legacy30 + 실제 Web58 = 2192/2192. Native/Web 각각 procedural30, asset preservation312(균일 불투명 center168/168, center N/A144), tree input96, roles204 및 독립 Range12, HUD6 모두 지정 검사 기준 통과. 원본 전체 텍스처를 그린 뒤 균일 불투명 center만 독립 fill하여 center/outline raster tie의 배경 노출 Native444+Web16픽셀도 제거. 원본/Theme/hash 변경 없음, RGB0 기준 유지; Web 실제 SUBPIXEL_BITS=4의 경계 ownership 반영, 기존 실패 증거 보존. 최종 증거 build/ui_rendering_quality/after_retry1/, 상세 UI_RENDERING_QUALITY_CORRECTION_PLAN.md §22. 위 과거 미실행 표기는 해당 시점의 기록. 일반 입력/상태 자동 검증 및 대표 시각 비교 통과를 전체 디자인의 개별 육안 승인, screen-reader focus, DPR1 이외 환경 또는 비정수 배율에서 모든 글꼴/texture 흐림 제거로 해석하지 않는다. 기존 폰트 AA 및 853px 밀집 캡션 제한 유지. 실제 공개 배포 상태는 GitHub Actions/배포 URL에서 별도 확인.

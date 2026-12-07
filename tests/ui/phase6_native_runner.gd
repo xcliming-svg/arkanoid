@@ -1,6 +1,8 @@
 extends SceneTree
 const T = preload("res://assets/ui/generated/phase6_tokens.gd")
 const FontScale = preload("res://scripts/ui/components/phase6_font_scale.gd")
+const SharedUI = preload("res://scripts/ui/components/phase6_ui.gd")
+const SplitFrame = preload("res://scripts/ui/components/phase6_split_frame.gd")
 const Face = preload("res://scripts/ui/components/phase6_slot_face.gd")
 const Gallery = preload("res://tests/ui/ui_gallery.tscn")
 const GalleryScript = preload("res://tests/ui/ui_gallery.gd")
@@ -17,6 +19,7 @@ var failed: int = 0
 var passed: int = 0
 var assertions: Array[Dictionary] = []
 var web_geometry: Dictionary = {}
+var _rendering_capture: bool = false
 
 func _initialize() -> void:
 	var loop: String = OS.get_environment("ARKANOID_UI_QA_LOOP")
@@ -26,6 +29,9 @@ func _initialize() -> void:
 		_out = "res://build/ui_standard_final"
 	elif loop in ["guiassets_before", "guiassets_after"]:
 		_out = "res://build/ui_" + loop
+	elif loop in ["rendering_before", "rendering_after", "rendering_after_retry1"]:
+		_rendering_capture = true
+		_out = "res://build/ui_rendering_quality/" + loop.trim_prefix("rendering_") + "/native"
 	call_deferred("_run")
 
 func check(condition: bool, name: String) -> void:
@@ -48,6 +54,37 @@ func capture(name: String) -> void:
 	check(img != null and not img.is_empty() and img.save_png(_out.path_join(name + ".png")) == OK, "capture " + name)
 	if img != null:
 		print("PHASE6_NATIVE_CAPTURE ", _out.path_join(name + ".png"), " window=", root.size, " image=", img.get_size(), " locale=", TranslationServer.get_locale())
+		if _rendering_capture:
+			_write_rendering_metadata(name, img.get_size())
+
+func _rendering_controls(node: Node, rows: Array[Dictionary]) -> void:
+	if node is Control and node.is_visible_in_tree():
+		var control := node as Control
+		if not control.theme_type_variation.is_empty() or control is BaseButton or control is Slider or control is ScrollBar or control is PanelContainer:
+			var transform: Transform2D = control.get_global_transform_with_canvas()
+			var item: Dictionary = {"path": str(control.get_path()), "class": control.get_class(), "role": str(control.theme_type_variation), "size": [control.size.x, control.size.y], "canvas_origin": [transform.origin.x, transform.origin.y], "canvas_basis": [[transform.x.x, transform.x.y], [transform.y.x, transform.y.y]], "texture_filter": int(control.texture_filter), "focus": control.has_focus(), "modulate": control.modulate.to_html(), "self_modulate": control.self_modulate.to_html()}
+			if control is BaseButton:
+				var button := control as BaseButton
+				item.merge({"draw_mode": int(button.get_draw_mode()), "disabled": button.disabled, "pressed": button.button_pressed, "hovered": button.is_hovered()})
+			rows.append(item)
+	if node is TreeScreen:
+		var tree := node as TreeScreen
+		rows.append({"path": str(tree.get_path()), "graph_zoom": tree._zoom, "graph_pan": [tree._pan.x, tree._pan.y]})
+	for child in node.get_children():
+		_rendering_controls(child, rows)
+
+func _write_rendering_metadata(name: String, image_size: Vector2i) -> void:
+	var controls: Array[Dictionary] = []
+	_rendering_controls(root, controls)
+	var screen: int = DisplayServer.window_get_current_screen()
+	var visible: Rect2 = root.get_visible_rect()
+	var stretch: Transform2D = root.get_stretch_transform()
+	var data: Dictionary = {"capture": name, "window": [root.size.x, root.size.y], "image": [image_size.x, image_size.y], "logical": [root.content_scale_size.x, root.content_scale_size.y], "viewport_rect": [visible.position.x, visible.position.y, visible.size.x, visible.size.y], "stretch_origin": [stretch.origin.x, stretch.origin.y], "stretch_basis": [[stretch.x.x, stretch.x.y], [stretch.y.x, stretch.y.y]], "screen_index": screen, "screen_dpi_reported": DisplayServer.screen_get_dpi(screen), "screen_scale_reported": DisplayServer.screen_get_scale(screen), "display_server": DisplayServer.get_name(), "locale": TranslationServer.get_locale(), "fixture": gallery.fixture_kind if is_instance_valid(gallery) else null, "controls": controls}
+	var file: FileAccess = FileAccess.open(_out.path_join(name + ".metrics.json"), FileAccess.WRITE)
+	check(file != null, "render metadata " + name)
+	if file != null:
+		file.store_string(JSON.stringify(data, "\t"))
+		file.close()
 
 func _shared_style_audit(theme: Theme) -> void:
 	var focus: StyleBox = theme.get_stylebox(&"focus", &"Phase6Button")
@@ -55,9 +92,13 @@ func _shared_style_audit(theme: Theme) -> void:
 		var padding: int = T.SLOT_INSET if role == &"Phase6Slot" else T.BUTTON_COMPACT_PADDING if role in [&"Phase6Buy", &"Phase6Compact", &"Phase6IconButton"] else T.BUTTON_PADDING
 		var frames: Array[StyleBox] = []
 		for state in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
-			var frame: StyleBoxTexture = theme.get_stylebox(state, role) as StyleBoxTexture
+			var frame: StyleBoxTexture = SharedUI.source_frame(theme.get_stylebox(state, role))
 			check(frame != null and frame.texture != null and is_equal_approx(frame.get_margin(SIDE_LEFT), padding) and is_equal_approx(frame.get_margin(SIDE_RIGHT), padding) and is_equal_approx(frame.get_margin(SIDE_TOP), T.TIGHT) and is_equal_approx(frame.get_margin(SIDE_BOTTOM), T.TIGHT), "shared state frame/insets " + String(role) + "/" + String(state))
-			frames.append(frame)
+			var installed: StyleBox = theme.get_stylebox(state, role)
+			check(frame != null and installed.get_minimum_size().is_equal_approx(frame.get_minimum_size()) and is_equal_approx(installed.get_margin(SIDE_LEFT), padding) and is_equal_approx(installed.get_margin(SIDE_RIGHT), padding) and is_equal_approx(installed.get_margin(SIDE_TOP), T.TIGHT) and is_equal_approx(installed.get_margin(SIDE_BOTTOM), T.TIGHT), "installed state geometry " + String(role) + "/" + String(state))
+			if role == &"Phase6Slot":
+				check(installed is SplitFrame, "procedural split frame installed " + String(state))
+			frames.append(installed)
 		check(frames[0] != frames[1] and frames[0] != frames[2] and frames[0] != frames[4] and theme.get_stylebox(&"focus", role) == focus, "shared state identity and focus " + String(role))
 	# The imported roles must resolve the actual approved textures, not fallbacks.
 	var families: Dictionary = {
@@ -68,15 +109,15 @@ func _shared_style_audit(theme: Theme) -> void:
 	for role: StringName in families:
 		var family: String = families[role]
 		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
-			var frame: StyleBoxTexture = theme.get_stylebox(state, role) as StyleBoxTexture
+			var frame: StyleBoxTexture = SharedUI.source_frame(theme.get_stylebox(state, role))
 			var suffix: String = "pressed" if state == &"hover_pressed" else String(state)
 			var expected_path: String = approved_root + family + "_" + suffix + ".png"
 			check(frame != null and frame.texture != null and frame.texture.resource_path == expected_path, "GuiAssets imported role " + String(role) + "/" + String(state))
 			if frame != null:
 				var margins: Vector4 = Vector4(4, 4, 4, 4) if family == "buy" else Vector4(4, 3, 3, 3)
 				check(is_equal_approx(frame.get_texture_margin(SIDE_LEFT), margins.x) and is_equal_approx(frame.get_texture_margin(SIDE_TOP), margins.y) and is_equal_approx(frame.get_texture_margin(SIDE_RIGHT), margins.z) and is_equal_approx(frame.get_texture_margin(SIDE_BOTTOM), margins.w), "GuiAssets nine-slice " + String(role) + "/" + String(state))
-		var pressed: StyleBoxTexture = theme.get_stylebox(&"pressed", role) as StyleBoxTexture
-		var hover_pressed: StyleBoxTexture = theme.get_stylebox(&"hover_pressed", role) as StyleBoxTexture
+		var pressed: StyleBoxTexture = SharedUI.source_frame(theme.get_stylebox(&"pressed", role))
+		var hover_pressed: StyleBoxTexture = SharedUI.source_frame(theme.get_stylebox(&"hover_pressed", role))
 		check(pressed != null and hover_pressed != null and pressed != hover_pressed and pressed.texture == hover_pressed.texture, "GuiAssets pressed precedence " + String(role))
 		check(theme.get_stylebox(&"focus", role) == focus, "GuiAssets separate keyboard focus " + String(role))
 	var control_styles: Dictionary = {
@@ -86,7 +127,7 @@ func _shared_style_audit(theme: Theme) -> void:
 	for role: StringName in control_styles:
 		var mappings: Dictionary = control_styles[role]
 		for state: String in mappings:
-			var frame: StyleBoxTexture = theme.get_stylebox(StringName(state), role) as StyleBoxTexture
+			var frame: StyleBoxTexture = SharedUI.source_frame(theme.get_stylebox(StringName(state), role))
 			check(frame != null and frame.texture != null and frame.texture.resource_path == approved_root + String(mappings[state]) + ".png", "GuiAssets control style " + String(role) + "/" + state)
 			if frame != null:
 				check(is_equal_approx(frame.get_texture_margin(SIDE_LEFT), 2.0) and is_equal_approx(frame.get_texture_margin(SIDE_TOP), 2.0) and is_equal_approx(frame.get_texture_margin(SIDE_RIGHT), 2.0) and is_equal_approx(frame.get_texture_margin(SIDE_BOTTOM), 2.0), "GuiAssets control margins " + String(role) + "/" + state)
@@ -103,6 +144,7 @@ func _shared_style_audit(theme: Theme) -> void:
 	for role in [&"Phase6SlotFrame", &"Phase6Detail", &"Phase6Status", &"Phase6MenuPanel"]:
 		var expected: int = 0 if role == &"Phase6SlotFrame" else T.DETAIL_PADDING if role == &"Phase6Detail" else T.HUD_PADDING if role == &"Phase6Status" else T.MODAL_PADDING
 		var panel: StyleBox = theme.get_stylebox(&"panel", role)
+		check(panel is SplitFrame, "procedural panel corrected " + String(role))
 		check(is_equal_approx(panel.get_margin(SIDE_LEFT), expected) and is_equal_approx(panel.get_margin(SIDE_RIGHT), expected) and is_equal_approx(panel.get_margin(SIDE_TOP), expected) and is_equal_approx(panel.get_margin(SIDE_BOTTOM), expected), "shared panel inset " + String(role))
 	for foreground in [T.TEXT, T.MUTED, T.COIN]:
 		for background in [T.WORLD, T.SURFACE, T.BAND]:
@@ -783,7 +825,7 @@ func _graph_interaction_cases(tree: TreeScreen) -> void:
 	print("PHASE6_DETAIL_SCROLL before=%d after=%d zoom_before=%f zoom_after=%f pan_before=%s pan_after=%s" % [prior_scroll, tree._detail_scroll.scroll_vertical, prior_zoom, tree._zoom, prior_pan, tree._pan])
 	check(tree._detail_scroll.scroll_vertical > prior_scroll, "V08 actual detail wheel scroll moves content")
 	check(is_equal_approx(tree._zoom, prior_zoom) and tree._pan.is_equal_approx(prior_pan), "V08 detail wheel leaves graph zoom and pan unchanged")
-	check(bar.get_theme_stylebox("grabber") is StyleBoxTexture, "V08 scrollbar uses common frame role")
+	check(SharedUI.source_frame(bar.get_theme_stylebox("grabber")) != null and bar.get_theme_stylebox("grabber") is SplitFrame, "V08 scrollbar uses corrected common frame role")
 	await capture("tree_long_scroll")
 	tree._select("rate")
 	await settle()
