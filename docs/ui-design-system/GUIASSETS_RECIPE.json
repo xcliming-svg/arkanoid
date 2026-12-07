@@ -1,0 +1,632 @@
+{
+  "schemaVersion": 1,
+  "license": {
+    "pack": "Generic Dark Pixel UI",
+    "author": "Flatus",
+    "version": "Godot 4 beta 6 release; exact pack revision not stated",
+    "url": "https://flatus.itch.io/generic-dark-pixel-ui",
+    "spdx": "CC0-1.0",
+    "legalcode": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.en",
+    "evidence": "Local theme+sprites+pack identity and exact crop/transform evidence; official download file byte identity not checked. Only audited GuiAssets subset, no Willosuna or unresolved custom assets."
+  },
+  "sourceRoot": "../castle-arkanoid/demo",
+  "sourceAtlases": {
+    "GuiAssets/GuiAssets/sprites/gdp_styles.png": "fa8f0d062ed3e0df0ed77761cdeecf294a246b3b1b23ac563a1db038814f73e0"
+  },
+  "sources": {
+    "button_normal": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        1,
+        29,
+        13,
+        13
+      ],
+      "evidence": "Button/styles/normal exact atlas crop audit",
+      "reference": "assets/gui/original/normal.png",
+      "referencePngSha256": "ef2c612fc4d83e37da85f5d015b044b3b5ee0195424f13a1d84384efbe8ef9c6",
+      "referenceRgbaSha256": "d32d2e376b6ce1141aa1a4bf6ea2057dcf2425ca22c0582eadbf43d6de03af63"
+    },
+    "button_pressed": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        1,
+        57,
+        13,
+        13
+      ],
+      "evidence": "Button/styles/pressed exact atlas crop audit",
+      "reference": "assets/gui/original/pressed.png",
+      "referencePngSha256": "d3a22cd64ea927a3165e70f7a4c19c8cd04342eba390b80fcb80c0a4bffa10ce",
+      "referenceRgbaSha256": "c1f2ff238760ecff55bcdf5c033148764975e5b6b38dd8aefabed8e3d5db5c32"
+    },
+    "button_disabled": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        1,
+        1,
+        13,
+        13
+      ],
+      "evidence": "Button/styles/disabled exact atlas crop audit",
+      "reference": "assets/gui/original/disabled.png",
+      "referencePngSha256": "3bf159e8a5108ff1afea00647011a4f0c6e8c7485a60d2a00164770a78ecfbb2",
+      "referenceRgbaSha256": "3836a43623fe906943fc4eaf31b8ee2f01722731725873ad8d242b55fc04d98c"
+    },
+    "scroll_track": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        198,
+        5,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "scroll_grabber": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        174,
+        5,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "scroll_hover": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        182,
+        5,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "scroll_pressed": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        190,
+        5,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "slider_track": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        55,
+        199,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "slider_area": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        55,
+        199,
+        5,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "slider_area_hover": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        61,
+        174,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "slider_grabber": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        151,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "slider_hover": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        158,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "slider_disabled": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        165,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "toggle_checked": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        17,
+        232,
+        14,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "toggle_unchecked": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        17,
+        248,
+        14,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "toggle_checked_disabled": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        17,
+        224,
+        14,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    },
+    "toggle_unchecked_disabled": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        17,
+        240,
+        14,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt"
+    }
+  },
+  "outputs": {
+    "button_normal": {
+      "input": "button_normal",
+      "operations": [],
+      "expectedRgbaSha256": "d32d2e376b6ce1141aa1a4bf6ea2057dcf2425ca22c0582eadbf43d6de03af63"
+    },
+    "button_pressed": {
+      "input": "button_pressed",
+      "operations": [],
+      "expectedRgbaSha256": "c1f2ff238760ecff55bcdf5c033148764975e5b6b38dd8aefabed8e3d5db5c32"
+    },
+    "button_disabled": {
+      "input": "button_disabled",
+      "operations": [],
+      "expectedRgbaSha256": "3836a43623fe906943fc4eaf31b8ee2f01722731725873ad8d242b55fc04d98c"
+    },
+    "button_hover": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "hover",
+          "factor": 1.25
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "9e390cde53e38e468a2a690a9fde2614009859021a1eccbf4dd933ee0471f962"
+    },
+    "resume_normal": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "resume"
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "1d5c956134f5b3da4ae7c3e461502db155e458797ffa7abaed8ba11619f1a8e2"
+    },
+    "resume_hover": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "resume"
+        },
+        {
+          "op": "hover",
+          "factor": 1.25
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "6b2a91cd9576e8d0d2485b9cde12f8feb3b80a96cc94564e703ea0b51e95624a"
+    },
+    "resume_pressed": {
+      "input": "button_pressed",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "resume"
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "fe75e5e51945df24f0d715a540da23807c463182815f5e3dbcb26c9ccb92c8a9"
+    },
+    "resume_disabled": {
+      "input": "button_disabled",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "resume"
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "e57a8f84783e48dcff3adb00e39bb116442c6ffad616350e69f60691483f1632"
+    },
+    "buy_normal": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "nine_slice_palette",
+          "size": [
+            40,
+            18
+          ],
+          "margins": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "palette": {
+            "00000000": "00000000",
+            "0d0d11ff": "161b15ff",
+            "47434fff": "5c7050ff",
+            "605a66ff": "7d8b6aff",
+            "231c26ff": "222d20ff",
+            "2f2a34ff": "35452fff"
+          }
+        }
+      ],
+      "expectedRgbaSha256": "c21e6691e1a7ed5dbd41e32d59105140176b8284d62eed7159dc36345cbc5e68",
+      "reference": "assets/original-gui-profiles/b/buttons/normal.png",
+      "referencePngSha256": "4ae59ec3f5ddfcbeea263f54de4d6081728057034443f3ebfafd74f29011b1db"
+    },
+    "buy_pressed": {
+      "input": "button_pressed",
+      "operations": [
+        {
+          "op": "nine_slice_palette",
+          "size": [
+            40,
+            18
+          ],
+          "margins": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "palette": {
+            "00000000": "00000000",
+            "0d0d11ff": "161b15ff",
+            "00000077": "20291dff",
+            "1f1f1f80": "293525ff"
+          }
+        }
+      ],
+      "expectedRgbaSha256": "ecab1af4f19d19db7a868255b798a32753e2e9461ce1896a092d62d63cedb5c2",
+      "reference": "assets/original-gui-profiles/b/buttons/pressed.png",
+      "referencePngSha256": "988c2b632101578ef7d5266032197f63852dd4b0bceec702a3d5877328e4b407"
+    },
+    "buy_disabled": {
+      "input": "button_disabled",
+      "operations": [
+        {
+          "op": "nine_slice_palette",
+          "size": [
+            40,
+            18
+          ],
+          "margins": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "palette": {
+            "00000000": "00000000",
+            "231c26ff": "2b3129ff",
+            "47434fff": "42483dff"
+          }
+        }
+      ],
+      "expectedRgbaSha256": "f925f320f4785c47cfc270e7aa8eef8fa564015aa8fbcaf3f8166a9d2464969f",
+      "reference": "assets/original-gui-profiles/b/buttons/disabled.png",
+      "referencePngSha256": "4142560bc99cde89488a3a49d763f3a57a3ef08285be26a91b2446ec91f9991d"
+    },
+    "buy_hover": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "nine_slice_palette",
+          "size": [
+            40,
+            18
+          ],
+          "margins": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "palette": {
+            "00000000": "00000000",
+            "0d0d11ff": "161b15ff",
+            "47434fff": "5c7050ff",
+            "605a66ff": "7d8b6aff",
+            "231c26ff": "222d20ff",
+            "2f2a34ff": "35452fff"
+          }
+        },
+        {
+          "op": "hover",
+          "factor": 1.25
+        }
+      ],
+      "evidence": "index.html L360 CSS normal brightness, source normal verified; stored hover is comparison-only"
+    },
+    "scroll_track": {
+      "input": "scroll_track",
+      "operations": []
+    },
+    "scroll_grabber": {
+      "input": "scroll_grabber",
+      "operations": []
+    },
+    "scroll_hover": {
+      "input": "scroll_hover",
+      "operations": []
+    },
+    "scroll_pressed": {
+      "input": "scroll_pressed",
+      "operations": []
+    },
+    "slider_track": {
+      "input": "slider_track",
+      "operations": []
+    },
+    "slider_area": {
+      "input": "slider_area",
+      "operations": []
+    },
+    "slider_area_hover": {
+      "input": "slider_area_hover",
+      "operations": []
+    },
+    "slider_grabber": {
+      "input": "slider_grabber",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ]
+    },
+    "slider_hover": {
+      "input": "slider_hover",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ]
+    },
+    "slider_disabled": {
+      "input": "slider_disabled",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ]
+    },
+    "toggle_checked": {
+      "input": "toggle_checked",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ]
+    },
+    "toggle_unchecked": {
+      "input": "toggle_unchecked",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ]
+    },
+    "toggle_checked_disabled": {
+      "input": "toggle_checked_disabled",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ]
+    },
+    "toggle_unchecked_disabled": {
+      "input": "toggle_unchecked_disabled",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ]
+    }
+  },
+  "blocked": [
+    {
+      "role": "stone slot/selection/detail/HUD panel",
+      "reason": "9..20px square 4-margin one-to-one search no match; source lineage still unproven despite b→stone exact palette relation"
+    },
+    {
+      "role": "HP frame/fill",
+      "reason": "original author/derivation not verified"
+    },
+    {
+      "role": "Willosuna icons/cursors/artwork",
+      "reason": "public separate file redistribution not cleared; artwork remains non-adopted"
+    },
+    {
+      "role": "select",
+      "reason": "actual product uses two view buttons, not OptionButton; arrow exact icons atlas crop confirmed but no deployed consumer; no unused texture"
+    }
+  ],
+  "evidenceReport": "docs/ui-design-system/.qa/review-jxmCVt/review-report.json",
+  "sourceTheme": {
+    "path": "GuiAssets/GuiAssets/gdp_theme.tres",
+    "sha256": "674f7fe59517dc58a5fa6d04736b9df6e76bb15625b796d58e6bf7343b1c41a9"
+  },
+  "rolePlan": {
+    "Phase6Button": {
+      "family": "button",
+      "textureMargins": [
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    "Phase6Command": {
+      "family": "resume",
+      "textureMargins": [
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    "Phase6MenuButton": {
+      "family": "resume",
+      "textureMargins": [
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    "Phase6Compact": {
+      "family": "button",
+      "textureMargins": [
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    "Phase6IconButton": {
+      "family": "button",
+      "textureMargins": [
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    "Phase6Buy": {
+      "family": "buy",
+      "textureMargins": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "sourceVisualSize": [
+        40,
+        18
+      ],
+      "productVisualSize": [
+        48,
+        24
+      ],
+      "hitSize": [
+        48,
+        24
+      ]
+    },
+    "VScrollBar": {
+      "styles": {
+        "scroll": "scroll_track",
+        "scroll_focus": "scroll_track",
+        "grabber": "scroll_grabber",
+        "grabber_highlight": "scroll_hover",
+        "grabber_pressed": "scroll_pressed"
+      },
+      "textureMargins": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "HSlider": {
+      "styles": {
+        "slider": "slider_track",
+        "grabber_area": "slider_area",
+        "grabber_area_highlight": "slider_area_hover"
+      },
+      "icons": {
+        "grabber": "slider_grabber",
+        "grabber_highlight": "slider_hover",
+        "grabber_disabled": "slider_disabled"
+      },
+      "textureMargins": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "CheckButton": {
+      "icons": {
+        "checked": "toggle_checked",
+        "unchecked": "toggle_unchecked",
+        "checked_disabled": "toggle_checked_disabled",
+        "unchecked_disabled": "toggle_unchecked_disabled"
+      },
+      "nativeToggleNotWillosunaCheck": true
+    }
+  },
+  "rolePlanNote": "Proposed product wiring after Web-before gate. Stretch both axes; margins L/T/R/B separate from existing role padding/hit. Preserve existing focus overlay and hover_pressed=pressed visual with independent StyleBox resource as required by current tests. Native checkbox toggle is actual GuiAssets CheckButton resource, not a substitute for held Willosuna badges. Actual UI use and visual regression pending."
+}

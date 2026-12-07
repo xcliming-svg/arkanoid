@@ -94,3 +94,11 @@ node .\docs\ui-design-system\qa_review.mjs
 
 ## 최신 최종 요구사항 인수 — 2026-12-06
 이전 L11 이후 V01 원본 직접 비교(480 field/41 map position 차이0), V04 전체64 mask/0~6 GUI, V05 wall poor/stock/실제 ESC·전이/보상·승패 분리, V08 실제40-node keyboard/scroll/focus, V10 여섯 해상도 최대 밀도 및 Web all/growth 추가. tools/ui/final_acceptance.ps1 실제 실행 종료0, 1991/1991(model969, Foundation91, product Native843, legacy30, Web58), 11단계 PASS, Web 오류0. 상세 UI_REMAINING_ACCEPTANCE.md, UI_VALIDATION_LOG.md, 증거 build/ui_standard_final/ 및 build/web_qa_sKR3PX/. 현재 공통 UI의 기술 인수 완료, 이전 부분/FAIL 판정은 역사적 기록. 실제 월드/효과/경제/성장 저장, 미채택 원본 artwork 권리 및 사용자 주관 디자인 승인은 별도. 원본 변경 없음. 사용자 요청에 따른 로컬 커밋 진행, push/배포 없음.
+
+
+## 2026-12-07 GuiAssets 검증 게이트
+Before HTML audit (CRC/SHA/RGBA, 66 PNG 6해상도), Native 844/844, Web 58/58 PASS. 신규 26 output의 원본/독립 재현성 PASS. `tools/ui/final_acceptance.ps1 -Godot <approved console path> -GuiAssetsAfter`는 기존 최종 스크립트를 확장해 generated asset --check/--check-source, token --check, headless import/start, model/foundation/native/legacy, isolated after export/PCK, Web 실행을 수행한다. 이전 build/ui_guiassets_before·web_guiassets_before·ui_standard_final은 보존. After Native assertion에는 path·9-slice·state identity·focus·control icon 크기를 추가한다. PCK에서 approved PNG/notice 포함 및 tools crop 제외 검사. 실제 6해상도·상태별 직접 시각 검토는 별도. 자동화 성공만으로 디자인 인수 또는 보류 에셋 완료를 선언하지 않는다. 현재 after NOT_RUN.
+
+
+## 2026-12-07 GuiAssets 부분 이전 실행 결과
+신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.

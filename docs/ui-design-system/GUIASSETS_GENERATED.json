@@ -1,0 +1,2642 @@
+{
+  "schemaVersion": 1,
+  "recipeSha256": "96ed1d50ecd28e6ea6c16e86c7e359aba9116c99ce8cc8ed7c2733cf25b1044b",
+  "license": {
+    "pack": "Generic Dark Pixel UI",
+    "author": "Flatus",
+    "version": "Godot 4 beta 6 release; exact pack revision not stated",
+    "url": "https://flatus.itch.io/generic-dark-pixel-ui",
+    "spdx": "CC0-1.0",
+    "legalcode": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.en",
+    "evidence": "Local theme+sprites+pack identity and exact crop/transform evidence; official download file byte identity not checked. Only audited GuiAssets subset, no Willosuna or unresolved custom assets."
+  },
+  "sourceAtlases": {
+    "GuiAssets/GuiAssets/sprites/gdp_styles.png": "fa8f0d062ed3e0df0ed77761cdeecf294a246b3b1b23ac563a1db038814f73e0"
+  },
+  "inputs": {
+    "button_normal": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        1,
+        29,
+        13,
+        13
+      ],
+      "evidence": "Button/styles/normal exact atlas crop audit",
+      "reference": "assets/gui/original/normal.png",
+      "referencePngSha256": "ef2c612fc4d83e37da85f5d015b044b3b5ee0195424f13a1d84384efbe8ef9c6",
+      "referenceRgbaSha256": "d32d2e376b6ce1141aa1a4bf6ea2057dcf2425ca22c0582eadbf43d6de03af63",
+      "pngSha256": "69ffa6f04d363e2a19bf38884507707551daff4c6d9bdd8240b1f670a58b109f",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "d32d2e376b6ce1141aa1a4bf6ea2057dcf2425ca22c0582eadbf43d6de03af63",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 157
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "0d0d11ff": 40,
+        "47434fff": 17,
+        "605a66ff": 2,
+        "231c26ff": 19,
+        "2f2a34ff": 79
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "0d0d11ff": 36
+        },
+        {
+          "0d0d11ff": 4,
+          "47434fff": 16,
+          "605a66ff": 2,
+          "231c26ff": 18
+        },
+        {
+          "2f2a34ff": 30,
+          "47434fff": 1,
+          "231c26ff": 1
+        },
+        {
+          "2f2a34ff": 24
+        }
+      ]
+    },
+    "button_pressed": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        1,
+        57,
+        13,
+        13
+      ],
+      "evidence": "Button/styles/pressed exact atlas crop audit",
+      "reference": "assets/gui/original/pressed.png",
+      "referencePngSha256": "d3a22cd64ea927a3165e70f7a4c19c8cd04342eba390b80fcb80c0a4bffa10ce",
+      "referenceRgbaSha256": "c1f2ff238760ecff55bcdf5c033148764975e5b6b38dd8aefabed8e3d5db5c32",
+      "pngSha256": "356b8fafe225b318a7fc71efdb16ecd939eef1d71d7f3b9ccac1159bd40c2454",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "c1f2ff238760ecff55bcdf5c033148764975e5b6b38dd8aefabed8e3d5db5c32",
+      "alpha": {
+        "zero": 12,
+        "partial": 117,
+        "opaque": 40
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "0d0d11ff": 40,
+        "00000077": 55,
+        "1f1f1f80": 62
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "0d0d11ff": 36
+        },
+        {
+          "0d0d11ff": 4,
+          "00000077": 36
+        },
+        {
+          "00000077": 18,
+          "1f1f1f80": 14
+        },
+        {
+          "1f1f1f80": 23,
+          "00000077": 1
+        }
+      ]
+    },
+    "button_disabled": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        1,
+        1,
+        13,
+        13
+      ],
+      "evidence": "Button/styles/disabled exact atlas crop audit",
+      "reference": "assets/gui/original/disabled.png",
+      "referencePngSha256": "3bf159e8a5108ff1afea00647011a4f0c6e8c7485a60d2a00164770a78ecfbb2",
+      "referenceRgbaSha256": "3836a43623fe906943fc4eaf31b8ee2f01722731725873ad8d242b55fc04d98c",
+      "pngSha256": "0fa2bb5f154f577cdd243dbc34f467ee399892f416d93c52869c22c749c69611",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "3836a43623fe906943fc4eaf31b8ee2f01722731725873ad8d242b55fc04d98c",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 157
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "231c26ff": 40,
+        "47434fff": 117
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "231c26ff": 36
+        },
+        {
+          "231c26ff": 4,
+          "47434fff": 36
+        },
+        {
+          "47434fff": 32
+        },
+        {
+          "47434fff": 24
+        }
+      ]
+    },
+    "scroll_track": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        198,
+        5,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "155ebd34c168896ec86b3ed0b308872b6c78764a2554bda2a9538ff677094111",
+      "w": 5,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "36ef7e96c2fa13c5e4aeb0ef7616c1dc11b3dd8702dffc968f4f8db158e43b08",
+      "alpha": {
+        "zero": 4,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        0,
+        5,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 4,
+        "0d0d11ff": 16,
+        "231c26ff": 12,
+        "2f2a34ff": 3
+      },
+      "rings": [
+        {
+          "00000000": 4,
+          "0d0d11ff": 16
+        },
+        {
+          "231c26ff": 12
+        },
+        {
+          "2f2a34ff": 3
+        },
+        {}
+      ]
+    },
+    "scroll_grabber": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        174,
+        5,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "fec2b5912c32e44ad75a337fc71d585ad3d5445ff3815a66e8796fb0bc8d2b31",
+      "w": 5,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "d8b8638df5cc7f43060753616128ee923fdb16e6509c1c04a628adf28fb0d1ee",
+      "alpha": {
+        "zero": 4,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        0,
+        5,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 4,
+        "0d0d11ff": 16,
+        "2f2a34ff": 5,
+        "47434fff": 4,
+        "605a66ff": 1,
+        "231c26ff": 5
+      },
+      "rings": [
+        {
+          "00000000": 4,
+          "0d0d11ff": 16
+        },
+        {
+          "2f2a34ff": 2,
+          "47434fff": 4,
+          "605a66ff": 1,
+          "231c26ff": 5
+        },
+        {
+          "2f2a34ff": 3
+        },
+        {}
+      ]
+    },
+    "scroll_hover": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        182,
+        5,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "e65dc5fd44e4b522bd835f99864f2eca567724029bd40c541a74b67ccb2de299",
+      "w": 5,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "5f89307b0b170a2b3fc938489fea8531807d10f0ee11a1d3eca6c7a0611bbbd8",
+      "alpha": {
+        "zero": 4,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        0,
+        5,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 4,
+        "0d0d11ff": 16,
+        "605a66ff": 6,
+        "b8b2bfff": 1,
+        "47434fff": 5,
+        "2f2a34ff": 3
+      },
+      "rings": [
+        {
+          "00000000": 4,
+          "0d0d11ff": 16
+        },
+        {
+          "605a66ff": 6,
+          "b8b2bfff": 1,
+          "47434fff": 5
+        },
+        {
+          "2f2a34ff": 3
+        },
+        {}
+      ]
+    },
+    "scroll_pressed": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        190,
+        5,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "4be7ade6ac7fb095ebb9304f53e9fdbed49ff7678eea23f1221ae086a85e5970",
+      "w": 5,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "a4bb14fdbe1b1eb8a1ac157d3fa301dc870a5e3f15073a8bc214429993d8ee09",
+      "alpha": {
+        "zero": 4,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        0,
+        5,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 4,
+        "0d0d11ff": 16,
+        "b8b2bfff": 5,
+        "d1ced4ff": 4,
+        "f3f2f2ff": 1,
+        "9997a2ff": 5
+      },
+      "rings": [
+        {
+          "00000000": 4,
+          "0d0d11ff": 16
+        },
+        {
+          "b8b2bfff": 2,
+          "d1ced4ff": 4,
+          "f3f2f2ff": 1,
+          "9997a2ff": 5
+        },
+        {
+          "b8b2bfff": 3
+        },
+        {}
+      ]
+    },
+    "slider_track": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        55,
+        199,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "3a9a4efcece832313438d5d2784ff5eb914ab7de255220f72c8b9d85a8d39e34",
+      "w": 7,
+      "h": 6,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "155797d597501c8e4f25971f4596000b49b80a94cc4903ef0cdf69457b61cc40",
+      "alpha": {
+        "zero": 11,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        1,
+        7,
+        6
+      ],
+      "transparentMargins": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 11,
+        "0d0d11ff": 16,
+        "231c26ff": 12,
+        "2f2a34ff": 3
+      },
+      "rings": [
+        {
+          "00000000": 11,
+          "0d0d11ff": 11
+        },
+        {
+          "0d0d11ff": 5,
+          "231c26ff": 9
+        },
+        {
+          "231c26ff": 3,
+          "2f2a34ff": 3
+        },
+        {}
+      ]
+    },
+    "slider_area": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        55,
+        199,
+        5,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "970a91a85aaeaac3ca6873f04acbe1844906e823eb1b7868049ac35784de7740",
+      "w": 5,
+      "h": 6,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "a942967334e8a44bb2841ae4919868bfc417cf0ae014aeb35812f29d23a56745",
+      "alpha": {
+        "zero": 7,
+        "partial": 0,
+        "opaque": 23
+      },
+      "ink": [
+        0,
+        1,
+        5,
+        6
+      ],
+      "transparentMargins": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 7,
+        "0d0d11ff": 11,
+        "231c26ff": 9,
+        "2f2a34ff": 3
+      },
+      "rings": [
+        {
+          "00000000": 7,
+          "0d0d11ff": 8,
+          "231c26ff": 2,
+          "2f2a34ff": 1
+        },
+        {
+          "0d0d11ff": 3,
+          "231c26ff": 6,
+          "2f2a34ff": 1
+        },
+        {
+          "231c26ff": 1,
+          "2f2a34ff": 1
+        },
+        {}
+      ]
+    },
+    "slider_area_hover": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        61,
+        174,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "329c5bf56744cc49805501259e82052bbd963614425cb6914107476d8d65006a",
+      "w": 7,
+      "h": 6,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "b779f7c5f40ced1542379e83037f08835438a290e879f592d29efc2b1fb9f5ba",
+      "alpha": {
+        "zero": 24,
+        "partial": 0,
+        "opaque": 18
+      },
+      "ink": [
+        1,
+        2,
+        7,
+        5
+      ],
+      "transparentMargins": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "palette": {
+        "00000000": 24,
+        "d1ced4ff": 14,
+        "9997a2ff": 4
+      },
+      "rings": [
+        {
+          "00000000": 19,
+          "d1ced4ff": 3
+        },
+        {
+          "00000000": 5,
+          "d1ced4ff": 8,
+          "9997a2ff": 1
+        },
+        {
+          "d1ced4ff": 3,
+          "9997a2ff": 3
+        },
+        {}
+      ]
+    },
+    "slider_grabber": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        151,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "277f7271caab4b228e92442314002a30f653653d2d810ddc4b1a35b0cf1ebcfc",
+      "w": 7,
+      "h": 6,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "983fb01c14f4b54824910ec7ddb278b83dfa7e1a5d46fbebd7e0d73e9bb318a1",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 30
+      },
+      "ink": [
+        0,
+        0,
+        7,
+        6
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "0d0d11ff": 16,
+        "605a66ff": 3,
+        "231c26ff": 6,
+        "2f2a34ff": 5
+      },
+      "rings": [
+        {
+          "00000000": 10,
+          "0d0d11ff": 12
+        },
+        {
+          "00000000": 2,
+          "0d0d11ff": 4,
+          "605a66ff": 2,
+          "231c26ff": 5,
+          "2f2a34ff": 1
+        },
+        {
+          "231c26ff": 1,
+          "2f2a34ff": 4,
+          "605a66ff": 1
+        },
+        {}
+      ]
+    },
+    "slider_hover": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        158,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "6e73dd66b5734e2dcb582ef7d44d860da198a3ea3f14a7bbc67453ecf7050b47",
+      "w": 7,
+      "h": 6,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "df5426f859a9eb95f38763a7ec45cb5f6395dedf69b7137d065a02e23695681f",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 30
+      },
+      "ink": [
+        0,
+        0,
+        7,
+        6
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "0d0d11ff": 16,
+        "b8b2bfff": 3,
+        "47434fff": 6,
+        "2f2a34ff": 5
+      },
+      "rings": [
+        {
+          "00000000": 10,
+          "0d0d11ff": 12
+        },
+        {
+          "00000000": 2,
+          "0d0d11ff": 4,
+          "b8b2bfff": 2,
+          "47434fff": 5,
+          "2f2a34ff": 1
+        },
+        {
+          "47434fff": 1,
+          "2f2a34ff": 4,
+          "b8b2bfff": 1
+        },
+        {}
+      ]
+    },
+    "slider_disabled": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        48,
+        165,
+        7,
+        6
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "ab751d90933c1601595e2cc490f79e0e1d72d7a3fa55ac4b2069ca96c42c97e6",
+      "w": 7,
+      "h": 6,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "82953078e365e88f14981e32d0af70a37372f0fce752f56ce9eacbd699f0de00",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 30
+      },
+      "ink": [
+        0,
+        0,
+        7,
+        6
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "231c26ff": 16,
+        "47434fff": 14
+      },
+      "rings": [
+        {
+          "00000000": 10,
+          "231c26ff": 12
+        },
+        {
+          "00000000": 2,
+          "231c26ff": 4,
+          "47434fff": 8
+        },
+        {
+          "47434fff": 6
+        },
+        {}
+      ]
+    },
+    "toggle_checked": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        17,
+        232,
+        14,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "0ba433803a21583ce3e666ddbb3b41a079b70979841f417a774e5b8aa75a5179",
+      "w": 14,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "2db116f7357e3fdec2f5279020dadff8bba23eddbc3dc6340482ddb643575d1a",
+      "alpha": {
+        "zero": 26,
+        "partial": 0,
+        "opaque": 72
+      },
+      "ink": [
+        0,
+        0,
+        14,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 26,
+        "0d0d11ff": 33,
+        "605a66ff": 6,
+        "d1ced4ff": 8,
+        "729c6dff": 10,
+        "f3f2f2ff": 4,
+        "97c490ff": 8,
+        "85818dff": 2,
+        "9997a2ff": 1
+      },
+      "rings": [
+        {
+          "00000000": 26,
+          "0d0d11ff": 12
+        },
+        {
+          "0d0d11ff": 18,
+          "605a66ff": 4,
+          "d1ced4ff": 4,
+          "729c6dff": 3,
+          "85818dff": 1
+        },
+        {
+          "729c6dff": 6,
+          "0d0d11ff": 2,
+          "605a66ff": 2,
+          "d1ced4ff": 3,
+          "f3f2f2ff": 3,
+          "97c490ff": 5,
+          "9997a2ff": 1
+        },
+        {
+          "97c490ff": 3,
+          "729c6dff": 1,
+          "0d0d11ff": 1,
+          "85818dff": 1,
+          "d1ced4ff": 1,
+          "f3f2f2ff": 1
+        }
+      ]
+    },
+    "toggle_unchecked": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        17,
+        248,
+        14,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "918cf55777b98d975d1d12e7d1fd59cf7cf5aa4f5c3c5475998ac0ef450e3b2a",
+      "w": 14,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "a6765ab4d43001fabe2ca03587d2b168c1f72cff06a52ca622e04ed23fa484af",
+      "alpha": {
+        "zero": 26,
+        "partial": 0,
+        "opaque": 72
+      },
+      "ink": [
+        0,
+        0,
+        14,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 26,
+        "0d0d11ff": 33,
+        "605a66ff": 6,
+        "d1ced4ff": 8,
+        "f3f2f2ff": 4,
+        "912d2dff": 10,
+        "85818dff": 2,
+        "c85d5dff": 8,
+        "9997a2ff": 1
+      },
+      "rings": [
+        {
+          "00000000": 26,
+          "0d0d11ff": 12
+        },
+        {
+          "0d0d11ff": 18,
+          "605a66ff": 5,
+          "d1ced4ff": 2,
+          "912d2dff": 3,
+          "85818dff": 2
+        },
+        {
+          "d1ced4ff": 5,
+          "f3f2f2ff": 2,
+          "0d0d11ff": 2,
+          "912d2dff": 6,
+          "c85d5dff": 5,
+          "9997a2ff": 1,
+          "605a66ff": 1
+        },
+        {
+          "f3f2f2ff": 2,
+          "d1ced4ff": 1,
+          "0d0d11ff": 1,
+          "912d2dff": 1,
+          "c85d5dff": 3
+        }
+      ]
+    },
+    "toggle_checked_disabled": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        17,
+        224,
+        14,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "6ca5a2d72aa4c0d1de404321e05bc330bd63b4f504befffd18315304b205753c",
+      "w": 14,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "8810b95eff840f8ca2705df30ffcb610ebeeedd9e30b16d619951594ac1bc36a",
+      "alpha": {
+        "zero": 26,
+        "partial": 0,
+        "opaque": 72
+      },
+      "ink": [
+        0,
+        0,
+        14,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 26,
+        "231c26ff": 33,
+        "85818dff": 9,
+        "b8b2bfff": 12,
+        "729c6dff": 18
+      },
+      "rings": [
+        {
+          "00000000": 26,
+          "231c26ff": 12
+        },
+        {
+          "231c26ff": 18,
+          "85818dff": 5,
+          "b8b2bfff": 4,
+          "729c6dff": 3
+        },
+        {
+          "729c6dff": 11,
+          "231c26ff": 2,
+          "85818dff": 3,
+          "b8b2bfff": 6
+        },
+        {
+          "729c6dff": 4,
+          "231c26ff": 1,
+          "85818dff": 1,
+          "b8b2bfff": 2
+        }
+      ]
+    },
+    "toggle_unchecked_disabled": {
+      "atlas": "GuiAssets/GuiAssets/sprites/gdp_styles.png",
+      "rect": [
+        17,
+        240,
+        14,
+        7
+      ],
+      "evidence": "GuiAssets gdp_theme.tres actual control resource rect, review-jxmCVt",
+      "pngSha256": "5c83e4cd6e5d0f4ccc379e8e18aa98f949471fd38ab5210100f2e87541c2cbe0",
+      "w": 14,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "458521d990690304c94ab15eb021ec63fccb35097198b382095dea872abf3848",
+      "alpha": {
+        "zero": 26,
+        "partial": 0,
+        "opaque": 72
+      },
+      "ink": [
+        0,
+        0,
+        14,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 26,
+        "231c26ff": 33,
+        "47434fff": 21,
+        "912d2dff": 18
+      },
+      "rings": [
+        {
+          "00000000": 26,
+          "231c26ff": 12
+        },
+        {
+          "231c26ff": 18,
+          "47434fff": 9,
+          "912d2dff": 3
+        },
+        {
+          "47434fff": 9,
+          "231c26ff": 2,
+          "912d2dff": 11
+        },
+        {
+          "47434fff": 3,
+          "231c26ff": 1,
+          "912d2dff": 4
+        }
+      ]
+    }
+  },
+  "outputs": {
+    "button_normal": {
+      "input": "button_normal",
+      "operations": [],
+      "expectedRgbaSha256": "d32d2e376b6ce1141aa1a4bf6ea2057dcf2425ca22c0582eadbf43d6de03af63",
+      "resourcePath": "res://assets/ui/approved/guiassets/button_normal.png",
+      "pngSha256": "69ffa6f04d363e2a19bf38884507707551daff4c6d9bdd8240b1f670a58b109f",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "d32d2e376b6ce1141aa1a4bf6ea2057dcf2425ca22c0582eadbf43d6de03af63",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 157
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "0d0d11ff": 40,
+        "47434fff": 17,
+        "605a66ff": 2,
+        "231c26ff": 19,
+        "2f2a34ff": 79
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "0d0d11ff": 36
+        },
+        {
+          "0d0d11ff": 4,
+          "47434fff": 16,
+          "605a66ff": 2,
+          "231c26ff": 18
+        },
+        {
+          "2f2a34ff": 30,
+          "47434fff": 1,
+          "231c26ff": 1
+        },
+        {
+          "2f2a34ff": 24
+        }
+      ]
+    },
+    "button_pressed": {
+      "input": "button_pressed",
+      "operations": [],
+      "expectedRgbaSha256": "c1f2ff238760ecff55bcdf5c033148764975e5b6b38dd8aefabed8e3d5db5c32",
+      "resourcePath": "res://assets/ui/approved/guiassets/button_pressed.png",
+      "pngSha256": "356b8fafe225b318a7fc71efdb16ecd939eef1d71d7f3b9ccac1159bd40c2454",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "c1f2ff238760ecff55bcdf5c033148764975e5b6b38dd8aefabed8e3d5db5c32",
+      "alpha": {
+        "zero": 12,
+        "partial": 117,
+        "opaque": 40
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "0d0d11ff": 40,
+        "00000077": 55,
+        "1f1f1f80": 62
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "0d0d11ff": 36
+        },
+        {
+          "0d0d11ff": 4,
+          "00000077": 36
+        },
+        {
+          "00000077": 18,
+          "1f1f1f80": 14
+        },
+        {
+          "1f1f1f80": 23,
+          "00000077": 1
+        }
+      ]
+    },
+    "button_disabled": {
+      "input": "button_disabled",
+      "operations": [],
+      "expectedRgbaSha256": "3836a43623fe906943fc4eaf31b8ee2f01722731725873ad8d242b55fc04d98c",
+      "resourcePath": "res://assets/ui/approved/guiassets/button_disabled.png",
+      "pngSha256": "0fa2bb5f154f577cdd243dbc34f467ee399892f416d93c52869c22c749c69611",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "3836a43623fe906943fc4eaf31b8ee2f01722731725873ad8d242b55fc04d98c",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 157
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "231c26ff": 40,
+        "47434fff": 117
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "231c26ff": 36
+        },
+        {
+          "231c26ff": 4,
+          "47434fff": 36
+        },
+        {
+          "47434fff": 32
+        },
+        {
+          "47434fff": 24
+        }
+      ]
+    },
+    "button_hover": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "hover",
+          "factor": 1.25
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "9e390cde53e38e468a2a690a9fde2614009859021a1eccbf4dd933ee0471f962",
+      "resourcePath": "res://assets/ui/approved/guiassets/button_hover.png",
+      "pngSha256": "a5dd4e82456dcfbd145b12a33ea878a7cd67389d5a841a1a767381dd51daccc6",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "9e390cde53e38e468a2a690a9fde2614009859021a1eccbf4dd933ee0471f962",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 157
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "101015ff": 40,
+        "595463ff": 17,
+        "787180ff": 2,
+        "2c2330ff": 19,
+        "3b3541ff": 79
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "101015ff": 36
+        },
+        {
+          "101015ff": 4,
+          "595463ff": 16,
+          "787180ff": 2,
+          "2c2330ff": 18
+        },
+        {
+          "3b3541ff": 30,
+          "595463ff": 1,
+          "2c2330ff": 1
+        },
+        {
+          "3b3541ff": 24
+        }
+      ]
+    },
+    "resume_normal": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "resume"
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "1d5c956134f5b3da4ae7c3e461502db155e458797ffa7abaed8ba11619f1a8e2",
+      "resourcePath": "res://assets/ui/approved/guiassets/resume_normal.png",
+      "pngSha256": "938269db36cf96a1b0c5aa597c76e420b8a5b00cddeb7e6fab020797e0c19e94",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "1d5c956134f5b3da4ae7c3e461502db155e458797ffa7abaed8ba11619f1a8e2",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 157
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "16191bff": 40,
+        "393d44ff": 17,
+        "464b52ff": 2,
+        "272b32ff": 19,
+        "2b2f36ff": 79
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "16191bff": 36
+        },
+        {
+          "16191bff": 4,
+          "393d44ff": 16,
+          "464b52ff": 2,
+          "272b32ff": 18
+        },
+        {
+          "2b2f36ff": 30,
+          "393d44ff": 1,
+          "272b32ff": 1
+        },
+        {
+          "2b2f36ff": 24
+        }
+      ]
+    },
+    "resume_hover": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "resume"
+        },
+        {
+          "op": "hover",
+          "factor": 1.25
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "6b2a91cd9576e8d0d2485b9cde12f8feb3b80a96cc94564e703ea0b51e95624a",
+      "resourcePath": "res://assets/ui/approved/guiassets/resume_hover.png",
+      "pngSha256": "64d1b2707b10128ed5e097c62f088f9a2243eb855d1152a3e5d0ef959308a1b5",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "6b2a91cd9576e8d0d2485b9cde12f8feb3b80a96cc94564e703ea0b51e95624a",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 157
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "1c1f22ff": 40,
+        "474c55ff": 17,
+        "585e67ff": 2,
+        "31363fff": 19,
+        "363b44ff": 79
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "1c1f22ff": 36
+        },
+        {
+          "1c1f22ff": 4,
+          "474c55ff": 16,
+          "585e67ff": 2,
+          "31363fff": 18
+        },
+        {
+          "363b44ff": 30,
+          "474c55ff": 1,
+          "31363fff": 1
+        },
+        {
+          "363b44ff": 24
+        }
+      ]
+    },
+    "resume_pressed": {
+      "input": "button_pressed",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "resume"
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "fe75e5e51945df24f0d715a540da23807c463182815f5e3dbcb26c9ccb92c8a9",
+      "resourcePath": "res://assets/ui/approved/guiassets/resume_pressed.png",
+      "pngSha256": "19abafc8e1690329a925edef8ff1b8b0f09060792fc69718c1f4c35480bc3610",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "fe75e5e51945df24f0d715a540da23807c463182815f5e3dbcb26c9ccb92c8a9",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 157
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "16191bff": 40,
+        "292d34ff": 55,
+        "2b2f36ff": 62
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "16191bff": 36
+        },
+        {
+          "16191bff": 4,
+          "292d34ff": 36
+        },
+        {
+          "292d34ff": 18,
+          "2b2f36ff": 14
+        },
+        {
+          "2b2f36ff": 23,
+          "292d34ff": 1
+        }
+      ]
+    },
+    "resume_disabled": {
+      "input": "button_disabled",
+      "operations": [
+        {
+          "op": "canvas"
+        },
+        {
+          "op": "resume"
+        },
+        {
+          "op": "canvas"
+        }
+      ],
+      "expectedRgbaSha256": "e57a8f84783e48dcff3adb00e39bb116442c6ffad616350e69f60691483f1632",
+      "resourcePath": "res://assets/ui/approved/guiassets/resume_disabled.png",
+      "pngSha256": "084846036a76779a166cc92cb2c71be4f38c80fce270c3e83d110a9b2d320363",
+      "w": 13,
+      "h": 13,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "e57a8f84783e48dcff3adb00e39bb116442c6ffad616350e69f60691483f1632",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 157
+      },
+      "ink": [
+        0,
+        0,
+        13,
+        13
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "272b32ff": 40,
+        "393d44ff": 117
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "272b32ff": 36
+        },
+        {
+          "272b32ff": 4,
+          "393d44ff": 36
+        },
+        {
+          "393d44ff": 32
+        },
+        {
+          "393d44ff": 24
+        }
+      ]
+    },
+    "buy_normal": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "nine_slice_palette",
+          "size": [
+            40,
+            18
+          ],
+          "margins": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "palette": {
+            "00000000": "00000000",
+            "0d0d11ff": "161b15ff",
+            "47434fff": "5c7050ff",
+            "605a66ff": "7d8b6aff",
+            "231c26ff": "222d20ff",
+            "2f2a34ff": "35452fff"
+          }
+        }
+      ],
+      "expectedRgbaSha256": "c21e6691e1a7ed5dbd41e32d59105140176b8284d62eed7159dc36345cbc5e68",
+      "reference": "assets/original-gui-profiles/b/buttons/normal.png",
+      "referencePngSha256": "4ae59ec3f5ddfcbeea263f54de4d6081728057034443f3ebfafd74f29011b1db",
+      "resourcePath": "res://assets/ui/approved/guiassets/buy_normal.png",
+      "pngSha256": "3ab5c9ac6a2cfbc2494016ef61b13fbc096bc93e6493bd547f1fe9ffe19b39db",
+      "w": 40,
+      "h": 18,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "c21e6691e1a7ed5dbd41e32d59105140176b8284d62eed7159dc36345cbc5e68",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 708
+      },
+      "ink": [
+        0,
+        0,
+        40,
+        18
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "161b15ff": 104,
+        "5c7050ff": 49,
+        "7d8b6aff": 2,
+        "222d20ff": 51,
+        "35452fff": 502
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "161b15ff": 100
+        },
+        {
+          "161b15ff": 4,
+          "5c7050ff": 48,
+          "7d8b6aff": 2,
+          "222d20ff": 50
+        },
+        {
+          "35452fff": 94,
+          "5c7050ff": 1,
+          "222d20ff": 1
+        },
+        {
+          "35452fff": 88
+        }
+      ]
+    },
+    "buy_pressed": {
+      "input": "button_pressed",
+      "operations": [
+        {
+          "op": "nine_slice_palette",
+          "size": [
+            40,
+            18
+          ],
+          "margins": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "palette": {
+            "00000000": "00000000",
+            "0d0d11ff": "161b15ff",
+            "00000077": "20291dff",
+            "1f1f1f80": "293525ff"
+          }
+        }
+      ],
+      "expectedRgbaSha256": "ecab1af4f19d19db7a868255b798a32753e2e9461ce1896a092d62d63cedb5c2",
+      "reference": "assets/original-gui-profiles/b/buttons/pressed.png",
+      "referencePngSha256": "988c2b632101578ef7d5266032197f63852dd4b0bceec702a3d5877328e4b407",
+      "resourcePath": "res://assets/ui/approved/guiassets/buy_pressed.png",
+      "pngSha256": "dd444e8b8ade58a89d95e9a0162941444882de521032a752d2e2876114310fb4",
+      "w": 40,
+      "h": 18,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "ecab1af4f19d19db7a868255b798a32753e2e9461ce1896a092d62d63cedb5c2",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 708
+      },
+      "ink": [
+        0,
+        0,
+        40,
+        18
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "161b15ff": 104,
+        "20291dff": 151,
+        "293525ff": 453
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "161b15ff": 100
+        },
+        {
+          "161b15ff": 4,
+          "20291dff": 100
+        },
+        {
+          "20291dff": 50,
+          "293525ff": 46
+        },
+        {
+          "293525ff": 87,
+          "20291dff": 1
+        }
+      ]
+    },
+    "buy_disabled": {
+      "input": "button_disabled",
+      "operations": [
+        {
+          "op": "nine_slice_palette",
+          "size": [
+            40,
+            18
+          ],
+          "margins": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "palette": {
+            "00000000": "00000000",
+            "231c26ff": "2b3129ff",
+            "47434fff": "42483dff"
+          }
+        }
+      ],
+      "expectedRgbaSha256": "f925f320f4785c47cfc270e7aa8eef8fa564015aa8fbcaf3f8166a9d2464969f",
+      "reference": "assets/original-gui-profiles/b/buttons/disabled.png",
+      "referencePngSha256": "4142560bc99cde89488a3a49d763f3a57a3ef08285be26a91b2446ec91f9991d",
+      "resourcePath": "res://assets/ui/approved/guiassets/buy_disabled.png",
+      "pngSha256": "f184b518caa1d92cd38fc801a1ce6bebb8e7416be5dfee86ee7bd69ea494a47b",
+      "w": 40,
+      "h": 18,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "f925f320f4785c47cfc270e7aa8eef8fa564015aa8fbcaf3f8166a9d2464969f",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 708
+      },
+      "ink": [
+        0,
+        0,
+        40,
+        18
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "2b3129ff": 104,
+        "42483dff": 604
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "2b3129ff": 100
+        },
+        {
+          "2b3129ff": 4,
+          "42483dff": 100
+        },
+        {
+          "42483dff": 96
+        },
+        {
+          "42483dff": 88
+        }
+      ]
+    },
+    "buy_hover": {
+      "input": "button_normal",
+      "operations": [
+        {
+          "op": "nine_slice_palette",
+          "size": [
+            40,
+            18
+          ],
+          "margins": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "palette": {
+            "00000000": "00000000",
+            "0d0d11ff": "161b15ff",
+            "47434fff": "5c7050ff",
+            "605a66ff": "7d8b6aff",
+            "231c26ff": "222d20ff",
+            "2f2a34ff": "35452fff"
+          }
+        },
+        {
+          "op": "hover",
+          "factor": 1.25
+        }
+      ],
+      "evidence": "index.html L360 CSS normal brightness, source normal verified; stored hover is comparison-only",
+      "resourcePath": "res://assets/ui/approved/guiassets/buy_hover.png",
+      "pngSha256": "0c932b69206513bfc689779784a3a7a043930d58af9032062701e0af01c09642",
+      "w": 40,
+      "h": 18,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "6f63cd117ac99882f2dee220442eb8722a0dcb0801b91d088a4cf27366f59009",
+      "alpha": {
+        "zero": 12,
+        "partial": 0,
+        "opaque": 708
+      },
+      "ink": [
+        0,
+        0,
+        40,
+        18
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 12,
+        "1c221aff": 104,
+        "738c64ff": 49,
+        "9cae85ff": 2,
+        "2b3828ff": 51,
+        "42563bff": 502
+      },
+      "rings": [
+        {
+          "00000000": 12,
+          "1c221aff": 100
+        },
+        {
+          "1c221aff": 4,
+          "738c64ff": 48,
+          "9cae85ff": 2,
+          "2b3828ff": 50
+        },
+        {
+          "42563bff": 94,
+          "738c64ff": 1,
+          "2b3828ff": 1
+        },
+        {
+          "42563bff": 88
+        }
+      ]
+    },
+    "scroll_track": {
+      "input": "scroll_track",
+      "operations": [],
+      "resourcePath": "res://assets/ui/approved/guiassets/scroll_track.png",
+      "pngSha256": "155ebd34c168896ec86b3ed0b308872b6c78764a2554bda2a9538ff677094111",
+      "w": 5,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "36ef7e96c2fa13c5e4aeb0ef7616c1dc11b3dd8702dffc968f4f8db158e43b08",
+      "alpha": {
+        "zero": 4,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        0,
+        5,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 4,
+        "0d0d11ff": 16,
+        "231c26ff": 12,
+        "2f2a34ff": 3
+      },
+      "rings": [
+        {
+          "00000000": 4,
+          "0d0d11ff": 16
+        },
+        {
+          "231c26ff": 12
+        },
+        {
+          "2f2a34ff": 3
+        },
+        {}
+      ]
+    },
+    "scroll_grabber": {
+      "input": "scroll_grabber",
+      "operations": [],
+      "resourcePath": "res://assets/ui/approved/guiassets/scroll_grabber.png",
+      "pngSha256": "fec2b5912c32e44ad75a337fc71d585ad3d5445ff3815a66e8796fb0bc8d2b31",
+      "w": 5,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "d8b8638df5cc7f43060753616128ee923fdb16e6509c1c04a628adf28fb0d1ee",
+      "alpha": {
+        "zero": 4,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        0,
+        5,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 4,
+        "0d0d11ff": 16,
+        "2f2a34ff": 5,
+        "47434fff": 4,
+        "605a66ff": 1,
+        "231c26ff": 5
+      },
+      "rings": [
+        {
+          "00000000": 4,
+          "0d0d11ff": 16
+        },
+        {
+          "2f2a34ff": 2,
+          "47434fff": 4,
+          "605a66ff": 1,
+          "231c26ff": 5
+        },
+        {
+          "2f2a34ff": 3
+        },
+        {}
+      ]
+    },
+    "scroll_hover": {
+      "input": "scroll_hover",
+      "operations": [],
+      "resourcePath": "res://assets/ui/approved/guiassets/scroll_hover.png",
+      "pngSha256": "e65dc5fd44e4b522bd835f99864f2eca567724029bd40c541a74b67ccb2de299",
+      "w": 5,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "5f89307b0b170a2b3fc938489fea8531807d10f0ee11a1d3eca6c7a0611bbbd8",
+      "alpha": {
+        "zero": 4,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        0,
+        5,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 4,
+        "0d0d11ff": 16,
+        "605a66ff": 6,
+        "b8b2bfff": 1,
+        "47434fff": 5,
+        "2f2a34ff": 3
+      },
+      "rings": [
+        {
+          "00000000": 4,
+          "0d0d11ff": 16
+        },
+        {
+          "605a66ff": 6,
+          "b8b2bfff": 1,
+          "47434fff": 5
+        },
+        {
+          "2f2a34ff": 3
+        },
+        {}
+      ]
+    },
+    "scroll_pressed": {
+      "input": "scroll_pressed",
+      "operations": [],
+      "resourcePath": "res://assets/ui/approved/guiassets/scroll_pressed.png",
+      "pngSha256": "4be7ade6ac7fb095ebb9304f53e9fdbed49ff7678eea23f1221ae086a85e5970",
+      "w": 5,
+      "h": 7,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "a4bb14fdbe1b1eb8a1ac157d3fa301dc870a5e3f15073a8bc214429993d8ee09",
+      "alpha": {
+        "zero": 4,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        0,
+        5,
+        7
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 4,
+        "0d0d11ff": 16,
+        "b8b2bfff": 5,
+        "d1ced4ff": 4,
+        "f3f2f2ff": 1,
+        "9997a2ff": 5
+      },
+      "rings": [
+        {
+          "00000000": 4,
+          "0d0d11ff": 16
+        },
+        {
+          "b8b2bfff": 2,
+          "d1ced4ff": 4,
+          "f3f2f2ff": 1,
+          "9997a2ff": 5
+        },
+        {
+          "b8b2bfff": 3
+        },
+        {}
+      ]
+    },
+    "slider_track": {
+      "input": "slider_track",
+      "operations": [],
+      "resourcePath": "res://assets/ui/approved/guiassets/slider_track.png",
+      "pngSha256": "3a9a4efcece832313438d5d2784ff5eb914ab7de255220f72c8b9d85a8d39e34",
+      "w": 7,
+      "h": 6,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "155797d597501c8e4f25971f4596000b49b80a94cc4903ef0cdf69457b61cc40",
+      "alpha": {
+        "zero": 11,
+        "partial": 0,
+        "opaque": 31
+      },
+      "ink": [
+        0,
+        1,
+        7,
+        6
+      ],
+      "transparentMargins": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 11,
+        "0d0d11ff": 16,
+        "231c26ff": 12,
+        "2f2a34ff": 3
+      },
+      "rings": [
+        {
+          "00000000": 11,
+          "0d0d11ff": 11
+        },
+        {
+          "0d0d11ff": 5,
+          "231c26ff": 9
+        },
+        {
+          "231c26ff": 3,
+          "2f2a34ff": 3
+        },
+        {}
+      ]
+    },
+    "slider_area": {
+      "input": "slider_area",
+      "operations": [],
+      "resourcePath": "res://assets/ui/approved/guiassets/slider_area.png",
+      "pngSha256": "970a91a85aaeaac3ca6873f04acbe1844906e823eb1b7868049ac35784de7740",
+      "w": 5,
+      "h": 6,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "a942967334e8a44bb2841ae4919868bfc417cf0ae014aeb35812f29d23a56745",
+      "alpha": {
+        "zero": 7,
+        "partial": 0,
+        "opaque": 23
+      },
+      "ink": [
+        0,
+        1,
+        5,
+        6
+      ],
+      "transparentMargins": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 7,
+        "0d0d11ff": 11,
+        "231c26ff": 9,
+        "2f2a34ff": 3
+      },
+      "rings": [
+        {
+          "00000000": 7,
+          "0d0d11ff": 8,
+          "231c26ff": 2,
+          "2f2a34ff": 1
+        },
+        {
+          "0d0d11ff": 3,
+          "231c26ff": 6,
+          "2f2a34ff": 1
+        },
+        {
+          "231c26ff": 1,
+          "2f2a34ff": 1
+        },
+        {}
+      ]
+    },
+    "slider_area_hover": {
+      "input": "slider_area_hover",
+      "operations": [],
+      "resourcePath": "res://assets/ui/approved/guiassets/slider_area_hover.png",
+      "pngSha256": "329c5bf56744cc49805501259e82052bbd963614425cb6914107476d8d65006a",
+      "w": 7,
+      "h": 6,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "b779f7c5f40ced1542379e83037f08835438a290e879f592d29efc2b1fb9f5ba",
+      "alpha": {
+        "zero": 24,
+        "partial": 0,
+        "opaque": 18
+      },
+      "ink": [
+        1,
+        2,
+        7,
+        5
+      ],
+      "transparentMargins": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "palette": {
+        "00000000": 24,
+        "d1ced4ff": 14,
+        "9997a2ff": 4
+      },
+      "rings": [
+        {
+          "00000000": 19,
+          "d1ced4ff": 3
+        },
+        {
+          "00000000": 5,
+          "d1ced4ff": 8,
+          "9997a2ff": 1
+        },
+        {
+          "d1ced4ff": 3,
+          "9997a2ff": 3
+        },
+        {}
+      ]
+    },
+    "slider_grabber": {
+      "input": "slider_grabber",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ],
+      "resourcePath": "res://assets/ui/approved/guiassets/slider_grabber.png",
+      "pngSha256": "3391b9fde5c96094cbab5bcf9c004e3bd8c5964652f90429948d54df4962c541",
+      "w": 14,
+      "h": 12,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "f2b41c1f0d8629cecb3c8eae91cf2552d846cf9b6d9eed075d1d04b98a9885d8",
+      "alpha": {
+        "zero": 48,
+        "partial": 0,
+        "opaque": 120
+      },
+      "ink": [
+        0,
+        0,
+        14,
+        12
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 48,
+        "0d0d11ff": 64,
+        "605a66ff": 12,
+        "231c26ff": 24,
+        "2f2a34ff": 20
+      },
+      "rings": [
+        {
+          "00000000": 22,
+          "0d0d11ff": 26
+        },
+        {
+          "00000000": 18,
+          "0d0d11ff": 22
+        },
+        {
+          "00000000": 6,
+          "0d0d11ff": 8,
+          "605a66ff": 4,
+          "231c26ff": 11,
+          "2f2a34ff": 3
+        },
+        {
+          "00000000": 2,
+          "0d0d11ff": 8,
+          "605a66ff": 4,
+          "231c26ff": 9,
+          "2f2a34ff": 1
+        }
+      ]
+    },
+    "slider_hover": {
+      "input": "slider_hover",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ],
+      "resourcePath": "res://assets/ui/approved/guiassets/slider_hover.png",
+      "pngSha256": "7f8b61819e6726e7f9056c4dfa9d9dfc0641d6eb7d6f06eb235f7c319398d09b",
+      "w": 14,
+      "h": 12,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "405b017b81122c823dd1a4b9c96777ab38a040a424e3ef6bae710d5379c91204",
+      "alpha": {
+        "zero": 48,
+        "partial": 0,
+        "opaque": 120
+      },
+      "ink": [
+        0,
+        0,
+        14,
+        12
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 48,
+        "0d0d11ff": 64,
+        "b8b2bfff": 12,
+        "47434fff": 24,
+        "2f2a34ff": 20
+      },
+      "rings": [
+        {
+          "00000000": 22,
+          "0d0d11ff": 26
+        },
+        {
+          "00000000": 18,
+          "0d0d11ff": 22
+        },
+        {
+          "00000000": 6,
+          "0d0d11ff": 8,
+          "b8b2bfff": 4,
+          "47434fff": 11,
+          "2f2a34ff": 3
+        },
+        {
+          "00000000": 2,
+          "0d0d11ff": 8,
+          "b8b2bfff": 4,
+          "47434fff": 9,
+          "2f2a34ff": 1
+        }
+      ]
+    },
+    "slider_disabled": {
+      "input": "slider_disabled",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ],
+      "resourcePath": "res://assets/ui/approved/guiassets/slider_disabled.png",
+      "pngSha256": "36769be185fd2f012eb7d0bcdd4845feb8d744d9ef1d3897b5f0012ab5d3cc4c",
+      "w": 14,
+      "h": 12,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "638e1343a8233aae592398884e0e28803c5682b9eee93774051102a4c1c9fd94",
+      "alpha": {
+        "zero": 48,
+        "partial": 0,
+        "opaque": 120
+      },
+      "ink": [
+        0,
+        0,
+        14,
+        12
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 48,
+        "231c26ff": 64,
+        "47434fff": 56
+      },
+      "rings": [
+        {
+          "00000000": 22,
+          "231c26ff": 26
+        },
+        {
+          "00000000": 18,
+          "231c26ff": 22
+        },
+        {
+          "00000000": 6,
+          "231c26ff": 8,
+          "47434fff": 18
+        },
+        {
+          "00000000": 2,
+          "231c26ff": 8,
+          "47434fff": 14
+        }
+      ]
+    },
+    "toggle_checked": {
+      "input": "toggle_checked",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ],
+      "resourcePath": "res://assets/ui/approved/guiassets/toggle_checked.png",
+      "pngSha256": "908cdc9d54f4082d5200e4d2f93edfb70a8c519080cd2c3e238f7747dcbf5cfb",
+      "w": 28,
+      "h": 14,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "3aecee60b253cacd2ca02583ac7acf0a86f86d2ec69868f39569e61bf4832563",
+      "alpha": {
+        "zero": 104,
+        "partial": 0,
+        "opaque": 288
+      },
+      "ink": [
+        0,
+        0,
+        28,
+        14
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 104,
+        "0d0d11ff": 132,
+        "605a66ff": 24,
+        "d1ced4ff": 32,
+        "729c6dff": 40,
+        "f3f2f2ff": 16,
+        "97c490ff": 32,
+        "85818dff": 8,
+        "9997a2ff": 4
+      },
+      "rings": [
+        {
+          "00000000": 56,
+          "0d0d11ff": 24
+        },
+        {
+          "00000000": 48,
+          "0d0d11ff": 24
+        },
+        {
+          "0d0d11ff": 40,
+          "605a66ff": 8,
+          "d1ced4ff": 8,
+          "729c6dff": 6,
+          "85818dff": 2
+        },
+        {
+          "0d0d11ff": 32,
+          "605a66ff": 8,
+          "d1ced4ff": 8,
+          "729c6dff": 6,
+          "85818dff": 2
+        }
+      ]
+    },
+    "toggle_unchecked": {
+      "input": "toggle_unchecked",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ],
+      "resourcePath": "res://assets/ui/approved/guiassets/toggle_unchecked.png",
+      "pngSha256": "59e629668f1d40283351dab23ddefc260a70339a3e615291eaeb788cfe419b7c",
+      "w": 28,
+      "h": 14,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "4dc14c6ab292d689840cf44298702fbd9753a032123fdacbea225b6b49c69af4",
+      "alpha": {
+        "zero": 104,
+        "partial": 0,
+        "opaque": 288
+      },
+      "ink": [
+        0,
+        0,
+        28,
+        14
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 104,
+        "0d0d11ff": 132,
+        "605a66ff": 24,
+        "d1ced4ff": 32,
+        "f3f2f2ff": 16,
+        "912d2dff": 40,
+        "85818dff": 8,
+        "c85d5dff": 32,
+        "9997a2ff": 4
+      },
+      "rings": [
+        {
+          "00000000": 56,
+          "0d0d11ff": 24
+        },
+        {
+          "00000000": 48,
+          "0d0d11ff": 24
+        },
+        {
+          "0d0d11ff": 40,
+          "605a66ff": 10,
+          "d1ced4ff": 4,
+          "912d2dff": 6,
+          "85818dff": 4
+        },
+        {
+          "0d0d11ff": 32,
+          "605a66ff": 10,
+          "d1ced4ff": 4,
+          "912d2dff": 6,
+          "85818dff": 4
+        }
+      ]
+    },
+    "toggle_checked_disabled": {
+      "input": "toggle_checked_disabled",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ],
+      "resourcePath": "res://assets/ui/approved/guiassets/toggle_checked_disabled.png",
+      "pngSha256": "9a0cf4b97626ea5fd891d7a83482ad66c042aadaa81cfe322c747d9eea47c1b8",
+      "w": 28,
+      "h": 14,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "297f742d66fcaef1abbf1814245a8e61ae7cc4217fdd39bba1b513b3f4d724d1",
+      "alpha": {
+        "zero": 104,
+        "partial": 0,
+        "opaque": 288
+      },
+      "ink": [
+        0,
+        0,
+        28,
+        14
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 104,
+        "231c26ff": 132,
+        "85818dff": 36,
+        "b8b2bfff": 48,
+        "729c6dff": 72
+      },
+      "rings": [
+        {
+          "00000000": 56,
+          "231c26ff": 24
+        },
+        {
+          "00000000": 48,
+          "231c26ff": 24
+        },
+        {
+          "231c26ff": 40,
+          "85818dff": 10,
+          "b8b2bfff": 8,
+          "729c6dff": 6
+        },
+        {
+          "231c26ff": 32,
+          "85818dff": 10,
+          "b8b2bfff": 8,
+          "729c6dff": 6
+        }
+      ]
+    },
+    "toggle_unchecked_disabled": {
+      "input": "toggle_unchecked_disabled",
+      "operations": [
+        {
+          "op": "nearest_scale",
+          "factor": 2
+        }
+      ],
+      "resourcePath": "res://assets/ui/approved/guiassets/toggle_unchecked_disabled.png",
+      "pngSha256": "a1fc8031db3b72ed4ae041103c8d59ab9c70376546d76fa7871b38fcf1d4cf6a",
+      "w": 28,
+      "h": 14,
+      "depth": 8,
+      "type": 6,
+      "rgbaSha256": "fb4255cf59a49b796edb0c5d46ee1d658540c9660df19941623ab0299f8fe64e",
+      "alpha": {
+        "zero": 104,
+        "partial": 0,
+        "opaque": 288
+      },
+      "ink": [
+        0,
+        0,
+        28,
+        14
+      ],
+      "transparentMargins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "palette": {
+        "00000000": 104,
+        "231c26ff": 132,
+        "47434fff": 84,
+        "912d2dff": 72
+      },
+      "rings": [
+        {
+          "00000000": 56,
+          "231c26ff": 24
+        },
+        {
+          "00000000": 48,
+          "231c26ff": 24
+        },
+        {
+          "231c26ff": 40,
+          "47434fff": 18,
+          "912d2dff": 6
+        },
+        {
+          "231c26ff": 32,
+          "47434fff": 18,
+          "912d2dff": 6
+        }
+      ]
+    }
+  },
+  "blocked": [
+    {
+      "role": "stone slot/selection/detail/HUD panel",
+      "reason": "9..20px square 4-margin one-to-one search no match; source lineage still unproven despite b→stone exact palette relation"
+    },
+    {
+      "role": "HP frame/fill",
+      "reason": "original author/derivation not verified"
+    },
+    {
+      "role": "Willosuna icons/cursors/artwork",
+      "reason": "public separate file redistribution not cleared; artwork remains non-adopted"
+    },
+    {
+      "role": "select",
+      "reason": "actual product uses two view buttons, not OptionButton; arrow exact icons atlas crop confirmed but no deployed consumer; no unused texture"
+    }
+  ]
+}

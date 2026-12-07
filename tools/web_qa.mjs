@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const project = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const web = join(project, 'build', 'web');
+// Only the two explicit migration baseline builds may override the usual export root.
+const webTag = process.env.ARKANOID_UI_WEB_BUILD ?? 'web';
+if (!['web','web_guiassets_before','web_guiassets_after'].includes(webTag)) throw Error('Invalid Web QA build tag');
+const web = join(project, 'build', webTag);
 const qa = mkdtempSync(join(project, 'build', 'web_qa_'));
 const profile = join(qa, 'profile');
 const geometryPath = process.env.ARKANOID_UI_GEOMETRY;

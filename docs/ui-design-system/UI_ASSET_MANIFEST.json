@@ -1,14 +1,28 @@
 {
+  "guiAssetsMigration": {
+    "status": "approved_subset_connected_technical_validation_pass",
+    "license": "CC0-1.0; Flatus / Generic Dark Pixel UI; official publisher and local exact crop/transform evidence; official ZIP byte identity not checked",
+    "recipe": "GUIASSETS_RECIPE.json",
+    "generatedManifest": "GUIASSETS_GENERATED.json",
+    "productRoot": "res://assets/ui/approved/guiassets/",
+    "sourceCropRoot": "tools/ui/guiassets_inputs/",
+    "sourceCropCount": 17,
+    "outputCount": 26,
+    "reproduction": "PASS --prepare / --check-source / --check",
+    "consumer": "generated arkanoid_theme.tres via generate_tokens.mjs",
+    "afterNativeWebPackVisual": "Native 939/939, Web 58/58, isolated PCK PASS; six viewport representative direct visual review complete; full state/DPR/whole migration acceptance pending",
+    "held": ["stone slot/panel/selection", "HP frame/fill", "Willosuna semantic icons/cursors", "skill artwork excluded"]
+  },
   "phase6Placeholders": {
     "status": "temporary_not_approved",
     "sourceReadOnly": true,
-    "redistribution": "No third-party image import; original image redistribution rights unconfirmed. Willosuna LICENSE.txt permits game use and modifications but restricts redistribution as an asset pack, library or collection.",
+    "redistribution": "Remaining placeholders are not approved for third-party image import; see guiAssetsMigration for the separately audited CC0 subset. Willosuna LICENSE.txt permits game use and modifications but restricts redistribution as an asset pack, library or collection.",
     "roles": [
       {
         "id": "slot_frame",
         "source": "demo/assets/slot-border-palettes/stone/b/slot.png; activeHudProfile / selectedFrameSource",
-        "replacement": "res://scripts/ui/components/phase6_ui.gd Phase6Slot/Phase6Buy/Phase6Command/Phase6SlotFrame/Phase6Detail/Phase6Status",
-        "recipe": "Original procedural 12x12 RGBA 9-slice frame, 4px slot/detail rings and 2px action rings, semantic palette; no copied pixels",
+        "replacement": "res://scripts/ui/components/phase6_ui.gd Phase6Slot/Phase6SlotFrame/Phase6Detail/Phase6Status/Phase6MenuPanel",
+        "recipe": "Existing procedural 12x12 RGBA 9-slice frame, 4px slot/panel rings, semantic palette; no new image. Approved button roles no longer use this fallback.",
         "approval": "pending"
       },
       {
@@ -33,11 +47,11 @@
         "approval": "pending"
       }
     ],
-    "originalMeasurements": "Current source paths and candidate legacy measurements are separate; no new binary hashes, crops, ink bounds or hotspots measured."
+    "originalMeasurements": "Historical measurements are separate from 2026-12-07 source audit and actual generated hashes in UI_GUIASSETS_MIGRATION_PLAN.md and GUIASSETS_GENERATED.json. Cursor hotspot/held asset rights remain unresolved."
   },
   "schema": "arkanoid.ui.assets/1",
   "version": "0.1.1-draft",
-  "status": "not_approved",
+  "status": "historical_catalog_not_approved_except_guiAssetsMigration_allowlist",
   "sourceManifest": "demo/assets/manifest.json",
   "method": "existing manifest hashes are historical, not independently rehashed; direct literals are not evidence of runtime use; dimensions are confirmed only for sampled PNG IHDR and embedded headers",
   "originalGui": {
@@ -46,8 +60,8 @@
       256,
       256
     ],
-    "license": "unverified; faq is not license",
-    "use": "source GUI surfaces only; exact mapping pending"
+    "license": "Flatus Generic Dark Pixel UI CC0-1.0 for the verified subset; see guiAssetsMigration; original FAQ alone is not proof",
+    "use": "allowlisted exact crops/derived surfaces and native control skins only; other mappings pending"
   },
   "assets": [
     {

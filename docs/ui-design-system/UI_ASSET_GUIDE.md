@@ -39,3 +39,14 @@ UI_ASSET_MANIFEST.json: 188 historical extracted manifest entries(해시 재계�
 
 ## Phase 6 임시 에셋 운용 (2026-12-06)
 UI_ASSET_MANIFEST.json의 phase6Placeholders와 함께 관리. 원본 Willosuna LICENSE.txt는 게임 사용/수정 허용 및 이미지 자체 재배포 제한을 명시한다. GuiAssets faq.txt는 이번에 읽었으나 렌더 설정 안내이며 공개 저장소 재배포 권리 증거가 아니다. 원본/파생 이미지·스킬 artwork는 복사하지 않았다. 공통 Theme의 StyleBox, 색, 텍스트 및 기본 입력 표현으로 검증 후보를 구현했다. 권리 확인 후 역할별 원본/출처·라이선스·크기·해시·파생 규칙 및 승인 기록을 추가하고 skill_definitions.gd artwork 및 공통 컴포넌트 소비자를 연결한다.
+
+
+## 2026-12-07 신규 확인된 GuiAssets 부분 채택
+Flatus / Generic Dark Pixel UI / CC0-1.0: https://flatus.itch.io/generic-dark-pixel-ui 및 https://creativecommons.org/publicdomain/zero/1.0/legalcode.en. 로컬 Theme·atlas와 브라우저 활성 에셋의 exact crop·RGBA 변환 확인. 공식 zip 자체 SHA 동등성은 미검증(제작자 페이지, 로컬 구조, 픽셀 계보로 제한적 채택); 다른 팩과 custom 영역으로 확대하지 않는다.
+- `GUIASSETS_RECIPE.json`: 17 crop과 26 output allowlist, rolePlan, 보류 범위. `GUIASSETS_GENERATED.json`: 실제 SHA-256, 크기/alpha/ink/margins/palette 및 가공 순서. `tools/ui/generate_guiassets.mjs --check`는 sibling 원본 없이 동일 재생성, `--check-source`는 원본과 독립 대조. 두 명령과 --prepare 실제 PASS.
+- 배치: `tools/ui/guiassets_inputs/`는 export 제외, 제품 경로 `res://assets/ui/approved/guiassets/`에 26 PNG와 LICENSE.txt. 공통 생성 Theme만 역할에 연결한다. 저장 원본 selected는 활성 selection과 444/1600픽셀 차이로 직접 사용 금지.
+- 일반/Resume/구매 버튼, VScrollBar, HSlider, CheckButton 승인 범위 구현 후보. stone/b 패널/슬롯, HP, Willosuna 상태/커서는 보류, artwork는 미채택. 기존 임시 coin·status·slot·HP의 외부 그림으로의 신규 교체 없음. 구매 버튼의 40×18 원본과 48×24 제품 표시/입력 규격은 구분한다. 적용 후 Native/Web/PCK/시각 검증은 아직 NOT_RUN.
+
+
+## 2026-12-07 GuiAssets 부분 이전 실행 결과
+신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.

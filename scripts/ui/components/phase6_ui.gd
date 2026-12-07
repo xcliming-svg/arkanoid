@@ -11,7 +11,7 @@ static func apply(root: Control) -> void:
 	var inherited_font: Font = root.get_theme_default_font()
 	var local: Theme = GENERATED.duplicate() as Theme
 	local.default_font = inherited_font
-	# Role-specific pixel frames use the generated semantic palette, not copied artwork.
+	# Approved roles come from generated resources; unresolved roles retain their fallback.
 	_install_frames(local)
 	root.theme = local
 	if inherited_font is FontFile:
@@ -82,7 +82,7 @@ static func artwork_of(model: Model, id: String) -> Texture2D:
 	var artwork: Variant = model.definition(id).get("artwork")
 	return artwork as Texture2D if artwork is Texture2D else null
 
-# Original procedural 9-slice frame. Four one-pixel rings are kept at logical scale.
+# Existing unresolved stone-slot/panel fallback. No new bitmap or artwork is introduced.
 static func _pixel_frame(fill: Color, rim: Color, padding: float, rings: int = T.SLOT_FRAME, vertical_padding: float = -1.0) -> StyleBoxTexture:
 	var image: Image = Image.create_empty(12, 12, false, Image.FORMAT_RGBA8)
 	image.fill(fill)
@@ -104,23 +104,20 @@ static func _pixel_frame(fill: Color, rim: Color, padding: float, rings: int = T
 	return frame
 
 static func _install_frames(local: Theme) -> void:
-	for variation in [&"Phase6Slot", &"Phase6Buy", &"Phase6Command", &"Phase6Compact", &"Phase6MenuButton", &"Phase6IconButton"]:
-		local.set_type_variation(variation, &"Phase6Button")
-		var slot: bool = variation == &"Phase6Slot"
-		var compact: bool = variation in [&"Phase6Buy", &"Phase6Compact", &"Phase6IconButton"]
-		var pad: float = T.SLOT_INSET if slot else T.BUTTON_COMPACT_PADDING if compact else T.BUTTON_PADDING
-		var rings: int = T.SLOT_FRAME if slot else T.MICRO
-		for state in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
-			var fill: Color = T.WORLD if state in [&"pressed", &"disabled"] else T.SURFACE.lightened(T.HOVER_FACTOR) if state == &"hover" else T.SURFACE
-			var rim: Color = T.EDGE_LOCKED if state == &"disabled" else T.SELECTED if state in [&"pressed", &"hover_pressed"] else T.TEXT if state == &"hover" else T.FRAME
-			local.set_stylebox(state, variation, _pixel_frame(fill, rim, pad, rings, T.TIGHT))
-		local.set_stylebox(&"focus", variation, local.get_stylebox(&"focus", &"Phase6Button"))
-		local.set_constant(&"h_separation", variation, T.BUTTON_ICON_GAP)
-		local.set_font_size(&"font_size", variation, T.MENU_TEXT if variation == &"Phase6MenuButton" else T.BODY)
-		local.set_color(&"font_color", variation, T.COIN if variation == &"Phase6Buy" else T.TEXT)
-		local.set_color(&"font_disabled_color", variation, T.MUTED)
-		for state in [&"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
-			local.set_color(state, variation, T.COIN if variation == &"Phase6Buy" else T.TEXT)
+	# Migrated buttons and settings controls are defined by the generated Theme.
+	# The stone slot's source lineage remains unverified; retain its existing fallback.
+	var slot_role: StringName = &"Phase6Slot"
+	local.set_type_variation(slot_role, &"Phase6Button")
+	for state in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+		var fill: Color = T.WORLD if state in [&"pressed", &"disabled"] else T.SURFACE.lightened(T.HOVER_FACTOR) if state == &"hover" else T.SURFACE
+		var rim: Color = T.EDGE_LOCKED if state == &"disabled" else T.SELECTED if state in [&"pressed", &"hover_pressed"] else T.TEXT if state == &"hover" else T.FRAME
+		local.set_stylebox(state, slot_role, _pixel_frame(fill, rim, T.SLOT_INSET, T.SLOT_FRAME, T.TIGHT))
+	local.set_stylebox(&"focus", slot_role, local.get_stylebox(&"focus", &"Phase6Button"))
+	local.set_constant(&"h_separation", slot_role, T.BUTTON_ICON_GAP)
+	local.set_font_size(&"font_size", slot_role, T.BODY)
+	local.set_color(&"font_disabled_color", slot_role, T.MUTED)
+	for state in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
+		local.set_color(state, slot_role, T.TEXT)
 	for variation in [&"Phase6SlotFrame", &"Phase6Detail", &"Phase6Status", &"Phase6MenuPanel"]:
 		local.set_type_variation(variation, &"Phase6Panel")
 		# SlotFace itself owns the identical inset for passive/interactive slots.
@@ -141,32 +138,9 @@ static func _install_frames(local: Theme) -> void:
 	local.set_color(&"font_hover_color", &"CheckButton", T.TEXT)
 	local.set_color(&"font_pressed_color", &"CheckButton", T.TEXT)
 	local.set_stylebox(&"focus", &"CheckButton", local.get_stylebox(&"focus", &"Phase6Button"))
-	# Scroll controls use the same surface and semantic state colors.
+	# Keep the shared visible keyboard focus overlay; all slider/toggle/scroll
+	# textures are now inherited from the generated Theme, not overridden here.
 	local.set_stylebox(&"focus", &"ScrollContainer", local.get_stylebox(&"focus", &"Phase6Button"))
-	local.set_stylebox(&"scroll", &"VScrollBar", _pixel_frame(T.WORLD, T.EDGE_LOCKED, T.TIGHT, T.MICRO))
-	local.set_stylebox(&"scroll_focus", &"VScrollBar", _pixel_frame(T.WORLD, T.SELECTED, T.TIGHT, T.MICRO))
-	local.set_stylebox(&"grabber", &"VScrollBar", _pixel_frame(T.SURFACE, T.FRAME, T.TIGHT, T.MICRO))
-	local.set_stylebox(&"grabber_highlight", &"VScrollBar", _pixel_frame(T.SURFACE, T.TEXT, T.TIGHT, T.MICRO))
-	local.set_stylebox(&"grabber_pressed", &"VScrollBar", _pixel_frame(T.SURFACE, T.SELECTED, T.TIGHT, T.MICRO))
-	# Settings input controls use the same semantic surface, selection and focus.
-	local.set_stylebox(&"slider", &"HSlider", _pixel_frame(T.WORLD, T.FRAME, T.MICRO, T.MICRO))
-	local.set_stylebox(&"grabber_area", &"HSlider", _pixel_frame(T.SURFACE, T.FRAME, T.MICRO, T.MICRO))
-	local.set_stylebox(&"grabber_area_highlight", &"HSlider", _pixel_frame(T.SURFACE, T.SELECTED, T.MICRO, T.MICRO))
-	for variant in [&"grabber", &"grabber_highlight", &"grabber_disabled"]:
-		local.set_icon(variant, &"HSlider", _control_mark(T.EDGE_LOCKED if variant == &"grabber_disabled" else T.SELECTED if variant == &"grabber_highlight" else T.FRAME, false))
-	for variant in [&"checked", &"unchecked", &"checked_disabled", &"unchecked_disabled"]:
-		local.set_icon(variant, &"CheckButton", _control_mark(T.MUTED if String(variant).ends_with("disabled") else T.SELECTED if String(variant).begins_with("checked") else T.FRAME, String(variant).begins_with("checked")))
-
-static func _control_mark(ink: Color, checked: bool) -> Texture2D:
-	var image: Image = Image.create_empty(T.ICON_CELL, T.ICON_CELL, false, Image.FORMAT_RGBA8)
-	image.fill(T.WORLD)
-	for y in range(T.ICON_CELL):
-		for x in range(T.ICON_CELL):
-			if x < T.MICRO or y < T.MICRO or x >= T.ICON_CELL - T.MICRO or y >= T.ICON_CELL - T.MICRO:
-				image.set_pixel(x, y, ink)
-			elif checked and x >= T.TIGHT and y >= T.TIGHT and x < T.ICON_CELL - T.TIGHT and y < T.ICON_CELL - T.TIGHT:
-				image.set_pixel(x, y, ink)
-	return ImageTexture.create_from_image(image)
 
 static func slot_face(parent: Control) -> SlotFace:
 	var face := SlotFace.new()

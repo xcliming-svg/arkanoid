@@ -37,6 +37,46 @@ func _initialize() -> void:
 		if not ResourceLoader.exists(required) and not FileAccess.file_exists(required + ".remap"):
 			print("PACK_PHASE6_MISSING " + required)
 			failed = true
+	# Every approved texture must resolve in the isolated exported pack.
+	var approved_textures: Array[String] = [
+		"button_disabled.png",
+		"button_hover.png",
+		"button_normal.png",
+		"button_pressed.png",
+		"buy_disabled.png",
+		"buy_hover.png",
+		"buy_normal.png",
+		"buy_pressed.png",
+		"resume_disabled.png",
+		"resume_hover.png",
+		"resume_normal.png",
+		"resume_pressed.png",
+		"scroll_grabber.png",
+		"scroll_hover.png",
+		"scroll_pressed.png",
+		"scroll_track.png",
+		"slider_area.png",
+		"slider_area_hover.png",
+		"slider_disabled.png",
+		"slider_grabber.png",
+		"slider_hover.png",
+		"slider_track.png",
+		"toggle_checked.png",
+		"toggle_checked_disabled.png",
+		"toggle_unchecked.png",
+		"toggle_unchecked_disabled.png"
+	]
+	for texture_name: String in approved_textures:
+		var texture_path: String = "res://assets/ui/approved/guiassets/" + texture_name
+		if not ResourceLoader.exists(texture_path) or not (load(texture_path) is Texture2D):
+			print("PACK_GUIASSETS_MISSING " + texture_path)
+			failed = true
+	if not FileAccess.file_exists("res://assets/ui/approved/guiassets/LICENSE.txt"):
+		print("PACK_GUIASSETS_LICENSE_MISSING")
+		failed = true
+	if DirAccess.dir_exists_absolute("res://tools/ui/guiassets_inputs") or FileAccess.file_exists("res://tools/ui/guiassets_inputs/button_normal.png") or ResourceLoader.exists("res://tools/ui/guiassets_inputs/button_normal.png"):
+		print("PACK_GUIASSETS_SOURCE_FORBIDDEN")
+		failed = true
 	if not failed:
 		print("ARKANOID_PACK_ISOLATION_OK")
 	quit(1 if failed else 0)

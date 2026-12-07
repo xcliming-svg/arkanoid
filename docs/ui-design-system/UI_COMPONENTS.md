@@ -43,3 +43,19 @@ Phase6Slot(4px frame), Phase6Buy/Phase6Command(2px frame, 구매만 금색), Pha
 
 ## 최신 공통 제품 표준
 최신 사용자 요구에 따른 UI_PRODUCT_STANDARD.md가 이 파일의 과거 제품 배치 후보/40·18 및 A/B, 원본 절대좌표 일치 기준보다 우선한다. 단일 Theme·SlotFace·공통 크기 및 여백과 실제 화면 조합 구현 후보가 작성되었으며 실행 검증 0/5, 최종 승인 미완료. 이전 관측과 테스트 결과는 삭제하지 않는다.
+
+
+## 2026-12-07 공통 스킨 연결 (검증 대기)
+| 역할 | 제품 스킨 | 경계 및 계약 |
+|---|---|---|
+| Phase6Button / Compact / IconButton | button_{normal,hover,pressed,disabled} | L4/T3/R3/B3 texture margin, 콘텐츠 pad 별도 |
+| Phase6Command / MenuButton | resume_* | 동일 9-slice, 메뉴 40px/기존 20px 폰트 유지 |
+| Phase6Buy | buy_* | 원본 40×18 → 48×24, 4px margin, hit 48×24 |
+| VScrollBar / HSlider | scroll_* / slider_* | 2px texture margin, existing content pad |
+| CheckButton / HSlider grabber | toggle_* / slider grabber 2x nearest | 28×14 / 14×12 실제 native skin |
+| Phase6Slot / SlotFrame / Detail / Status / MenuPanel | 기존 임시 표현 | stone/b 권리·계보 미확정; 반입 금지 |
+기존 state focus outline 보존, hover_pressed는 pressed texture의 별도 StyleBoxTexture. 실제 role별 hit/focus 및 모든 화면 크기는 이후 검증. 출처와 크기/색/해시는 UI_ASSET_GUIDE 및 GUIASSETS_GENERATED.json 참조.
+
+
+## 2026-12-07 GuiAssets 부분 이전 실행 결과
+신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.

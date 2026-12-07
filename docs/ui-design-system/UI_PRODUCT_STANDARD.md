@@ -50,3 +50,11 @@ Export/독립 PCK/Web 34/34 PASS, console 오류 0, Web PNG 25개. 2배 정수/4
 
 ## 최신 최종 요구사항 인수 — 2026-12-06
 이전 L11 이후 V01 원본 직접 비교(480 field/41 map position 차이0), V04 전체64 mask/0~6 GUI, V05 wall poor/stock/실제 ESC·전이/보상·승패 분리, V08 실제40-node keyboard/scroll/focus, V10 여섯 해상도 최대 밀도 및 Web all/growth 추가. tools/ui/final_acceptance.ps1 실제 실행 종료0, 1991/1991(model969, Foundation91, product Native843, legacy30, Web58), 11단계 PASS, Web 오류0. 상세 UI_REMAINING_ACCEPTANCE.md, UI_VALIDATION_LOG.md, 증거 build/ui_standard_final/ 및 build/web_qa_sKR3PX/. 현재 공통 UI의 기술 인수 완료, 이전 부분/FAIL 판정은 역사적 기록. 실제 월드/효과/경제/성장 저장, 미채택 원본 artwork 권리 및 사용자 주관 디자인 승인은 별도. 원본 변경 없음. 사용자 요청에 따른 로컬 커밋 진행, push/배포 없음.
+
+
+## 2026-12-07 GuiAssets 이식 부분 구현
+신규 수정 전 기준선: 원본 HTML 19/19, Native 844/844, Web 58/58, 에셋 --prepare/--check-source/--check PASS (17 crop, 26 output). 기존 48px 슬롯과 24/32/40px 제품 버튼, 288 detail, label/font·콘텐츠 여백·hit·기존 모델 유지. 일반 버튼/Resume/구매 및 Native scroll/slider/toggle를 공통 생성 Theme로 연결. Source 13×13, buy 40×18, 제품 48×24 buy와 separate keyboard focus는 의도된 차이. Stone/b·HP·Willosuna 보류 및 artwork 제외 유지. After의 실행·시각 검증/인수는 NOT_RUN이며 이전 인수 결과와 합산하지 않는다.
+
+
+## 2026-12-07 GuiAssets 부분 이전 실행 결과
+신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.

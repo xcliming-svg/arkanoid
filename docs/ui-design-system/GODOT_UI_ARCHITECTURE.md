@@ -44,3 +44,11 @@ Battle tscn World/LayoutGeometry/Hud/Navigation/Arsenal. Geometry 표시 provide
 
 ## 최신 공통 제품 표준
 최신 사용자 요구에 따른 UI_PRODUCT_STANDARD.md가 이 파일의 과거 제품 배치 후보/40·18 및 A/B, 원본 절대좌표 일치 기준보다 우선한다. 단일 Theme·SlotFace·공통 크기 및 여백과 실제 화면 조합 구현 후보가 작성되었으며 실행 검증 0/5, 최종 승인 미완료. 이전 관측과 테스트 결과는 삭제하지 않는다.
+
+
+## 2026-12-07 생성 Theme의 승인 에셋 연결
+`tools/ui/generate_guiassets.mjs` → approved PNG 및 GUIASSETS_GENERATED.json; `generate_tokens.mjs` → arkanoid_theme.tres의 ext_resource, role/stylebox, nine-slice 및 control icons. Theme root duplicate는 기존 FontScale/role color/focus와 동일 계약. `phase6_ui.gd`는 승인 role의 스타일을 재작성하지 않고 아직 보류된 slot/panel fallback만 설치한다. _control_mark 제거; coin/HP 임시 구현은 보류 상태로 유지. 패키지에 source inputs/QA/docs가 들어가지 않도록 기존 export exclude 및 isolated checker 확장. 실제 after import/Native/Web 미실행.
+
+
+## 2026-12-07 GuiAssets 부분 이전 실행 결과
+신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.

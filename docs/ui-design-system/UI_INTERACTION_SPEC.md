@@ -45,3 +45,11 @@ Pulse는 기존 1.6초씩 2회 + 2초 휴지; frame only, no selected/hover/focu
 
 ## Phase 6 구현 후보 계약 (2026-12-06)
 Battle↔Tree는 main의 기존 Router prepare/commit 경로와 같은 GameSession의 phase6_model을 사용한다. 입력은 활성 화면/모달 및 revision 확인 후 모델 명령에 전달한다. HP, 해금·강화·환급·장착, 전투 구매, 벽 구매/설치 상태를 직접 UI에서 변경하지 않는다. 키 1–6은 원래 슬롯 인덱스, B는 방벽 설치 모드; ESC는 화면 내부 취소 후 기존 Pause 처리. Tree는 성장/전체 보기, pan·zoom·fit·reset 및 클릭/드래그 장착과 고정 도킹 상세를 제공하는 후보이다. 상세는 그래프 확대와 독립이며 close 시 보이는 이전 노드로 포커스 복귀한다. 실제 키보드/마우스/포커스 경쟁·드래그 테스트는 미실행이다.
+
+
+## 2026-12-07 승인 부분의 상태 표현
+실제 입력 처리·revision·모델·저장 계약은 변경하지 않는다. 일반/Resume/구매 family에서 normal, hover, pressed, disabled를 동일 생성기에서 선택; hover_pressed는 pressed 텍스처로 중복 밝기 적용 금지. disabled 전용 텍스처 사용. focus는 기존 공통 가시 outline이며 원본 구매 focus brightness-only와 다른 제품 접근성 결정임을 기록한다. CheckButton/slider 및 scroll hover/pressed는 승인된 원본 Theme 대응. 기존 클릭·드래그·ESC·modal focus 회귀는 새 Native/Web QA에서 검증; selection/drag stone 미확정 및 Willosuna cursor/hotspot은 반입하지 않는다.
+
+
+## 2026-12-07 GuiAssets 부분 이전 실행 결과
+신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.

@@ -24,6 +24,8 @@ func _initialize() -> void:
 		_out = "res://build/ui_standard_l" + loop
 	elif loop == "final":
 		_out = "res://build/ui_standard_final"
+	elif loop in ["guiassets_before", "guiassets_after"]:
+		_out = "res://build/ui_" + loop
 	call_deferred("_run")
 
 func check(condition: bool, name: String) -> void:
@@ -57,6 +59,47 @@ func _shared_style_audit(theme: Theme) -> void:
 			check(frame != null and frame.texture != null and is_equal_approx(frame.get_margin(SIDE_LEFT), padding) and is_equal_approx(frame.get_margin(SIDE_RIGHT), padding) and is_equal_approx(frame.get_margin(SIDE_TOP), T.TIGHT) and is_equal_approx(frame.get_margin(SIDE_BOTTOM), T.TIGHT), "shared state frame/insets " + String(role) + "/" + String(state))
 			frames.append(frame)
 		check(frames[0] != frames[1] and frames[0] != frames[2] and frames[0] != frames[4] and theme.get_stylebox(&"focus", role) == focus, "shared state identity and focus " + String(role))
+	# The imported roles must resolve the actual approved textures, not fallbacks.
+	var families: Dictionary = {
+		&"Phase6Button": "button", &"Phase6Command": "resume", &"Phase6MenuButton": "resume",
+		&"Phase6Compact": "button", &"Phase6IconButton": "button", &"Phase6Buy": "buy"
+	}
+	var approved_root: String = "res://assets/ui/approved/guiassets/"
+	for role: StringName in families:
+		var family: String = families[role]
+		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+			var frame: StyleBoxTexture = theme.get_stylebox(state, role) as StyleBoxTexture
+			var suffix: String = "pressed" if state == &"hover_pressed" else String(state)
+			var expected_path: String = approved_root + family + "_" + suffix + ".png"
+			check(frame != null and frame.texture != null and frame.texture.resource_path == expected_path, "GuiAssets imported role " + String(role) + "/" + String(state))
+			if frame != null:
+				var margins: Vector4 = Vector4(4, 4, 4, 4) if family == "buy" else Vector4(4, 3, 3, 3)
+				check(is_equal_approx(frame.get_texture_margin(SIDE_LEFT), margins.x) and is_equal_approx(frame.get_texture_margin(SIDE_TOP), margins.y) and is_equal_approx(frame.get_texture_margin(SIDE_RIGHT), margins.z) and is_equal_approx(frame.get_texture_margin(SIDE_BOTTOM), margins.w), "GuiAssets nine-slice " + String(role) + "/" + String(state))
+		var pressed: StyleBoxTexture = theme.get_stylebox(&"pressed", role) as StyleBoxTexture
+		var hover_pressed: StyleBoxTexture = theme.get_stylebox(&"hover_pressed", role) as StyleBoxTexture
+		check(pressed != null and hover_pressed != null and pressed != hover_pressed and pressed.texture == hover_pressed.texture, "GuiAssets pressed precedence " + String(role))
+		check(theme.get_stylebox(&"focus", role) == focus, "GuiAssets separate keyboard focus " + String(role))
+	var control_styles: Dictionary = {
+		&"VScrollBar": {"scroll": "scroll_track", "scroll_focus": "scroll_track", "grabber": "scroll_grabber", "grabber_highlight": "scroll_hover", "grabber_pressed": "scroll_pressed"},
+		&"HSlider": {"slider": "slider_track", "grabber_area": "slider_area", "grabber_area_highlight": "slider_area_hover"}
+	}
+	for role: StringName in control_styles:
+		var mappings: Dictionary = control_styles[role]
+		for state: String in mappings:
+			var frame: StyleBoxTexture = theme.get_stylebox(StringName(state), role) as StyleBoxTexture
+			check(frame != null and frame.texture != null and frame.texture.resource_path == approved_root + String(mappings[state]) + ".png", "GuiAssets control style " + String(role) + "/" + state)
+			if frame != null:
+				check(is_equal_approx(frame.get_texture_margin(SIDE_LEFT), 2.0) and is_equal_approx(frame.get_texture_margin(SIDE_TOP), 2.0) and is_equal_approx(frame.get_texture_margin(SIDE_RIGHT), 2.0) and is_equal_approx(frame.get_texture_margin(SIDE_BOTTOM), 2.0), "GuiAssets control margins " + String(role) + "/" + state)
+	var control_icons: Dictionary = {
+		&"HSlider": {"grabber": "slider_grabber", "grabber_highlight": "slider_hover", "grabber_disabled": "slider_disabled"},
+		&"CheckButton": {"checked": "toggle_checked", "unchecked": "toggle_unchecked", "checked_disabled": "toggle_checked_disabled", "unchecked_disabled": "toggle_unchecked_disabled"}
+	}
+	for role: StringName in control_icons:
+		var mappings: Dictionary = control_icons[role]
+		var expected_size: Vector2 = Vector2(14, 12) if role == &"HSlider" else Vector2(28, 14)
+		for state: String in mappings:
+			var icon: Texture2D = theme.get_icon(StringName(state), role)
+			check(icon != null and icon.resource_path == approved_root + String(mappings[state]) + ".png" and icon.get_size() == expected_size, "GuiAssets control icon " + String(role) + "/" + state)
 	for role in [&"Phase6SlotFrame", &"Phase6Detail", &"Phase6Status", &"Phase6MenuPanel"]:
 		var expected: int = 0 if role == &"Phase6SlotFrame" else T.DETAIL_PADDING if role == &"Phase6Detail" else T.HUD_PADDING if role == &"Phase6Status" else T.MODAL_PADDING
 		var panel: StyleBox = theme.get_stylebox(&"panel", role)

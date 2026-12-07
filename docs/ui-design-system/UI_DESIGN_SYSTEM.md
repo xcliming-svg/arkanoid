@@ -139,3 +139,14 @@
 - UI_COMPONENTS.md, UI_INTERACTION_SPEC.md, UI_ASSET_GUIDE.md, GODOT_UI_ARCHITECTURE.md, UI_MIGRATION_PLAN.md, UI_VALIDATION.md, UI_GOVERNANCE.md: 이전 구현 상세 후보. 구체적인 값·경로·구조·평가 방법은 자동 승인되지 않으며, 실제 작업에서 이 상위 가이드에 따라 재검토한다.
 
 자료 간 충돌이 있으면 현재 사용자 지시와 이 개정의 일반 원칙을 따르며 기존 승인된 게임 기능을 보호한다. 이전 후보 파일을 근거로 제품 구현을 시작하지 않는다. 현재 작업은 일반 가이드 작성으로 한정되며 기존 구현 및 실제 전환은 별도 요청 범위다.
+
+
+## 2026-12-07 GuiAssets 적용 규정 (DS-12/13/14/15/17/19)
+- 실제 제품용 GUI 표면은 `GUIASSETS_RECIPE.json`과 `GUIASSETS_GENERATED.json`에 승인 범위·원본 SHA·crop·가공 순서·PNG/RGBA SHA를 함께 기록한다. 원본 전체 팩을 제품에 넣지 않는다. `tools/ui/guiassets_inputs/`는 재현용 CC0 crop이며 .gdignore 및 export 제외, `assets/ui/approved/guiassets/`는 제품용 파생물이다.
+- GuiAssets 내부 일반 역할 아이콘은 계속 제외한다. 단, 원본 Theme에 대응하는 CheckButton 상태 텍스처/HSlider grabber/VScrollBar는 입력 컨트롤 자체의 스킨으로 분류한다. Willosuna 상태·커서·스킬 artwork의 대체가 아니다.
+- 버튼 배경과 콘텐츠/입력 여백, 시각 상태와 키보드 focus를 독립 정의한다. 생성기 `generate_tokens.mjs`는 recipe+manifest 해시 검증 후 StyleBoxTexture와 참조를 생성한다. 화면별 직접 .tres 편집·중복 PNG·임의 변환 금지.
+- 권리 또는 계보 미확정 역할은 기존 fallback임을 명시하며 승인 에셋으로 승격하지 않는다. 구현·자동화 통과·시각 인수·배포는 별도 게이트다. 최신 진행 상태는 UI_GUIASSETS_MIGRATION_PLAN.md를 따른다.
+
+
+## 2026-12-07 GuiAssets 부분 이전 실행 결과
+신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.

@@ -1,0 +1,5 @@
+Generic Dark Pixel UI by Flatus
+License: CC0-1.0
+Publisher: https://flatus.itch.io/generic-dark-pixel-ui
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode.en
+Only the documented cropped/derived UI roles are included. See docs/ui-design-system/GUIASSETS_RECIPE.json and GUIASSETS_GENERATED.json for source lineage and hashes.

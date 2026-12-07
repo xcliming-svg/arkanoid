@@ -1,4 +1,4 @@
-param([string]$Godot = "godot", [switch]$Export)
+param([string]$Godot = "godot", [switch]$Export, [ValidateSet("web", "web_guiassets_before", "web_guiassets_after")][string]$WebBuild = "web")
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 if ($Godot -eq "godot" -and -not (Get-Command $Godot -ErrorAction SilentlyContinue)) {
@@ -19,12 +19,13 @@ function Invoke-CheckedGodot {
 Invoke-CheckedGodot -Arguments @('--headless','--path','.','--import')
 Invoke-CheckedGodot -Arguments @('--headless','--path','.','--quit-after','10') -Ready
 if ($Export) {
-    New-Item -ItemType Directory -Force build/web | Out-Null
-    Invoke-CheckedGodot -Arguments @('--headless','--path','.','--export-release','Web','build/web/index.html')
+    $WebDir = 'build/' + $WebBuild
+    New-Item -ItemType Directory -Force $WebDir | Out-Null
+    Invoke-CheckedGodot -Arguments @('--headless','--path','.','--export-release','Web',($WebDir + '/index.html'))
     foreach ($file in @('index.html','index.wasm','index.pck')) {
-        $item = Get-Item ("build/web/" + $file)
+        $item = Get-Item ($WebDir + "/" + $file)
         if ($item.Length -eq 0) { throw "Empty export: $file" }
     }
-    Invoke-CheckedGodot -Arguments @('--headless','--main-pack','build/web/index.pck','--quit-after','10') -Ready
+    Invoke-CheckedGodot -Arguments @('--headless','--main-pack',($WebDir + '/index.pck'),'--quit-after','10') -Ready
 }
 Write-Host "ARKANOID_VERIFY_OK"

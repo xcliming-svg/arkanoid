@@ -1,9 +1,11 @@
-param([Parameter(Mandatory=$true)][string]$Godot)
+param([Parameter(Mandatory=$true)][string]$Godot, [switch]$GuiAssetsAfter)
 # Final requirement-based acceptance; no git staging/commit or deployment.
 Set-Location (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
-$env:ARKANOID_UI_QA_LOOP = 'final'
-$env:ARKANOID_UI_GEOMETRY = 'build\ui_standard_final\assertions.json'
-$LogDir = 'build\ui_standard_final'
+$env:ARKANOID_UI_QA_LOOP = if ($GuiAssetsAfter) { 'guiassets_after' } else { 'final' }
+$WebBuild = if ($GuiAssetsAfter) { 'web_guiassets_after' } else { 'web' }
+$LogDir = if ($GuiAssetsAfter) { 'build\ui_guiassets_after' } else { 'build\ui_standard_final' }
+$env:ARKANOID_UI_GEOMETRY = Join-Path $LogDir 'assertions.json'
+$env:ARKANOID_UI_WEB_BUILD = $WebBuild
 New-Item -ItemType Directory -Force $LogDir | Out-Null
 $Failures = [System.Collections.Generic.List[string]]::new()
 
@@ -19,9 +21,13 @@ function Run-Check {
     } else {
         Write-Host "ACCEPTANCE_PASS $Name"
     }
-    Get-Content $Log | Select-String 'ARKANOID_|PHASE6_.*FAIL|PHASE6_REAL_FOCUS|PHASE6_DETAIL_SCROLL|NATIVE_UI_FOCUS|WEB_QA_FAIL|WEB_QA_DIR|SCRIPT ERROR|ERROR:'
+    Get-Content $Log | Select-String 'GUIASSETS_GENERATOR_OK|ARKANOID_|PHASE6_.*FAIL|PHASE6_REAL_FOCUS|PHASE6_DETAIL_SCROLL|NATIVE_UI_FOCUS|WEB_QA_FAIL|WEB_QA_DIR|SCRIPT ERROR|ERROR:'
 }
 Run-Check -Name 'diff' -Exe 'git' -Arguments @('diff','--check')
+Run-Check -Name 'guiassets' -Exe 'node' -Arguments @('tools/ui/generate_guiassets.mjs','--check') -Marker 'GUIASSETS_GENERATOR_OK --check'
+if ($GuiAssetsAfter) {
+    Run-Check -Name 'guiassets_source' -Exe 'node' -Arguments @('tools/ui/generate_guiassets.mjs','--check-source') -Marker 'GUIASSETS_GENERATOR_OK --check-source'
+}
 Run-Check -Name 'tokens' -Exe 'node' -Arguments @('tools/ui/generate_tokens.mjs','--check') -Marker 'ARKANOID_PHASE6_TOKENS_OK'
 Run-Check -Name 'web_syntax' -Exe 'node' -Arguments @('--check','tools/web_qa.mjs')
 try {
@@ -38,7 +44,7 @@ Run-Check -Name 'native' -Exe $Godot -Arguments @('--path','.','--script','res:/
 Run-Check -Name 'legacy_native' -Exe $Godot -Arguments @('--path','.','--script','res://tests/native_ui_runner.gd') -Marker 'ARKANOID_NATIVE_UI_OK'
 $ExportOk = $false
 try {
-    .\tools\verify.ps1 -Godot $Godot -Export *> "$LogDir\export.log"
+     .\tools\verify.ps1 -Godot $Godot -Export -WebBuild $WebBuild *> "$LogDir\export.log"
     if ((Get-Content "$LogDir\export.log" -Raw) -notmatch 'ARKANOID_VERIFY_OK') { throw 'Missing export marker' }
     $ExportOk = $true
     Write-Host 'ACCEPTANCE_PASS export'
@@ -47,7 +53,7 @@ try {
     Write-Host "ACCEPTANCE_FAIL export $_"
 }
 if ($ExportOk) {
-    $pack = (Resolve-Path .\build\web\index.pck).Path
+    $pack = (Resolve-Path (Join-Path ('build\' + $WebBuild) 'index.pck')).Path
     $checker = (Resolve-Path .\tools\check_pack.gd).Path
     $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('arkanoid-pack-' + [guid]::NewGuid())
     New-Item -ItemType Directory $tmp | Out-Null

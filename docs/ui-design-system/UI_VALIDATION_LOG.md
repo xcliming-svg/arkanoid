@@ -286,3 +286,14 @@ Native build/ui_standard_final/ PNG 66개, assertions.json 및 로그. Web build
 | V09 | PASS | Foundation91/91, legacy30/30, 실제 UI 전이·모달·저장 v1 회귀·Web, 실제 OS 전환 |
 | V10 | PASS (검증된 기술/시각 기준) | 6개 해상도 최대밀도 HUD/graph 실제 경계/여백/face, Native 12개 실제 화면 및 Web 5개 all + 853 detail 직접 열람. 작은 화면 수치/조작부는 작고 비정수 frame은 linear 흐림; 검토한 화면에서 필수 정보 잘림·겹침 또는 조작 불가 미발견. Native 4:3 캡처는 viewport 콘텐츠, Web 4:3은 keep letterbox 포함. 모든 가능한 상태/플랫폼 및 사용자 주관 디자인 만족도 보장 아님 |
 최신 사용자 요구인 공통 UI의 잔여 기술 작업 종료 및 커밋 조건을 충족한다고 판정. V01/V10의 별도 사용자 미학 승인이나 미확정 원본 artwork 권리를 취득한 것으로 처리하지 않는다. 전체 게임 완성/실제 월드/전투 효과·경제/성장 영속화/출시 승인은 별도. 기존 원본, v1/Router 계약 유지. 제품 코드 변경 없이 이번 최종 검사 및 문서 갱신 후 요청된 로컬 Git 커밋 진행. push/배포 없음.
+
+
+## 2026-12-07 GuiAssets 승인 실행 이력 (수정 전 및 생성)
+- 원본 정밀 QA: `.qa/review-XOaqbU/`, 추가 계보 `.qa/review-jxmCVt/` 각 19/19 PASS, 63 PNG, 7 runtime RGBA zero mismatch, 66 screenshots DPR1. 원본 저장 selected vs 런타임 444/1600 pixel 차이. source unchanged.
+- Native before: `build/ui_guiassets_before/`, 844/844 PASS, native.log/assertions.json 및 66 PNG. Web before: `build/web_guiassets_before/` 및 `build/web_qa_sBt1Ld/`, 58/58 PASS, Exit0, Chrome158, console/runtime 오류 0.
+- 생성기 승인 명령 Exit0: --prepare, --check-source, --check 각 PASS (17 input crops, 26 output). GUIASSETS_GENERATED.json에 실제 SHA/alpha/ink/palette 기록.
+- 생성 Theme의 신규 역할 연결 및 임시 state/control 생성 코드 제거, 추가 QA assertion 작성. 순수 생성 함수로 Theme 출력 생성; Node의 정식 --check 및 Godot parse/import/after 실행은 NOT_RUN. 후속 결과는 별도 기록. 원본 작업트리 및 기존 사용자 데이터·Git stage/commit/push/deploy 변경 없음.
+
+
+## 2026-12-07 GuiAssets 부분 이전 실행 결과
+신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.
