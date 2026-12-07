@@ -118,10 +118,14 @@ function searchSlotGeometry(source,target){
 }
 function derivedLineage(decoded){
  const a=decoded.get(atlas),icons=decoded.get('GuiAssets/GuiAssets/sprites/gdp_icons.png'),arrow=decoded.get('assets/gui/original/arrow.png');
- const slotSource=decoded.get('assets/original-gui-profiles/b/slot.png');
+ const activeSlot=decoded.get(slot),profileSlot=decoded.get('assets/original-gui-profiles/b/slot.png');
  const targets=['normal','hover','pressed','disabled','focus'];const rects={normal:[1,29,13,13],hover:[1,15,13,13],pressed:[1,57,13,13],disabled:[1,1,13,13],focus:[15,1,13,13]};
  const purchase=targets.map(state=>{const p=state==='focus'?'assets/original-gui-profiles/b/focus.png':'assets/original-gui-profiles/b/buttons/'+state+'.png';const d=decoded.get(p),matches=[];for(const m of [[4,3,3,3],[3,3,3,3],[4,4,4,4],[2,2,2,2],[3,4,4,3]]){const fit=nineSlicePalette(a,rects[state],d,m);if(fit)matches.push(fit);}return {state,path:p,matches};});
- return {slotSquare4px:searchSlotGeometry(a,slotSource),purchase,arrowExactIconsCrops:icons&&arrow?exactCrops(icons,arrow):[]};
+ return {
+  slotSquare4px:searchSlotGeometry(a,profileSlot),
+  activeSlotSquare4px:searchSlotGeometry(a,activeSlot),
+  purchase,arrowExactIconsCrops:icons&&arrow?exactCrops(icons,arrow):[]
+ };
 }
 
 function themeInventory(demo){

@@ -297,3 +297,7 @@ Native build/ui_standard_final/ PNG 66개, assertions.json 및 로그. Web build
 
 ## 2026-12-07 GuiAssets 부분 이전 실행 결과
 신규 통합 실행 Exit 0, 13/13 단계 PASS, model 969/969 + Foundation 91/91 + Native 939/939 + legacy Native 30/30 + Web 58/58 = 2087/2087, PCK 승인 PNG 26개/라이선스 포함 및 crop 제외 PASS, Web errors=[]; before 844개 대비 Native 신규 95개 검사. 이전의 After NOT_RUN은 이력. 6해상도 Native 최대밀도·Web 초기 상태 대표 화면과 주요 조작/모달 화면 직접 확인, 853px 비정수 softness/작은 글자 및 dark skin 대비 제약, Native OS DPI 미계측/모든 상태×DPR 미검증. Stone/b·HP·Willosuna 보류, artwork 제외. 전체 이전/사용자 미학 인수 미완료. 정확한 증거 경로·geometry 차이·판정: UI_GUIASSETS_MIGRATION_PLAN.md §13. Git stage/commit/push/deploy 없음.
+
+
+## 2026-12-07 후속 감사 및 PCK 검사 강화 재검증
+다른 세션에서 guiassets_audit.mjs의 실제 활성 슬롯 계보 후보 조사 및 check_pack.gd의 개별 source crop 혼입 검사 강화. 신규 source audit `.qa/review-V6K7es/` 19/19 PASS, active/profile slot 4px 검색 후보 모두 0 (보류 유지). 통합 1차는 Native `V05 build active before actual OS transition` 1 FAIL, PCK PASS, Web prerequisite로 미실행. 동일 코드로 동일 명령 재실행 Exit 0, 13/13 단계 및 2087/2087 PASS, 실제 wall/drag focus signals=1, PCK PASS, Web 58/58, `build/web_qa_20gJub/`. 첫 실패 재현되지 않았으나 정확 원인 미확정; 간헐적 OS focus/입력 검사 실패 가능성 기록. 제품 코드와 게임 데이터 변경 없음. 최종 통과 기준으로 이번 QA 변경 커밋·푸시 진행.

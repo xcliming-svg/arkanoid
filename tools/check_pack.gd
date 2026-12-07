@@ -66,16 +66,22 @@ func _initialize() -> void:
 		"toggle_unchecked.png",
 		"toggle_unchecked_disabled.png"
 	]
+	var guiassets_source_dir: String = "res://tools/ui/guiassets_inputs"
 	for texture_name: String in approved_textures:
 		var texture_path: String = "res://assets/ui/approved/guiassets/" + texture_name
 		if not ResourceLoader.exists(texture_path) or not (load(texture_path) is Texture2D):
 			print("PACK_GUIASSETS_MISSING " + texture_path)
 			failed = true
+		# The recipe's source crop names are a subset of the approved output names.
+		var source_path: String = guiassets_source_dir.path_join(texture_name)
+		if ResourceLoader.exists(source_path) or FileAccess.file_exists(source_path) or FileAccess.file_exists(source_path + ".remap"):
+			print("PACK_GUIASSETS_SOURCE_FORBIDDEN " + source_path)
+			failed = true
 	if not FileAccess.file_exists("res://assets/ui/approved/guiassets/LICENSE.txt"):
 		print("PACK_GUIASSETS_LICENSE_MISSING")
 		failed = true
-	if DirAccess.dir_exists_absolute("res://tools/ui/guiassets_inputs") or FileAccess.file_exists("res://tools/ui/guiassets_inputs/button_normal.png") or ResourceLoader.exists("res://tools/ui/guiassets_inputs/button_normal.png"):
-		print("PACK_GUIASSETS_SOURCE_FORBIDDEN")
+	if DirAccess.dir_exists_absolute(guiassets_source_dir):
+		print("PACK_GUIASSETS_SOURCE_FORBIDDEN " + guiassets_source_dir)
 		failed = true
 	if not failed:
 		print("ARKANOID_PACK_ISOLATION_OK")
