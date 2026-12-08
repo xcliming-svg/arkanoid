@@ -65,3 +65,11 @@ UI.apply → _install_frames → _correct_frames. 원본 StyleBoxTexture provena
 
 ## 2026-12-07 렌더링 교정 최종 실행 결과
 PS-017 최종 retry1 통합 48/48 PASS, 모델969 + Foundation91 + 제품 Native1044 + legacy30 + 실제 Web58 = 2192/2192. Native/Web 각각 procedural30, asset preservation312(균일 불투명 center168/168, center N/A144), tree input96, roles204 및 독립 Range12, HUD6 모두 지정 검사 기준 통과. 원본 전체 텍스처를 그린 뒤 균일 불투명 center만 독립 fill하여 center/outline raster tie의 배경 노출 Native444+Web16픽셀도 제거. 원본/Theme/hash 변경 없음, RGB0 기준 유지; Web 실제 SUBPIXEL_BITS=4의 경계 ownership 반영, 기존 실패 증거 보존. 최종 증거 build/ui_rendering_quality/after_retry1/, 상세 UI_RENDERING_QUALITY_CORRECTION_PLAN.md §22. 위 과거 미실행 표기는 해당 시점의 기록. 일반 입력/상태 자동 검증 및 대표 시각 비교 통과를 전체 디자인의 개별 육안 승인, screen-reader focus, DPR1 이외 환경 또는 비정수 배율에서 모든 글꼴/texture 흐림 제거로 해석하지 않는다. 기존 폰트 AA 및 853px 밀집 캡션 제한 유지. 실제 공개 배포 상태는 GitHub Actions/배포 URL에서 별도 확인.
+
+### 스킬 노드 artwork 실제 통합 (2026-12-09)
+Phase6UI.artwork_of(model,id) 공통 조회 및 Phase6SlotFace로 일반 노드, root, 상세, 트리/전투 장착 슬롯, 벽 슬롯, 드래그 preview, 선행/배타 조건(24px)을 통합했다. 번호·Lv·rank/mark·가격·MAX·재고·키·잠금 은폐·빈 슬롯 clear 기존 계약 유지. 최소 그래프 24px(내부16px), 비상호작용 root 20px(내부12px); 밀집 캡션은 실제 공간에 맞추고 rank/mark 우선, 필요한 경우 이름은 tooltip/detail에 유지. 극소 간격 글꼴 8~9 논리 px. 최종 Native 1831/1831, Gallery 123/123, 캡션 분리 및 52 렌더 비교 PASS. 자세한 결과는 SKILL_ICON_IMPLEMENTATION_PLAN.md §12. 비공개 로컬 QA 한정.
+
+
+### 2026-12-09 공개 배포 권한 확인
+2026-12-09: 사용자가 스킬 아이콘 41개에 대한 공개 저장소 및 게임 내 재배포 권한을 보유한다고 명시적으로 확인하고 관련 문서 갱신, 커밋, 푸시 및 자동 배포를 승인함. 별도 저작자명·일반 공개 라이선스 식별자는 제공되지 않았으므로 추정하지 않으며 이번 승인을 제3자의 별도 이용 허락으로 확대 해석하지 않는다. 원본 ZIP은 배포하지 않는다.
+이전 로컬 전용 제한은 당시 기록으로 보존하며 현재 권한 상태는 SKILL_ICON_IMPLEMENTATION_PLAN.md §13 및 UI_ASSET_MANIFEST.json의 skillIcons를 따른다. 사용자 최종 시각 인수 및 배포 후 실행 검증은 별도이다.

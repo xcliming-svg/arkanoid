@@ -83,6 +83,25 @@ func _initialize() -> void:
 	if DirAccess.dir_exists_absolute(guiassets_source_dir):
 		print("PACK_GUIASSETS_SOURCE_FORBIDDEN " + guiassets_source_dir)
 		failed = true
+	var skill_textures: Array[String] = ["root.png", "attack.png", "rate.png", "crit.png", "critd.png", "size.png", "speed.png", "count.png", "knock.png", "frag.png", "fragp.png", "split.png", "resplit.png", "pierce.png", "life.png", "bomb.png", "chainbomb.png", "fire.png", "burn.png", "firefrag.png", "field.png", "ice.png", "slow.png", "frost.png", "icicle.png", "aux_skill.png", "auxexpand.png", "coin.png", "heart.png", "coinpass.png", "coinfountain.png", "def.png", "repair.png", "emergency.png", "shield.png", "wide_shield.png", "wall_unlock.png", "wall.png", "wallpass.png", "wallknock.png", "wallheal.png"]
+	var skill_root: String = "res://assets/ui/approved/skill_icons/"
+	var skill_count: int = 0
+	for filename in skill_textures:
+		var path: String = skill_root + filename
+		var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		if texture == null or texture.get_size() != Vector2(40, 40):
+			print("PACK_SKILL_MISSING_OR_SIZE " + path)
+			failed = true
+		else:
+			skill_count += 1
+	if not FileAccess.file_exists(skill_root + "NOTICE.txt"):
+		print("PACK_SKILL_NOTICE_MISSING")
+		failed = true
+	for path in ["res://nodes.zip", "res://emergency.zip", skill_root + "nodes.zip", skill_root + "emergency.zip", skill_root + "_aux.png", skill_root + "aux.png", skill_root + "wallUnlock.png", skill_root + "wideShield.png"]:
+		if FileAccess.file_exists(path) or ResourceLoader.exists(path):
+			print("PACK_SKILL_FORBIDDEN " + path)
+			failed = true
+	print("PACK_SKILL_TEXTURES ", skill_count, "/41")
 	if not failed:
 		print("ARKANOID_PACK_ISOLATION_OK")
 	quit(1 if failed else 0)

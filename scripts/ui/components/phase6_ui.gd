@@ -1,6 +1,7 @@
 extends RefCounted
 const T = preload("res://assets/ui/generated/phase6_tokens.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
+const Definitions = preload("res://assets/ui/data/skill_definitions.gd")
 const Text = preload("res://scripts/ui/ui_text.gd")
 const FontScale = preload("res://scripts/ui/components/phase6_font_scale.gd")
 const SplitFrame = preload("res://scripts/ui/components/phase6_split_frame.gd")
@@ -81,8 +82,24 @@ static func name_of(model: Model, id: String) -> String:
 	return Text.get_text(StringName(data.get("name_key", "UI_UNKNOWN")))
 
 static func artwork_of(model: Model, id: String) -> Texture2D:
+	if id == "root":
+		return Definitions.ROOT_ARTWORK
+	if model == null or id.is_empty():
+		return null
 	var artwork: Variant = model.definition(id).get("artwork")
 	return artwork as Texture2D if artwork is Texture2D else null
+
+## Identity artwork, not a price/status icon. Parent owns state and sizing.
+static func skill_artwork_view(parent: Node, extent: int) -> TextureRect:
+	var view := TextureRect.new()
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	view.custom_minimum_size = Vector2.ONE * extent
+	view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parent.add_child(view)
+	return view
 
 # Existing unresolved stone-slot/panel fallback. No new bitmap or artwork is introduced.
 static func _pixel_frame(fill: Color, rim: Color, padding: float, rings: int = T.SLOT_FRAME, vertical_padding: float = -1.0) -> StyleBoxTexture:

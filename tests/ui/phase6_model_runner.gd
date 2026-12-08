@@ -1,6 +1,7 @@
 extends SceneTree
 const Model = preload("res://scripts/session/phase6_model.gd")
 const Map = preload("res://assets/ui/data/skill_map.gd")
+const UI = preload("res://scripts/ui/components/phase6_ui.gd")
 const Fixture = preload("res://tests/ui/phase6_fixture.gd")
 var passed: int = 0
 var failed: int = 0
@@ -135,7 +136,121 @@ func _wall_matrix() -> void:
 			var after: Dictionary = model.snapshot()
 			check(model.wall_pack() >= 0 and (result.ok and after.stock == stock + pack and after.placed == placed and after.coins == before.coins - pack and after.stock + after.placed <= 50 if pack > 0 else not result.ok and after == before), "V05 wall pack stock=%d placed=%d" % [stock, placed])
 
+func _artwork_contract() -> void:
+	var expected: Dictionary = {
+		"root": "root.png",
+		"attack": "attack.png",
+		"rate": "rate.png",
+		"crit": "crit.png",
+		"critd": "critd.png",
+		"size": "size.png",
+		"speed": "speed.png",
+		"count": "count.png",
+		"knock": "knock.png",
+		"frag": "frag.png",
+		"fragp": "fragp.png",
+		"split": "split.png",
+		"resplit": "resplit.png",
+		"pierce": "pierce.png",
+		"life": "life.png",
+		"bomb": "bomb.png",
+		"chainbomb": "chainbomb.png",
+		"fire": "fire.png",
+		"burn": "burn.png",
+		"firefrag": "firefrag.png",
+		"field": "field.png",
+		"ice": "ice.png",
+		"slow": "slow.png",
+		"frost": "frost.png",
+		"icicle": "icicle.png",
+		"aux": "aux_skill.png",
+		"auxexpand": "auxexpand.png",
+		"coin": "coin.png",
+		"heart": "heart.png",
+		"coinpass": "coinpass.png",
+		"coinfountain": "coinfountain.png",
+		"def": "def.png",
+		"repair": "repair.png",
+		"emergency": "emergency.png",
+		"shield": "shield.png",
+		"wideShield": "wide_shield.png",
+		"wallUnlock": "wall_unlock.png",
+		"wall": "wall.png",
+		"wallpass": "wallpass.png",
+		"wallknock": "wallknock.png",
+		"wallheal": "wallheal.png"
+	}
+	var pixels: Dictionary = {
+		"root": "62bcdb8238c738849a628fe1cfcf371ee4fa37664fce921d3511802fa80c09d6",
+		"attack": "70520552f83325a82ff2296a11c25e9bd9cc19955b03473b192c8ef27007a122",
+		"rate": "ad101f9f59f597adfae015c664dec8db4a3fed8c93670c9635b88b745a7d43be",
+		"crit": "fa6c707c76321bb06417509e2cde99828a2b1a103ff95764621505c23edde4f3",
+		"critd": "67c5e698caed71ee2c88a1c99c76f1995b8044ce14d407dfde65643dafd304e4",
+		"size": "884b2a3808b6825cfbda77c8b2c4c7415232c06b0785de31362aee77aea4eaa0",
+		"speed": "ec51ff927cdf7361f7d9d7f8d7daba65f96070c8a6cf4f46e2ea26066f186c54",
+		"count": "c75e79475e4b5c40f493c7538e7f75a99485a1189a820f8a1a872795d01e69e8",
+		"knock": "5e27cf7a3ac26b92d7096bfc1ae93933384eb766739a11cf505a6eb4efdcdf3d",
+		"frag": "2a0dcb045cae8ba0a8bb8eff961714dea0a5aeb7e0856316501ef04e692d1e47",
+		"fragp": "7c1cf33c70233cb9af2c49d6db23abbbfb4875547fe94bdb012149ca37feccce",
+		"split": "60742a71a44431f3416c870136b21315a5a803f833eb1bd12f2bcb2cca270e4e",
+		"resplit": "4b344f34a198774e04c84df6df6a1b866e5af1d875d15f2f182fefcd342def15",
+		"pierce": "8e83cb011fada389411ac24d926e9bfd20e84157e0e9b07e57b02475e7f0e38a",
+		"life": "d9efe2c2a4adca0d806ef7160eba87c1629eebb5c94905997e37f99e6594a49d",
+		"bomb": "98be28f0a91305386f25f0d37c163f0764e9ad255ff9ada7ccc4363203f3ea66",
+		"chainbomb": "5cd6596ad0b802c466fd7e40fa241828cdf0d8d74a2d12e273099d657caeeea5",
+		"fire": "67fd6ca34263ecca3d15b58856e9fda5f90c22d798dccfc86516672dcbc8447b",
+		"burn": "628088b336f90152d044c19b3187a24ddc58c262fcfd26ba7a497c4cb095d152",
+		"firefrag": "e5a0086e122580a9e8a75fc25802291f8aafaf3c41eabad783fbdb233c3ae1db",
+		"field": "4d1d0b614a9a8e7def47339a9f4ba86ede2b9420e88851843170817df9e0e7bb",
+		"ice": "a846c36f5f84835579f9b4c7b254aa6859e87bc95ae9f69a1cd146ac5a5bbc1a",
+		"slow": "07d05aa9739a02a66a478e9062a462b11985f1360f78503028f513eb3424b928",
+		"frost": "7aa78da04a72189a21afd140067ca05d3f1ee881fda528853f6ebcf5b0352b77",
+		"icicle": "8bd66372b6d9c817007dca5f2660d036955cd5e0a02c20985f73cf4fd5a4a6b9",
+		"aux": "6e7199ea20c68306491daf67d04daac3f8cda5c46f846ae9c3ef0250cc44a5e2",
+		"auxexpand": "6111ce6e8596a6500b70a5051573f8b1a84c6d124de5c3252802c5d4c41275e3",
+		"coin": "9ba1e08019e2fc88a017fa83789cf8ed10d5116e6ea04b4f1d6111096c94894b",
+		"heart": "e6c669c27a89bee0650ee87795dc89f57819631f5fa739449ab2bc2647dfe969",
+		"coinpass": "e6fe4c0fc8c8aa86b491f6038f19241439c6f4626642197f407df3f919cf15ed",
+		"coinfountain": "cd7f8f9a8fda0133df6cebd4e70196fd3104cc1550dbc814861ebedd8bf7acd4",
+		"def": "898b42d6cee63511a273d92b60a5f94c3d471267d47fd16e7cfbf30c4c249b63",
+		"repair": "085becbbbfa3ff31ecc657a453c13745e655f24c2d7b8ccd7caa3e3d3084f7ca",
+		"emergency": "007d2fcef6fa39ee202e1e64bd560d4ddc5e809b77dbcefc4402acdac510ad97",
+		"shield": "5a8cc48140802f711bf950fe150e5baf6a4a2902ba337fa2906495ddbd3d03d4",
+		"wideShield": "5892a207a1e64de86e5834af2c8b0b084a77ad8326f4d47ffcb5a15a4d11b230",
+		"wallUnlock": "15eb8ccf5734ceb9054631f87efbb1a7ca68d0401b7c871fc9300f12f734d209",
+		"wall": "e96345dfc7cda3f9ea344a3b16a541930eb8c40c92a55e814f2468f8321b3974",
+		"wallpass": "efa663b65e1d70d143ab551159c8216d112e7e99d89d15e521ad21af8f9ae1aa",
+		"wallknock": "05892d9655932d149d062c36d6397f200a3753d73869cd757c19d12c3cbb6a09",
+		"wallheal": "6a63877051fc225e62b68e3e5ca87f293fb87e44557ea1f7c22af5fdc30fe349"
+	}
+	var model := Model.new()
+	var other := Model.new()
+	var seen: Dictionary = {}
+	check(expected.size() == 41 and Map.POSITIONS.size() == 41, "artwork 41 mapped positions")
+	for id in expected:
+		var path: String = "res://assets/ui/approved/skill_icons/" + expected[id]
+		var art: Texture2D = UI.artwork_of(model, id)
+		check(Map.POSITIONS.has(id) and (id == "root" or id in model.ids()), "artwork map ID " + id)
+		check(art != null and art.resource_path == path and art.get_size() == Vector2(40, 40), "artwork path/size " + id)
+		check(art != null and art == UI.artwork_of(model, id) and art == UI.artwork_of(other, id) and art == load(path), "artwork resource identity " + id)
+		if art != null:
+			check(not seen.has(art.get_instance_id()), "artwork unique object " + id)
+			seen[art.get_instance_id()] = true
+			var image: Image = art.get_image()
+			check(image != null and not image.is_empty() and image.get_size() == Vector2i(40, 40), "artwork decoded image " + id)
+			if image != null and not image.is_empty():
+				if image.get_format() != Image.FORMAT_RGBA8:
+					image.convert(Image.FORMAT_RGBA8)
+				var digest := HashingContext.new()
+				digest.start(HashingContext.HASH_SHA256)
+				digest.update(image.get_data())
+				check(digest.finish().hex_encode() == pixels[id], "artwork RGBA SHA256 " + id)
+	check(seen.size() == 41 and model.ids().size() == 40 and model.definition("root").is_empty(), "artwork complete, root not purchase definition")
+	check(UI.artwork_of(model, "") == null and UI.artwork_of(model, "unknown_skill") == null, "artwork intentional null")
+	check(UI.artwork_of(null, "attack") == null, "artwork null model")
+
 func _run() -> void:
+	_artwork_contract()
 	var m := Model.new()
 	m.activate("skill_tree")
 	var edges: int = 0

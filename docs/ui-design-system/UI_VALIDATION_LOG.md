@@ -301,3 +301,11 @@ Native build/ui_standard_final/ PNG 66개, assertions.json 및 로그. Web build
 
 ## 2026-12-07 후속 감사 및 PCK 검사 강화 재검증
 다른 세션에서 guiassets_audit.mjs의 실제 활성 슬롯 계보 후보 조사 및 check_pack.gd의 개별 source crop 혼입 검사 강화. 신규 source audit `.qa/review-V6K7es/` 19/19 PASS, active/profile slot 4px 검색 후보 모두 0 (보류 유지). 통합 1차는 Native `V05 build active before actual OS transition` 1 FAIL, PCK PASS, Web prerequisite로 미실행. 동일 코드로 동일 명령 재실행 Exit 0, 13/13 단계 및 2087/2087 PASS, 실제 wall/drag focus signals=1, PCK PASS, Web 58/58, `build/web_qa_20gJub/`. 첫 실패 재현되지 않았으나 정확 원인 미확정; 간헐적 OS focus/입력 검사 실패 가능성 기록. 제품 코드와 게임 데이터 변경 없음. 최종 통과 기준으로 이번 QA 변경 커밋·푸시 진행.
+
+### 2026-12-09 스킬 노드 artwork 최종 로컬 QA
+증거: build/skill_icons_20261209_053117/after_retry10/logs/ (.log/.json 실제 명령·종료코드·마커). 필수 8/8 PASS; Foundation91/91, Model1219/1219, Native1831/1831, Legacy Native30/30, 실제 Chrome Web58/58 =3229/3229. 루트/격리 verify, Web export, isolated PCK(41/41 PNG, NOTICE 포함, 원본 ZIP 제외) PASS. Native matrix174 + Web matrix58 =232, 상태 실패0. Before native1050/1050, web58/58, matrix232. AUX 예약명, Gallery 집계, 최소 줌 캡션 충돌/픽셀, 격리 폰트 import 일시 종료, 분리 화면 null 오류 및 재검증 이력은 SKILL_ICON_IMPLEMENTATION_PLAN.md §12.4. Native 6해상도×3줌 및 기본3 분리 검사, 1024×576/853×480 각26 렌더 비교 PASS. 대표 화면 직접 확인; DPR2, 모든 언어/상태의 전수 육안 검토 및 사용자 최종 인수 NOT_RUN. 공개 권리 미확인, 로컬 QA 한정.
+
+
+### 2026-12-09 공개 배포 권한 확인
+2026-12-09: 사용자가 스킬 아이콘 41개에 대한 공개 저장소 및 게임 내 재배포 권한을 보유한다고 명시적으로 확인하고 관련 문서 갱신, 커밋, 푸시 및 자동 배포를 승인함. 별도 저작자명·일반 공개 라이선스 식별자는 제공되지 않았으므로 추정하지 않으며 이번 승인을 제3자의 별도 이용 허락으로 확대 해석하지 않는다. 원본 ZIP은 배포하지 않는다.
+이전 로컬 전용 제한은 당시 기록으로 보존하며 현재 권한 상태는 SKILL_ICON_IMPLEMENTATION_PLAN.md §13 및 UI_ASSET_MANIFEST.json의 skillIcons를 따른다. 사용자 최종 시각 인수 및 배포 후 실행 검증은 별도이다.

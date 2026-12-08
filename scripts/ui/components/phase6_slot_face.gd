@@ -8,6 +8,7 @@ var _artwork: TextureRect
 var _artwork_texture: Texture2D
 var _content: Array[String] = ["", "", ""]
 var _accent: bool = false
+var _graph_compact: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -42,6 +43,17 @@ func present(key: String, caption: String, value: String, accent: bool = false) 
 	_accent = accent
 	if is_instance_valid(_key):
 		_apply_content()
+
+## Graph caption owns the rank when a compact face cannot fit a readable image.
+func set_graph_compact(value: bool) -> void:
+	_graph_compact = value
+	_layout()
+
+func rank_is_external(target: Vector2) -> bool:
+	if _artwork_texture == null:
+		return false
+	var line: float = maxf(_key.get_combined_minimum_size().y, _value.get_combined_minimum_size().y)
+	return target.y - 2.0 * T.SLOT_INSET - line - T.MICRO < 24.0
 
 ## Optional skill art occupies the identity area while the rank remains separate.
 func set_artwork(texture: Texture2D) -> void:
@@ -87,17 +99,20 @@ func _layout() -> void:
 			if item.get_theme_font_size("font_size") != T.BODY:
 				item.add_theme_font_size_override("font_size", T.BODY)
 		line = maxf(_key.get_combined_minimum_size().y, maxf(_name.get_combined_minimum_size().y, _value.get_combined_minimum_size().y))
+	if _artwork_texture != null:
+		_layout_artwork(inset, width, height, line, has_index)
+		return
+	_artwork.hide()
+	_artwork.size = Vector2.ZERO
 	# A standard slot presents two rows: index + value, then identity.
 	# A graph's rank-only face (or genuinely tiny zoomed face) uses one row.
 	var has_key: bool = not _key.text.is_empty()
 	var has_name: bool = not _name.text.is_empty()
 	var has_value: bool = not _value.text.is_empty()
-	var has_artwork: bool = _artwork_texture != null
-	var two_rows: bool = (has_name or has_artwork) and (has_key or has_value) and height >= 2.0 * line + T.MICRO
+	var two_rows: bool = has_name and (has_key or has_value) and height >= 2.0 * line + T.MICRO
 	_key.visible = two_rows and has_key
-	_name.visible = not has_artwork and has_name and (two_rows or not has_value)
+	_name.visible = has_name and (two_rows or not has_value)
 	_value.visible = has_value
-	_artwork.visible = has_artwork and (two_rows or not (has_key or has_value))
 	var top: float = inset + floorf(maxf(0.0, height - (2.0 * line + T.MICRO if two_rows else line)) / 2.0)
 	var key_width: float = minf(width, T.ICON_CELL) if _key.visible else 0.0
 	var value_left: float = key_width + T.MICRO if _key.visible else 0.0
@@ -108,7 +123,23 @@ func _layout() -> void:
 	_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if two_rows and has_key else HORIZONTAL_ALIGNMENT_CENTER
 	_name.position = Vector2(inset, top + line + T.MICRO if two_rows else top)
 	_name.size = Vector2(width, line)
-	if _artwork.visible:
-		var art_top: float = inset + line + T.MICRO if two_rows else inset
-		_artwork.position = Vector2(inset, art_top)
-		_artwork.size = Vector2(width, size.y - inset - art_top)
+
+func _layout_artwork(inset: float, width: float, height: float, line: float, has_key: bool) -> void:
+	var has_value: bool = not _value.text.is_empty()
+	var info: bool = (has_key or has_value) and not _graph_compact
+	_key.visible = info and has_key
+	_value.visible = info and has_value
+	_name.hide()
+	var key_width: float = minf(width, T.ICON_CELL) if _key.visible else 0.0
+	var value_left: float = key_width + T.MICRO if _key.visible else 0.0
+	_key.position = Vector2(inset, inset)
+	_key.size = Vector2(key_width, line)
+	_value.position = Vector2(inset + value_left, inset)
+	_value.size = Vector2(maxf(0.0, width - value_left), line)
+	_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if _key.visible else HORIZONTAL_ALIGNMENT_CENTER
+	var art_top: float = inset + line + T.MICRO if info else inset
+	var art_height: float = maxf(0.0, size.y - inset - art_top)
+	var extent: float = floorf(minf(40.0, minf(width, art_height)))
+	_artwork.position = Vector2(inset + floorf((width - extent) / 2.0), art_top + floorf((art_height - extent) / 2.0))
+	_artwork.size = Vector2.ONE * extent
+	_artwork.visible = extent > 0.0

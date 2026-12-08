@@ -1,0 +1,53 @@
+Arkanoid skill node artwork - PUBLIC REPOSITORY AND GAME DISTRIBUTION AUTHORIZED
+Source: C:/GPT-Workspace/nodes.zip (user provided); archive SHA-256 23146876cec02a02faa4865de47186f6b5ed0b97aa5d889b7fe65c88ae1fbc5f
+Public redistribution: user explicitly confirmed rights for all 41 icons and authorized public repository and game distribution on 2026-12-09. Author name and general public license identifier not provided; no broader third-party license inferred.
+Exact source bytes, only three filenames normalized; no crop, recolor, re-encode or regeneration.
+Consumers (implemented): skill_tree_screen: graph/root/detail/loadout/wallUnlock/requirements/exclusions; battle_screen: loadout/wall; phase6_skill_button: graph/loadout drag preview; tests/ui/ui_gallery.gd: actual product screen fixtures and audit
+Boundary exceptions: root, rate, speed, count, knock, frag, fragp, split, resplit, pierce, life, chainbomb, burn, firefrag, field, slow, frost, icicle, aux, auxexpand, coin, heart, coinpass, coinfountain, def, repair, emergency, shield, wideShield, wall, wallpass, wallheal
+Foreground color count exceptions: coinpass, def, repair, emergency, shield, wall, wallpass, wallheal
+2026-12-09 local implementation and required QA PASS (after_retry10); representative visual review only; final user visual acceptance unverified.
+ID | ZIP file | product file | file SHA256 | pixel SHA256 (row-major RGBA8) | bounds | LTRB margins | colors
+root | root.png | root.png | 0a49a2a6b00f4b09e30159cb90f9e141243e450247b750ace55131639599b581 | 62bcdb8238c738849a628fe1cfcf371ee4fa37664fce921d3511802fa80c09d6 | [5, 7, 35, 35] | [5, 7, 5, 5] | 4
+attack | attack.png | attack.png | 1e59906f58629fb990db63ac10125cee194091648bb990047a4528035b78f0fb | 70520552f83325a82ff2296a11c25e9bd9cc19955b03473b192c8ef27007a122 | [6, 6, 34, 34] | [6, 6, 6, 6] | 3
+rate | rate.png | rate.png | 7ccf9360f44947d0d89cf387fbf943f75a0420bdefc3ee2095db93d76f9d2f2c | ad101f9f59f597adfae015c664dec8db4a3fed8c93670c9635b88b745a7d43be | [4, 4, 36, 36] | [4, 4, 4, 4] | 4
+crit | crit.png | crit.png | 14be79981b62e89c900f9ab403eae457dc50e3d40b5148655fe0b28b6b6ab8c0 | fa6c707c76321bb06417509e2cde99828a2b1a103ff95764621505c23edde4f3 | [8, 8, 32, 32] | [8, 8, 8, 8] | 4
+critd | critd.png | critd.png | 34c7e145834c1fe0b4af8d3d4cdc55c387add3a2adf1728ec9b706843e078b01 | 67c5e698caed71ee2c88a1c99c76f1995b8044ce14d407dfde65643dafd304e4 | [8, 8, 32, 32] | [8, 8, 8, 8] | 4
+size | size.png | size.png | 27df2fad510193362f91d94ba70e2031c94938d7bf4271396396a9faaef8fb3e | 884b2a3808b6825cfbda77c8b2c4c7415232c06b0785de31362aee77aea4eaa0 | [6, 6, 34, 34] | [6, 6, 6, 6] | 4
+speed | speed.png | speed.png | ab0c2e9d081442bd9dad7b5ae6c6f069db56d8fe376109b50477285b4aec3b39 | ec51ff927cdf7361f7d9d7f8d7daba65f96070c8a6cf4f46e2ea26066f186c54 | [5, 13, 35, 27] | [5, 13, 5, 13] | 4
+count | count.png | count.png | a0c08727d4c5a8b4b5e6b54e88517f3486d91965e2cb7e0089cad258e328d9f3 | c75e79475e4b5c40f493c7538e7f75a99485a1189a820f8a1a872795d01e69e8 | [4, 13, 36, 27] | [4, 13, 4, 13] | 3
+knock | knock.png | knock.png | f0289e61b66a8e56b8504cd20e0b7f23798dfaa3900d93642c12798016ef2f85 | 5e27cf7a3ac26b92d7096bfc1ae93933384eb766739a11cf505a6eb4efdcdf3d | [4, 12, 36, 28] | [4, 12, 4, 12] | 3
+frag | frag.png | frag.png | ac9cc16effa65926124ee5a08fa4f6dc60572261d9947272defeb2d4c2a37bed | 2a0dcb045cae8ba0a8bb8eff961714dea0a5aeb7e0856316501ef04e692d1e47 | [4, 4, 36, 36] | [4, 4, 4, 4] | 4
+fragp | fragp.png | fragp.png | d2915e970f7f20322c5bf8bb07f5153c594ab452b3aa1d0c77f528a7395e5725 | 7c1cf33c70233cb9af2c49d6db23abbbfb4875547fe94bdb012149ca37feccce | [4, 10, 36, 32] | [4, 10, 4, 8] | 5
+split | split.png | split.png | 9fa5f4bdaace35d0a5096ae2f51ac804f38e70a4a064e69a177f2e9774ca21c2 | 60742a71a44431f3416c870136b21315a5a803f833eb1bd12f2bcb2cca270e4e | [4, 5, 36, 35] | [4, 5, 4, 5] | 3
+resplit | resplit.png | resplit.png | 0a990b2ba95c10102af029fb86b4d4b316f205673d818e529a4971b3fd7bf6d7 | 4b344f34a198774e04c84df6df6a1b866e5af1d875d15f2f182fefcd342def15 | [5, 5, 35, 35] | [5, 5, 5, 5] | 3
+pierce | pierce.png | pierce.png | 7ceb32956ed05d5723c26782b4e229e5a2947577c27a09633047fab68541ef8e | 8e83cb011fada389411ac24d926e9bfd20e84157e0e9b07e57b02475e7f0e38a | [4, 10, 36, 32] | [4, 10, 4, 8] | 5
+life | life.png | life.png | d2e7d96f78a6d9c957c4e9f25637df70a2f79225d021ae3605beaf336ef7354f | d9efe2c2a4adca0d806ef7160eba87c1629eebb5c94905997e37f99e6594a49d | [5, 11, 36, 29] | [5, 11, 4, 11] | 5
+bomb | bomb.png | bomb.png | 6b3d24bd2d74fe4720105de0273d7503c35a7276e19591b924a3b78a76eb54f3 | 98be28f0a91305386f25f0d37c163f0764e9ad255ff9ada7ccc4363203f3ea66 | [8, 8, 32, 32] | [8, 8, 8, 8] | 5
+chainbomb | chainbomb.png | chainbomb.png | fb007c4058bd9e56a9da6938ef03d1eab639471fc13a9874f365b241b6652204 | 5cd6596ad0b802c466fd7e40fa241828cdf0d8d74a2d12e273099d657caeeea5 | [4, 4, 36, 36] | [4, 4, 4, 4] | 4
+fire | fire.png | fire.png | 038485192392085cf2c97df1f16ff11f0106ca071dcaf63d915991bbc7707178 | 67fd6ca34263ecca3d15b58856e9fda5f90c22d798dccfc86516672dcbc8447b | [6, 6, 34, 34] | [6, 6, 6, 6] | 5
+burn | burn.png | burn.png | 9f896eae0b3c0c2246659e2ce73220ac502f2aa50d5048741ef2b76c830154e5 | 628088b336f90152d044c19b3187a24ddc58c262fcfd26ba7a497c4cb095d152 | [4, 10, 36, 32] | [4, 10, 4, 8] | 5
+firefrag | firefrag.png | firefrag.png | b15432a627ac74acb465385232cebdd0536dd9866a003ba063e99140254ba7b8 | e5a0086e122580a9e8a75fc25802291f8aafaf3c41eabad783fbdb233c3ae1db | [4, 4, 36, 36] | [4, 4, 4, 4] | 4
+field | field.png | field.png | 30e293796dd916b067546342529d821dc26fcb352d7b0e55fa91b3cc55c5ae63 | 4d1d0b614a9a8e7def47339a9f4ba86ede2b9420e88851843170817df9e0e7bb | [4, 11, 36, 27] | [4, 11, 4, 13] | 4
+ice | ice.png | ice.png | 29aa5f6cda23ede25f133d999ac2012885767dff8a03073c85e5371938e1d99f | a846c36f5f84835579f9b4c7b254aa6859e87bc95ae9f69a1cd146ac5a5bbc1a | [6, 6, 34, 34] | [6, 6, 6, 6] | 5
+slow | slow.png | slow.png | 8574c166951439e49db88cce16b3de4895a0f8581cf93fe7c602f3d72c72cb36 | 07d05aa9739a02a66a478e9062a462b11985f1360f78503028f513eb3424b928 | [4, 10, 36, 32] | [4, 10, 4, 8] | 5
+frost | frost.png | frost.png | 7dc2ca3441a9f91d925539fabfe9886ba14d5f9322d2abbdeed6e67accf718ea | 7aa78da04a72189a21afd140067ca05d3f1ee881fda528853f6ebcf5b0352b77 | [4, 13, 36, 27] | [4, 13, 4, 13] | 4
+icicle | icicle.png | icicle.png | e6512e134e686b88bcdd10783ccf868d071d28fc9576628aeed4669bcdf1da80 | 8bd66372b6d9c817007dca5f2660d036955cd5e0a02c20985f73cf4fd5a4a6b9 | [5, 6, 36, 34] | [5, 6, 4, 6] | 4
+aux | _aux.png | aux_skill.png | 8780a4bdb83509c9ad7ae126c8b16f1acc1c36f47a910bc9b3dec3992df49f1a | 6e7199ea20c68306491daf67d04daac3f8cda5c46f846ae9c3ef0250cc44a5e2 | [4, 13, 36, 27] | [4, 13, 4, 13] | 3
+auxexpand | auxexpand.png | auxexpand.png | 443b238ba5d1c9394523b2dae89d997284179a0d233b01bfeda17f7cd84f3233 | 6111ce6e8596a6500b70a5051573f8b1a84c6d124de5c3252802c5d4c41275e3 | [4, 11, 36, 29] | [4, 11, 4, 11] | 3
+coin | coin.png | coin.png | 0b7b1763b83d739fb09a038cbf220931935ba6f6646db0da600b5dc349930f21 | 9ba1e08019e2fc88a017fa83789cf8ed10d5116e6ea04b4f1d6111096c94894b | [4, 11, 36, 29] | [4, 11, 4, 11] | 3
+heart | heart.png | heart.png | b0e162565e9745456c6e20c5f4ffa82e5394ce6f23495a0ecbdc8b3d96748956 | e6c669c27a89bee0650ee87795dc89f57819631f5fa739449ab2bc2647dfe969 | [5, 12, 35, 28] | [5, 12, 5, 12] | 3
+coinpass | coinpass.png | coinpass.png | 78ea1287483c257605b9d4bb1113f855798a792ff4765b5e97ea9f93f0ba66bf | e6fe4c0fc8c8aa86b491f6038f19241439c6f4626642197f407df3f919cf15ed | [6, 7, 36, 36] | [6, 7, 4, 4] | 6
+coinfountain | coinfountain.png | coinfountain.png | 53682cacb0285d858188b32d3f96722cba42c590a2bb018948dd883adf799e4f | cd7f8f9a8fda0133df6cebd4e70196fd3104cc1550dbc814861ebedd8bf7acd4 | [4, 4, 36, 36] | [4, 4, 4, 4] | 3
+def | def.png | def.png | 5023e24f96023a5dc27a2da76b0d487763d0bf9082b6c0ab53ed3df3786714d1 | 898b42d6cee63511a273d92b60a5f94c3d471267d47fd16e7cfbf30c4c249b63 | [5, 7, 36, 36] | [5, 7, 4, 4] | 6
+repair | repair.png | repair.png | 9808b6d2e89cb4f444f76262768f25768d5091b7e6c34f7a05d36e7bc7a07ff3 | 085becbbbfa3ff31ecc657a453c13745e655f24c2d7b8ccd7caa3e3d3084f7ca | [5, 7, 36, 36] | [5, 7, 4, 4] | 7
+emergency | emergency.png | emergency.png | 6c6111580dd329b24198e0cd555253ac3ddde61fb9288de3ec88ffd2b21db3b7 | 007d2fcef6fa39ee202e1e64bd560d4ddc5e809b77dbcefc4402acdac510ad97 | [5, 7, 36, 36] | [5, 7, 4, 4] | 6
+shield | shield.png | shield.png | 59b52551c40a0424ee1c917d95280bd9f3df4fbbfe4d0664b98f942ea40021c9 | 5a8cc48140802f711bf950fe150e5baf6a4a2902ba337fa2906495ddbd3d03d4 | [4, 4, 36, 36] | [4, 4, 4, 4] | 6
+wideShield | wideShield.png | wide_shield.png | cae36313a1f78053bd4c771c32578623fe5b0f825e483935221d1ce479443381 | 5892a207a1e64de86e5834af2c8b0b084a77ad8326f4d47ffcb5a15a4d11b230 | [4, 8, 36, 36] | [4, 8, 4, 4] | 5
+wallUnlock | wallUnlock.png | wall_unlock.png | b440136faec5a849244541f0080de09d0293239ffdbe2f7ebbb51fa13790457e | 15eb8ccf5734ceb9054631f87efbb1a7ca68d0401b7c871fc9300f12f734d209 | [6, 7, 34, 34] | [6, 7, 6, 6] | 4
+wall | wall.png | wall.png | e10ccef9841f0eacda05e0733f5c7d4fcdac57f42adfe3da5d13ad69694912ca | e96345dfc7cda3f9ea344a3b16a541930eb8c40c92a55e814f2468f8321b3974 | [6, 7, 36, 36] | [6, 7, 4, 4] | 6
+wallpass | wallpass.png | wallpass.png | 08f67a3829b28173dea3feb0c023d2838d48f3563fd549819cb0cbc3fb08d0d7 | efa663b65e1d70d143ab551159c8216d112e7e99d89d15e521ad21af8f9ae1aa | [6, 7, 36, 36] | [6, 7, 4, 4] | 6
+wallknock | wallknock.png | wallknock.png | 6ecd0eccadd9a8544c401ad5b27f14a9c170fea32acd66e2adbe2349c9e651fe | 05892d9655932d149d062c36d6397f200a3753d73869cd757c19d12c3cbb6a09 | [6, 10, 34, 32] | [6, 10, 6, 8] | 4
+wallheal | wallheal.png | wallheal.png | a2b6b4d45e2cc47efa5bf464005b3482775fbe5079e10318195efc064bb6901f | 6a63877051fc225e62b68e3e5ca87f293fb87e44557ea1f7c22af5fdc30fe349 | [6, 7, 36, 36] | [6, 7, 4, 4] | 6
+2026-12-09: Windows AUX reserved device filename; aux.png renamed aux_skill.png, original ID aux and bytes unchanged. Original import failure retained in audit logs.
+2026-12-09: Final local QA 8/8 required suites, 3229/3229 assertions, all 41 resolver/RGBA checks, 123/123 gallery identity and size samples, isolated PCK 41/41. Evidence: build/skill_icons_20261209_053117/after_retry10/logs/. Local QA preceded public release authorization.
+2026-12-09: User confirmed public repository and game redistribution rights for all 41 icons and authorized commit, push and automatic deployment. Source ZIP excluded; original file/pixel hashes unchanged.

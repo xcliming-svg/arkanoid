@@ -23,6 +23,7 @@ var _buys: Array[Button] = []
 var _pending_buys: Dictionary = {}
 var _wall: VBoxContainer
 var _wall_mode: Button
+var _wall_build_status: Label
 var _wall_buy: Button
 var _geometry: Dictionary = {}
 var _display: Dictionary = {}
@@ -71,6 +72,14 @@ func _build() -> void:
 	_wall_mode = UI.role_button(_wall, "", _toggle_wall, Vector2(slot_size(), slot_size()), &"Phase6Slot")
 	_wall_mode.clip_text = true
 	_wall_face = UI.slot_face(_wall_mode)
+	# Preserve the explicit building caption without consuming the artwork area.
+	_wall_build_status = UI.label(_wall_mode, Text.get_text(&"P6_BUILD_EXIT_SHORT"))
+	_wall_build_status.theme_type_variation = &"Phase6GraphCaption"
+	_wall_build_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wall_build_status.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_wall_build_status.offset_top = -T.STATUS_ROW
+	_wall_build_status.offset_bottom = -T.MICRO
+	_wall_build_status.hide()
 	_wall_buy = UI.role_button(_wall, "", _buy_wall, Vector2(slot_size(), buy_height()), &"Phase6Buy")
 	_wall_buy.add_theme_constant_override("h_separation", T.BUTTON_ICON_GAP)
 	_status = UI.panel(_hud)
@@ -167,6 +176,9 @@ func _refresh() -> void:
 		var id: String = _display.slots[i]
 		_cards[i].visible = not id.is_empty()
 		if id.is_empty():
+			_faces[i].set_artwork(null)
+			_faces[i].present("", "", "")
+			(_faces[i].get_parent() as Control).tooltip_text = ""
 			continue
 		var bonus: int = int(_display.bonus.get(id, 0))
 		_faces[i].set_artwork(UI.artwork_of(model, id))
@@ -183,7 +195,9 @@ func _refresh() -> void:
 		has_skills = has_skills or not String(id).is_empty()
 	var wall_gap: Control = _group.get_node("WallGap") as Control
 	wall_gap.visible = _wall.visible and has_skills
+	_wall_face.set_artwork(UI.artwork_of(model, "wall") if _wall.visible else null)
 	_wall_face.present("B", Text.get_text(&"P6_BUILD_EXIT_SHORT" if _display.building else &"P6_WALL"), str(_display.stock))
+	_wall_build_status.visible = _wall.visible and _display.building
 	_wall_mode.tooltip_text = Text.get_text(&"P6_BUILD_EXIT") if _display.building else Text.get_text(&"P6_WALL") + " [B]"
 	_wall_mode.mouse_default_cursor_shape = Control.CURSOR_CROSS if _display.building else Control.CURSOR_POINTING_HAND
 	_wall_mode.toggle_mode = true

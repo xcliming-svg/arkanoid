@@ -1,5 +1,6 @@
 extends Button
 const Face = preload("res://scripts/ui/components/phase6_slot_face.gd")
+const UI = preload("res://scripts/ui/components/phase6_ui.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
 const T = preload("res://assets/ui/generated/phase6_tokens.gd")
 signal dropped(result: Dictionary)
@@ -74,6 +75,8 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 		return null
 	var data: Dictionary = model.snapshot()
 	var preview := PanelContainer.new()
+	preview.name = "SkillDragPreview"
+	preview.set_meta(&"skill_id", skill_id)
 	preview.custom_minimum_size = Vector2(T.SLOT, T.SLOT)
 	preview.size = preview.custom_minimum_size
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -84,7 +87,8 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	preview.theme = local
 	var face := Face.new()
 	preview.add_child(face)
-	face.present("", tooltip_text.split("\n")[0], "")
+	face.present("", UI.compact_name(model, skill_id), "")
+	face.set_artwork(UI.artwork_of(model, skill_id))
 	set_drag_preview(preview)
 	return {"owner": model.get_instance_id(), "origin": get_instance_id(), "id": skill_id, "source": data.slots.find(skill_id), "revision": data.revision}
 

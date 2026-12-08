@@ -153,6 +153,20 @@ func _shared_style_audit(theme: Theme) -> void:
 			check((maxf(l1, l2) + 0.05) / (minf(l1, l2) + 0.05) >= 4.5, "text contrast " + foreground.to_html(false) + "/" + background.to_html(false))
 
 func _face_content(face: Face, label: String) -> void:
+	if face._artwork_texture != null:
+		var art: TextureRect = face._artwork
+		var art_bounds := Rect2(Vector2.ONE * T.SLOT_INSET, face.size - Vector2.ONE * 2 * T.SLOT_INSET)
+		check(face._key.visible and art.visible and not face._name.visible and face._value.visible, label + " artwork identity/index/value visible")
+		check(art_bounds.encloses(art.get_rect()) and art_bounds.encloses(face._key.get_rect()) and art_bounds.encloses(face._value.get_rect()), label + " common artwork inset")
+		check(not face._key.get_rect().intersects(face._value.get_rect()) and not face._key.get_rect().intersects(art.get_rect()) and not face._value.get_rect().intersects(art.get_rect()), label + " artwork/text no overlap")
+		check(art.position.y - face._key.get_rect().end.y >= T.MICRO, label + " artwork/info row gap")
+		check(art.texture == face._artwork_texture and art.size.x == art.size.y and art.size.x > 0 and art.size.x <= 40, label + " shared square identity fits")
+		check(art.mouse_filter == Control.MOUSE_FILTER_IGNORE and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, label + " artwork input/filter")
+		for item in [face._key, face._value]:
+			var info: Label = item
+			var font: Font = info.get_theme_font("font")
+			check(font.get_string_size(info.text, HORIZONTAL_ALIGNMENT_LEFT, -1, info.get_theme_font_size("font_size")).x <= info.size.x + 0.01, label + " info fits " + info.text)
+		return
 	check(face._key.visible and face._name.visible and face._value.visible, label + " identity/index/value visible")
 	var bounds := Rect2(Vector2.ONE * T.SLOT_INSET, face.size - Vector2.ONE * 2 * T.SLOT_INSET)
 	check(bounds.encloses(face._name.get_rect()) and bounds.encloses(face._key.get_rect()) and bounds.encloses(face._value.get_rect()), label + " common inset")
@@ -199,6 +213,8 @@ func _run() -> void:
 	gallery.show_page("battle")
 	await capture("matched_source_battle")
 	var matched: BattleScreen = gallery.screen as BattleScreen
+	for i in range(6):
+		check(matched._faces[i]._artwork.texture == SharedUI.artwork_of(matched.model, matched.model.snapshot().slots[i]), "battle slot artwork ID " + str(i))
 	check(matched.model.snapshot().coins == 300 and matched.model.snapshot().capacity == 6, "matched source preview coins/capacity")
 	check(Rect2(Vector2.ZERO, matched.size).encloses(matched._status.get_rect()) and not matched._group.get_rect().intersects(matched._status.get_rect()), "shared HUD status inside safe layout and disjoint")
 	check(is_equal_approx(matched._group.get_rect().get_center().x, matched.size.x / 2.0), "arsenal centered on world reference")
@@ -215,6 +231,9 @@ func _run() -> void:
 	gallery.show_page("skill_tree")
 	await capture("matched_source_tree")
 	var matched_tree: TreeScreen = gallery.screen as TreeScreen
+	check(matched_tree._root_face._artwork.texture == SharedUI.artwork_of(matched_tree.model, "root") and matched_tree._castle.mouse_filter == Control.MOUSE_FILTER_IGNORE, "root artwork and passive input")
+	for i in range(6):
+		check(matched_tree._loadout_faces[i]._artwork.texture == SharedUI.artwork_of(matched_tree.model, matched_tree.model.snapshot().slots[i]), "tree slot artwork ID " + str(i))
 	_graph_bounds(matched_tree, "growth initial fit")
 	for i in range(6):
 		var slot: Button = matched_tree._slots[i]
@@ -253,9 +272,11 @@ func _run() -> void:
 	gallery.show_page("battle")
 	await capture("matched_source_battle_wall")
 	var wall_battle: BattleScreen = gallery.screen as BattleScreen
+	check(wall_battle._wall_face._artwork.texture == SharedUI.artwork_of(wall_battle.model, "wall"), "battle wall artwork ID")
 	_face_content(wall_battle._wall_face, "wall slot")
 	await _click(wall_battle._wall_mode)
 	check(wall_battle.model.snapshot().building, "V05 wall actual mode button")
+	check(wall_battle._wall_build_status.visible and wall_battle._wall_face._artwork.visible, "wall building caption and artwork visible")
 	await _key(KEY_B)
 	check(not wall_battle.model.snapshot().building, "V05 wall actual B toggles mode")
 	await _key(KEY_B)
@@ -278,6 +299,7 @@ func _run() -> void:
 	var sparse_before: Dictionary = sparse.model.snapshot()
 	for index in [1, 2, 4]:
 		check(not sparse._cards[index].visible, "V04 sparse empty card " + str(index + 1))
+		check(sparse._faces[index]._artwork.texture == null and not sparse._faces[index]._artwork.visible, "sparse card texture clear " + str(index))
 	for key in [KEY_2, KEY_3, KEY_5]:
 		await _key(key)
 	check(sparse.model.snapshot() == sparse_before, "V04 actual empty index keys preserve sparse model")
@@ -376,10 +398,29 @@ func _run() -> void:
 	await settle()
 	await _drag_cases(tree)
 	await _graph_interaction_cases(tree)
+	await _artwork_graph_cases(tree)
 	await _keyboard_graph_cases(tree)
 	await _responsive_matrix()
+	await _artwork_exclusion_and_clear()
 	gallery.show_page("states")
 	await capture("states")
+	gallery.show_page("skill_icons")
+	await settle()
+	# The scroll container also owns two non-artwork decoration textures.
+	# Inspect the explicit sample grid, not unrelated scrollbar ornaments.
+	var samples: Array[Node] = gallery.artwork_grid.find_children("*", "TextureRect", true, false)
+	check(samples.size() == 123, "gallery 41 IDs x 3 artwork sizes")
+	var sample_keys: Dictionary = {}
+	for sample in samples:
+		var art: TextureRect = sample as TextureRect
+		var id: String = art.get_meta(&"skill_id", "")
+		var extent: int = art.get_meta(&"sample_extent", 0)
+		var key: String = "%s:%d" % [id, extent]
+		check(not sample_keys.has(key) and art.texture != null and art.texture == SharedUI.artwork_of(gallery.model, id), "gallery exact identity " + key)
+		sample_keys[key] = true
+		check(art.size == Vector2.ONE * extent and extent in [40, 32, 24] and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "gallery artwork actual size " + key + " " + str(art.size))
+	check(sample_keys.size() == 123, "gallery 123 distinct samples")
+	await capture("skill_artwork_40_32_24")
 	root.remove_child(gallery)
 	gallery.queue_free()
 	await process_frame
@@ -512,8 +553,50 @@ func _responsive_matrix() -> void:
 		await settle()
 		_graph_bounds(tree, "V10 dense graph " + str(res))
 		await capture("acceptance_tree_" + str(res.x) + "x" + str(res.y))
+		for zoom in [T.ZOOM_MIN, T.ZOOM_DEFAULT, T.ZOOM_MAX]:
+			tree._zoom_at(zoom - tree._zoom, tree._view.size / 2.0)
+			await settle()
+			_caption_geometry(tree, str(res) + " zoom=" + str(zoom))
+			if res == Vector2i(853, 480) and is_equal_approx(zoom, T.ZOOM_MIN):
+				await _caption_raster_probe(tree, str(res))
 	root.size = Vector2i(1024,576)
 	await settle()
+
+func _artwork_exclusion_and_clear() -> void:
+	gallery.model = Fixture.source_preview(true)
+	gallery.show_page("skill_tree")
+	await settle()
+	var tree: TreeScreen = gallery.screen as TreeScreen
+	tree._set_view(true)
+	tree._select("fire")
+	await settle()
+	await _click(tree._buy_button)
+	await settle()
+	check(tree.model.state("fire") == "owned" and tree.model.state("ice") == "excluded", "actual specialization purchase excludes alternative")
+	check(tree._node_faces.ice._artwork.texture == null and not tree._node_faces.ice._artwork.visible, "excluded graph artwork concealed")
+	tree._select("ice")
+	await settle()
+	check(tree._detail_preview._artwork.texture == null, "excluded detail artwork concealed")
+	for art in tree._condition_art:
+		check(art.texture == null, "excluded condition artwork concealed")
+	await capture("skill_artwork_excluded")
+	tree._close()
+	await settle()
+	var refund: Dictionary = tree.model.refund_rank("wallUnlock", int(tree.model.snapshot().revision))
+	await settle()
+	check(refund.ok and tree._wall_face._artwork.texture == null and not tree._wall.visible, "tree wall artwork cleared after refund")
+	gallery.model = Fixture.source_preview(true)
+	gallery.show_page("battle")
+	await settle()
+	var battle: BattleScreen = gallery.screen as BattleScreen
+	# Deliberately retain this BattleScreen while driving the model through a
+	# legal tree edit; ensure the change signal clears the same face objects.
+	battle.model.activate("skill_tree")
+	var removed: Dictionary = battle.model.unequip(0, int(battle.model.snapshot().revision))
+	var wall_refund: Dictionary = battle.model.refund_rank("wallUnlock", int(battle.model.snapshot().revision))
+	await settle()
+	check(removed.ok and battle._faces[0]._artwork.texture == null and not battle._cards[0].visible, "same battle face stale texture cleared")
+	check(wall_refund.ok and battle._wall_face._artwork.texture == null and not battle._wall.visible, "same battle wall stale texture cleared")
 
 func _check_hp_pixels(battle: BattleScreen, ratio: float) -> void:
 	var image: Image = root.get_texture().get_image()
@@ -677,12 +760,149 @@ func _real_focus_transfer(tag: String) -> bool:
 	await settle()
 	return observed
 
+func _find_preview(parent: Node) -> Control:
+	for child in parent.get_children(true):
+		if child.name == &"SkillDragPreview":
+			return child as Control
+		var result: Control = _find_preview(child)
+		if result != null:
+			return result
+	return null
+
+func _check_drag_artwork(tree: TreeScreen, id: String) -> void:
+	var preview: Control = _find_preview(root)
+	var face: Face = preview.get_child(0) as Face if preview != null and preview.get_child_count() > 0 else null
+	check(preview != null and preview.get_meta(&"skill_id", "") == id and face != null and face._artwork.visible and face._artwork.texture == SharedUI.artwork_of(tree.model, id), "actual drag preview artwork " + id)
+
+# The visible caption backing, not the Label's unused leading, must not
+# paint over any adjacent node frame. Probe actual rendered text separately.
+func _caption_geometry(tree: TreeScreen, tag: String) -> void:
+	var frames: Array[Control] = [tree._castle]
+	for node in tree._nodes.values():
+		if node.visible:
+			frames.append(node)
+	var collisions: Array[String] = []
+	for id in tree._caption_clips:
+		var clip: Control = tree._caption_clips[id]
+		if not clip.visible:
+			continue
+		for frame in frames:
+			var hit: Rect2 = clip.get_global_rect().intersection(frame.get_global_rect())
+			if hit.size.x > 0.01 and hit.size.y > 0.01:
+				collisions.append(id)
+	check(collisions.is_empty(), "graph visible caption/frame separation " + tag + " " + str(collisions))
+
+func _caption_raster_probe(tree: TreeScreen, tag: String) -> void:
+	# Duplicate real compact labels, preserving font, size, style, clip offset
+	# and physical pixel alignment, over a uniform background. A second draw
+	# with the same labels clipped must have identical rendered pixels.
+	var overlay := ColorRect.new()
+	overlay.color = T.WORLD
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.z_index = 100
+	gallery.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var probes: Array[Control] = []
+	for id in tree._caption_clips:
+		var original: Control = tree._caption_clips[id]
+		if not original.visible or not original.clip_contents:
+			continue
+		var clip := Control.new()
+		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.add_child(clip)
+		clip.size = original.size
+		var index: int = probes.size()
+		clip.position = tree._pixel_aligned_position(overlay, Vector2(20 + (index % 10) * 95, 30 + floori(index / 10.0) * 35))
+		var label: Label = tree._captions[id]
+		var copy: Label = label.duplicate() as Label
+		clip.add_child(copy)
+		copy.add_theme_font_override("font", label.get_theme_font("font"))
+		copy.add_theme_font_size_override("font_size", label.get_theme_font_size("font_size"))
+		copy.add_theme_stylebox_override("normal", label.get_theme_stylebox("normal"))
+		copy.add_theme_color_override("font_color", label.get_theme_color("font_color"))
+		copy.size = label.size
+		copy.position = label.position
+		probes.append(clip)
+	await settle()
+	var full: Image = root.get_texture().get_image()
+	for clip in probes:
+		clip.clip_contents = true
+	await settle()
+	var clipped: Image = root.get_texture().get_image()
+	check(not probes.is_empty(), "compact caption actual raster samples " + tag + " count=" + str(probes.size()))
+	var equal: bool = full != null and clipped != null and full.get_data() == clipped.get_data()
+	check(equal, "compact caption clipping removes no rendered glyph pixels " + tag)
+	if not equal and full != null and clipped != null:
+		full.save_png(_out.path_join("caption_probe_full_" + tag.replace(" ", "").replace(",", "x").replace("(", "").replace(")", "") + ".png"))
+		clipped.save_png(_out.path_join("caption_probe_clipped_" + tag.replace(" ", "").replace(",", "x").replace("(", "").replace(")", "") + ".png"))
+		var diffs: Array[String] = []
+		for y in range(full.get_height()):
+			for x in range(full.get_width()):
+				if full.get_pixel(x, y) != clipped.get_pixel(x, y) and diffs.size() < 40:
+					diffs.append("%d,%d %s>%s" % [x, y, full.get_pixel(x, y).to_html(), clipped.get_pixel(x, y).to_html()])
+		print("CAPTION_PIXEL_DIFF ", tag, " ", diffs)
+		for clip in probes:
+			var label: Label = clip.get_child(0) as Label
+			print("CAPTION_PROBE ", label.text, " position=", clip.position, " size=", clip.size, " label_pos=", label.position, " label_size=", label.size, " font=", label.get_theme_font_size("font_size"))
+	overlay.queue_free()
+	await settle()
+
+func _artwork_graph_cases(tree: TreeScreen) -> void:
+	tree._close()
+	tree._set_view(true)
+	await settle()
+	check(tree._wall_face._artwork.texture == SharedUI.artwork_of(tree.model, "wallUnlock"), "tree wall unlock artwork ID")
+	for zoom in [T.ZOOM_MIN, T.ZOOM_DEFAULT, T.ZOOM_MAX]:
+		tree._zoom_at(zoom - tree._zoom, tree._view.size / 2.0)
+		await settle()
+		for id in tree._nodes:
+			var face: Face = tree._node_faces[id]
+			var hidden: bool = tree.model.state(id) in ["locked", "excluded"]
+			var expected: Texture2D = null if hidden else SharedUI.artwork_of(tree.model, id)
+			check(face._artwork.texture == expected and face._artwork.visible == (expected != null), "graph state artwork %s %.2f" % [id, zoom])
+			if expected != null:
+				var bounds := Rect2(Vector2.ONE * T.SLOT_INSET, face.size - Vector2.ONE * 2 * T.SLOT_INSET)
+				check(bounds.encloses(face._artwork.get_rect()) and face._artwork.size.x >= 16.0 and (not face._value.visible or not face._value.get_rect().intersects(face._artwork.get_rect())), "graph artwork fits %s %.2f" % [id, zoom])
+				check(face._value.visible or String(tree._captions[id].text).begins_with(String(tree._nodes[id].get_meta(&"graph_rank"))), "graph rank retained %s %.2f" % [id, zoom])
+		_caption_geometry(tree, str(root.size) + " zoom=" + str(zoom))
+		await capture("skill_artwork_zoom_" + str(zoom))
+		if is_equal_approx(zoom, T.ZOOM_MIN):
+			await _caption_raster_probe(tree, str(root.size))
+	tree._fit()
+	tree._select("fire")
+	await settle()
+	check(tree._detail_preview._artwork.texture == SharedUI.artwork_of(tree.model, "fire"), "revealed detail artwork")
+	var data: Dictionary = tree.model.definition("fire")
+	var condition_ids: Array = data.req + tree.model.incompatible_specializations("fire")
+	for i in range(condition_ids.size()):
+		var id: String = condition_ids[i]
+		var allowed: bool = tree.model.snapshot().discovered.has(id) and tree.model.state(id) not in ["locked", "excluded"]
+		check(tree._condition_art[i].texture == (SharedUI.artwork_of(tree.model, id) if allowed else null) and not tree._condition_labels[i].text.is_empty(), "condition artwork and text " + id)
+	await capture("skill_artwork_conditions")
+	tree._select("icicle")
+	await settle()
+	check(tree._detail_preview._artwork.texture == null, "locked detail artwork concealed")
+	for art in tree._condition_art:
+		check(art.texture == null, "concealed condition cleared")
+	tree._close()
+	await settle()
+	check(tree._detail_preview._artwork.texture == null, "closed detail cleared")
+	tree._set_view(false)
+	await settle()
+	for id in tree._nodes:
+		if not tree._nodes[id].visible:
+			check(tree._node_faces[id]._artwork.texture == null, "undiscovered graph cleared " + id)
+	tree._set_view(true)
+	tree._fit()
+	await settle()
+
 func _drag_cases(tree: TreeScreen) -> void:
 	var before: Dictionary = tree.model.snapshot()
 	var start: Vector2 = tree._slots[0].get_global_rect().get_center()
 	var end: Vector2 = tree._slots[1].get_global_rect().get_center()
 	var active: bool = await _drag_begin(start, end)
 	check(active, "V07 real pointer drag started")
+	_check_drag_artwork(tree, before.slots[0])
 	await _mouse_button(end, false)
 	await settle()
 	var swapped: Dictionary = tree.model.snapshot()
@@ -741,6 +961,7 @@ func _drag_cases(tree: TreeScreen) -> void:
 	var remove_before: Dictionary = tree.model.snapshot()
 	await _click(tree._remove_buttons[0])
 	check(tree.model.snapshot().slots[0].is_empty() and int(tree.model.snapshot().revision) == int(remove_before.revision) + 1, "V07 actual remove once")
+	check(tree._loadout_faces[0]._artwork.texture == null and not tree._loadout_faces[0]._artwork.visible, "removed slot artwork cleared")
 	await _click(tree._slots[1])
 	await _click(tree._slots[0])
 	check(tree.model.snapshot().slots[0] == remove_before.slots[1] and tree.model.snapshot().slots[1].is_empty(), "V07 actual click move into empty")
@@ -753,6 +974,7 @@ func _drag_cases(tree: TreeScreen) -> void:
 	var replace_end: Vector2 = tree._slots[0].get_global_rect().get_center()
 	active = await _drag_begin(replace_start, replace_end)
 	check(active, "V07 unequipped graph node pointer drag started")
+	_check_drag_artwork(tree, "speed")
 	await _mouse_button(replace_end, false)
 	await settle()
 	check(tree.model.snapshot().slots[0] == "speed" and int(tree.model.snapshot().revision) == int(replace_before.revision) + 1, "V07 actual node drop replaces occupant once")

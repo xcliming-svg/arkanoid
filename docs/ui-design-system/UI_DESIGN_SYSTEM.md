@@ -54,6 +54,7 @@
 - 기존 DESIGN_TOKENS.json 및 생성 JS는 과거 비교용 후보이며 이 개정의 승인된 기준 데이터가 아니다. 이후 실제 규격 결정 시 필요한 토큰을 새로 검증하여 채택한다.
 
 ## 5. 에셋 표준 (DS-13)
+- 스킬 노드 artwork를 새로 제작하거나 추가할 때는 [스킬 노드 아이콘 제작 규격](SKILL_ICON_ART_DIRECTION.md)의 공용 팔레트, 모티프, 픽셀 비율, 프롬프트 템플릿 및 검증 절차를 따른다. 해당 규격의 최초 노드 목록은 스냅샷이며 최신 소스를 다시 확인한다. 개별 artwork 적용 및 권리 승인은 별도다.
 - 기존 게임의 실제 커스텀 표현을 먼저 파악하고 원본 에셋과 비교한다. 원본을 무조건 채택하거나 기존 변형을 무조건 유지하지 않는다. 실제 사용 결과와 기능적 목적을 기준으로 개선한다.
 - 이 프로젝트에서 GUI 표면·프레임·패널·버튼은 GuiAssets 계열을 우선 검토한다. 일반 UI 아이콘 및 커서는 pixel-cursors-icons-r4 계열을 우선 검토하고 GuiAssets 내 아이콘은 기본 채택 대상에서 제외한다. 기존 스킬 내부 그림은 교체 대상이며, 그림의 내용 대신 표시·정렬·상태·교체 인터페이스만 표준화한다.
 - 원본, 기존 파생, 런타임 가공, 최종 표시, 신규 승인 리소스의 계보를 관리한다. 참조 위치·버전·라이선스·변환 방법·해상도·알파/유효 경계·표시 배율·상태·소비자를 필요한 수준에서 기록한다.
@@ -156,3 +157,11 @@
 
 ## 2026-12-07 렌더링 교정 최종 실행 결과
 PS-017 최종 retry1 통합 48/48 PASS, 모델969 + Foundation91 + 제품 Native1044 + legacy30 + 실제 Web58 = 2192/2192. Native/Web 각각 procedural30, asset preservation312(균일 불투명 center168/168, center N/A144), tree input96, roles204 및 독립 Range12, HUD6 모두 지정 검사 기준 통과. 원본 전체 텍스처를 그린 뒤 균일 불투명 center만 독립 fill하여 center/outline raster tie의 배경 노출 Native444+Web16픽셀도 제거. 원본/Theme/hash 변경 없음, RGB0 기준 유지; Web 실제 SUBPIXEL_BITS=4의 경계 ownership 반영, 기존 실패 증거 보존. 최종 증거 build/ui_rendering_quality/after_retry1/, 상세 UI_RENDERING_QUALITY_CORRECTION_PLAN.md §22. 위 과거 미실행 표기는 해당 시점의 기록. 일반 입력/상태 자동 검증 및 대표 시각 비교 통과를 전체 디자인의 개별 육안 승인, screen-reader focus, DPR1 이외 환경 또는 비정수 배율에서 모든 글꼴/texture 흐림 제거로 해석하지 않는다. 기존 폰트 AA 및 853px 밀집 캡션 제한 유지. 실제 공개 배포 상태는 GitHub Actions/배포 URL에서 별도 확인.
+
+### 스킬 노드 artwork 로컬 구현 기록 (2026-12-09)
+Phase6UI.artwork_of 및 공통 face를 통해 41 리소스를 11개 소비자 유형에 통합. 40/32/24px 실제 Gallery 123/123, Native/Web 상태 매트릭스232, 필수 QA8/8 PASS. 노드 식별 artwork와 가격·재화·상태·조작·월드 그림은 역할 분리. 최소 줌의 공간 부족은 rank/mark 우선, 이름 tooltip/detail 제공 및 실제 렌더 검증으로 처리. 공개 권리 및 최종 시각 인수 미확인. 자세한 구현·검사·제약은 SKILL_ICON_IMPLEMENTATION_PLAN.md §12. 기존 상위 디자인 원칙을 대체하지 않는 개별 로컬 구현 기록이다.
+
+
+### 2026-12-09 공개 배포 권한 확인
+2026-12-09: 사용자가 스킬 아이콘 41개에 대한 공개 저장소 및 게임 내 재배포 권한을 보유한다고 명시적으로 확인하고 관련 문서 갱신, 커밋, 푸시 및 자동 배포를 승인함. 별도 저작자명·일반 공개 라이선스 식별자는 제공되지 않았으므로 추정하지 않으며 이번 승인을 제3자의 별도 이용 허락으로 확대 해석하지 않는다. 원본 ZIP은 배포하지 않는다.
+이전 로컬 전용 제한은 당시 기록으로 보존하며 현재 권한 상태는 SKILL_ICON_IMPLEMENTATION_PLAN.md §13 및 UI_ASSET_MANIFEST.json의 skillIcons를 따른다. 사용자 최종 시각 인수 및 배포 후 실행 검증은 별도이다.

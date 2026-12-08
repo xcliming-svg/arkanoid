@@ -22,10 +22,12 @@ var _growth_view: Button
 var _all_view: Button
 var _actions: HBoxContainer
 var _captions: Dictionary = {}
+var _caption_clips: Dictionary = {}
 var _view: Control
 var _content: Control
 var _edges: Edges
 var _castle: PanelContainer
+var _root_caption: Label
 var _last_view_size: Vector2 = Vector2.ZERO
 var _details: PanelContainer
 var _detail_close: Button
@@ -45,6 +47,9 @@ var _loadout_faces: Array[Face] = []
 var _wall_face: Face
 var _detail_desc: Label
 var _detail_conditions: Label
+var _condition_rows: VBoxContainer
+var _condition_art: Array[TextureRect] = []
+var _condition_labels: Array[Label] = []
 var _detail_state: Label
 var _buy_button: Button
 var _equip_button: Button
@@ -120,6 +125,12 @@ func _build() -> void:
 	_castle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root_face = UI.slot_face(_castle)
 	_root_face.present("", Text.get_text(&"P6_ROOT"), "")
+	_root_face.set_artwork(UI.artwork_of(model, "root"))
+	# Keep the caption outside the PanelContainer layout and non-interactive.
+	_root_caption = UI.label(_content, Text.get_text(&"P6_ROOT"))
+	_root_caption.theme_type_variation = &"Phase6GraphCaption"
+	_root_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_root_caption.clip_text = true
 	for id in model.ids():
 		var node := SkillButton.new()
 		node.model = model
@@ -135,7 +146,14 @@ func _build() -> void:
 		_content.add_child(node)
 		_nodes[id] = node
 		_node_faces[id] = UI.slot_face(node)
-		var caption: Label = UI.label(node, "")
+		# A passive viewport for the caption background; the glyphs stay at the
+		# existing font size, centered within the measured inter-row space.
+		var caption_clip := Control.new()
+		caption_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption_clip.theme_type_variation = &"Phase6GraphCaptionClip"
+		node.add_child(caption_clip)
+		_caption_clips[id] = caption_clip
+		var caption: Label = UI.label(caption_clip, "")
 		caption.theme_type_variation = &"Phase6GraphCaption"
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -252,6 +270,8 @@ func _build_details() -> void:
 	info.add_child(_detail_rule)
 	_detail_conditions = UI.label(info, "")
 	_detail_conditions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_condition_rows = UI.column(info, 0)
+	_condition_rows.mouse_filter = Control.MOUSE_FILTER_PASS
 	_buy_button = UI.role_button(box, "", _buy_selected, Vector2(0, T.BUTTON_HEIGHT), &"Phase6Buy")
 	_equip_button = UI.button(box, "", _equip_selected)
 	_refund_button = UI.button(box, "", _refund_selected)
@@ -335,7 +355,7 @@ func _refresh() -> void:
 		if not state_hint.is_empty():
 			full += " · " + state_hint
 		var face: Face = _node_faces[id]
-		face.set_artwork(null if concealed else UI.artwork_of(model, id))
+		face.set_artwork(null if concealed or not visible_node else UI.artwork_of(model, id))
 		node.set_meta(&"graph_name", node_name)
 		node.set_meta(&"graph_rank", Text.get_text(&"P6_LOCKED") if concealed else "%d/%d%s" % [model.rank(id), data.max, mark])
 		node.tooltip_text = full
@@ -360,6 +380,7 @@ func _refresh() -> void:
 		remove_button.mouse_filter = Control.MOUSE_FILTER_IGNORE if id.is_empty() else Control.MOUSE_FILTER_STOP
 		remove_button.modulate.a = 0.0 if id.is_empty() else 1.0
 	_wall.visible = model.rank("wallUnlock") > 0
+	_wall_face.set_artwork(UI.artwork_of(model, "wallUnlock") if _wall.visible else null)
 	var wall_gap: Control = _wall.get_parent().get_child(6) as Control
 	wall_gap.visible = _wall.visible
 	if not _selected.is_empty() and not shown.has(_selected):
@@ -447,6 +468,8 @@ func _select(id: String) -> void:
 
 func _refresh_detail() -> void:
 	if _selected.is_empty():
+		_detail_preview.set_artwork(null)
+		_set_condition_rows([], [], true)
 		return
 	var data: Dictionary = model.definition(_selected)
 	var status: String = model.state(_selected)
@@ -460,12 +483,15 @@ func _refresh_detail() -> void:
 	_detail_extra.text = "%s\n+%d" % [Text.get_text(&"P6_EXTRA"), data.extra]
 	_detail_desc.text = "%s\n%s\n%s" % [Text.get_text(StringName(data.desc_key)), Text.get_text(StringName(data.applies_key)), Text.get_text(StringName(data.growth_key))]
 	var conditions: Array[String] = []
+	var condition_ids: Array[String] = []
 	for parent in data.req:
 		var needed: int = int(data.reqLevels[parent])
 		conditions.append("%s %s Lv.%d (%d)" % ["[+]" if model.rank(parent) >= needed else "[ ]", UI.name_of(model, parent), needed, model.rank(parent)])
+		condition_ids.append(parent)
 	for other in model.incompatible_specializations(_selected):
 		var condition: String = Text.get_text(&"P6_REQUIRED_UNOWNED") % UI.name_of(model, other)
 		conditions.append("%s %s" % ["[+]" if model.rank(other) == 0 else "[ ]", condition])
+		condition_ids.append(other)
 	var reason: StringName = model.purchase_reason(_selected)
 	var show_price: bool = reason.is_empty() or reason == &"P6_POOR"
 	var action: String = Text.get_text(&"P6_UPGRADE" if rank > 0 else &"P6_UNLOCK")
@@ -488,9 +514,30 @@ func _refresh_detail() -> void:
 	_refund_button.disabled = refund_value == 0 or not model.refund_blockers(_selected).is_empty()
 	if _refund_button.visible and _refund_button.disabled:
 		conditions.append(Text.get_text(&"P6_REFUND_BLOCKED"))
-	_detail_conditions.text = "" if conditions.is_empty() else Text.get_text(&"P6_REQUIREMENTS") + "\n" + "\n".join(conditions)
-	_detail_conditions.visible = not conditions.is_empty()
+	_set_condition_rows(conditions, condition_ids, concealed)
 	_schedule_detail_layout()
+
+func _set_condition_rows(conditions: Array[String], ids: Array[String], concealed: bool) -> void:
+	_detail_conditions.text = Text.get_text(&"P6_REQUIREMENTS") if not conditions.is_empty() else ""
+	_detail_conditions.visible = not conditions.is_empty()
+	_condition_rows.visible = not conditions.is_empty()
+	while _condition_labels.size() < conditions.size():
+		var row: HBoxContainer = UI.row(_condition_rows, T.MICRO)
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		_condition_art.append(UI.skill_artwork_view(row, 24))
+		var line: Label = UI.label(row, "")
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_condition_labels.append(line)
+	for i in range(_condition_labels.size()):
+		var active: bool = i < conditions.size()
+		var id: String = ids[i] if i < ids.size() else ""
+		var revealed: bool = active and not concealed and not id.is_empty() and _display.discovered.has(id) and model.state(id) not in ["locked", "excluded"]
+		var art: TextureRect = _condition_art[i]
+		art.texture = UI.artwork_of(model, id) if revealed else null
+		art.visible = art.texture != null
+		_condition_labels[i].text = conditions[i] if active else ""
+		(_condition_labels[i].get_parent() as Control).visible = active
 
 func _buy_selected() -> void:
 	_show_result(model.buy_rank(_selected, int(_display.revision)))
@@ -558,7 +605,7 @@ func _set_view(all: bool) -> void:
 	_reset()
 
 func _bounds() -> Rect2:
-	var bounds := Rect2(_positions.root - ROOT_SIZE / 2, ROOT_SIZE)
+	var bounds := Rect2(_positions.root - Vector2(NODE_CAPTION.x / 2.0, ROOT_SIZE.y / 2.0), Vector2(NODE_CAPTION.x, ROOT_SIZE.y + NODE_CAPTION.y + T.TIGHT))
 	for id in _nodes:
 		var node: Button = _nodes[id]
 		if node.visible:
@@ -633,36 +680,122 @@ func _update_graph_nodes() -> void:
 		return
 	var inverse: Vector2 = Vector2.ONE / _zoom
 	_castle.scale = inverse
-	_castle.size = (ROOT_SIZE * _zoom).round().max(_castle.get_combined_minimum_size())
+	# The non-interactive root needs one icon cell plus its frame, not a hit target.
+	var root_min: float = 2.0 * T.SLOT_INSET + T.ICON_CELL
+	_castle.size = (ROOT_SIZE * _zoom).round().max(Vector2.ONE * root_min).max(_castle.get_combined_minimum_size())
 	_castle.position = _pixel_aligned_position(_content, _positions.root - _castle.size * inverse / 2.0)
+	_root_caption.scale = inverse
+	_root_caption.size = Vector2(maxf(_castle.size.x, _root_caption.get_combined_minimum_size().x), _root_caption.get_combined_minimum_size().y)
+	_root_caption.position = _pixel_aligned_position(_content, _castle.position + Vector2((_castle.size.x - _root_caption.size.x) / 2.0, _castle.size.y + T.MICRO) * inverse)
+	# Resolve every frame first, so caption layout can measure the actual neighbors.
 	for id in _nodes:
 		var node: Button = _nodes[id]
 		var target: Vector2 = (NODE_SIZE * _zoom).round().max(Vector2(T.NODE_MIN, T.NODE_MIN))
 		var face: Face = _node_faces[id]
-		face.present("", "", "?" if node.get_meta(&"graph_name", "") == Text.get_text(&"P6_LOCKED") else String(node.get_meta(&"graph_rank", "")))
+		var rank_text: String = "?" if node.get_meta(&"graph_name", "") == Text.get_text(&"P6_LOCKED") else String(node.get_meta(&"graph_rank", ""))
+		face.present("", "", rank_text)
 		node.custom_minimum_size = target
 		node.scale = inverse
 		node.size = target.max(node.get_combined_minimum_size())
 		node.position = _pixel_aligned_position(_content, _positions[id] - node.size * inverse / 2.0)
-		var caption: Label = _captions[id]
-		var full_name: String = String(node.get_meta(&"graph_name", ""))
-		var available_width: float = maxf(float(T.NODE_MIN), roundf(NODE_CAPTION.x * _zoom))
-		var font: Font = caption.get_theme_font("font")
-		var font_size: int = get_theme_default_font_size()
-		var caption_text: String = full_name
-		var width: float = font.get_string_size(caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		if width + 2 * T.MICRO > available_width and full_name != Text.get_text(&"P6_LOCKED"):
-			caption_text = UI.compact_name(model, id)
-			width = font.get_string_size(caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		if width + 2 * T.MICRO > available_width and font_size != T.BODY:
-			font_size = T.BODY
-			width = font.get_string_size(caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		if caption.get_theme_font_size("font_size") != font_size:
-			caption.add_theme_font_size_override("font_size", font_size)
+		face.set_graph_compact(face.rank_is_external(node.size))
+	for id in _nodes:
+		_layout_graph_caption(id)
+
+# Measure the space below a caption against actual snapped, visible node frames.
+func _caption_room(node: Control, width: float, gap: float) -> float:
+	var point: Vector2 = _pixel_aligned_position(node, Vector2((node.size.x - width) / 2.0, node.size.y + gap))
+	var origin: Vector2 = node.get_global_transform() * point
+	var room: float = INF
+	var frames: Array[Control] = [_castle]
+	for other in _nodes.values():
+		if other != node and other.visible:
+			frames.append(other)
+	for frame in frames:
+		var rect: Rect2 = frame.get_global_rect()
+		if rect.position.y >= node.get_global_rect().end.y - 0.01 and rect.position.x < origin.x + width and rect.end.x > origin.x:
+			room = minf(room, rect.position.y - origin.y)
+	return room
+
+func _caption_width(font: Font, size_px: int, value: String, available: float) -> float:
+	var width: float = 0.0
+	for line in value.split("\n"):
+		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x)
+	return minf(available, ceilf(width) + 2 * T.MICRO)
+
+func _layout_graph_caption(id: String) -> void:
+	var node: Button = _nodes[id]
+	var caption: Label = _captions[id]
+	var caption_clip: Control = _caption_clips[id]
+	caption_clip.visible = node.visible
+	caption.visible = node.visible
+	if not node.visible:
+		return
+	var face: Face = _node_faces[id]
+	var external_rank: bool = face.rank_is_external(node.size)
+	var rank_text: String = String(node.get_meta(&"graph_rank", ""))
+	var full_name: String = String(node.get_meta(&"graph_name", ""))
+	var available_width: float = maxf(float(T.NODE_MIN), roundf(NODE_CAPTION.x * _zoom))
+	var font: Font = get_theme_default_font()
+	var font_size: int = get_theme_default_font_size()
+	var caption_text: String = full_name
+	var width: float = font.get_string_size(caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if width + 2 * T.MICRO > available_width and full_name != Text.get_text(&"P6_LOCKED"):
+		caption_text = UI.compact_name(model, id)
+		width = font.get_string_size(caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if width + 2 * T.MICRO > available_width:
+		font_size = T.BODY
+	caption.add_theme_font_size_override("font_size", font_size)
+	var gap: float = T.MICRO
+	var name_text: String = caption_text
+	if external_rank:
+		caption_text = rank_text + "\n" + name_text
+	caption.text = caption_text
+	width = _caption_width(font, font_size, caption_text, available_width)
+	var room: float = _caption_room(node, width, gap)
+	var height: float = caption.get_combined_minimum_size().y
+	# Keep both lines where the measured gap permits; otherwise choose one
+	# complete rank/mark line rather than ellipsizing rank or painting over art.
+	if height > room:
+		font_size = T.BODY
+		caption.add_theme_font_size_override("font_size", font_size)
+		gap = 0.0
+		if external_rank:
+			var combined: String = rank_text + " " + UI.compact_name(model, id)
+			available_width = minf(110.0 * _zoom - 2.0, maxf(available_width, ceilf(font.get_string_size(rank_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) + 2.0))
+			caption_text = combined if font.get_string_size(combined, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= available_width else rank_text
 		caption.text = caption_text
-		caption.size = Vector2(minf(available_width, ceilf(width) + 2 * T.MICRO), maxf(NODE_CAPTION.y, caption.get_combined_minimum_size().y))
-		caption.position = _pixel_aligned_position(node, Vector2((node.size.x - caption.size.x) / 2.0, node.size.y + T.MICRO))
-		caption.visible = node.visible
+		width = _caption_width(font, font_size, caption_text, available_width)
+		room = _caption_room(node, width, gap)
+		height = caption.get_combined_minimum_size().y
+	# At sub-native physical scale the fractional glyph raster needs an extra
+	# physical-pixel allowance in a compressed inter-row gap. Reduce only
+	# this single-line caption by one logical font pixel, never the rank art
+	# or the normal/default-zoom text. Native QA compares full and clipped
+	# glyph renders at both the base and 853x480 window sizes.
+	var window: Window = get_window()
+	var physical_y: float = window.get_stretch_transform().get_scale().y if window != null else 1.0
+	if height > room and physical_y < 1.0 and font_size == T.BODY and room * physical_y <= font_size * physical_y + 1.0:
+		# The root-adjacent rank can have fewer than eight physical pixels.
+		# Reserve a full raster row rather than clipping its antialiasing.
+		font_size = T.BODY - (2 if room * physical_y < 8.0 else 1)
+		caption.add_theme_font_size_override("font_size", font_size)
+		width = _caption_width(font, font_size, caption_text, available_width)
+		room = _caption_room(node, width, gap)
+		height = caption.get_combined_minimum_size().y
+	# Label reserves font leading in addition to the visible pixel glyphs.
+	# Limit its opaque backing to the actual free gap; center the original
+	# line so only unused leading can fall outside that backing.
+	var backing_height: float = minf(height, maxf(0.0, floorf(room + 0.0001))) if not is_inf(room) else height
+	caption_clip.clip_contents = backing_height < height
+	caption_clip.size = Vector2(width, backing_height)
+	caption_clip.position = _pixel_aligned_position(node, Vector2((node.size.x - width) / 2.0, node.size.y + gap))
+	caption.size = Vector2(width, height)
+	# The measured 853x480 raster loses the bottom antialias row when an odd
+	# leading difference is rounded down. Round toward the upper row at
+	# sub-native scale; the native-size baseline keeps its original centering.
+	var leading: float = (height - backing_height) / 2.0
+	caption.position = Vector2(0.0, -ceilf(leading) if physical_y < 1.0 else -floorf(leading))
 
 # Panel is a sibling of the clipped graph, never a child of the zoomed content.
 # The original popup searches right, left, above, below in that order.

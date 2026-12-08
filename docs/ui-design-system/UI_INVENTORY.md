@@ -53,3 +53,11 @@ README/architecture의 과거 native/headless/web PASS는 기록 확인이며 �
 - 기존 4.7.2 Standard/Compatibility, 1024×576 canvas_items/keep, ko, Fusion Pixel 10px, 단일 스레드 Web. 이번 기준선 실행은 PowerShell 명시 승인 대기.
 
 - 추출 검사: 40개 고유 ID, req 기반 45개 edge, 41개 위치, 5개 root, DAG 및 선행 레벨 범위 확인. 레거시 progressionData.edges는 44개로 def→wall이 남고 def→wallUnlock / wallUnlock→wall 누락. 활성 renderSkillGraph L2519는 req를 사용하므로 req를 권위 데이터로 선택. 첫 비교의 edge 배열 불일치 수정 후 req 기반 검사 통과. 기존 edge path는 미이식.
+
+### 스킬 노드 artwork 소비자 감사 (2026-12-09)
+C01~C11: 트리 40노드/root, 상세, 트리 장착/벽, 전투 장착/벽, 그래프/슬롯 drag, 선행·배타 조건, 실제 Gallery fixture 전부 연결 및 자동 QA PASS. ID 41/41(40정의+root), Gallery 123/123, 격리 PCK 41/41. 재화/상태/가격/조작/HP 아이콘과 월드 오브젝트는 기존 역할 유지. 상세 근거 SKILL_ICON_IMPLEMENTATION_PLAN.md §12, UI_ASSET_MANIFEST.json skillIcons. 모든 화면·DPR 전수 육안 인수는 미완료.
+
+
+### 2026-12-09 공개 배포 권한 확인
+2026-12-09: 사용자가 스킬 아이콘 41개에 대한 공개 저장소 및 게임 내 재배포 권한을 보유한다고 명시적으로 확인하고 관련 문서 갱신, 커밋, 푸시 및 자동 배포를 승인함. 별도 저작자명·일반 공개 라이선스 식별자는 제공되지 않았으므로 추정하지 않으며 이번 승인을 제3자의 별도 이용 허락으로 확대 해석하지 않는다. 원본 ZIP은 배포하지 않는다.
+이전 로컬 전용 제한은 당시 기록으로 보존하며 현재 권한 상태는 SKILL_ICON_IMPLEMENTATION_PLAN.md §13 및 UI_ASSET_MANIFEST.json의 skillIcons를 따른다. 사용자 최종 시각 인수 및 배포 후 실행 검증은 별도이다.

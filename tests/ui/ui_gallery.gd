@@ -5,6 +5,7 @@ const UI = preload("res://scripts/ui/components/phase6_ui.gd")
 const Text = preload("res://scripts/ui/ui_text.gd")
 const T = preload("res://assets/ui/generated/phase6_tokens.gd")
 const Fixture = preload("res://tests/ui/phase6_fixture.gd")
+const Map = preload("res://assets/ui/data/skill_map.gd")
 const BATTLE = preload("res://scenes/battle/battle.tscn")
 const TREE = preload("res://scenes/skill_tree/skill_tree.tscn")
 const FONT = preload("res://assets/ui/fonts/fusion-pixel-10px-proportional-ko.ttf")
@@ -18,6 +19,7 @@ var page: String = "battle"
 var hp_values: Array[float] = [0.0, 1.0, 50.0, 99.0, 100.0]
 var hp_index: int = 4
 var state_panel: PanelContainer
+var artwork_grid: GridContainer
 
 func _ready() -> void:
 	TranslationServer.set_locale("ko")
@@ -40,6 +42,7 @@ func _ready() -> void:
 	UI.button(tools, Text.get_text(&"P6_SLOT_FIXTURE"), _cycle_fixture)
 	UI.button(tools, Text.get_text(&"P6_HP_FIXTURE"), _cycle_hp)
 	UI.button(tools, Text.get_text(&"P6_GALLERY_STATES"), show_page.bind("states"))
+	UI.button(tools, "Artwork 41", show_page.bind("skill_icons"))
 	host = Control.new()
 	host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(host)
@@ -81,6 +84,9 @@ func show_page(value: String) -> void:
 	if page == "states":
 		_show_states()
 		return
+	if page == "skill_icons":
+		_show_skill_icons()
+		return
 	var scene: PackedScene = BATTLE if page == "battle" else TREE
 	screen = scene.instantiate() as Screen
 	screen.configure({"session_id": "gallery", "ui_model": model})
@@ -119,3 +125,30 @@ func _show_states() -> void:
 	selected.set_pressed_no_signal(true)
 	var focus: Button = UI.button(box, Text.get_text(&"P6_FOCUS"), func() -> void: pass)
 	focus.grab_focus()
+
+## Audit-only: all IDs, original transparent canvas, nearest sampling at three extents.
+func _show_skill_icons() -> void:
+	model.activate("")
+	state_panel = UI.panel(host)
+	state_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var box := UI.column(state_panel, T.MICRO)
+	UI.label(box, "Skill artwork · 40 / 32 / 24 px · local QA only", T.HEADING)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(scroll)
+	var grid := GridContainer.new()
+	artwork_grid = grid
+	grid.columns = 5
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", T.GAP)
+	grid.add_theme_constant_override("v_separation", T.MICRO)
+	scroll.add_child(grid)
+	for id in Map.POSITIONS:
+		var cell: VBoxContainer = UI.column(grid, 0)
+		var images: HBoxContainer = UI.row(cell, T.MICRO)
+		for extent in [40, 32, 24]:
+			var art: TextureRect = UI.skill_artwork_view(images, extent)
+			art.texture = UI.artwork_of(model, id)
+			art.set_meta(&"skill_id", id)
+			art.set_meta(&"sample_extent", extent)
+		UI.label(cell, id)

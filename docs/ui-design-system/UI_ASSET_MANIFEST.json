@@ -1,4 +1,2698 @@
 {
+  "skillIcons": {
+    "source": "user-provided nodes.zip; former emergency.zip name in plan",
+    "sourceSha256": "23146876cec02a02faa4865de47186f6b5ed0b97aa5d889b7fe65c88ae1fbc5f",
+    "expectedSha256": "23146876cec02a02faa4865de47186f6b5ed0b97aa5d889b7fe65c88ae1fbc5f",
+    "inputChanged": false,
+    "rights": "User explicitly confirmed possession of redistribution rights for all 41 skill icons in the public repository and game distribution and authorized commit, push and automatic deployment on 2026-12-09. Author name and general public license identifier not supplied; no broader third-party license inferred. Source ZIP excluded.",
+    "copyMethod": "exact source bytes; three filename normalizations; _aux.png -> aux_skill.png (Windows reserved AUX exception)",
+    "consumerScope": [
+      "skill_tree_screen: graph/root/detail/loadout/wallUnlock/requirements/exclusions",
+      "battle_screen: loadout/wall",
+      "phase6_skill_button: graph/loadout drag preview",
+      "tests/ui/ui_gallery.gd: actual product screen fixtures and audit"
+    ],
+    "definitionCount": 40,
+    "mapCount": 41,
+    "boundaryExceptionIds": [
+      "root",
+      "rate",
+      "speed",
+      "count",
+      "knock",
+      "frag",
+      "fragp",
+      "split",
+      "resplit",
+      "pierce",
+      "life",
+      "chainbomb",
+      "burn",
+      "firefrag",
+      "field",
+      "slow",
+      "frost",
+      "icicle",
+      "aux",
+      "auxexpand",
+      "coin",
+      "heart",
+      "coinpass",
+      "coinfountain",
+      "def",
+      "repair",
+      "emergency",
+      "shield",
+      "wideShield",
+      "wall",
+      "wallpass",
+      "wallheal"
+    ],
+    "foregroundColorExceptionIds": [
+      "coinpass",
+      "def",
+      "repair",
+      "emergency",
+      "shield",
+      "wall",
+      "wallpass",
+      "wallheal"
+    ],
+    "assets": [
+      {
+        "id": "root",
+        "sourceFile": "root.png",
+        "productFile": "root.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/root.png",
+        "zipCrc": "PASS",
+        "fileSha256": "0a49a2a6b00f4b09e30159cb90f9e141243e450247b750ace55131639599b581",
+        "pixelSha256": "62bcdb8238c738849a628fe1cfcf371ee4fa37664fce921d3511802fa80c09d6",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          5,
+          7,
+          35,
+          35
+        ],
+        "marginsLTRB": [
+          5,
+          7,
+          5,
+          5
+        ],
+        "inkSize": [
+          30,
+          28
+        ],
+        "opaquePixels": 718,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "535658",
+          "868A81"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "0a49a2a6b00f4b09e30159cb90f9e141243e450247b750ace55131639599b581",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "attack",
+        "sourceFile": "attack.png",
+        "productFile": "attack.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/attack.png",
+        "zipCrc": "PASS",
+        "fileSha256": "1e59906f58629fb990db63ac10125cee194091648bb990047a4528035b78f0fb",
+        "pixelSha256": "70520552f83325a82ff2296a11c25e9bd9cc19955b03473b192c8ef27007a122",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          6,
+          34,
+          34
+        ],
+        "marginsLTRB": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "inkSize": [
+          28,
+          28
+        ],
+        "opaquePixels": 592,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": false,
+        "colorCountException": false,
+        "copiedSha256": "1e59906f58629fb990db63ac10125cee194091648bb990047a4528035b78f0fb",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "rate",
+        "sourceFile": "rate.png",
+        "productFile": "rate.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/rate.png",
+        "zipCrc": "PASS",
+        "fileSha256": "7ccf9360f44947d0d89cf387fbf943f75a0420bdefc3ee2095db93d76f9d2f2c",
+        "pixelSha256": "ad101f9f59f597adfae015c664dec8db4a3fed8c93670c9635b88b745a7d43be",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          4,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "inkSize": [
+          32,
+          32
+        ],
+        "opaquePixels": 572,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "D7D4C9",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "7ccf9360f44947d0d89cf387fbf943f75a0420bdefc3ee2095db93d76f9d2f2c",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "crit",
+        "sourceFile": "crit.png",
+        "productFile": "crit.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/crit.png",
+        "zipCrc": "PASS",
+        "fileSha256": "14be79981b62e89c900f9ab403eae457dc50e3d40b5148655fe0b28b6b6ab8c0",
+        "pixelSha256": "fa6c707c76321bb06417509e2cde99828a2b1a103ff95764621505c23edde4f3",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "marginsLTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "inkSize": [
+          24,
+          24
+        ],
+        "opaquePixels": 324,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "DC3C46",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": false,
+        "colorCountException": false,
+        "copiedSha256": "14be79981b62e89c900f9ab403eae457dc50e3d40b5148655fe0b28b6b6ab8c0",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "critd",
+        "sourceFile": "critd.png",
+        "productFile": "critd.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/critd.png",
+        "zipCrc": "PASS",
+        "fileSha256": "34c7e145834c1fe0b4af8d3d4cdc55c387add3a2adf1728ec9b706843e078b01",
+        "pixelSha256": "67c5e698caed71ee2c88a1c99c76f1995b8044ce14d407dfde65643dafd304e4",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "marginsLTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "inkSize": [
+          24,
+          24
+        ],
+        "opaquePixels": 312,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "F0EEF5",
+          "FAD246"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": false,
+        "colorCountException": false,
+        "copiedSha256": "34c7e145834c1fe0b4af8d3d4cdc55c387add3a2adf1728ec9b706843e078b01",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "size",
+        "sourceFile": "size.png",
+        "productFile": "size.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/size.png",
+        "zipCrc": "PASS",
+        "fileSha256": "27df2fad510193362f91d94ba70e2031c94938d7bf4271396396a9faaef8fb3e",
+        "pixelSha256": "884b2a3808b6825cfbda77c8b2c4c7415232c06b0785de31362aee77aea4eaa0",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          6,
+          34,
+          34
+        ],
+        "marginsLTRB": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "inkSize": [
+          28,
+          28
+        ],
+        "opaquePixels": 404,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "D7D4C9",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": false,
+        "colorCountException": false,
+        "copiedSha256": "27df2fad510193362f91d94ba70e2031c94938d7bf4271396396a9faaef8fb3e",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "speed",
+        "sourceFile": "speed.png",
+        "productFile": "speed.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/speed.png",
+        "zipCrc": "PASS",
+        "fileSha256": "ab0c2e9d081442bd9dad7b5ae6c6f069db56d8fe376109b50477285b4aec3b39",
+        "pixelSha256": "ec51ff927cdf7361f7d9d7f8d7daba65f96070c8a6cf4f46e2ea26066f186c54",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          5,
+          13,
+          35,
+          27
+        ],
+        "marginsLTRB": [
+          5,
+          13,
+          5,
+          13
+        ],
+        "inkSize": [
+          30,
+          14
+        ],
+        "opaquePixels": 312,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "D7D4C9",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "ab0c2e9d081442bd9dad7b5ae6c6f069db56d8fe376109b50477285b4aec3b39",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "count",
+        "sourceFile": "count.png",
+        "productFile": "count.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/count.png",
+        "zipCrc": "PASS",
+        "fileSha256": "a0c08727d4c5a8b4b5e6b54e88517f3486d91965e2cb7e0089cad258e328d9f3",
+        "pixelSha256": "c75e79475e4b5c40f493c7538e7f75a99485a1189a820f8a1a872795d01e69e8",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          13,
+          36,
+          27
+        ],
+        "marginsLTRB": [
+          4,
+          13,
+          4,
+          13
+        ],
+        "inkSize": [
+          32,
+          14
+        ],
+        "opaquePixels": 296,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "a0c08727d4c5a8b4b5e6b54e88517f3486d91965e2cb7e0089cad258e328d9f3",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "knock",
+        "sourceFile": "knock.png",
+        "productFile": "knock.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/knock.png",
+        "zipCrc": "PASS",
+        "fileSha256": "f0289e61b66a8e56b8504cd20e0b7f23798dfaa3900d93642c12798016ef2f85",
+        "pixelSha256": "5e27cf7a3ac26b92d7096bfc1ae93933384eb766739a11cf505a6eb4efdcdf3d",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          12,
+          36,
+          28
+        ],
+        "marginsLTRB": [
+          4,
+          12,
+          4,
+          12
+        ],
+        "inkSize": [
+          32,
+          16
+        ],
+        "opaquePixels": 332,
+        "foregroundColors": [
+          "181420",
+          "912D2D",
+          "D7D4C9"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "f0289e61b66a8e56b8504cd20e0b7f23798dfaa3900d93642c12798016ef2f85",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "frag",
+        "sourceFile": "frag.png",
+        "productFile": "frag.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/frag.png",
+        "zipCrc": "PASS",
+        "fileSha256": "ac9cc16effa65926124ee5a08fa4f6dc60572261d9947272defeb2d4c2a37bed",
+        "pixelSha256": "2a0dcb045cae8ba0a8bb8eff961714dea0a5aeb7e0856316501ef04e692d1e47",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          4,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "inkSize": [
+          32,
+          32
+        ],
+        "opaquePixels": 516,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "B9B9AD",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "ac9cc16effa65926124ee5a08fa4f6dc60572261d9947272defeb2d4c2a37bed",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "fragp",
+        "sourceFile": "fragp.png",
+        "productFile": "fragp.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/fragp.png",
+        "zipCrc": "PASS",
+        "fileSha256": "d2915e970f7f20322c5bf8bb07f5153c594ab452b3aa1d0c77f528a7395e5725",
+        "pixelSha256": "7c1cf33c70233cb9af2c49d6db23abbbfb4875547fe94bdb012149ca37feccce",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          10,
+          36,
+          32
+        ],
+        "marginsLTRB": [
+          4,
+          10,
+          4,
+          8
+        ],
+        "inkSize": [
+          32,
+          22
+        ],
+        "opaquePixels": 399,
+        "foregroundColors": [
+          "181420",
+          "912D2D",
+          "B9B9AD",
+          "D7D4C9",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 5,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "d2915e970f7f20322c5bf8bb07f5153c594ab452b3aa1d0c77f528a7395e5725",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "split",
+        "sourceFile": "split.png",
+        "productFile": "split.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/split.png",
+        "zipCrc": "PASS",
+        "fileSha256": "9fa5f4bdaace35d0a5096ae2f51ac804f38e70a4a064e69a177f2e9774ca21c2",
+        "pixelSha256": "60742a71a44431f3416c870136b21315a5a803f833eb1bd12f2bcb2cca270e4e",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          5,
+          36,
+          35
+        ],
+        "marginsLTRB": [
+          4,
+          5,
+          4,
+          5
+        ],
+        "inkSize": [
+          32,
+          30
+        ],
+        "opaquePixels": 452,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "9fa5f4bdaace35d0a5096ae2f51ac804f38e70a4a064e69a177f2e9774ca21c2",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "resplit",
+        "sourceFile": "resplit.png",
+        "productFile": "resplit.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/resplit.png",
+        "zipCrc": "PASS",
+        "fileSha256": "0a990b2ba95c10102af029fb86b4d4b316f205673d818e529a4971b3fd7bf6d7",
+        "pixelSha256": "4b344f34a198774e04c84df6df6a1b866e5af1d875d15f2f182fefcd342def15",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          5,
+          5,
+          35,
+          35
+        ],
+        "marginsLTRB": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "inkSize": [
+          30,
+          30
+        ],
+        "opaquePixels": 592,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "0a990b2ba95c10102af029fb86b4d4b316f205673d818e529a4971b3fd7bf6d7",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "pierce",
+        "sourceFile": "pierce.png",
+        "productFile": "pierce.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/pierce.png",
+        "zipCrc": "PASS",
+        "fileSha256": "7ceb32956ed05d5723c26782b4e229e5a2947577c27a09633047fab68541ef8e",
+        "pixelSha256": "8e83cb011fada389411ac24d926e9bfd20e84157e0e9b07e57b02475e7f0e38a",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          10,
+          36,
+          32
+        ],
+        "marginsLTRB": [
+          4,
+          10,
+          4,
+          8
+        ],
+        "inkSize": [
+          32,
+          22
+        ],
+        "opaquePixels": 420,
+        "foregroundColors": [
+          "181420",
+          "912D2D",
+          "9997A2",
+          "D7D4C9",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 5,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "7ceb32956ed05d5723c26782b4e229e5a2947577c27a09633047fab68541ef8e",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "life",
+        "sourceFile": "life.png",
+        "productFile": "life.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/life.png",
+        "zipCrc": "PASS",
+        "fileSha256": "d2e7d96f78a6d9c957c4e9f25637df70a2f79225d021ae3605beaf336ef7354f",
+        "pixelSha256": "d9efe2c2a4adca0d806ef7160eba87c1629eebb5c94905997e37f99e6594a49d",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          5,
+          11,
+          36,
+          29
+        ],
+        "marginsLTRB": [
+          5,
+          11,
+          4,
+          11
+        ],
+        "inkSize": [
+          31,
+          18
+        ],
+        "opaquePixels": 372,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "BE8C1E",
+          "F0EEF5",
+          "FAD246"
+        ],
+        "foregroundColorCount": 5,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "d2e7d96f78a6d9c957c4e9f25637df70a2f79225d021ae3605beaf336ef7354f",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "bomb",
+        "sourceFile": "bomb.png",
+        "productFile": "bomb.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/bomb.png",
+        "zipCrc": "PASS",
+        "fileSha256": "6b3d24bd2d74fe4720105de0273d7503c35a7276e19591b924a3b78a76eb54f3",
+        "pixelSha256": "98be28f0a91305386f25f0d37c163f0764e9ad255ff9ada7ccc4363203f3ea66",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "marginsLTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "inkSize": [
+          24,
+          24
+        ],
+        "opaquePixels": 280,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "F0EEF5",
+          "F59632",
+          "FAD246"
+        ],
+        "foregroundColorCount": 5,
+        "boundaryException": false,
+        "colorCountException": false,
+        "copiedSha256": "6b3d24bd2d74fe4720105de0273d7503c35a7276e19591b924a3b78a76eb54f3",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "chainbomb",
+        "sourceFile": "chainbomb.png",
+        "productFile": "chainbomb.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/chainbomb.png",
+        "zipCrc": "PASS",
+        "fileSha256": "fb007c4058bd9e56a9da6938ef03d1eab639471fc13a9874f365b241b6652204",
+        "pixelSha256": "5cd6596ad0b802c466fd7e40fa241828cdf0d8d74a2d12e273099d657caeeea5",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          4,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "inkSize": [
+          32,
+          32
+        ],
+        "opaquePixels": 390,
+        "foregroundColors": [
+          "181420",
+          "F0EEF5",
+          "F59632",
+          "FAD246"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "fb007c4058bd9e56a9da6938ef03d1eab639471fc13a9874f365b241b6652204",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "fire",
+        "sourceFile": "fire.png",
+        "productFile": "fire.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/fire.png",
+        "zipCrc": "PASS",
+        "fileSha256": "038485192392085cf2c97df1f16ff11f0106ca071dcaf63d915991bbc7707178",
+        "pixelSha256": "67fd6ca34263ecca3d15b58856e9fda5f90c22d798dccfc86516672dcbc8447b",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          6,
+          34,
+          34
+        ],
+        "marginsLTRB": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "inkSize": [
+          28,
+          28
+        ],
+        "opaquePixels": 468,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "F0EEF5",
+          "F59632",
+          "FAD246"
+        ],
+        "foregroundColorCount": 5,
+        "boundaryException": false,
+        "colorCountException": false,
+        "copiedSha256": "038485192392085cf2c97df1f16ff11f0106ca071dcaf63d915991bbc7707178",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "burn",
+        "sourceFile": "burn.png",
+        "productFile": "burn.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/burn.png",
+        "zipCrc": "PASS",
+        "fileSha256": "9f896eae0b3c0c2246659e2ce73220ac502f2aa50d5048741ef2b76c830154e5",
+        "pixelSha256": "628088b336f90152d044c19b3187a24ddc58c262fcfd26ba7a497c4cb095d152",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          10,
+          36,
+          32
+        ],
+        "marginsLTRB": [
+          4,
+          10,
+          4,
+          8
+        ],
+        "inkSize": [
+          32,
+          22
+        ],
+        "opaquePixels": 486,
+        "foregroundColors": [
+          "181420",
+          "912D2D",
+          "F0EEF5",
+          "F59632",
+          "FAD246"
+        ],
+        "foregroundColorCount": 5,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "9f896eae0b3c0c2246659e2ce73220ac502f2aa50d5048741ef2b76c830154e5",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "firefrag",
+        "sourceFile": "firefrag.png",
+        "productFile": "firefrag.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/firefrag.png",
+        "zipCrc": "PASS",
+        "fileSha256": "b15432a627ac74acb465385232cebdd0536dd9866a003ba063e99140254ba7b8",
+        "pixelSha256": "e5a0086e122580a9e8a75fc25802291f8aafaf3c41eabad783fbdb233c3ae1db",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          4,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "inkSize": [
+          32,
+          32
+        ],
+        "opaquePixels": 672,
+        "foregroundColors": [
+          "181420",
+          "F0EEF5",
+          "F59632",
+          "FAD246"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "b15432a627ac74acb465385232cebdd0536dd9866a003ba063e99140254ba7b8",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "field",
+        "sourceFile": "field.png",
+        "productFile": "field.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/field.png",
+        "zipCrc": "PASS",
+        "fileSha256": "30e293796dd916b067546342529d821dc26fcb352d7b0e55fa91b3cc55c5ae63",
+        "pixelSha256": "4d1d0b614a9a8e7def47339a9f4ba86ede2b9420e88851843170817df9e0e7bb",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          11,
+          36,
+          27
+        ],
+        "marginsLTRB": [
+          4,
+          11,
+          4,
+          13
+        ],
+        "inkSize": [
+          32,
+          16
+        ],
+        "opaquePixels": 392,
+        "foregroundColors": [
+          "181420",
+          "F0EEF5",
+          "F59632",
+          "FAD246"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "30e293796dd916b067546342529d821dc26fcb352d7b0e55fa91b3cc55c5ae63",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "ice",
+        "sourceFile": "ice.png",
+        "productFile": "ice.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/ice.png",
+        "zipCrc": "PASS",
+        "fileSha256": "29aa5f6cda23ede25f133d999ac2012885767dff8a03073c85e5371938e1d99f",
+        "pixelSha256": "a846c36f5f84835579f9b4c7b254aa6859e87bc95ae9f69a1cd146ac5a5bbc1a",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          6,
+          34,
+          34
+        ],
+        "marginsLTRB": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "inkSize": [
+          28,
+          28
+        ],
+        "opaquePixels": 468,
+        "foregroundColors": [
+          "181420",
+          "468CE6",
+          "5ADCF0",
+          "9997A2",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 5,
+        "boundaryException": false,
+        "colorCountException": false,
+        "copiedSha256": "29aa5f6cda23ede25f133d999ac2012885767dff8a03073c85e5371938e1d99f",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "slow",
+        "sourceFile": "slow.png",
+        "productFile": "slow.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/slow.png",
+        "zipCrc": "PASS",
+        "fileSha256": "8574c166951439e49db88cce16b3de4895a0f8581cf93fe7c602f3d72c72cb36",
+        "pixelSha256": "07d05aa9739a02a66a478e9062a462b11985f1360f78503028f513eb3424b928",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          10,
+          36,
+          32
+        ],
+        "marginsLTRB": [
+          4,
+          10,
+          4,
+          8
+        ],
+        "inkSize": [
+          32,
+          22
+        ],
+        "opaquePixels": 444,
+        "foregroundColors": [
+          "181420",
+          "468CE6",
+          "5ADCF0",
+          "912D2D",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 5,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "8574c166951439e49db88cce16b3de4895a0f8581cf93fe7c602f3d72c72cb36",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "frost",
+        "sourceFile": "frost.png",
+        "productFile": "frost.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/frost.png",
+        "zipCrc": "PASS",
+        "fileSha256": "7dc2ca3441a9f91d925539fabfe9886ba14d5f9322d2abbdeed6e67accf718ea",
+        "pixelSha256": "7aa78da04a72189a21afd140067ca05d3f1ee881fda528853f6ebcf5b0352b77",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          13,
+          36,
+          27
+        ],
+        "marginsLTRB": [
+          4,
+          13,
+          4,
+          13
+        ],
+        "inkSize": [
+          32,
+          14
+        ],
+        "opaquePixels": 344,
+        "foregroundColors": [
+          "181420",
+          "468CE6",
+          "5ADCF0",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "7dc2ca3441a9f91d925539fabfe9886ba14d5f9322d2abbdeed6e67accf718ea",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "icicle",
+        "sourceFile": "icicle.png",
+        "productFile": "icicle.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/icicle.png",
+        "zipCrc": "PASS",
+        "fileSha256": "e6512e134e686b88bcdd10783ccf868d071d28fc9576628aeed4669bcdf1da80",
+        "pixelSha256": "8bd66372b6d9c817007dca5f2660d036955cd5e0a02c20985f73cf4fd5a4a6b9",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          5,
+          6,
+          36,
+          34
+        ],
+        "marginsLTRB": [
+          5,
+          6,
+          4,
+          6
+        ],
+        "inkSize": [
+          31,
+          28
+        ],
+        "opaquePixels": 456,
+        "foregroundColors": [
+          "181420",
+          "468CE6",
+          "5ADCF0",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "e6512e134e686b88bcdd10783ccf868d071d28fc9576628aeed4669bcdf1da80",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "aux",
+        "sourceFile": "_aux.png",
+        "productFile": "aux_skill.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/aux_skill.png",
+        "zipCrc": "PASS",
+        "fileSha256": "8780a4bdb83509c9ad7ae126c8b16f1acc1c36f47a910bc9b3dec3992df49f1a",
+        "pixelSha256": "6e7199ea20c68306491daf67d04daac3f8cda5c46f846ae9c3ef0250cc44a5e2",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          13,
+          36,
+          27
+        ],
+        "marginsLTRB": [
+          4,
+          13,
+          4,
+          13
+        ],
+        "inkSize": [
+          32,
+          14
+        ],
+        "opaquePixels": 222,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "8780a4bdb83509c9ad7ae126c8b16f1acc1c36f47a910bc9b3dec3992df49f1a",
+        "copyHash": "PASS",
+        "requestedProductFile": "aux.png",
+        "filenameException": "Windows AUX reserved device name; Godot import error; bytes unchanged",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "auxexpand",
+        "sourceFile": "auxexpand.png",
+        "productFile": "auxexpand.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/auxexpand.png",
+        "zipCrc": "PASS",
+        "fileSha256": "443b238ba5d1c9394523b2dae89d997284179a0d233b01bfeda17f7cd84f3233",
+        "pixelSha256": "6111ce6e8596a6500b70a5051573f8b1a84c6d124de5c3252802c5d4c41275e3",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          11,
+          36,
+          29
+        ],
+        "marginsLTRB": [
+          4,
+          11,
+          4,
+          11
+        ],
+        "inkSize": [
+          32,
+          18
+        ],
+        "opaquePixels": 296,
+        "foregroundColors": [
+          "181420",
+          "9997A2",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "443b238ba5d1c9394523b2dae89d997284179a0d233b01bfeda17f7cd84f3233",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "coin",
+        "sourceFile": "coin.png",
+        "productFile": "coin.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/coin.png",
+        "zipCrc": "PASS",
+        "fileSha256": "0b7b1763b83d739fb09a038cbf220931935ba6f6646db0da600b5dc349930f21",
+        "pixelSha256": "9ba1e08019e2fc88a017fa83789cf8ed10d5116e6ea04b4f1d6111096c94894b",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          11,
+          36,
+          29
+        ],
+        "marginsLTRB": [
+          4,
+          11,
+          4,
+          11
+        ],
+        "inkSize": [
+          32,
+          18
+        ],
+        "opaquePixels": 432,
+        "foregroundColors": [
+          "181420",
+          "BE8C1E",
+          "FAD246"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "0b7b1763b83d739fb09a038cbf220931935ba6f6646db0da600b5dc349930f21",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "heart",
+        "sourceFile": "heart.png",
+        "productFile": "heart.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/heart.png",
+        "zipCrc": "PASS",
+        "fileSha256": "b0e162565e9745456c6e20c5f4ffa82e5394ce6f23495a0ecbdc8b3d96748956",
+        "pixelSha256": "e6c669c27a89bee0650ee87795dc89f57819631f5fa739449ab2bc2647dfe969",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          5,
+          12,
+          35,
+          28
+        ],
+        "marginsLTRB": [
+          5,
+          12,
+          5,
+          12
+        ],
+        "inkSize": [
+          30,
+          16
+        ],
+        "opaquePixels": 328,
+        "foregroundColors": [
+          "181420",
+          "DC3C46",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "b0e162565e9745456c6e20c5f4ffa82e5394ce6f23495a0ecbdc8b3d96748956",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "coinpass",
+        "sourceFile": "coinpass.png",
+        "productFile": "coinpass.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/coinpass.png",
+        "zipCrc": "PASS",
+        "fileSha256": "78ea1287483c257605b9d4bb1113f855798a792ff4765b5e97ea9f93f0ba66bf",
+        "pixelSha256": "e6fe4c0fc8c8aa86b491f6038f19241439c6f4626642197f407df3f919cf15ed",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          7,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          6,
+          7,
+          4,
+          4
+        ],
+        "inkSize": [
+          30,
+          29
+        ],
+        "opaquePixels": 740,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "535658",
+          "868A81",
+          "BE8C1E",
+          "FAD246"
+        ],
+        "foregroundColorCount": 6,
+        "boundaryException": true,
+        "colorCountException": true,
+        "copiedSha256": "78ea1287483c257605b9d4bb1113f855798a792ff4765b5e97ea9f93f0ba66bf",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "coinfountain",
+        "sourceFile": "coinfountain.png",
+        "productFile": "coinfountain.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/coinfountain.png",
+        "zipCrc": "PASS",
+        "fileSha256": "53682cacb0285d858188b32d3f96722cba42c590a2bb018948dd883adf799e4f",
+        "pixelSha256": "cd7f8f9a8fda0133df6cebd4e70196fd3104cc1550dbc814861ebedd8bf7acd4",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          4,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "inkSize": [
+          32,
+          32
+        ],
+        "opaquePixels": 652,
+        "foregroundColors": [
+          "181420",
+          "BE8C1E",
+          "FAD246"
+        ],
+        "foregroundColorCount": 3,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "53682cacb0285d858188b32d3f96722cba42c590a2bb018948dd883adf799e4f",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "def",
+        "sourceFile": "def.png",
+        "productFile": "def.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/def.png",
+        "zipCrc": "PASS",
+        "fileSha256": "5023e24f96023a5dc27a2da76b0d487763d0bf9082b6c0ab53ed3df3786714d1",
+        "pixelSha256": "898b42d6cee63511a273d92b60a5f94c3d471267d47fd16e7cfbf30c4c249b63",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          5,
+          7,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          5,
+          7,
+          4,
+          4
+        ],
+        "inkSize": [
+          31,
+          29
+        ],
+        "opaquePixels": 753,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "468CE6",
+          "535658",
+          "868A81",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 6,
+        "boundaryException": true,
+        "colorCountException": true,
+        "copiedSha256": "5023e24f96023a5dc27a2da76b0d487763d0bf9082b6c0ab53ed3df3786714d1",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "repair",
+        "sourceFile": "repair.png",
+        "productFile": "repair.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/repair.png",
+        "zipCrc": "PASS",
+        "fileSha256": "9808b6d2e89cb4f444f76262768f25768d5091b7e6c34f7a05d36e7bc7a07ff3",
+        "pixelSha256": "085becbbbfa3ff31ecc657a453c13745e655f24c2d7b8ccd7caa3e3d3084f7ca",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          5,
+          7,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          5,
+          7,
+          4,
+          4
+        ],
+        "inkSize": [
+          31,
+          29
+        ],
+        "opaquePixels": 743,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "535658",
+          "868A81",
+          "912D2D",
+          "9997A2",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 7,
+        "boundaryException": true,
+        "colorCountException": true,
+        "copiedSha256": "9808b6d2e89cb4f444f76262768f25768d5091b7e6c34f7a05d36e7bc7a07ff3",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "emergency",
+        "sourceFile": "emergency.png",
+        "productFile": "emergency.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/emergency.png",
+        "zipCrc": "PASS",
+        "fileSha256": "6c6111580dd329b24198e0cd555253ac3ddde61fb9288de3ec88ffd2b21db3b7",
+        "pixelSha256": "007d2fcef6fa39ee202e1e64bd560d4ddc5e809b77dbcefc4402acdac510ad97",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          5,
+          7,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          5,
+          7,
+          4,
+          4
+        ],
+        "inkSize": [
+          31,
+          29
+        ],
+        "opaquePixels": 736,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "535658",
+          "868A81",
+          "DC3C46",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 6,
+        "boundaryException": true,
+        "colorCountException": true,
+        "copiedSha256": "6c6111580dd329b24198e0cd555253ac3ddde61fb9288de3ec88ffd2b21db3b7",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "shield",
+        "sourceFile": "shield.png",
+        "productFile": "shield.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/shield.png",
+        "zipCrc": "PASS",
+        "fileSha256": "59b52551c40a0424ee1c917d95280bd9f3df4fbbfe4d0664b98f942ea40021c9",
+        "pixelSha256": "5a8cc48140802f711bf950fe150e5baf6a4a2902ba337fa2906495ddbd3d03d4",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          4,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "inkSize": [
+          32,
+          32
+        ],
+        "opaquePixels": 750,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "468CE6",
+          "535658",
+          "5ADCF0",
+          "868A81"
+        ],
+        "foregroundColorCount": 6,
+        "boundaryException": true,
+        "colorCountException": true,
+        "copiedSha256": "59b52551c40a0424ee1c917d95280bd9f3df4fbbfe4d0664b98f942ea40021c9",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "wideShield",
+        "sourceFile": "wideShield.png",
+        "productFile": "wide_shield.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/wide_shield.png",
+        "zipCrc": "PASS",
+        "fileSha256": "cae36313a1f78053bd4c771c32578623fe5b0f825e483935221d1ce479443381",
+        "pixelSha256": "5892a207a1e64de86e5834af2c8b0b084a77ad8326f4d47ffcb5a15a4d11b230",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          4,
+          8,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          4,
+          8,
+          4,
+          4
+        ],
+        "inkSize": [
+          32,
+          28
+        ],
+        "opaquePixels": 624,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "535658",
+          "5ADCF0",
+          "868A81"
+        ],
+        "foregroundColorCount": 5,
+        "boundaryException": true,
+        "colorCountException": false,
+        "copiedSha256": "cae36313a1f78053bd4c771c32578623fe5b0f825e483935221d1ce479443381",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "wallUnlock",
+        "sourceFile": "wallUnlock.png",
+        "productFile": "wall_unlock.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/wall_unlock.png",
+        "zipCrc": "PASS",
+        "fileSha256": "b440136faec5a849244541f0080de09d0293239ffdbe2f7ebbb51fa13790457e",
+        "pixelSha256": "15eb8ccf5734ceb9054631f87efbb1a7ca68d0401b7c871fc9300f12f734d209",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          7,
+          34,
+          34
+        ],
+        "marginsLTRB": [
+          6,
+          7,
+          6,
+          6
+        ],
+        "inkSize": [
+          28,
+          27
+        ],
+        "opaquePixels": 696,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "535658",
+          "868A81"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": false,
+        "colorCountException": false,
+        "copiedSha256": "b440136faec5a849244541f0080de09d0293239ffdbe2f7ebbb51fa13790457e",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "wall",
+        "sourceFile": "wall.png",
+        "productFile": "wall.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/wall.png",
+        "zipCrc": "PASS",
+        "fileSha256": "e10ccef9841f0eacda05e0733f5c7d4fcdac57f42adfe3da5d13ad69694912ca",
+        "pixelSha256": "e96345dfc7cda3f9ea344a3b16a541930eb8c40c92a55e814f2468f8321b3974",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          7,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          6,
+          7,
+          4,
+          4
+        ],
+        "inkSize": [
+          30,
+          29
+        ],
+        "opaquePixels": 748,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "468CE6",
+          "535658",
+          "868A81",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 6,
+        "boundaryException": true,
+        "colorCountException": true,
+        "copiedSha256": "e10ccef9841f0eacda05e0733f5c7d4fcdac57f42adfe3da5d13ad69694912ca",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "wallpass",
+        "sourceFile": "wallpass.png",
+        "productFile": "wallpass.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/wallpass.png",
+        "zipCrc": "PASS",
+        "fileSha256": "08f67a3829b28173dea3feb0c023d2838d48f3563fd549819cb0cbc3fb08d0d7",
+        "pixelSha256": "efa663b65e1d70d143ab551159c8216d112e7e99d89d15e521ad21af8f9ae1aa",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          7,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          6,
+          7,
+          4,
+          4
+        ],
+        "inkSize": [
+          30,
+          29
+        ],
+        "opaquePixels": 740,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "535658",
+          "868A81",
+          "9997A2",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 6,
+        "boundaryException": true,
+        "colorCountException": true,
+        "copiedSha256": "08f67a3829b28173dea3feb0c023d2838d48f3563fd549819cb0cbc3fb08d0d7",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "wallknock",
+        "sourceFile": "wallknock.png",
+        "productFile": "wallknock.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/wallknock.png",
+        "zipCrc": "PASS",
+        "fileSha256": "6ecd0eccadd9a8544c401ad5b27f14a9c170fea32acd66e2adbe2349c9e651fe",
+        "pixelSha256": "05892d9655932d149d062c36d6397f200a3753d73869cd757c19d12c3cbb6a09",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          10,
+          34,
+          32
+        ],
+        "marginsLTRB": [
+          6,
+          10,
+          6,
+          8
+        ],
+        "inkSize": [
+          28,
+          22
+        ],
+        "opaquePixels": 492,
+        "foregroundColors": [
+          "181420",
+          "535658",
+          "868A81",
+          "912D2D"
+        ],
+        "foregroundColorCount": 4,
+        "boundaryException": false,
+        "colorCountException": false,
+        "copiedSha256": "6ecd0eccadd9a8544c401ad5b27f14a9c170fea32acd66e2adbe2349c9e651fe",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      },
+      {
+        "id": "wallheal",
+        "sourceFile": "wallheal.png",
+        "productFile": "wallheal.png",
+        "resourcePath": "res://assets/ui/approved/skill_icons/wallheal.png",
+        "zipCrc": "PASS",
+        "fileSha256": "a2b6b4d45e2cc47efa5bf464005b3482775fbe5079e10318195efc064bb6901f",
+        "pixelSha256": "6a63877051fc225e62b68e3e5ca87f293fb87e44557ea1f7c22af5fdc30fe349",
+        "size": [
+          40,
+          40
+        ],
+        "format": "RGBA8",
+        "pngChunkCrc": "PASS",
+        "chunks": [
+          "IHDR",
+          "IDAT",
+          "IDAT",
+          "IEND"
+        ],
+        "alpha": [
+          0,
+          255
+        ],
+        "transparentRgbZero": true,
+        "bounds": [
+          6,
+          7,
+          36,
+          36
+        ],
+        "marginsLTRB": [
+          6,
+          7,
+          4,
+          4
+        ],
+        "inkSize": [
+          30,
+          29
+        ],
+        "opaquePixels": 724,
+        "foregroundColors": [
+          "181420",
+          "31354A",
+          "535658",
+          "868A81",
+          "DC3C46",
+          "F0EEF5"
+        ],
+        "foregroundColorCount": 6,
+        "boundaryException": true,
+        "colorCountException": true,
+        "copiedSha256": "a2b6b4d45e2cc47efa5bf464005b3482775fbe5079e10318195efc064bb6901f",
+        "copyHash": "PASS",
+        "runtimeQA": {
+          "mapId": "PASS",
+          "resourcePathSize": "PASS",
+          "resourceIdentity": "PASS",
+          "uniqueObject": "PASS",
+          "decodedRgbaSha256": "PASS",
+          "gallery40_32_24": "PASS",
+          "isolatedPack": "PASS"
+        }
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-09",
+        "action": "local QA import; visual and runtime approval pending"
+      },
+      {
+        "date": "2026-12-09",
+        "action": "Windows reserved AUX filename correction after initial import failure; ID and SHA256 unchanged"
+      },
+      {
+        "date": "2026-12-09",
+        "action": "Final local QA PASS; 41/41 mapping and RGBA hashes, 123/123 gallery sizes/identity, isolated PCK 41/41; private only; public rights remain unverified"
+      },
+      {
+        "date": "2026-12-09",
+        "action": "User explicitly confirmed public source and game redistribution rights and authorized commit, push and automatic deployment; no broader license inferred."
+      }
+    ],
+    "status": "implementation_required_qa_pass_public_redistribution_user_confirmed",
+    "qa": {
+      "attempt": "after_retry10",
+      "evidence": "build/skill_icons_20261209_053117/after_retry10/",
+      "mandatorySuites": "8/8",
+      "assertions": "3229/3229",
+      "gallerySamples": "123/123",
+      "nativeMatrixCaptures": 174,
+      "webMatrixCaptures": 58,
+      "manualReview": "representative screenshots only; exhaustive visual acceptance pending",
+      "dpr2": "NOT_RUN",
+      "publicRelease": "AUTHORIZED_PENDING_REMOTE_VERIFICATION"
+    }
+  },
   "guiAssetsMigration": {
     "status": "approved_subset_connected_technical_validation_pass",
     "license": "CC0-1.0; Flatus / Generic Dark Pixel UI; official publisher and local exact crop/transform evidence; official ZIP byte identity not checked",
