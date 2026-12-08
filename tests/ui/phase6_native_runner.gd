@@ -852,9 +852,14 @@ func _artwork_graph_cases(tree: TreeScreen) -> void:
 	tree._set_view(true)
 	await settle()
 	check(tree._wall_face._artwork.texture == SharedUI.artwork_of(tree.model, "wallUnlock"), "tree wall unlock artwork ID")
+	var root_caption: Label = tree._root_caption
 	for zoom in [T.ZOOM_MIN, T.ZOOM_DEFAULT, T.ZOOM_MAX]:
 		tree._zoom_at(zoom - tree._zoom, tree._view.size / 2.0)
 		await settle()
+		var caption_font: Font = root_caption.get_theme_font("font")
+		var caption_font_size: int = root_caption.get_theme_font_size("font_size")
+		var caption_width: float = caption_font.get_string_size(root_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_font_size).x
+		check(root_caption.visible and root_caption.size.x >= caption_width, "root caption fits at zoom %.2f" % zoom)
 		for id in tree._nodes:
 			var face: Face = tree._node_faces[id]
 			var hidden: bool = tree.model.state(id) in ["locked", "excluded"]

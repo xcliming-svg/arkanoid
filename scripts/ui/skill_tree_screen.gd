@@ -126,11 +126,10 @@ func _build() -> void:
 	_root_face = UI.slot_face(_castle)
 	_root_face.present("", Text.get_text(&"P6_ROOT"), "")
 	_root_face.set_artwork(UI.artwork_of(model, "root"))
-	# Keep the caption outside the PanelContainer layout and non-interactive.
+	# Keep the caption outside the PanelContainer so its full text width can exceed the icon frame.
 	_root_caption = UI.label(_content, Text.get_text(&"P6_ROOT"))
 	_root_caption.theme_type_variation = &"Phase6GraphCaption"
 	_root_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_root_caption.clip_text = true
 	for id in model.ids():
 		var node := SkillButton.new()
 		node.model = model
