@@ -3,8 +3,8 @@ const Face = preload("res://scripts/ui/components/phase6_slot_face.gd")
 const Map = preload("res://assets/ui/data/skill_map.gd")
 const SkillButton = preload("res://scripts/ui/components/phase6_skill_button.gd")
 const Edges = preload("res://scripts/ui/components/phase6_graph_edges.gd")
-const GRAPH_SIZE := Vector2(2360, 1080)
-const MAP_ORIGIN := Vector2(1180, 540)
+const GRAPH_SIZE := Vector2(1536, 1152)
+const MAP_ORIGIN := Vector2(576, 960)
 const NODE_SIZE := Vector2(T.SLOT, T.SLOT)
 const NODE_CAPTION := Vector2(T.NODE_CAPTION_WIDTH, T.NODE_CAPTION_HEIGHT)
 const HEADER_HEIGHT := T.BUTTON_HEIGHT + 2 * T.GAP
@@ -20,8 +20,6 @@ var _tools: HBoxContainer
 var _growth_view: Button
 var _all_view: Button
 var _actions: HBoxContainer
-var _captions: Dictionary = {}
-var _caption_clips: Dictionary = {}
 var _view: Control
 var _content: Control
 var _edges: Edges
@@ -129,20 +127,7 @@ func _build() -> void:
 		_content.add_child(node)
 		_nodes[id] = node
 		_node_faces[id] = UI.slot_face(node)
-		# A passive viewport for the caption background; the glyphs stay at the
-		# existing font size, centered within the measured inter-row space.
-		var caption_clip := Control.new()
-		caption_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		caption_clip.theme_type_variation = &"Phase6GraphCaptionClip"
-		node.add_child(caption_clip)
-		_caption_clips[id] = caption_clip
-		var caption: Label = UI.label(caption_clip, "")
-		caption.theme_type_variation = &"Phase6GraphCaption"
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		caption.clip_text = true
-		caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		_captions[id] = caption
+		(_node_faces[id] as Face).set_graph_icon_only(true)
 	_build_details()
 	_loadout = $Layout/Footer/Loadout
 	var row := HBoxContainer.new()
@@ -325,32 +310,21 @@ func _refresh() -> void:
 		if visible_node:
 			shown[id] = true
 		var concealed: bool = status in ["locked", "excluded", "undiscovered"]
-		var mark: String = ""
-		var state_hint: String = ""
-		if id in _display.slots or (id == "wallUnlock" and model.rank(id) > 0):
-			mark = " +"
-			state_hint = Text.get_text(&"P6_EQUIPPED")
-		elif status == "available" and not _display.seen.has(id):
-			mark = " !"
-			state_hint = Text.get_text(&"P6_NEW_AVAILABLE")
-		var node_name: String = Text.get_text(&"P6_EXCLUDED_SHORT" if status == "excluded" else StringName("P6_" + status.to_upper())) if concealed else UI.name_of(model, id)
-		var full: String = "%s\n%s" % [UI.name_of(model, id), Text.get_text(StringName("P6_" + status.to_upper()))] if concealed else "%s\n%d/%d" % [node_name, model.rank(id), data.max]
-		if status == "max":
-			full += " · " + Text.get_text(&"P6_MAX")
-		if not state_hint.is_empty():
-			full += " · " + state_hint
 		var face: Face = _node_faces[id]
 		face.set_artwork(null if concealed or not visible_node else UI.artwork_of(model, id))
-		node.set_meta(&"graph_name", node_name)
-		node.set_meta(&"graph_concealed", concealed)
 		node.set_meta(&"graph_state", status)
+		# Preserve the previous icon sizing calculation; rank text is never drawn.
+		var mark: String = ""
+		if id in _display.slots or (id == "wallUnlock" and model.rank(id) > 0):
+			mark = " +"
+		elif status == "available" and not _display.seen.has(id):
+			mark = " !"
 		node.set_meta(&"graph_rank", "?" if concealed else "%d/%d%s" % [model.rank(id), data.max, mark])
-		node.tooltip_text = full
+		node.tooltip_text = ""
 		node.set_pressed_no_signal(id == _selected)
 		node.skill_id = id if model.eligible(id) else ""
-	_update_graph_nodes()
 	_edges.shown = shown
-	_edges.queue_redraw()
+	_update_graph_nodes()
 	for i in range(6):
 		var item: SkillButton = _slots[i]
 		var id: String = _display.slots[i]
@@ -473,6 +447,8 @@ func _refresh_detail() -> void:
 	_detail_preview.set_artwork(null if concealed else UI.artwork_of(model, _selected))
 	_detail_preview.present("", "?" if concealed else UI.compact_name(model, _selected), "" if concealed else str(rank))
 	_detail_state.text = Text.get_text(StringName("P6_" + status.to_upper()))
+	if _selected in _display.slots or (_selected == "wallUnlock" and rank > 0):
+		_detail_state.text += " · " + Text.get_text(&"P6_EQUIPPED")
 	_detail_rank.text = "%s\n%d/%d" % [Text.get_text(&"P6_LEVEL"), rank, data.max]
 	_detail_extra.text = "%s\n+%d" % [Text.get_text(&"P6_EXTRA"), data.extra]
 	_detail_desc.text = "%s\n%s\n%s" % [Text.get_text(StringName(data.desc_key)), Text.get_text(StringName(data.applies_key)), Text.get_text(StringName(data.growth_key))]
@@ -603,8 +579,28 @@ func _bounds() -> Rect2:
 	for id in _nodes:
 		var node: Button = _nodes[id]
 		if node.visible:
-			bounds = bounds.merge(Rect2(_positions[id] - Vector2(NODE_CAPTION.x / 2.0, NODE_SIZE.y / 2.0), Vector2(NODE_CAPTION.x, NODE_SIZE.y / 2.0 + 48.0 / T.ZOOM_MIN)))
-	return bounds.grow(T.SAFE)
+			bounds = bounds.expand(_positions[id])
+	# Include exterior detours only when their actual relationship is shown.
+	for edge in _edges.visible_connections():
+		for bend in Map.BENDS.get(String(edge.parent) + ":" + String(edge.child), []):
+			bounds = bounds.expand(_positions.attack + (bend as Vector2))
+	return bounds
+
+# Frame sizes are not uniformly scaled by the camera. Measure
+# the live controls after applying each candidate zoom, in view coordinates.
+func _fit_screen_bounds() -> Rect2:
+	var to_view: Transform2D = _view.get_global_transform().affine_inverse()
+	var center: Vector2 = _pan + _positions.attack * _zoom
+	var bounds := Rect2(center, Vector2.ZERO)
+	for id in _nodes:
+		var node: Button = _nodes[id]
+		if not node.visible:
+			continue
+		bounds = bounds.merge(to_view * node.get_global_rect())
+	for path in _edges.render_paths():
+		for point in path.points:
+			bounds = bounds.expand(_pan + (point as Vector2) * _zoom)
+	return bounds.grow(T.EDGE_WIDTH * _zoom / 2.0 + 2.0)
 
 func _fit() -> void:
 	_auto_frame = true
@@ -613,10 +609,21 @@ func _fit() -> void:
 		return
 	var bounds: Rect2 = _bounds()
 	var available: Vector2 = (_view.size - Vector2.ONE * 2 * T.GAP).max(Vector2.ONE)
-	_zoom = clampf(minf(available.x / bounds.size.x, available.y / bounds.size.y), T.ZOOM_MIN, 1.0)
-	_pan = _view.size / 2 - bounds.get_center() * _zoom
+	var extent: Vector2 = bounds.size.max(Vector2.ONE)
+	_zoom = clampf(minf(available.x / extent.x, available.y / extent.y), T.ZOOM_MIN, 1.0)
 	_fitted = true
-	_apply_transform()
+	# Only fit/reset explicitly change the camera. Refresh and purchases do not.
+	for iteration in range(5):
+		_pan = _view.size / 2 - bounds.get_center() * _zoom
+		_apply_transform()
+		var measured: Rect2 = _fit_screen_bounds()
+		var ratio: float = minf(available.x / maxf(1.0, measured.size.x), available.y / maxf(1.0, measured.size.y))
+		var next_zoom: float = clampf(_zoom * minf(1.0, ratio), T.ZOOM_MIN, 1.0)
+		if absf(next_zoom - _zoom) < 0.0005 or iteration == 4:
+			_pan += _view.size / 2.0 - measured.get_center()
+			_apply_transform()
+			break
+		_zoom = next_zoom
 
 func _reset() -> void:
 	_auto_frame = true
@@ -663,13 +670,11 @@ func _pixel_aligned_position(parent: Control, local_position: Vector2) -> Vector
 		return local_position
 	return transform.affine_inverse() * (transform * local_position).round()
 
-# Keep caption and rank glyphs at native logical scale while the square frame follows zoom.
-# Caption widths follow the original node spacing, leaving a distinct artwork replacement area.
+# Keep the existing frame and artwork sizes while presenting icons only.
 func _update_graph_nodes() -> void:
 	if not is_instance_valid(_content):
 		return
 	var inverse: Vector2 = Vector2.ONE / _zoom
-	# Resolve every frame first, so caption layout can measure the actual neighbors.
 	for id in _nodes:
 		var node: Button = _nodes[id]
 		var target: Vector2 = (NODE_SIZE * _zoom).round().max(Vector2(T.NODE_MIN, T.NODE_MIN))
@@ -681,105 +686,10 @@ func _update_graph_nodes() -> void:
 		node.size = target.max(node.get_combined_minimum_size())
 		node.position = _pixel_aligned_position(_content, _positions[id] - node.size * inverse / 2.0)
 		face.set_graph_compact(face.rank_is_external(node.size))
-	for id in _nodes:
-		_layout_graph_caption(id)
-
-# Measure the space below a caption against actual snapped, visible node frames.
-func _caption_room(node: Control, width: float, gap: float) -> float:
-	var point: Vector2 = _pixel_aligned_position(node, Vector2((node.size.x - width) / 2.0, node.size.y + gap))
-	var origin: Vector2 = node.get_global_transform() * point
-	var room: float = INF
-	var frames: Array[Control] = []
-	for other in _nodes.values():
-		if other != node and other.visible:
-			frames.append(other)
-	for frame in frames:
-		var rect: Rect2 = frame.get_global_rect()
-		if rect.position.y >= node.get_global_rect().end.y - 0.01 and rect.position.x < origin.x + width and rect.end.x > origin.x:
-			room = minf(room, rect.position.y - origin.y)
-	return room
-
-func _caption_width(font: Font, size_px: int, value: String, available: float) -> float:
-	var width: float = 0.0
-	for line in value.split("\n"):
-		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x)
-	return minf(available, ceilf(width) + 2 * T.MICRO)
-
-func _layout_graph_caption(id: String) -> void:
-	var node: Button = _nodes[id]
-	var caption: Label = _captions[id]
-	var caption_clip: Control = _caption_clips[id]
-	caption_clip.visible = node.visible
-	caption.visible = node.visible
-	if not node.visible:
-		return
-	var face: Face = _node_faces[id]
-	var external_rank: bool = face.rank_is_external(node.size)
-	var rank_text: String = String(node.get_meta(&"graph_rank", ""))
-	var full_name: String = String(node.get_meta(&"graph_name", ""))
-	var available_width: float = maxf(float(T.NODE_MIN), roundf(NODE_CAPTION.x * _zoom))
-	if bool(node.get_meta(&"graph_concealed", false)):
-		available_width = maxf(available_width, roundf(120.0 * _zoom))
-	var font: Font = get_theme_default_font()
-	var font_size: int = get_theme_default_font_size()
-	var caption_text: String = full_name
-	var width: float = font.get_string_size(caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	if width + 2 * T.MICRO > available_width and not bool(node.get_meta(&"graph_concealed", false)):
-		caption_text = UI.compact_name(model, id)
-		width = font.get_string_size(caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	if width + 2 * T.MICRO > available_width:
-		font_size = T.BODY
-	caption.add_theme_font_size_override("font_size", font_size)
-	var gap: float = T.MICRO
-	var name_text: String = caption_text
-	if external_rank:
-		caption_text = rank_text + "\n" + name_text
-	caption.text = caption_text
-	width = _caption_width(font, font_size, caption_text, available_width)
-	var room: float = _caption_room(node, width, gap)
-	var height: float = caption.get_combined_minimum_size().y
-	# Keep both lines where the measured gap permits; otherwise choose one
-	# complete rank/mark line rather than ellipsizing rank or painting over art.
-	if height > room:
-		font_size = T.BODY
-		caption.add_theme_font_size_override("font_size", font_size)
-		gap = 0.0
-		if external_rank:
-			var combined: String = rank_text + " " + name_text
-			available_width = minf(110.0 * _zoom - 2.0, maxf(available_width, ceilf(font.get_string_size(rank_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) + 2.0))
-			caption_text = combined if font.get_string_size(combined, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= available_width else rank_text
-		caption.text = caption_text
-		width = _caption_width(font, font_size, caption_text, available_width)
-		room = _caption_room(node, width, gap)
-		height = caption.get_combined_minimum_size().y
-	# At sub-native physical scale the fractional glyph raster needs an extra
-	# physical-pixel allowance in a compressed inter-row gap. Reduce only
-	# this single-line caption by one logical font pixel, never the rank art
-	# or the normal/default-zoom text. Native QA compares full and clipped
-	# glyph renders at both the base and 853x480 window sizes.
 	var window: Window = get_window()
-	var physical_y: float = window.get_stretch_transform().get_scale().y if window != null else 1.0
-	if height > room and physical_y < 1.0 and font_size == T.BODY and room * physical_y <= font_size * physical_y + 1.0:
-		# Dense ranks can have fewer than eight physical pixels.
-		# Reserve a full raster row rather than clipping its antialiasing.
-		font_size = T.BODY - (2 if room * physical_y < 8.0 else 1)
-		caption.add_theme_font_size_override("font_size", font_size)
-		width = _caption_width(font, font_size, caption_text, available_width)
-		room = _caption_room(node, width, gap)
-		height = caption.get_combined_minimum_size().y
-	# Label reserves font leading in addition to the visible pixel glyphs.
-	# Limit its opaque backing to the actual free gap; center the original
-	# line so only unused leading can fall outside that backing.
-	var backing_height: float = minf(height, maxf(0.0, floorf(room + 0.0001))) if not is_inf(room) else height
-	caption_clip.clip_contents = backing_height < height
-	caption_clip.size = Vector2(width, backing_height)
-	caption_clip.position = _pixel_aligned_position(node, Vector2((node.size.x - width) / 2.0, node.size.y + gap))
-	caption.size = Vector2(width, height)
-	# The measured 853x480 raster loses the bottom antialias row when an odd
-	# leading difference is rounded down. Round toward the upper row at
-	# sub-native scale; the native-size baseline keeps its original centering.
-	var leading: float = (height - backing_height) / 2.0
-	caption.position = Vector2(0.0, -ceilf(leading) if physical_y < 1.0 else -floorf(leading))
+	var physical_scale: float = window.get_stretch_transform().get_scale().y if window != null else 1.0
+	_edges.frame_clearance = T.EDGE_WIDTH / 2.0 + 1.0 / (_zoom * maxf(physical_scale, 0.01))
+	_edges.queue_redraw()
 
 # Panel is a sibling of the clipped graph, never a child of the zoomed content.
 # The original popup searches right, left, above, below in that order.

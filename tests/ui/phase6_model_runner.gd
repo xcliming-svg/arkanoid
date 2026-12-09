@@ -258,12 +258,104 @@ func _sequential_cases() -> void:
 		var point: Vector2 = Map.POSITIONS[id]
 		positions[point] = true
 	check(positions.size() == 40 and Map.POSITIONS.attack == Vector2.ZERO, "fixed map 40 unique positions")
+	# Independent approved relative layout snapshot; no product JSON dependency.
+	var approved: Dictionary = {
+		"attack": Vector2(0, 0),
+		"rate": Vector2(128, -128),
+		"crit": Vector2(-128, 0),
+		"size": Vector2(-128, -128),
+		"speed": Vector2(0, -256),
+		"count": Vector2(256, -256),
+		"def": Vector2(512, -128),
+		"coin": Vector2(384, -256),
+		"critd": Vector2(-256, 0),
+		"knock": Vector2(0, -128),
+		"frag": Vector2(-256, -256),
+		"split": Vector2(-384, -128),
+		"pierce": Vector2(128, -384),
+		"life": Vector2(128, -256),
+		"bomb": Vector2(-128, -384),
+		"fire": Vector2(-256, -384),
+		"ice": Vector2(0, -384),
+		"fragp": Vector2(128, -512),
+		"resplit": Vector2(-384, -256),
+		"aux": Vector2(256, -384),
+		"burn": Vector2(-256, -512),
+		"firefrag": Vector2(-384, -384),
+		"slow": Vector2(0, -512),
+		"frost": Vector2(0, -640),
+		"icicle": Vector2(0, -768),
+		"field": Vector2(-256, -640),
+		"repair": Vector2(768, -128),
+		"shield": Vector2(512, -256),
+		"wallUnlock": Vector2(640, -256),
+		"wall": Vector2(640, -384),
+		"wallpass": Vector2(640, -512),
+		"coinpass": Vector2(640, -640),
+		"chainbomb": Vector2(-128, -512),
+		"auxexpand": Vector2(256, -512),
+		"emergency": Vector2(768, -256),
+		"heart": Vector2(384, -384),
+		"wideShield": Vector2(512, -384),
+		"coinfountain": Vector2(640, -768),
+		"wallknock": Vector2(768, -512),
+		"wallheal": Vector2(512, -512)
+	}
+	var prerequisites: Dictionary = {
+		"attack": {},
+		"rate": {"attack": 1},
+		"crit": {"attack": 1},
+		"size": {"attack": 1},
+		"speed": {"rate": 1},
+		"count": {"rate": 1},
+		"coin": {"def": 1},
+		"critd": {"crit": 1},
+		"knock": {"size": 1},
+		"frag": {"size": 1},
+		"split": {"size": 1},
+		"pierce": {"speed": 1},
+		"life": {"speed": 1},
+		"bomb": {"size": 1, "speed": 1},
+		"fire": {"size": 1, "speed": 1},
+		"ice": {"size": 1, "speed": 1},
+		"fragp": {"frag": 2, "pierce": 1},
+		"resplit": {"split": 2},
+		"aux": {"count": 1, "life": 1},
+		"burn": {"fire": 1},
+		"firefrag": {"fire": 1, "frag": 1},
+		"slow": {"ice": 1},
+		"icicle": {"frost": 1, "frag": 1},
+		"def": {"rate": 1},
+		"field": {"burn": 2},
+		"frost": {"slow": 1},
+		"repair": {"def": 1},
+		"shield": {"def": 1},
+		"wallUnlock": {"def": 1},
+		"wall": {"wallUnlock": 1},
+		"wallpass": {"wall": 1},
+		"coinpass": {"wallpass": 1, "coin": 1},
+		"chainbomb": {"bomb": 2},
+		"auxexpand": {"aux": 1},
+		"emergency": {"repair": 1},
+		"heart": {"coin": 1},
+		"wideShield": {"shield": 2},
+		"coinfountain": {"coinpass": 1},
+		"wallknock": {"wall": 1, "knock": 1},
+		"wallheal": {"wall": 1, "heart": 1}
+	}
+	for id in approved:
+		check(Map.POSITIONS.get(id) == approved[id], "clean_opt approved relative position " + id)
+		var definition: Dictionary = model.definition(id)
+		check(definition.reqLevels == prerequisites[id] and definition.req.size() == prerequisites[id].size(), "clean_opt approved prerequisite ranks " + id)
+		for parent in definition.req:
+			check(prerequisites[id].has(parent), "clean_opt approved prerequisite " + parent + ":" + id)
+	check(not positions.has(Map.JUNCTION) and Map.JUNCTION == Vector2(-128, -256), "clean_opt junction is not a node")
 	for i in range(1, chain.size()):
 		var id: String = chain[i]
 		var parent: String = chain[i - 1]
 		var data: Dictionary = model.definition(id)
 		check(data.req == [parent] and data.reqLevels == {parent: 1}, "sequential direct prerequisite " + id)
-		check((Map.POSITIONS[parent] as Vector2).length() < (Map.POSITIONS[id] as Vector2).length(), "sequential increasing radius " + id)
+		check(Map.POSITIONS[id] == approved[id] and Map.POSITIONS[parent] == approved[parent], "sequential approved relative placement " + id)
 		var before: Dictionary = model.snapshot()
 		check(not buy(model, id) and model.snapshot() == before, "sequential no skip " + id)
 		check(buy(model, parent) and model.purchase_reason(id).is_empty() and model.snapshot().discovered.has(id), "sequential one base rank " + id)

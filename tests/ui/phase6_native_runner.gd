@@ -13,12 +13,15 @@ const Store = preload("res://scripts/persistence/json_store.gd")
 const Schemas = preload("res://scripts/persistence/schemas.gd")
 const BattleScreen = preload("res://scripts/ui/battle_screen.gd")
 const TreeScreen = preload("res://scripts/ui/skill_tree_screen.gd")
+const LayoutMap = preload("res://assets/ui/data/skill_map.gd")
+const GraphEdges = preload("res://scripts/ui/components/phase6_graph_edges.gd")
 var _out: String = "res://build/ui_standard_l1"
 var gallery: GalleryScript
 var failed: int = 0
 var passed: int = 0
 var assertions: Array[Dictionary] = []
 var web_geometry: Dictionary = {}
+var clean_opt_measurements: Array[Dictionary] = []
 var _rendering_capture: bool = false
 
 func _initialize() -> void:
@@ -184,13 +187,10 @@ func _graph_bounds(tree: TreeScreen, tag: String) -> void:
 		var node: Button = tree._nodes[id]
 		if not node.visible:
 			continue
-		var caption: Label = tree._captions[id]
-		if not region.encloses(node.get_global_rect()) or not region.encloses(caption.get_global_rect()):
+		if not region.encloses(node.get_global_rect()):
 			clipped.append(id)
-	check(clipped.is_empty(), tag + " visible graph nodes/captions inside viewport " + str(clipped))
-	var caption: Label = tree._captions.attack
-	var style: StyleBoxFlat = caption.get_theme_stylebox("normal") as StyleBoxFlat
-	check(caption.theme_type_variation == &"Phase6GraphCaption" and style != null and style.bg_color == T.WORLD, tag + " shared opaque caption backing")
+	check(clipped.is_empty(), tag + " visible graph nodes inside viewport " + str(clipped))
+	_clean_opt_geometry(tree, tag, true)
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -352,8 +352,7 @@ func _run() -> void:
 	_graph_bounds(tree, "all full fixture fit")
 	var attack_node: Button = tree._nodes.attack
 	check(attack_node.get_global_transform().get_scale().is_equal_approx(Vector2.ONE), "V08 fit keeps graph glyph scale 1")
-	check(attack_node.tooltip_text.contains("\n") and not attack_node.text.contains("\n"), "V08 low zoom name/rank separated and full tooltip")
-	check((tree._captions.attack as Label).text.length() > 0 and (tree._captions.attack as Label).visible, "V08 graph name caption retained")
+	check(attack_node.tooltip_text.is_empty() and attack_node.text.is_empty(), "V08 graph information only in detail")
 	var pivot: Vector2 = tree._view.size / 2.0
 	var map_point: Vector2 = (pivot - tree._pan) / tree._zoom
 	tree._zoom_at(0.2, pivot)
@@ -428,6 +427,9 @@ func _run() -> void:
 	gallery.queue_free()
 	await process_frame
 	await _integration()
+	var geometry_report: FileAccess = FileAccess.open(_out.path_join("clean_opt_geometry.json"), FileAccess.WRITE)
+	if geometry_report != null:
+		geometry_report.store_string(JSON.stringify(clean_opt_measurements, "\t"))
 	var report: FileAccess = FileAccess.open(_out.path_join("assertions.json"), FileAccess.WRITE)
 	if report != null:
 		report.store_string(JSON.stringify({"passed": passed, "failed": failed, "assertions": assertions, "web_geometry": web_geometry}, "\t"))
@@ -535,6 +537,56 @@ func _keyboard_graph_cases(tree: TreeScreen) -> void:
 	check(not tree._details.visible and root.gui_get_focus_owner() == attack, "V08 keyboard close restores graph node")
 	await capture("tree_keyboard_focus")
 
+# Compare the actual framebuffer with and without the line layer. Geometry
+# alone cannot detect a subpixel horizontal or vertical stroke disappearing.
+func _edge_raster_probe(tree: TreeScreen, tag: String) -> void:
+	await settle()
+	var painted: Image = root.get_texture().get_image()
+	tree._edges.hide()
+	await settle()
+	var background: Image = root.get_texture().get_image()
+	tree._edges.show()
+	await settle()
+	if painted == null or background == null or painted.get_size() != background.get_size():
+		check(false, "clean_opt edge raster images " + tag)
+		return
+	var stretch: Transform2D = root.get_stretch_transform()
+	var to_pixels: Transform2D = stretch * tree._edges.get_global_transform_with_canvas()
+	var viewport: Rect2 = (stretch * tree._view.get_global_rect()).grow(-3.0)
+	var frames: Array[Rect2] = []
+	for node in tree._nodes.values():
+		if node.visible:
+			frames.append((stretch * node.get_global_rect()).grow(3.0))
+	var misses: Array[String] = []
+	var samples: int = 0
+	for path in tree._edges.render_paths():
+		var points: PackedVector2Array = path.points
+		for i in range(points.size() - 1):
+			var a: Vector2 = to_pixels * points[i]
+			var b: Vector2 = to_pixels * points[i + 1]
+			var count: int = maxi(1, ceili(a.distance_to(b) / 2.0))
+			for k in range(1, count):
+				var point: Vector2 = a.lerp(b, float(k) / count)
+				if not viewport.has_point(point):
+					continue
+				var occluded: bool = false
+				for frame in frames:
+					if frame.has_point(point):
+						occluded = true
+						break
+				if occluded:
+					continue
+				samples += 1
+				var pixel: Vector2i = Vector2i(point.floor())
+				var ink: bool = false
+				for y in range(pixel.y - 1, pixel.y + 3):
+					for x in range(pixel.x - 1, pixel.x + 3):
+						if x >= 0 and y >= 0 and x < painted.get_width() and y < painted.get_height() and painted.get_pixel(x, y) != background.get_pixel(x, y):
+							ink = true
+				if not ink and misses.size() < 40:
+					misses.append("%s:%s segment %d at %s" % [path.parent, path.child, i, str(pixel)])
+	check(samples > 100 and misses.is_empty(), "clean_opt raster continuous edges " + tag + " samples=" + str(samples) + " missing=" + str(misses))
+
 func _responsive_matrix() -> void:
 	# Actual UI, representative maximum-density state at each supported size.
 	gallery.model = Fixture.source_preview(true)
@@ -556,12 +608,32 @@ func _responsive_matrix() -> void:
 		await settle()
 		_graph_bounds(tree, "V10 dense graph " + str(res))
 		await capture("acceptance_tree_" + str(res.x) + "x" + str(res.y))
+		if res in [Vector2i(1024, 576), Vector2i(853, 480)]:
+			await _edge_raster_probe(tree, str(res) + " fit")
 		for zoom in [T.ZOOM_MIN, T.ZOOM_DEFAULT, T.ZOOM_MAX]:
 			tree._zoom_at(zoom - tree._zoom, tree._view.size / 2.0)
 			await settle()
-			_caption_geometry(tree, str(res) + " zoom=" + str(zoom))
-			if res == Vector2i(853, 480) and is_equal_approx(zoom, T.ZOOM_MIN):
-				await _caption_raster_probe(tree, str(res))
+			_clean_opt_geometry(tree, str(res) + " zoom=" + str(zoom))
+			if res in [Vector2i(1024, 576), Vector2i(853, 480)]:
+				await capture("clean_opt_all_%dx%d_zoom_%s" % [res.x, res.y, str(zoom)])
+				if is_equal_approx(zoom, T.ZOOM_MIN):
+					await _edge_raster_probe(tree, str(res) + " min zoom")
+		if res in [Vector2i(1024, 576), Vector2i(853, 480)]:
+			for id in ["firefrag", "icicle", "coinfountain", "wallknock", "attack"]:
+				tree._ensure_visible(id)
+				await settle()
+				check(tree._view.get_global_rect().encloses(tree._nodes[id].get_global_rect()), "clean_opt maximum zoom pan reaches " + id + " " + str(res))
+			tree._set_view(false)
+			await settle()
+			for zoom in [T.ZOOM_MIN, T.ZOOM_DEFAULT, T.ZOOM_MAX]:
+				tree._zoom_at(zoom - tree._zoom, tree._view.size / 2.0)
+				await settle()
+				_clean_opt_geometry(tree, "growth " + str(res) + " zoom=" + str(zoom))
+				await capture("clean_opt_growth_%dx%d_zoom_%s" % [res.x, res.y, str(zoom)])
+			tree._fit()
+			await settle()
+			_graph_bounds(tree, "clean_opt growth fit " + str(res))
+			await capture("clean_opt_growth_%dx%d_fit" % [res.x, res.y])
 	root.size = Vector2i(1024,576)
 	await settle()
 
@@ -817,94 +889,119 @@ func _check_drag_artwork(tree: TreeScreen, id: String) -> void:
 	var face: Face = preview.get_child(0) as Face if preview != null and preview.get_child_count() > 0 else null
 	check(preview != null and preview.get_meta(&"skill_id", "") == id and face != null and face._artwork.visible and face._artwork.texture == SharedUI.artwork_of(tree.model, id), "actual drag preview artwork " + id)
 
-# The visible caption backing, not the Label's unused leading, must not
-# paint over any adjacent node frame. Probe actual rendered text separately.
-func _caption_geometry(tree: TreeScreen, tag: String) -> void:
-	var frames: Array[Control] = []
-	for node in tree._nodes.values():
+# Check actual snapped geometry in graph coordinates, including the half
+# stroke and one physical-pixel allowance. Only the incident frame at a
+# segment endpoint is exempt. All graph text must be absent.
+func _clean_opt_geometry(tree: TreeScreen, tag: String, fitted: bool = false) -> void:
+	var paths: Array[Dictionary] = tree._edges.render_paths()
+	var expected_shared: Dictionary = {}
+	var direct_count: int = 0
+	for edge in tree._edges.visible_connections():
+		var parent: String = edge.parent
+		var child: String = edge.child
+		if not LayoutMap.is_shared_path(parent, child):
+			direct_count += 1
+			continue
+		var rank_ok: bool = tree.model.rank(parent) >= int(tree.model.definition(child).reqLevels[parent])
+		var state: String = tree.model.state(child)
+		var priority: int = 2 if rank_ok and state == "owned" else 1 if rank_ok and state == "available" else 0
+		for key in [parent + ":", ":" + child]:
+			expected_shared[key] = maxi(int(expected_shared.get(key, 0)), priority)
+	var shared: Dictionary = {}
+	var measurements: Dictionary = {"tag": tag, "window": str(root.size), "zoom": tree._zoom, "clearance": tree._edges.frame_clearance, "frames": {}, "paths": []}
+	var frame_hits: Array[String] = []
+	var visible_text: Array[String] = []
+	var empty_paths: Array[String] = []
+	var clipped_paths: Array[String] = []
+	var duplicate_segments: Array[String] = []
+	var node_overlaps: Array[String] = []
+	var segments: Dictionary = {}
+	var frame_rects: Dictionary = {}
+	var to_graph: Transform2D = tree._content.get_global_transform().affine_inverse()
+	var to_screen: Transform2D = tree._content.get_global_transform()
+	var pad: float = tree._edges.frame_clearance
+	for id in tree._nodes:
+		var node: Button = tree._nodes[id]
 		if node.visible:
-			frames.append(node)
-	var collisions: Array[String] = []
-	for id in tree._caption_clips:
-		var clip: Control = tree._caption_clips[id]
-		if not clip.visible:
+			frame_rects[id] = to_graph * node.get_global_rect()
+			if not node.text.is_empty() or not node.tooltip_text.is_empty():
+				visible_text.append(String(id))
+			for descendant in node.find_children("*", "Label", true, false):
+				var label: Label = descendant as Label
+				if label.is_visible_in_tree() and not label.text.is_empty():
+					visible_text.append(String(id) + ":" + label.text)
+	var origin: Vector2 = tree._positions.attack
+	for id in frame_rects:
+		var rect: Rect2 = frame_rects[id]
+		measurements.frames[id] = [rect.position.x - origin.x, rect.position.y - origin.y, rect.size.x, rect.size.y]
+	var ids: Array = frame_rects.keys()
+	for i in range(ids.size()):
+		for j in range(i + 1, ids.size()):
+			var first: Rect2 = frame_rects[ids[i]]
+			var second: Rect2 = frame_rects[ids[j]]
+			if first.intersects(second):
+				node_overlaps.append(String(ids[i]) + ":" + String(ids[j]))
+	for path in paths:
+		var label: String = String(path.parent) + ":" + String(path.child)
+		if path.parent == "" or path.child == "":
+			shared[label] = path.priority
+		var raw: PackedVector2Array = path.points
+		for i in range(raw.size() - 1):
+			var a: Vector2 = raw[i]
+			var b: Vector2 = raw[i + 1]
+			var forward: bool = a.x < b.x or (a.x == b.x and a.y <= b.y)
+			var key: String = str(a if forward else b) + ":" + str(b if forward else a)
+			if segments.has(key):
+				duplicate_segments.append(label)
+			segments[key] = label
+		var points: PackedVector2Array = path.points
+		var rendered: Array = []
+		for point in points:
+			rendered.append([point.x - origin.x, point.y - origin.y])
+		measurements.paths.append({"edge": label, "points": rendered})
+		if points.size() < 2 or points[0].is_equal_approx(points[-1]):
+			empty_paths.append(label)
 			continue
-		for frame in frames:
-			var hit: Rect2 = clip.get_global_rect().intersection(frame.get_global_rect())
-			if hit.size.x > 0.01 and hit.size.y > 0.01:
-				collisions.append(id)
-	check(collisions.is_empty(), "graph visible caption/frame separation " + tag + " " + str(collisions))
-
-func _caption_raster_probe(tree: TreeScreen, tag: String) -> void:
-	# Duplicate real compact labels, preserving font, size, style, clip offset
-	# and physical pixel alignment, over a uniform background. A second draw
-	# with the same labels clipped must have identical rendered pixels.
-	var overlay := ColorRect.new()
-	overlay.color = T.WORLD
-	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.z_index = 100
-	gallery.add_child(overlay)
-	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var probes: Array[Control] = []
-	var has_clipped: bool = false
-	for id in tree._caption_clips:
-		var candidate: Control = tree._caption_clips[id]
-		if candidate.visible and candidate.clip_contents:
-			has_clipped = true
-	for id in tree._caption_clips:
-		var original: Control = tree._caption_clips[id]
-		if not original.visible or (has_clipped and not original.clip_contents):
-			continue
-		var clip := Control.new()
-		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		overlay.add_child(clip)
-		clip.size = original.size
-		var index: int = probes.size()
-		clip.position = tree._pixel_aligned_position(overlay, Vector2(20 + (index % 10) * 95, 30 + floori(index / 10.0) * 35))
-		var label: Label = tree._captions[id]
-		var copy: Label = label.duplicate() as Label
-		clip.add_child(copy)
-		copy.add_theme_font_override("font", label.get_theme_font("font"))
-		copy.add_theme_font_size_override("font_size", label.get_theme_font_size("font_size"))
-		copy.add_theme_stylebox_override("normal", label.get_theme_stylebox("normal"))
-		copy.add_theme_color_override("font_color", label.get_theme_color("font_color"))
-		copy.size = label.size
-		copy.position = label.position
-		probes.append(clip)
-	await settle()
-	var full: Image = root.get_texture().get_image()
-	for clip in probes:
-		clip.clip_contents = true
-	await settle()
-	var clipped: Image = root.get_texture().get_image()
-	check(not probes.is_empty(), "compact caption actual raster samples " + tag + " count=" + str(probes.size()))
-	var equal: bool = full != null and clipped != null and full.get_data() == clipped.get_data()
-	check(equal, "compact caption clipping removes no rendered glyph pixels " + tag)
-	if not equal and full != null and clipped != null:
-		full.save_png(_out.path_join("caption_probe_full_" + tag.replace(" ", "").replace(",", "x").replace("(", "").replace(")", "") + ".png"))
-		clipped.save_png(_out.path_join("caption_probe_clipped_" + tag.replace(" ", "").replace(",", "x").replace("(", "").replace(")", "") + ".png"))
-		var diffs: Array[String] = []
-		for y in range(full.get_height()):
-			for x in range(full.get_width()):
-				if full.get_pixel(x, y) != clipped.get_pixel(x, y) and diffs.size() < 40:
-					diffs.append("%d,%d %s>%s" % [x, y, full.get_pixel(x, y).to_html(), clipped.get_pixel(x, y).to_html()])
-		print("CAPTION_PIXEL_DIFF ", tag, " ", diffs)
-		for clip in probes:
-			var label: Label = clip.get_child(0) as Label
-			print("CAPTION_PROBE ", label.text, " position=", clip.position, " size=", clip.size, " label_pos=", label.position, " label_size=", label.size, " font=", label.get_theme_font_size("font_size"))
-	overlay.queue_free()
-	await settle()
+		if fitted:
+			var viewport: Rect2 = tree._view.get_global_rect().grow(-T.EDGE_WIDTH * tree._zoom / 2.0)
+			for point in points:
+				if not viewport.has_point(to_screen * point):
+					clipped_paths.append(label)
+					break
+		for i in range(points.size() - 1):
+			var a: Vector2 = points[i]
+			var b: Vector2 = points[i + 1]
+			if a.is_equal_approx(b):
+				continue
+			for id in frame_rects:
+				if (i == 0 and id == path.parent) or (i == points.size() - 2 and id == path.child):
+					continue
+				var rect: Rect2 = frame_rects[id]
+				var hit: Vector2 = GraphEdges.segment_rect_interval(a, b, rect.grow(pad))
+				if hit.x <= hit.y:
+					frame_hits.append(label + " / " + id)
+	check(paths.size() == direct_count + expected_shared.size() and shared == expected_shared, "clean_opt shared segment count and state " + tag + " " + str(shared))
+	check(duplicate_segments.is_empty(), "clean_opt duplicate segments " + tag + " " + str(duplicate_segments))
+	check(empty_paths.is_empty(), "clean_opt all paths render " + tag + " " + str(empty_paths))
+	check(node_overlaps.is_empty(), "clean_opt node overlaps " + tag + " " + str(node_overlaps))
+	check(frame_hits.is_empty(), "clean_opt unrelated frame intrusion " + tag + " " + str(frame_hits))
+	check(visible_text.is_empty(), "clean_opt graph has no visible node text or tooltips " + tag + " " + str(visible_text))
+	if fitted:
+		check(clipped_paths.is_empty(), "clean_opt fitted edge bounds " + tag + " " + str(clipped_paths))
+	measurements["frame_hits"] = frame_hits
+	measurements["visible_text"] = visible_text
+	measurements["empty_paths"] = empty_paths
+	clean_opt_measurements.append(measurements)
 
 func _artwork_graph_cases(tree: TreeScreen) -> void:
 	tree._close()
 	tree._set_view(true)
 	await settle()
 	check(tree._wall_face._artwork.texture == SharedUI.artwork_of(tree.model, "wallUnlock"), "tree wall unlock artwork ID")
-	var attack_caption: Label = tree._captions.attack
 	for zoom in [T.ZOOM_MIN, T.ZOOM_DEFAULT, T.ZOOM_MAX]:
 		tree._zoom_at(zoom - tree._zoom, tree._view.size / 2.0)
 		await settle()
-		check(attack_caption.visible and not attack_caption.text.is_empty() and (tree._nodes.attack as Control).size.x >= T.NODE_MIN, "attack caption and interactive minimum at zoom %.2f" % zoom)
+		check((tree._nodes.attack as Control).size.x >= T.NODE_MIN, "attack interactive minimum at zoom %.2f" % zoom)
 		for id in tree._nodes:
 			var face: Face = tree._node_faces[id]
 			var hidden: bool = tree.model.state(id) in ["locked", "excluded"]
@@ -913,15 +1010,15 @@ func _artwork_graph_cases(tree: TreeScreen) -> void:
 			if expected != null:
 				var bounds := Rect2(Vector2.ONE * T.SLOT_INSET, face.size - Vector2.ONE * 2 * T.SLOT_INSET)
 				check(bounds.encloses(face._artwork.get_rect()) and face._artwork.size.x >= 16.0 and (not face._value.visible or not face._value.get_rect().intersects(face._artwork.get_rect())), "graph artwork fits %s %.2f" % [id, zoom])
-				check(face._value.visible or String(tree._captions[id].text).begins_with(String(tree._nodes[id].get_meta(&"graph_rank"))), "graph rank retained %s %.2f" % [id, zoom])
-		_caption_geometry(tree, str(root.size) + " zoom=" + str(zoom))
+				var center_delta: Vector2 = face._artwork.get_rect().get_center() - face.size / 2.0
+				check(absf(center_delta.x) <= 1.0 and absf(center_delta.y) <= 1.0, "graph icon centered %s %.2f" % [id, zoom])
+		_clean_opt_geometry(tree, str(root.size) + " zoom=" + str(zoom))
 		await capture("skill_artwork_zoom_" + str(zoom))
-		if is_equal_approx(zoom, T.ZOOM_MIN):
-			await _caption_raster_probe(tree, str(root.size))
 	tree._fit()
 	tree._select("fire")
 	await settle()
 	check(tree._detail_preview._artwork.texture == SharedUI.artwork_of(tree.model, "fire"), "revealed detail artwork")
+	check(tree._detail_title.text == SharedUI.name_of(tree.model, "fire") and tree._detail_rank.text.contains("%d/%d" % [tree.model.rank("fire"), tree.model.definition("fire").max]) and not tree._detail_state.text.is_empty() and not tree._detail_desc.text.is_empty(), "clean_opt details retain skill name rank state and description")
 	var data: Dictionary = tree.model.definition("fire")
 	var condition_ids: Array = data.req + tree.model.incompatible_specializations("fire")
 	for i in range(condition_ids.size()):
@@ -932,6 +1029,7 @@ func _artwork_graph_cases(tree: TreeScreen) -> void:
 	tree._select("icicle")
 	await settle()
 	check(tree._detail_preview._artwork.texture == null, "locked detail artwork concealed")
+	check(tree._detail_title.text == SharedUI.name_of(tree.model, "icicle") and tree._detail_rank.text.contains("%d/%d" % [tree.model.rank("icicle"), tree.model.definition("icicle").max]) and not tree._detail_state.text.is_empty(), "clean_opt locked detail retains information")
 	for art in tree._condition_art:
 		check(art.texture == null, "concealed condition cleared")
 	tree._close()
@@ -1185,7 +1283,11 @@ func _integration() -> void:
 	await capture("product_tree_first_unlock")
 	web_geometry["tree_rate_growth"] = _rect_data(tree._nodes.rate as Control)
 	await _click(tree._nodes.attack as Button)
+	var refund_zoom: float = tree._zoom
+	var refund_pan: Vector2 = tree._pan
+	var refund_positions: Dictionary = tree._positions.duplicate()
 	await _click(tree._refund_button)
+	check(tree._positions == refund_positions and tree._zoom == refund_zoom and tree._pan == refund_pan, "clean_opt refund preserves camera and relative positions")
 	check(model.rank("attack") == 0 and model.snapshot().coins == 300 and tree._edges.shown.size() == 4 and tree._edges.visible_connections().size() == 3 and tree._nodes.rate.get_meta(&"graph_state") == "locked", "sequential refund keeps visible locked children")
 	await _key(KEY_ESCAPE)
 	await capture("product_tree_refund_locked")

@@ -9,6 +9,7 @@ var _artwork_texture: Texture2D
 var _content: Array[String] = ["", "", ""]
 var _accent: bool = false
 var _graph_compact: bool = false
+var _graph_icon_only: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -44,7 +45,13 @@ func present(key: String, caption: String, value: String, accent: bool = false) 
 	if is_instance_valid(_key):
 		_apply_content()
 
-## Graph caption owns the rank when a compact face cannot fit a readable image.
+## Graph faces display no textual information. Keep the legacy artwork
+## extent calculation, and center the icon in the unchanged frame.
+func set_graph_icon_only(value: bool) -> void:
+	_graph_icon_only = value
+	_layout()
+
+## Preserve the existing compact artwork extent at small zoom.
 func set_graph_compact(value: bool) -> void:
 	_graph_compact = value
 	_layout()
@@ -123,6 +130,10 @@ func _layout() -> void:
 	_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if two_rows and has_key else HORIZONTAL_ALIGNMENT_CENTER
 	_name.position = Vector2(inset, top + line + T.MICRO if two_rows else top)
 	_name.size = Vector2(width, line)
+	if _graph_icon_only:
+		_key.hide()
+		_name.hide()
+		_value.hide()
 
 func _layout_artwork(inset: float, width: float, height: float, line: float, has_key: bool) -> void:
 	var has_value: bool = not _value.text.is_empty()
@@ -143,3 +154,8 @@ func _layout_artwork(inset: float, width: float, height: float, line: float, has
 	_artwork.position = Vector2(inset + floorf((width - extent) / 2.0), art_top + floorf((art_height - extent) / 2.0))
 	_artwork.size = Vector2.ONE * extent
 	_artwork.visible = extent > 0.0
+	if _graph_icon_only:
+		_key.hide()
+		_name.hide()
+		_value.hide()
+		_artwork.position = Vector2(inset + floorf((width - extent) / 2.0), inset + floorf((height - extent) / 2.0))
