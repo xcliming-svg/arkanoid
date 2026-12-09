@@ -1,6 +1,5 @@
 extends RefCounted
 ## Static reference data: demo/index.html L1838; UI-provider rules, not final gameplay.
-const ROOT_ARTWORK: Texture2D = preload("res://assets/ui/approved/skill_icons/root.png")
 const NODES: Array[Dictionary] = [
 	{
 		"id": "attack",
@@ -21,13 +20,13 @@ const NODES: Array[Dictionary] = [
 	{
 		"id": "rate",
 		"cat": "common",
-		"req": [],
+		"req": ["attack"],
 		"stage": 1,
 		"major": false,
 		"group": "attack",
 		"max": 5,
 		"extra": 2,
-		"reqLevels": {},
+		"reqLevels": {"attack": 1},
 		"name_key": "P6_SKILL_rate_NAME",
 		"desc_key": "P6_SKILL_rate_DESC",
 		"applies_key": "P6_SKILL_rate_APPLIES",
@@ -117,13 +116,13 @@ const NODES: Array[Dictionary] = [
 	{
 		"id": "coin",
 		"cat": "economy",
-		"req": [],
+		"req": ["def"],
 		"stage": 1,
 		"major": false,
 		"group": "economy",
 		"max": 5,
 		"extra": 1,
-		"reqLevels": {},
+		"reqLevels": {"def": 1},
 		"name_key": "P6_SKILL_coin_NAME",
 		"desc_key": "P6_SKILL_coin_DESC",
 		"applies_key": "P6_SKILL_coin_APPLIES",
@@ -467,13 +466,13 @@ const NODES: Array[Dictionary] = [
 	{
 		"id": "def",
 		"cat": "defense",
-		"req": [],
+		"req": ["rate"],
 		"stage": 1,
 		"major": false,
 		"group": "defense",
 		"max": 5,
 		"extra": 2,
-		"reqLevels": {},
+		"reqLevels": {"rate": 1},
 		"name_key": "P6_SKILL_def_NAME",
 		"desc_key": "P6_SKILL_def_DESC",
 		"applies_key": "P6_SKILL_def_APPLIES",
@@ -705,13 +704,13 @@ const NODES: Array[Dictionary] = [
 	{
 		"id": "heart",
 		"cat": "economy",
-		"req": [],
+		"req": ["coin"],
 		"stage": 1,
 		"major": false,
 		"group": "economy",
 		"max": 5,
 		"extra": 2,
-		"reqLevels": {},
+		"reqLevels": {"coin": 1},
 		"name_key": "P6_SKILL_heart_NAME",
 		"desc_key": "P6_SKILL_heart_DESC",
 		"applies_key": "P6_SKILL_heart_APPLIES",

@@ -138,7 +138,6 @@ func _wall_matrix() -> void:
 
 func _artwork_contract() -> void:
 	var expected: Dictionary = {
-		"root": "root.png",
 		"attack": "attack.png",
 		"rate": "rate.png",
 		"crit": "crit.png",
@@ -181,7 +180,6 @@ func _artwork_contract() -> void:
 		"wallheal": "wallheal.png"
 	}
 	var pixels: Dictionary = {
-		"root": "62bcdb8238c738849a628fe1cfcf371ee4fa37664fce921d3511802fa80c09d6",
 		"attack": "70520552f83325a82ff2296a11c25e9bd9cc19955b03473b192c8ef27007a122",
 		"rate": "ad101f9f59f597adfae015c664dec8db4a3fed8c93670c9635b88b745a7d43be",
 		"crit": "fa6c707c76321bb06417509e2cde99828a2b1a103ff95764621505c23edde4f3",
@@ -226,11 +224,11 @@ func _artwork_contract() -> void:
 	var model := Model.new()
 	var other := Model.new()
 	var seen: Dictionary = {}
-	check(expected.size() == 41 and Map.POSITIONS.size() == 41, "artwork 41 mapped positions")
+	check(expected.size() == 40 and Map.POSITIONS.size() == 40, "artwork 40 mapped positions")
 	for id in expected:
 		var path: String = "res://assets/ui/approved/skill_icons/" + expected[id]
 		var art: Texture2D = UI.artwork_of(model, id)
-		check(Map.POSITIONS.has(id) and (id == "root" or id in model.ids()), "artwork map ID " + id)
+		check(Map.POSITIONS.has(id) and id in model.ids(), "artwork map ID " + id)
 		check(art != null and art.resource_path == path and art.get_size() == Vector2(40, 40), "artwork path/size " + id)
 		check(art != null and art == UI.artwork_of(model, id) and art == UI.artwork_of(other, id) and art == load(path), "artwork resource identity " + id)
 		if art != null:
@@ -245,12 +243,63 @@ func _artwork_contract() -> void:
 				digest.start(HashingContext.HASH_SHA256)
 				digest.update(image.get_data())
 				check(digest.finish().hex_encode() == pixels[id], "artwork RGBA SHA256 " + id)
-	check(seen.size() == 41 and model.ids().size() == 40 and model.definition("root").is_empty(), "artwork complete, root not purchase definition")
+	check(seen.size() == 40 and model.ids().size() == 40 and model.definition("root").is_empty() and not Map.POSITIONS.has("root") and UI.artwork_of(model, "root") == null, "artwork complete, root not purchase definition")
 	check(UI.artwork_of(model, "") == null and UI.artwork_of(model, "unknown_skill") == null, "artwork intentional null")
 	check(UI.artwork_of(null, "attack") == null, "artwork null model")
 
+func _sequential_cases() -> void:
+	var model := Model.new()
+	model.activate("skill_tree")
+	model.credit_coins(10000)
+	check(model.snapshot().discovered.keys() == ["attack"] and model.purchase_reason("attack").is_empty(), "sequential initial attack only")
+	var chain: Array[String] = ["attack", "rate", "def", "coin", "heart"]
+	var positions: Dictionary = {}
+	for id in model.ids():
+		var point: Vector2 = Map.POSITIONS[id]
+		positions[point] = true
+	check(positions.size() == 40 and Map.POSITIONS.attack == Vector2.ZERO, "fixed map 40 unique positions")
+	for i in range(1, chain.size()):
+		var id: String = chain[i]
+		var parent: String = chain[i - 1]
+		var data: Dictionary = model.definition(id)
+		check(data.req == [parent] and data.reqLevels == {parent: 1}, "sequential direct prerequisite " + id)
+		check((Map.POSITIONS[parent] as Vector2).length() < (Map.POSITIONS[id] as Vector2).length(), "sequential increasing radius " + id)
+		var before: Dictionary = model.snapshot()
+		check(not buy(model, id) and model.snapshot() == before, "sequential no skip " + id)
+		check(buy(model, parent) and model.purchase_reason(id).is_empty() and model.snapshot().discovered.has(id), "sequential one base rank " + id)
+	check(buy(model, "heart"), "sequential final heart")
+	for i in range(chain.size() - 1):
+		var before: Dictionary = model.snapshot()
+		check(not model.refund_rank(chain[i], rev(model)).ok and model.snapshot() == before, "sequential dependent refund atomic " + chain[i])
+	var branch := Model.new()
+	branch.activate("skill_tree")
+	branch.credit_coins(10000)
+	for i in range(5):
+		check(buy(branch, "attack"), "attack repeat " + str(i))
+	check(branch.snapshot().discovered.size() == 4 and branch.purchase_reason("def") == &"P6_LOCKED" and branch.purchase_reason("coin") == &"P6_LOCKED" and branch.purchase_reason("heart") == &"P6_LOCKED", "attack ranks cannot skip chain")
+	check(buy(branch, "crit") and buy(branch, "size") and buy(branch, "split") and branch.rank("rate") == 0, "independent branches")
+	check(branch.snapshot().discovered.has("bomb") and branch.purchase_reason("bomb") == &"P6_LOCKED", "partial specialization discovery")
+	check(branch.equip_first("split", rev(branch)).ok, "split bonus equip")
+	branch.activate("battle")
+	check(branch.buy_upgrade(0, "split", rev(branch)).ok, "split battle bonus")
+	branch.activate("skill_tree")
+	var before: Dictionary = branch.snapshot()
+	check(branch.rank("split") == 1 and before.bonus.get("split", 0) == 1 and not buy(branch, "resplit") and branch.snapshot() == before, "battle bonus excluded from base prerequisites")
+	check(buy(branch, "split") and buy(branch, "resplit"), "split base two permits resplit")
+	var refund := Model.new()
+	refund.activate("skill_tree")
+	check(buy(refund, "attack") and refund.equip_first("attack", rev(refund)).ok, "refund setup")
+	refund.activate("battle")
+	check(refund.buy_upgrade(0, "attack", rev(refund)).ok, "attack battle bonus")
+	refund.activate("skill_tree")
+	check(refund.refund_rank("attack", rev(refund)).ok and refund.rank("attack") == 0, "refund base attack")
+	check(refund.snapshot().discovered.size() == 4 and refund.snapshot().discovered.has("rate") and refund.purchase_reason("rate") == &"P6_LOCKED", "discovery persists after refund even with bonus")
+	var locked: Dictionary = refund.snapshot()
+	check(not buy(refund, "rate") and refund.snapshot() == locked, "refunded parent cannot be replaced by bonus")
+
 func _run() -> void:
 	_artwork_contract()
+	_sequential_cases()
 	var m := Model.new()
 	m.activate("skill_tree")
 	var edges: int = 0
@@ -261,9 +310,10 @@ func _run() -> void:
 		if n.req.is_empty():
 			roots += 1
 		check(Map.POSITIONS.has(id), "map " + id)
+		check(n.req.size() == n.reqLevels.size(), "prerequisite key count " + id)
 		for parent in n.req:
-			check(not m.definition(parent).is_empty() and int(n.reqLevels[parent]) <= int(m.definition(parent).max), "prerequisite " + parent + " -> " + id)
-	check(m.ids().size() == 40 and edges == 45 and roots == 5 and Map.POSITIONS.size() == 41, "V06 counts")
+			check(not m.definition(parent).is_empty() and int(n.reqLevels.get(parent, 0)) >= 1 and int(n.reqLevels.get(parent, 0)) <= int(m.definition(parent).max), "prerequisite " + parent + " -> " + id)
+	check(m.ids().size() == 40 and edges == 49 and roots == 1 and Map.POSITIONS.size() == 40 and m.definition("attack").req.is_empty(), "V06 counts")
 	var old: Dictionary = m.snapshot()
 	check(not buy(m, "fragp") and m.snapshot() == old, "V06 locked preserves state")
 	check(buy(m, "attack") and m.rank("attack") == 1 and m.snapshot().coins == 280, "V06 unlock cost")

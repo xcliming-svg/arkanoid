@@ -94,7 +94,7 @@ function loadGeometry() {
   const report = JSON.parse(readFileSync(geometryPath, 'utf8'));
   const g = report.web_geometry;
   if (report.failed !== 0 || !g || JSON.stringify(g.viewport) !== '[1024,576]') throw Error('Run passing native product QA at 1024x576 first');
-  for (const k of ['pause_settings','pause_exit','bgm_volume','sfx_mute','settings_apply','tree_attack','tree_coin','tree_slot0','tree_done','tree_unlock','tree_equip','battle_buy','battle_coin','tree_growth','tree_all']) {
+  for (const k of ['pause_settings','pause_exit','bgm_volume','sfx_mute','settings_apply','tree_attack','tree_coin','tree_slot0','tree_done','tree_unlock','tree_equip','battle_buy','battle_coin','tree_growth','tree_all','tree_refund','tree_rate_growth']) {
     const r = g[k];
     if (!Array.isArray(r) || r.length !== 4 || !r.every(Number.isFinite) || r[0] < 0 || r[1] < 0 || r[2] <= 0 || r[3] <= 0 || r[0] + r[2] > 1024 || r[1] + r[3] > 576) throw Error('Invalid native UI geometry: '+k);
   }
@@ -286,6 +286,19 @@ try {
   await clickRect(geometry.tree_unlock);
   await capture('web_functional_unlocked');
   check((await region(geometry.tree_coin)) !== coinBeforeUnlock, 'unlock changes rendered coin region');
+  await key('Escape');
+  const firstUnlock = await capture('web_functional_first_unlock');
+  check(!firstUnlock.equals(functionalTree), 'first unlock renders new nodes without detail');
+  const readyRate = await region(geometry.tree_rate_growth);
+  await clickRect(geometry.tree_attack);
+  await clickRect(geometry.tree_refund);
+  await key('Escape');
+  await capture('web_functional_refund_locked');
+  check((await region(geometry.tree_coin)) === coinBeforeUnlock, 'refund restores initial rendered coin region');
+  check((await region(geometry.tree_rate_growth)) !== readyRate, 'discovered rate remains and changes to locked appearance');
+  await clickRect(geometry.tree_attack);
+  await clickRect(geometry.tree_unlock);
+  await capture('web_functional_repurchased');
   const slotBefore = await region(geometry.tree_slot0);
   await clickRect(geometry.tree_equip);
   await capture('web_functional_equipped');

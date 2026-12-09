@@ -1,7 +1,6 @@
 extends RefCounted
 const T = preload("res://assets/ui/generated/phase6_tokens.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
-const Definitions = preload("res://assets/ui/data/skill_definitions.gd")
 const Text = preload("res://scripts/ui/ui_text.gd")
 const FontScale = preload("res://scripts/ui/components/phase6_font_scale.gd")
 const SplitFrame = preload("res://scripts/ui/components/phase6_split_frame.gd")
@@ -82,8 +81,6 @@ static func name_of(model: Model, id: String) -> String:
 	return Text.get_text(StringName(data.get("name_key", "UI_UNKNOWN")))
 
 static func artwork_of(model: Model, id: String) -> Texture2D:
-	if id == "root":
-		return Definitions.ROOT_ARTWORK
 	if model == null or id.is_empty():
 		return null
 	var artwork: Variant = model.definition(id).get("artwork")

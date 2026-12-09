@@ -178,7 +178,7 @@ func _face_content(face: Face, label: String) -> void:
 
 func _graph_bounds(tree: TreeScreen, tag: String) -> void:
 	var region: Rect2 = tree._view.get_global_rect()
-	check(region.encloses(tree._castle.get_global_rect()), tag + " root fully visible")
+	check(region.encloses((tree._nodes.attack as Control).get_global_rect()), tag + " attack fully visible")
 	var clipped: Array[String] = []
 	for id in tree._nodes:
 		var node: Button = tree._nodes[id]
@@ -231,10 +231,12 @@ func _run() -> void:
 	gallery.show_page("skill_tree")
 	await capture("matched_source_tree")
 	var matched_tree: TreeScreen = gallery.screen as TreeScreen
-	check(matched_tree._root_face._artwork.texture == SharedUI.artwork_of(matched_tree.model, "root") and matched_tree._castle.mouse_filter == Control.MOUSE_FILTER_IGNORE, "root artwork and passive input")
+	check(matched_tree._node_faces.attack._artwork.texture == SharedUI.artwork_of(matched_tree.model, "attack") and (matched_tree._nodes.attack as Control).mouse_filter == Control.MOUSE_FILTER_STOP, "attack artwork and interactive input")
 	for i in range(6):
 		check(matched_tree._loadout_faces[i]._artwork.texture == SharedUI.artwork_of(matched_tree.model, matched_tree.model.snapshot().slots[i]), "tree slot artwork ID " + str(i))
-	_graph_bounds(matched_tree, "growth initial fit")
+	matched_tree._fit()
+	await settle()
+	_graph_bounds(matched_tree, "growth explicit fit")
 	for i in range(6):
 		var slot: Button = matched_tree._slots[i]
 		check(slot.size.is_equal_approx(Vector2.ONE * T.SLOT) and matched_tree._loadout_faces[i].size.is_equal_approx(slot.size), "shared interactive slot face %d" % i)
@@ -402,6 +404,7 @@ func _run() -> void:
 	await _keyboard_graph_cases(tree)
 	await _responsive_matrix()
 	await _artwork_exclusion_and_clear()
+	await _sequential_tree_cases()
 	gallery.show_page("states")
 	await capture("states")
 	gallery.show_page("skill_icons")
@@ -409,7 +412,7 @@ func _run() -> void:
 	# The scroll container also owns two non-artwork decoration textures.
 	# Inspect the explicit sample grid, not unrelated scrollbar ornaments.
 	var samples: Array[Node] = gallery.artwork_grid.find_children("*", "TextureRect", true, false)
-	check(samples.size() == 123, "gallery 41 IDs x 3 artwork sizes")
+	check(samples.size() == 120, "gallery 40 IDs x 3 artwork sizes")
 	var sample_keys: Dictionary = {}
 	for sample in samples:
 		var art: TextureRect = sample as TextureRect
@@ -419,7 +422,7 @@ func _run() -> void:
 		check(not sample_keys.has(key) and art.texture != null and art.texture == SharedUI.artwork_of(gallery.model, id), "gallery exact identity " + key)
 		sample_keys[key] = true
 		check(art.size == Vector2.ONE * extent and extent in [40, 32, 24] and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "gallery artwork actual size " + key + " " + str(art.size))
-	check(sample_keys.size() == 123, "gallery 123 distinct samples")
+	check(sample_keys.size() == 120, "gallery 120 distinct samples")
 	await capture("skill_artwork_40_32_24")
 	root.remove_child(gallery)
 	gallery.queue_free()
@@ -560,6 +563,46 @@ func _responsive_matrix() -> void:
 			if res == Vector2i(853, 480) and is_equal_approx(zoom, T.ZOOM_MIN):
 				await _caption_raster_probe(tree, str(res))
 	root.size = Vector2i(1024,576)
+	await settle()
+
+func _sequential_tree_cases() -> void:
+	gallery.set_fixture(0)
+	gallery.show_page("skill_tree")
+	await settle()
+	var tree: TreeScreen = gallery.screen as TreeScreen
+	tree.model.credit_coins(1000)
+	var chain: Array[String] = ["attack", "rate", "def", "coin", "heart"]
+	for i in range(chain.size()):
+		var id: String = chain[i]
+		var node: Button = tree._nodes[id]
+		check(node.visible and node.get_meta(&"graph_state") == "available", "sequential actual next available " + id)
+		node.grab_focus()
+		await settle()
+		await _click(node)
+		var zoom: float = tree._zoom
+		var pan: Vector2 = tree._pan
+		var pos: Dictionary = tree._positions.duplicate()
+		await _click(tree._buy_button)
+		check(tree.model.rank(id) == 1 and tree._zoom == zoom and tree._pan == pan and tree._positions == pos, "sequential actual purchase stable camera " + id)
+		await _click(tree._detail_close)
+		await settle()
+		if i > 0:
+			tree._select(chain[i - 1])
+			await settle()
+			check(tree._refund_button.disabled, "sequential parent refund UI blocked " + chain[i - 1])
+			await _click(tree._detail_close)
+			await settle()
+	tree._set_view(true)
+	await settle()
+	_graph_bounds(tree, "sequential chain full fit")
+	await capture("tree_sequential_chain_all")
+	root.size = Vector2i(853, 480)
+	await settle()
+	tree._fit()
+	await settle()
+	_graph_bounds(tree, "sequential chain 853 fit")
+	await capture("tree_sequential_chain_853x480")
+	root.size = Vector2i(1024, 576)
 	await settle()
 
 func _artwork_exclusion_and_clear() -> void:
@@ -777,7 +820,7 @@ func _check_drag_artwork(tree: TreeScreen, id: String) -> void:
 # The visible caption backing, not the Label's unused leading, must not
 # paint over any adjacent node frame. Probe actual rendered text separately.
 func _caption_geometry(tree: TreeScreen, tag: String) -> void:
-	var frames: Array[Control] = [tree._castle]
+	var frames: Array[Control] = []
 	for node in tree._nodes.values():
 		if node.visible:
 			frames.append(node)
@@ -803,9 +846,14 @@ func _caption_raster_probe(tree: TreeScreen, tag: String) -> void:
 	gallery.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var probes: Array[Control] = []
+	var has_clipped: bool = false
+	for id in tree._caption_clips:
+		var candidate: Control = tree._caption_clips[id]
+		if candidate.visible and candidate.clip_contents:
+			has_clipped = true
 	for id in tree._caption_clips:
 		var original: Control = tree._caption_clips[id]
-		if not original.visible or not original.clip_contents:
+		if not original.visible or (has_clipped and not original.clip_contents):
 			continue
 		var clip := Control.new()
 		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -852,14 +900,11 @@ func _artwork_graph_cases(tree: TreeScreen) -> void:
 	tree._set_view(true)
 	await settle()
 	check(tree._wall_face._artwork.texture == SharedUI.artwork_of(tree.model, "wallUnlock"), "tree wall unlock artwork ID")
-	var root_caption: Label = tree._root_caption
+	var attack_caption: Label = tree._captions.attack
 	for zoom in [T.ZOOM_MIN, T.ZOOM_DEFAULT, T.ZOOM_MAX]:
 		tree._zoom_at(zoom - tree._zoom, tree._view.size / 2.0)
 		await settle()
-		var caption_font: Font = root_caption.get_theme_font("font")
-		var caption_font_size: int = root_caption.get_theme_font_size("font_size")
-		var caption_width: float = caption_font.get_string_size(root_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_font_size).x
-		check(root_caption.visible and root_caption.size.x >= caption_width, "root caption fits at zoom %.2f" % zoom)
+		check(attack_caption.visible and not attack_caption.text.is_empty() and (tree._nodes.attack as Control).size.x >= T.NODE_MIN, "attack caption and interactive minimum at zoom %.2f" % zoom)
 		for id in tree._nodes:
 			var face: Face = tree._node_faces[id]
 			var hidden: bool = tree.model.state(id) in ["locked", "excluded"]
@@ -1102,10 +1147,23 @@ func _integration() -> void:
 		return
 	var tree: TreeScreen = app._router.current as TreeScreen
 	await capture("product_tree_initial")
+	check(tree._edges.shown.keys() == ["attack"] and tree._edges.visible_connections().is_empty(), "sequential product initial one node zero edges")
+	check((tree._nodes.attack as Control).get_global_rect().get_center().distance_to(tree._view.get_global_rect().get_center()) <= 1.0, "sequential attack centered")
 	web_geometry = {"viewport": [1024, 576], "tree_attack": _rect_data(tree._nodes.attack as Control), "tree_coin": _rect_data(tree._coin_header), "tree_slot0": _rect_data(tree._slots[0]), "tree_done": _rect_data(tree._first_focus)}
 	check(is_equal_approx(tree._view.position.y, 0.0) and is_equal_approx(tree._split.position.y, TreeScreen.HEADER_HEIGHT) and is_equal_approx(tree._split.get_rect().end.y, tree.size.y - TreeScreen.FOOTER_HEIGHT), "V10 tree graph between derived top and bottom bands")
 	web_geometry["tree_growth"] = _rect_data(tree._tools.get_child(0) as Control)
 	web_geometry["tree_all"] = _rect_data(tree._tools.get_child(1) as Control)
+	await _click(tree._all_view)
+	await settle()
+	check(tree._edges.shown.size() == 40 and tree._edges.visible_connections().size() == 49, "sequential product full 40 nodes 49 edges")
+	_graph_bounds(tree, "sequential product all fit")
+	await capture("product_tree_all_fit")
+	var unopened: Dictionary = model.snapshot()
+	await _click(tree._nodes.rate as Button)
+	check(tree._nodes.rate.get_meta(&"graph_state") == "undiscovered" and tree._buy_button.disabled and model.snapshot() == unopened, "sequential inspect undiscovered without purchase or discovery")
+	await _click(tree._growth_view)
+	await settle()
+	check(not tree._details.visible and tree._edges.shown.keys() == ["attack"], "sequential growth hides undiscovered detail")
 	check(not tree._tools.get_global_rect().intersects((tree._loadout.get_child(0) as Control).get_global_rect()), "V10 map tools do not overlap slots")
 	await _click(tree._nodes.attack as Button)
 	check(tree._selected == "attack" and tree._details.visible, "V08 actual node click")
@@ -1114,8 +1172,29 @@ func _integration() -> void:
 	print("PHASE6_DETAIL_RECT ", tree._details.get_rect(), " info_min=", tree._detail_info.get_combined_minimum_size(), " scroll_min=", tree._detail_scroll.get_combined_minimum_size())
 	check(tree._details.size.y < 340.0, "V08 detail short content compact height")
 	check(Rect2(Vector2.ZERO, tree._view.size).encloses(tree._details.get_rect()), "V08 product detail inside graph")
+	var fixed_positions: Dictionary = tree._positions.duplicate()
+	var camera_zoom: float = tree._zoom
+	var camera_pan: Vector2 = tree._pan
+	var attack_rect: Rect2 = (tree._nodes.attack as Control).get_global_rect()
 	await _click(tree._buy_button)
 	check(model.rank("attack") == 1 and model.snapshot().coins == 280, "V06 GUI unlock")
+	check(tree._positions == fixed_positions and tree._zoom == camera_zoom and tree._pan == camera_pan and (tree._nodes.attack as Control).get_global_rect() == attack_rect, "sequential first purchase preserves camera and position")
+	check(tree._edges.shown.size() == 4 and tree._edges.visible_connections().size() == 3 and tree._nodes.rate.visible and tree._nodes.crit.visible and tree._nodes.size.visible, "sequential first purchase shows three children and edges")
+	web_geometry["tree_refund"] = _rect_data(tree._refund_button)
+	await _key(KEY_ESCAPE)
+	await capture("product_tree_first_unlock")
+	web_geometry["tree_rate_growth"] = _rect_data(tree._nodes.rate as Control)
+	await _click(tree._nodes.attack as Button)
+	await _click(tree._refund_button)
+	check(model.rank("attack") == 0 and model.snapshot().coins == 300 and tree._edges.shown.size() == 4 and tree._edges.visible_connections().size() == 3 and tree._nodes.rate.get_meta(&"graph_state") == "locked", "sequential refund keeps visible locked children")
+	await _key(KEY_ESCAPE)
+	await capture("product_tree_refund_locked")
+	await _click(tree._nodes.rate as Button)
+	check(tree._buy_button.disabled and tree._detail_preview._artwork.texture == null, "sequential refund child purchase disabled")
+	await _key(KEY_ESCAPE)
+	await _click(tree._nodes.attack as Button)
+	await _click(tree._buy_button)
+	check(model.rank("attack") == 1 and model.snapshot().coins == 280, "sequential repurchase after refund")
 	web_geometry["tree_equip"] = _rect_data(tree._equip_button)
 	await _click(tree._equip_button)
 	check(model.snapshot().slots[0] == "attack", "V07 GUI equip")
@@ -1258,8 +1337,9 @@ func _integration() -> void:
 	check(app.current_screen_id() == "skill_tree", "V05 wall test enters tree")
 	if app.current_screen_id() == "skill_tree":
 		tree = app._router.current as TreeScreen
-		model.buy_rank("def", int(model.snapshot().revision))
-		model.buy_rank("wallUnlock", int(model.snapshot().revision))
+		check(model.buy_rank("rate", int(model.snapshot().revision)).ok, "V05 wall path rate")
+		check(model.buy_rank("def", int(model.snapshot().revision)).ok, "V05 wall path defense")
+		check(model.buy_rank("wallUnlock", int(model.snapshot().revision)).ok, "V05 wall path unlock")
 		await settle()
 		await _click(tree._first_focus as Button)
 		check(app.current_screen_id() == "battle", "V05 wall test returns battle")

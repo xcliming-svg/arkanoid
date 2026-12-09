@@ -12,10 +12,20 @@ $Failures = [System.Collections.Generic.List[string]]::new()
 function Run-Check {
     param([string]$Name,[string]$Exe,[string[]]$Arguments,[string]$Marker='')
     $Log = Join-Path $LogDir ($Name + '.log')
-    & $Exe @Arguments *> $Log
-    $Code = $LASTEXITCODE
+    # Windows PowerShell treats redirected native stderr as non-terminating
+    # errors. Fault-injection warnings must not abort the acceptance runner.
+    # Keep the caller's Stop policy for PowerShell operations, and judge native
+    # commands by their exit code, required marker and complete logged errors.
+    $PreviousErrorAction = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & $Exe @Arguments *> $Log
+        $Code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $PreviousErrorAction
+    }
     $Body = Get-Content $Log -Raw
-    if ($Code -ne 0 -or ($Marker -and $Body -notmatch $Marker) -or $Body -match '(?m)SCRIPT ERROR:|^ERROR:|instances were leaked') {
+    if ($Code -ne 0 -or ($Marker -and $Body -notmatch $Marker) -or $Body -match '(?m)SCRIPT ERROR:|^ERROR:| : ERROR:|instances were leaked') {
         $Failures.Add($Name)
         Write-Host "ACCEPTANCE_FAIL $Name exit=$Code"
     } else {

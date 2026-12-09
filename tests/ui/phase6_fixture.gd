@@ -7,7 +7,7 @@ static func create(kind: int) -> Model:
 	if kind == 0:
 		return model
 	model.credit_coins(20000)
-	for id in ["attack", "rate", "coin", "def", "heart", "size", "speed"]:
+	for id in ["attack", "rate", "def", "coin", "heart", "size", "speed"]:
 		for level in range(5):
 			model.buy_rank(id, int(model.snapshot().revision))
 	model.buy_rank("repair", int(model.snapshot().revision))
@@ -44,12 +44,13 @@ static func source_preview(with_wall: bool = false) -> Model:
 		model.place_skill(slots[i], i, -1, int(model.snapshot().revision))
 	return model
 
-# Exactly 5 coins left: defense 20, wall unlock 25, attack ranks 250.
+# Exactly 5 coins left: attack ranks 250, rate 20, defense 20, wall unlock 25; credit 20.
 static func poor_wall() -> Model:
 	var model := Model.new()
 	model.activate("skill_tree")
-	for id in ["def", "wallUnlock"]:
-		model.buy_rank(id, int(model.snapshot().revision))
+	model.credit_coins(20)
 	for i in range(5):
 		model.buy_rank("attack", int(model.snapshot().revision))
+	for id in ["rate", "def", "wallUnlock"]:
+		model.buy_rank(id, int(model.snapshot().revision))
 	return model

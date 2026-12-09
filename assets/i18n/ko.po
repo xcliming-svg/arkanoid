@@ -645,8 +645,11 @@ msgstr "맞춤"
 msgid "P6_RESET"
 msgstr "초기 위치"
 
-msgid "P6_ROOT"
-msgstr "성채"
+msgid "P6_UNDISCOVERED"
+msgstr "미발견"
+
+msgid "P6_EXCLUDED_SHORT"
+msgstr "배타 잠금"
 
 msgid "P6_REMOVE"
 msgstr "해제"

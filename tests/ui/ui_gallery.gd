@@ -42,7 +42,7 @@ func _ready() -> void:
 	UI.button(tools, Text.get_text(&"P6_SLOT_FIXTURE"), _cycle_fixture)
 	UI.button(tools, Text.get_text(&"P6_HP_FIXTURE"), _cycle_hp)
 	UI.button(tools, Text.get_text(&"P6_GALLERY_STATES"), show_page.bind("states"))
-	UI.button(tools, "Artwork 41", show_page.bind("skill_icons"))
+	UI.button(tools, "Artwork 40", show_page.bind("skill_icons"))
 	host = Control.new()
 	host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(host)
