@@ -43,13 +43,13 @@ const POSITIONS: Dictionary = {
 	"coinfountain": Vector2(1088, 144)
 }
 
-## Fixed detours only where a direct line intersects another frame/caption envelope.
+## Fixed detours keep connections clear of frames, captions, and shared line segments.
 const BENDS: Dictionary = {
-	"size:split": [Vector2(-208, 114)],
+	"size:split": [Vector2(-210, 116)],
 	"speed:life": [Vector2(-64, -330)],
-	"size:bomb": [Vector2(-200, -30), Vector2(-208, -42), Vector2(-336, -42)],
-	"speed:bomb": [Vector2(-336, -42)],
-	"size:fire": [Vector2(-200, -30), Vector2(-208, -42), Vector2(-336, -42), Vector2(-344, -30)],
+	"size:bomb": [Vector2(-203, 116), Vector2(-208, 267), Vector2(-338, 267)],
+	"speed:bomb": [Vector2(-328, -32)],
+	"size:fire": [Vector2(-197, 118), Vector2(-198, 283), Vector2(-476, 273)],
 	"frag:fragp": [Vector2(-472, -30), Vector2(-616, -186)],
 	"knock:wallknock": [Vector2(-64, 402), Vector2(64, 402), Vector2(72, 390), Vector2(744, 390)]
 }
