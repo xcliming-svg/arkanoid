@@ -111,481 +111,433 @@ msgid "P6_SKILL_attack_NAME"
 msgstr "공격력"
 
 msgid "P6_SKILL_attack_DESC"
-msgstr "공의 기본 공격 피해를 강화합니다."
+msgstr "기본 공격력과 전용 공의 기준 피해를 증가시킵니다."
 
 msgid "P6_SKILL_attack_APPLIES"
-msgstr "메인공 · 보조공"
+msgstr "적용: 기본공 및 공격력 기반 전용 공"
 
 msgid "P6_SKILL_attack_GROWTH"
-msgstr "타격 섬광과 공 발광 강화"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_rate_NAME"
 msgstr "발사주기"
 
 msgid "P6_SKILL_rate_DESC"
-msgstr "공을 더 자주 발사합니다."
+msgstr "기본포 자동 발사율을 증가시킵니다."
 
 msgid "P6_SKILL_rate_APPLIES"
-msgstr "메인공 · 보조공"
+msgstr "적용: 기본포"
 
 msgid "P6_SKILL_rate_GROWTH"
-msgstr "더 촘촘한 발사 간격"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_crit_NAME"
-msgstr "치명타 확률"
+msgstr "치명타 사격"
 
 msgid "P6_SKILL_crit_DESC"
-msgstr "직접 타격의 치명타 확률을 높입니다."
+msgstr "치명타 전용 공 1발을 발사하며 강화 시 시전 쿨타임이 감소합니다."
 
 msgid "P6_SKILL_crit_APPLIES"
-msgstr "메인공"
+msgstr "적용: 치명타 사격"
 
 msgid "P6_SKILL_crit_GROWTH"
-msgstr "치명타 섬광의 발생 빈도 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_size_NAME"
-msgstr "크기"
+msgstr "거대공"
 
 msgid "P6_SKILL_size_DESC"
-msgstr "공의 크기와 충돌 범위를 확대합니다."
+msgstr "전용 공 1발의 지름을 증가시킵니다."
 
 msgid "P6_SKILL_size_APPLIES"
-msgstr "메인공 · 보조공"
+msgstr "적용: 거대공"
 
 msgid "P6_SKILL_size_GROWTH"
-msgstr "실제 공 크기와 충돌 범위 확대"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_speed_NAME"
 msgstr "공 속도"
 
 msgid "P6_SKILL_speed_DESC"
-msgstr "공의 이동속도를 높입니다."
+msgstr "기본 속도를 기준으로 공 이동속도를 증가시킵니다."
 
 msgid "P6_SKILL_speed_APPLIES"
-msgstr "메인공 · 보조공"
+msgstr "적용: 공"
 
 msgid "P6_SKILL_speed_GROWTH"
-msgstr "이동 속도와 잔상 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_count_NAME"
 msgstr "공 개수"
 
 msgid "P6_SKILL_count_DESC"
-msgstr "한 번의 발사에 포함되는 메인공 수를 늘립니다."
+msgstr "기본포 자동 발사당 공 개수를 증가시킵니다."
 
 msgid "P6_SKILL_count_APPLIES"
-msgstr "메인공"
+msgstr "적용: 기본포"
 
 msgid "P6_SKILL_count_GROWTH"
-msgstr "동시 발사 메인공 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_coin_NAME"
 msgstr "코인 획득량"
 
 msgid "P6_SKILL_coin_DESC"
-msgstr "획득하는 코인의 양을 늘립니다."
+msgstr "획득 코인의 가치 배율을 증가시킵니다."
 
 msgid "P6_SKILL_coin_APPLIES"
-msgstr "경제"
+msgstr "적용: 코인"
 
 msgid "P6_SKILL_coin_GROWTH"
-msgstr "코인 드롭 가치 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_critd_NAME"
 msgstr "치명타 피해"
 
 msgid "P6_SKILL_critd_DESC"
-msgstr "치명타가 발생할 때 직접 타격의 피해를 높입니다."
+msgstr "치명타 사격의 총 피해 배율을 증가시킵니다."
 
 msgid "P6_SKILL_critd_APPLIES"
-msgstr "메인공"
+msgstr "적용: 치명타 사격"
 
 msgid "P6_SKILL_critd_GROWTH"
-msgstr "치명타 피해 및 타격 강조"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_knock_NAME"
 msgstr "넉백"
 
 msgid "P6_SKILL_knock_DESC"
-msgstr "공에 맞은 적을 밀어내 진군을 방해합니다. 강화할수록 밀어내는 효과와 타격 충격 연출이 강해집니다. 별도의 충격파 노드는 필요하지 않습니다."
+msgstr "피해 65%의 전용 공이 적을 진격 반대 방향으로 밀어냅니다."
 
 msgid "P6_SKILL_knock_APPLIES"
-msgstr "메인공"
+msgstr "적용: 넉백"
 
 msgid "P6_SKILL_knock_GROWTH"
-msgstr "밀어내는 거리와 충격파 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_frag_NAME"
 msgstr "파편"
 
 msgid "P6_SKILL_frag_DESC"
-msgstr "적과 충돌하면 짧은 수명의 공격용 파편을 생성합니다."
+msgstr "충돌 시 물리 파편을 생성합니다."
 
 msgid "P6_SKILL_frag_APPLIES"
-msgstr "메인공"
+msgstr "적용: 파편"
 
 msgid "P6_SKILL_frag_GROWTH"
-msgstr "파편 수와 확산 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_split_NAME"
 msgstr "분열"
 
 msgid "P6_SKILL_split_DESC"
-msgstr "유효 반사 시 메인공이 여러 공으로 분열합니다."
+msgstr "충돌 시 분열공을 생성합니다. 공마다 한 번만 분열합니다."
 
 msgid "P6_SKILL_split_APPLIES"
-msgstr "메인공"
+msgstr "적용: 분열"
 
 msgid "P6_SKILL_split_GROWTH"
-msgstr "반사 시 분열 공 수 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_pierce_NAME"
 msgstr "관통"
 
 msgid "P6_SKILL_pierce_DESC"
-msgstr "공이 적을 타격한 후 통과할 수 있습니다."
+msgstr "적 관통 횟수를 증가시킵니다. 속도는 기본의 1.2배입니다."
 
 msgid "P6_SKILL_pierce_APPLIES"
-msgstr "메인공"
+msgstr "적용: 관통"
 
 msgid "P6_SKILL_pierce_GROWTH"
-msgstr "연속 타격 가능한 적 수 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_life_NAME"
 msgstr "공 수명"
 
 msgid "P6_SKILL_life_DESC"
-msgstr "공이 전장에 존재하는 시간을 늘립니다."
+msgstr "기본 공 수명을 증가시킵니다."
 
 msgid "P6_SKILL_life_APPLIES"
-msgstr "메인공"
+msgstr "적용: 공"
 
 msgid "P6_SKILL_life_GROWTH"
-msgstr "전장 체류 시간 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_bomb_NAME"
 msgstr "폭탄"
 
 msgid "P6_SKILL_bomb_DESC"
-msgstr "기본공이 이동하는 동안 충돌 여부와 관계없이 일정 간격으로 주변에 폭발을 일으킵니다. 강화할수록 폭발 피해와 범위가 커지고 폭발 연출이 강해집니다."
+msgstr "충돌 또는 반사 시 폭발을 발생시킵니다."
 
 msgid "P6_SKILL_bomb_APPLIES"
-msgstr "메인공 · 전문화"
+msgstr "적용: 폭탄"
 
 msgid "P6_SKILL_bomb_GROWTH"
-msgstr "개별 폭발의 피해와 범위 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_fire_NAME"
 msgstr "화염공"
 
 msgid "P6_SKILL_fire_DESC"
-msgstr "모든 메인공을 화염공으로 전환하여 직접 화염 피해를 강화합니다."
+msgstr "적 타격 시 화상을 부여합니다."
 
 msgid "P6_SKILL_fire_APPLIES"
-msgstr "메인공 · 전문화"
+msgstr "적용: 화염공"
 
 msgid "P6_SKILL_fire_GROWTH"
-msgstr "메인공 화염 전환"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_ice_NAME"
 msgstr "얼음공"
 
 msgid "P6_SKILL_ice_DESC"
-msgstr "모든 메인공을 얼음공으로 전환하여 타격한 적에게 기본 둔화를 적용합니다."
+msgstr "적 타격 시 이동속도를 감소시킵니다."
 
 msgid "P6_SKILL_ice_APPLIES"
-msgstr "메인공 · 전문화"
+msgstr "적용: 얼음공"
 
 msgid "P6_SKILL_ice_GROWTH"
-msgstr "메인공 얼음 전환"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_fragp_NAME"
 msgstr "파편 관통"
 
 msgid "P6_SKILL_fragp_DESC"
-msgstr "공의 관통과 파편을 모두 습득하면 파편도 적을 관통할 수 있습니다."
+msgstr "물리 파편의 관통 횟수를 증가시킵니다."
 
 msgid "P6_SKILL_fragp_APPLIES"
-msgstr "파편"
+msgstr "적용: 물리 파편"
 
 msgid "P6_SKILL_fragp_GROWTH"
-msgstr "파편 관통 가능 횟수 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_resplit_NAME"
 msgstr "재분열"
 
 msgid "P6_SKILL_resplit_DESC"
-msgstr "분열된 공이 추가로 분열할 수 있습니다. 무한 재분열은 허용하지 않습니다."
+msgstr "자식 분열공에 추가 한 세대 분열을 허용합니다."
 
 msgid "P6_SKILL_resplit_APPLIES"
-msgstr "분열공"
+msgstr "적용: 분열공"
 
 msgid "P6_SKILL_resplit_GROWTH"
-msgstr "분열공의 추가 분열 허용 (세대 제한)"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_aux_NAME"
 msgstr "보조공"
 
 msgid "P6_SKILL_aux_DESC"
-msgstr "메인공 발사 지점은 항상 성의 정중앙입니다. 보조공 최초 해금 시 중앙 좌우에 보조포대를 1개씩 설치하여 총 2개를 사용합니다. 공격력·발사주기·크기·공 속도만 계승합니다."
+msgstr "2.5초마다 피해 55%의 기본공을 발사하는 보조포대 2개를 활성화합니다."
 
 msgid "P6_SKILL_aux_APPLIES"
-msgstr "보조공"
+msgstr "적용: 보조포대"
 
 msgid "P6_SKILL_aux_GROWTH"
-msgstr "좌우 보조포대 1개씩 해금 (총 2개)"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_burn_NAME"
 msgstr "지속피해"
 
 msgid "P6_SKILL_burn_DESC"
-msgstr "화염공에 맞은 적에게 일정 시간 화상 피해를 줍니다."
+msgstr "화염공, 불꽃 파편, 불바다의 지속피해 배율을 증가시킵니다."
 
 msgid "P6_SKILL_burn_APPLIES"
-msgstr "화염공"
+msgstr "적용: 화염공·불꽃 파편·불바다"
 
 msgid "P6_SKILL_burn_GROWTH"
-msgstr "화상 피해 및 지속 효과 강화"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_firefrag_NAME"
 msgstr "불꽃 파편"
 
 msgid "P6_SKILL_firefrag_DESC"
-msgstr "화염공이 적이나 벽에 충돌할 때 불꽃 파편을 방출합니다. 일반 파편과 같은 충돌에서 이중 생성되지 않습니다."
+msgstr "충돌 시 화상 효과를 가진 화염 파편을 생성합니다."
 
 msgid "P6_SKILL_firefrag_APPLIES"
-msgstr "화염공"
+msgstr "적용: 불꽃 파편"
 
 msgid "P6_SKILL_firefrag_GROWTH"
-msgstr "불꽃 파편 수와 확산 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_slow_NAME"
 msgstr "이동속도 감소"
 
 msgid "P6_SKILL_slow_DESC"
-msgstr "얼음공의 기본 둔화 효과를 강화합니다."
+msgstr "얼음공 및 서리장판의 둔화 강도를 증가시킵니다."
 
 msgid "P6_SKILL_slow_APPLIES"
-msgstr "얼음공"
+msgstr "적용: 얼음공·서리장판"
 
 msgid "P6_SKILL_slow_GROWTH"
-msgstr "둔화 강도 증가 (상한 적용)"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_icicle_NAME"
 msgstr "고드름"
 
 msgid "P6_SKILL_icicle_DESC"
-msgstr "얼음공이 적이나 벽에 충돌하면 충돌 지점 아래로 여러 고드름이 폭우처럼 떨어져 하단의 적을 공격합니다. 강화할수록 낙하하는 고드름의 수와 공격 범위, 얼음 연출이 증가합니다."
+msgstr "충돌 위치 상단에서 고드름을 생성합니다."
 
 msgid "P6_SKILL_icicle_APPLIES"
-msgstr "얼음공"
+msgstr "적용: 고드름"
 
 msgid "P6_SKILL_icicle_GROWTH"
-msgstr "고드름 폭우 밀도와 낙하 범위 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_def_NAME"
 msgstr "성 방어력"
 
 msgid "P6_SKILL_def_DESC"
-msgstr "성이 받는 피해를 줄입니다."
+msgstr "성이 받는 피해를 감소시킵니다."
 
 msgid "P6_SKILL_def_APPLIES"
-msgstr "성"
+msgstr "적용: 성"
 
 msgid "P6_SKILL_def_GROWTH"
-msgstr "피해 감소 강화 (상한 적용)"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_field_NAME"
 msgstr "불바다"
 
 msgid "P6_SKILL_field_DESC"
-msgstr "충돌 위치에 일정 시간 유지되는 정사각형 화염장판을 생성합니다."
+msgstr "충돌 위치에 화염 장판을 생성합니다."
 
 msgid "P6_SKILL_field_APPLIES"
-msgstr "화염공"
+msgstr "적용: 불바다"
 
 msgid "P6_SKILL_field_GROWTH"
-msgstr "정사각형 불바다 범위와 지속시간 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_frost_NAME"
 msgstr "서리장판"
 
 msgid "P6_SKILL_frost_DESC"
-msgstr "충돌 위치에 적의 이동속도를 낮추는 서리장판을 생성합니다."
+msgstr "충돌 위치에 서리장판을 생성합니다."
 
 msgid "P6_SKILL_frost_APPLIES"
-msgstr "얼음공"
+msgstr "적용: 서리장판"
 
 msgid "P6_SKILL_frost_GROWTH"
-msgstr "서리장판 범위 및 유지시간 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_repair_NAME"
 msgstr "자동수리"
 
 msgid "P6_SKILL_repair_DESC"
-msgstr "일정 주기마다 성의 HP를 회복합니다."
+msgstr "3초마다 성 체력을 회복합니다."
 
 msgid "P6_SKILL_repair_APPLIES"
-msgstr "성"
+msgstr "적용: 성"
 
 msgid "P6_SKILL_repair_GROWTH"
-msgstr "주기적 성 회복량 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_shield_NAME"
 msgstr "보호막"
 
 msgid "P6_SKILL_shield_DESC"
-msgstr "일정 확률로 보호막이 발동해 받는 피해를 줄입니다."
+msgstr "8초 또는 흡수량 소진까지 성 피해를 흡수합니다."
 
 msgid "P6_SKILL_shield_APPLIES"
-msgstr "성"
+msgstr "적용: 보호막"
 
 msgid "P6_SKILL_shield_GROWTH"
-msgstr "보호막 발동 및 피해 감소 강화"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_wallUnlock_NAME"
-msgstr "가벽"
+msgstr "가벽 설치"
 
 msgid "P6_SKILL_wallUnlock_DESC"
-msgstr "가벽 설치 및 구매 기능을 해금합니다. 전투 슬롯 장착 없이 사용할 수 있습니다."
+msgstr "하단에서 3초 동안 성장하는 가벽 생성 요청을 보냅니다."
 
 msgid "P6_SKILL_wallUnlock_APPLIES"
-msgstr "가벽"
+msgstr "적용: 가벽 설치"
 
 msgid "P6_SKILL_wallUnlock_GROWTH"
-msgstr "가벽 전용 슬롯 활성화"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_wall_NAME"
-msgstr "가벽 내구도"
+msgstr "가벽 시간"
 
 msgid "P6_SKILL_wall_DESC"
-msgstr "가벽의 내구도를 높입니다. 설치 기능은 가벽 노드에서 해금합니다."
+msgstr "가벽의 생성 시점 기준 유지시간을 증가시킵니다."
 
 msgid "P6_SKILL_wall_APPLIES"
-msgstr "가벽"
+msgstr "적용: 가벽 설치"
 
 msgid "P6_SKILL_wall_GROWTH"
-msgstr "내구도 및 가벽 외형 변화"
-
-msgid "P6_SKILL_wallpass_NAME"
-msgstr "가벽 통과"
-
-msgid "P6_SKILL_wallpass_DESC"
-msgstr "적은 가벽에 막히지만 메인공은 일정 확률로 가벽을 통과합니다. 강화할수록 공의 통과 확률이 증가합니다."
-
-msgid "P6_SKILL_wallpass_APPLIES"
-msgstr "메인공 · 가벽"
-
-msgid "P6_SKILL_wallpass_GROWTH"
-msgstr "공 통과 확률 증가 (반사 가치 검증 필요)"
-
-msgid "P6_SKILL_coinpass_NAME"
-msgstr "코인 가벽 통과"
-
-msgid "P6_SKILL_coinpass_DESC"
-msgstr "코인이 일정 확률로 가벽을 통과합니다."
-
-msgid "P6_SKILL_coinpass_APPLIES"
-msgstr "경제 · 가벽"
-
-msgid "P6_SKILL_coinpass_GROWTH"
-msgstr "코인 통과 확률 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_chainbomb_NAME"
 msgstr "연쇄 폭발"
 
 msgid "P6_SKILL_chainbomb_DESC"
-msgstr "기본공이 이동하는 궤적을 따라 주변을 연속적으로 폭발시킵니다. 적이나 벽에 충돌할 필요가 없으며 폭발이 끊이지 않고 이어지는 형태입니다. 강화할수록 폭발 간격이 짧아지고 연쇄적인 폭발 연출이 강해집니다. 처치나 폭발 자체가 새로운 폭발을 재귀 생성하지 않습니다."
+msgstr "이동 중 일정 간격으로 폭발합니다. 시전 쿨타임은 10초입니다."
 
 msgid "P6_SKILL_chainbomb_APPLIES"
-msgstr "기본공 · 폭발"
+msgstr "적용: 연쇄 폭발"
 
 msgid "P6_SKILL_chainbomb_GROWTH"
-msgstr "이동 중 연속 폭발 간격 단축"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_auxexpand_NAME"
 msgstr "보조포대 확장"
 
 msgid "P6_SKILL_auxexpand_DESC"
-msgstr "기존 좌우 보조포대 바깥쪽에 각각 1개를 추가합니다. 최종 배치는 왼쪽 2개, 중앙 메인 발사원 1개, 오른쪽 2개입니다. 보조포대는 최대 4개이며 추가 포대는 생성하지 않습니다. 기존 부분 계승 규칙은 유지합니다."
+msgstr "보조포대 2개를 추가 활성화합니다."
 
 msgid "P6_SKILL_auxexpand_APPLIES"
-msgstr "보조공"
+msgstr "적용: 보조포대"
 
 msgid "P6_SKILL_auxexpand_GROWTH"
-msgstr "좌우 외측 포대 1개씩 추가 (총 4개, 최대)"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_emergency_NAME"
 msgstr "긴급 복구"
 
 msgid "P6_SKILL_emergency_DESC"
-msgstr "성의 HP가 낮아지면 긴급 복구가 발동하여 HP를 회복합니다. 재사용 대기시간이 있으며 강화할수록 회복 효과가 증가합니다."
+msgstr "성 체력 30% 이하에서 회복합니다. 재대기 15초."
 
 msgid "P6_SKILL_emergency_APPLIES"
-msgstr "성"
+msgstr "적용: 성"
 
 msgid "P6_SKILL_emergency_GROWTH"
-msgstr "긴급 회복량 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_heart_NAME"
 msgstr "하트 드롭량"
 
 msgid "P6_SKILL_heart_DESC"
-msgstr "하트 드롭과 성 도달 시 HP 회복은 기본 기능입니다. 이 노드는 적 처치 시 드롭되는 하트의 기대 획득량을 증가시킵니다. 미해금 상태에서도 하트는 떨어집니다."
+msgstr "하트 드롭 개수를 증가시킵니다."
 
 msgid "P6_SKILL_heart_APPLIES"
-msgstr "경제 · 성 회복 아이템"
+msgstr "적용: 하트"
 
 msgid "P6_SKILL_heart_GROWTH"
-msgstr "하트 기대 드롭량 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_wideShield_NAME"
 msgstr "광역 보호막"
 
 msgid "P6_SKILL_wideShield_DESC"
-msgstr "성 보호막의 적용 범위를 주변으로 넓혀 범위 안의 가벽도 받는 피해를 줄입니다. 활성화된 광역 보호막에 아래로 돌아오는 공이 닿으면 일정 확률로 위쪽으로 반사합니다. 기본공·화염공·얼음공·보조공 모두 적용되며, 반사된 공은 기존 능력과 남은 수명을 유지합니다. 강화할수록 보호 영역, 피해 감소 효과, 공 반사 확률과 에너지 파동 연출이 증가합니다."
+msgstr "보호막 활성 중 공 반사 반폭을 증가시킵니다."
 
 msgid "P6_SKILL_wideShield_APPLIES"
-msgstr "성 · 가벽 · 메인공 · 보조공"
+msgstr "적용: 보호막"
 
 msgid "P6_SKILL_wideShield_GROWTH"
-msgstr "보호 범위·공 반사 확률 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_coinfountain_NAME"
 msgstr "코인 분수"
 
 msgid "P6_SKILL_coinfountain_DESC"
-msgstr "적 처치 시 일정 확률로 여러 개의 추가 코인이 분수처럼 튀어나옵니다. 강화할수록 추가 코인 생성량과 분수 연출이 증가합니다. 별도의 보너스 코인 노드는 필요하지 않습니다."
+msgstr "확률에 따라 추가 코인 2개를 생성합니다."
 
 msgid "P6_SKILL_coinfountain_APPLIES"
-msgstr "경제"
+msgstr "적용: 코인"
 
 msgid "P6_SKILL_coinfountain_GROWTH"
-msgstr "분수 코인 생성량 및 연출 증가"
-
-msgid "P6_SKILL_wallknock_NAME"
-msgstr "가벽 넉백"
-
-msgid "P6_SKILL_wallknock_DESC"
-msgstr "공이 가벽에 반사되면 가벽 주변으로 충격파가 퍼져 적을 밀어냅니다. 강화할수록 넉백 효과와 충격파 범위 및 연출이 증가합니다. 공이 가벽을 통과하면 발동하지 않습니다."
-
-msgid "P6_SKILL_wallknock_APPLIES"
-msgstr "가벽 · 공 반사"
-
-msgid "P6_SKILL_wallknock_GROWTH"
-msgstr "가벽 충격파의 범위·넉백 증가"
-
-msgid "P6_SKILL_wallheal_NAME"
-msgstr "가벽 회복"
-
-msgid "P6_SKILL_wallheal_DESC"
-msgstr "떨어지는 하트가 손상된 가벽에 닿으면 가벽의 내구도를 회복합니다. 회복에 사용된 하트는 소비되며, 사용되지 않은 하트는 아래로 계속 이동해 성을 회복할 수 있습니다. 강화할수록 가벽 회복 효과가 증가합니다."
-
-msgid "P6_SKILL_wallheal_APPLIES"
-msgstr "가벽 · 하트"
-
-msgid "P6_SKILL_wallheal_GROWTH"
-msgstr "하트당 가벽 회복량 증가"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 
 msgid "P6_INVALID"
@@ -613,7 +565,7 @@ msgid "P6_ENDED"
 msgstr "종료된 전투입니다."
 
 msgid "P6_WORLD_PENDING"
-msgstr "월드 미연결 · 성벽 배치 기준 표시"
+msgstr "전투 월드 미연결"
 
 msgid "P6_COINS"
 msgstr "코인"
@@ -623,12 +575,6 @@ msgstr "처치 수"
 
 msgid "P6_TIME"
 msgstr "남은 시간"
-
-msgid "P6_BUILD_ON"
-msgstr "설치 중 [B]"
-
-msgid "P6_WALL"
-msgstr "가벽"
 
 msgid "P6_DONE"
 msgstr "완료"
@@ -648,9 +594,6 @@ msgstr "초기 위치"
 msgid "P6_UNDISCOVERED"
 msgstr "미발견"
 
-msgid "P6_EXCLUDED_SHORT"
-msgstr "배타 잠금"
-
 msgid "P6_REMOVE"
 msgstr "해제"
 
@@ -665,12 +608,6 @@ msgstr "장착"
 
 msgid "P6_AVAILABLE"
 msgstr "접근 가능"
-
-msgid "P6_EXCLUDED"
-msgstr "전문화 배타 조건"
-
-msgid "P6_REQUIRED_UNOWNED"
-msgstr "%s 미해금"
 
 msgid "P6_NEW_AVAILABLE"
 msgstr "새로 접근 가능"
@@ -729,15 +666,6 @@ msgstr "선택"
 msgid "P6_GALLERY_LONG"
 msgstr "긴 값과 상세 설명 · 렌더링 후보"
 
-
-msgid "P6_BUILD_SHORT"
-msgstr "설치 중"
-
-msgid "P6_BUILD_EXIT_SHORT"
-msgstr "종료"
-
-msgid "P6_BUILD_EXIT"
-msgstr "설치 모드 종료 [B / Esc]"
 
 msgid "P6_LEVEL"
 msgstr "레벨"
@@ -838,12 +766,6 @@ msgstr "가벽"
 msgid "P6_SKILL_wall_SHORT"
 msgstr "가벽내구"
 
-msgid "P6_SKILL_wallpass_SHORT"
-msgstr "가벽통과"
-
-msgid "P6_SKILL_coinpass_SHORT"
-msgstr "코인통과"
-
 msgid "P6_SKILL_chainbomb_SHORT"
 msgstr "연쇄폭발"
 
@@ -862,8 +784,111 @@ msgstr "광역방패"
 msgid "P6_SKILL_coinfountain_SHORT"
 msgstr "코인분수"
 
-msgid "P6_SKILL_wallknock_SHORT"
-msgstr "가벽넉백"
 
-msgid "P6_SKILL_wallheal_SHORT"
-msgstr "가벽회복"
+msgid "P6_SKILL_castleHP_NAME"
+msgstr "성 체력"
+
+msgid "P6_SKILL_castleHP_DESC"
+msgstr "성의 최대 체력을 증가시킵니다."
+
+msgid "P6_SKILL_castleHP_APPLIES"
+msgstr "적용: 성"
+
+msgid "P6_SKILL_castleHP_GROWTH"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
+
+msgid "P6_SKILL_castleHP_SHORT"
+msgstr "성 체력"
+
+msgid "P6_SKILL_blockade_NAME"
+msgstr "진격 차단"
+
+msgid "P6_SKILL_blockade_DESC"
+msgstr "차단선에 접근하는 적의 진격을 제한합니다."
+
+msgid "P6_SKILL_blockade_APPLIES"
+msgstr "적용: 진격 차단"
+
+msgid "P6_SKILL_blockade_GROWTH"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
+
+msgid "P6_SKILL_blockade_SHORT"
+msgstr "진격 차단"
+
+msgid "P6_SKILL_frontstop_NAME"
+msgstr "전선 정지"
+
+msgid "P6_SKILL_frontstop_DESC"
+msgstr "적 이동만 일시 정지합니다. 전투 시간과 공 이동은 계속됩니다."
+
+msgid "P6_SKILL_frontstop_APPLIES"
+msgstr "적용: 전선 정지"
+
+msgid "P6_SKILL_frontstop_GROWTH"
+msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
+
+msgid "P6_SKILL_frontstop_SHORT"
+msgstr "전선 정지"
+
+msgid "P6_PAUSED"
+msgstr "일시정지"
+
+msgid "P6_COOLDOWN"
+msgstr "쿨타임 진행"
+
+msgid "P6_WORLD_REJECTED"
+msgstr "월드 요청 거절"
+
+msgid "P6_CAST_READY"
+msgstr "시전"
+
+msgid "P6_CAST_WAIT"
+msgstr "대기"
+
+msgid "P6_TYPE_A"
+msgstr "장착형 액티브"
+
+msgid "P6_TYPE_P"
+msgstr "독립 패시브"
+
+msgid "P6_TYPE_D"
+msgstr "종속 패시브"
+
+msgid "P6_VALUE_BASE"
+msgstr "기본값"
+
+msgid "P6_VALUE_CURRENT"
+msgstr "현재"
+
+msgid "P6_VALUE_NEXT"
+msgstr "다음"
+
+msgid "P6_VALUE_MAX"
+msgstr "영구 최대"
+
+msgid "P6_VALUE_BATTLE_MAX"
+msgstr "전투 최대"
+
+msgid "P6_UNIT_s"
+msgstr "초"
+
+msgid "P6_UNIT_distance"
+msgstr "월드 단위"
+
+msgid "P6_UNIT_count"
+msgstr "개/회"
+
+msgid "P6_UNIT_HP"
+msgstr "HP"
+
+msgid "P6_UNIT_HP/3s"
+msgstr "HP/3초"
+
+msgid "P6_UNIT_damage"
+msgstr "피해"
+
+msgid "P6_UNIT_speed"
+msgstr "단위/초"
+
+msgid "P6_UNIT_multiplier"
+msgstr "배"

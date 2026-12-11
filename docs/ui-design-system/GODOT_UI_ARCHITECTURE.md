@@ -1,5 +1,7 @@
 # Godot UI 구현 설계 — Phase 6 예정
 
+> **V5 우선 적용:** 스킬 및 전투 입력/효과/장착 규칙은 [V5 원본](../SKILL_SYSTEM_V5_IMPLEMENTATION_PLAN.md)과 [상세기획](../SKILL_SYSTEM_V5_DEVELOPMENT_SPEC.md)을 적용한다. 아래 Phase 6 기록은 과거 검증·디자인 자료이며 배타 계열, 선행 랭크, 재고 가벽, 누적 랭크 슬롯 및 숫자키 강화 계약은 현행이 아니다. 신규 3개 노드의 이미지는 비워 두며 문자·아이콘 대체를 하지 않는다. 공용 테마 및 접근성 원칙은 유지한다.
+
 아래 구조·경로·규격은 0.1.1 단계에서 작성한 구현 후보다. 실제 구현에 적용할 항목은 [현행 UI 가이드](UI_DESIGN_SYSTEM.md)에 따라 프로젝트 상태를 확인하고 결정한다.
 
 실제 config/features 4.7, README 4.7.2 Standard/GDScript/GL Compatibility, viewport 1024×576, canvas_items/keep, default filter nearest 설정. 설치 바이너리 --version 이번 미실행. Godot 공식 4.7 Control/Theme/StyleBoxTexture/Transforms/Multiple resolutions 근거는 UI_DECISIONS E01~03. 기존 scenes/main.tscn + scripts/main.gd의 composition root, ScreenHost/OverlayHost, Router prepare→commit/abort, modal stack, user:// v1 persistence, font duplication, audio services 유지. UI 스타일 전환과 기능 변경 분리.

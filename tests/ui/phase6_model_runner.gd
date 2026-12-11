@@ -23,118 +23,290 @@ func rev(model: Model) -> int:
 func buy(model: Model, id: String) -> bool:
 	return model.buy_rank(id, rev(model)).ok
 
-func _visit(model: Model, id: String, visiting: Dictionary, visited: Dictionary) -> bool:
-	if visited.has(id):
-		return true
-	if visiting.has(id) or model.definition(id).is_empty():
-		return false
-	visiting[id] = true
-	for parent in model.definition(id).req:
-		if not _visit(model, parent, visiting, visited):
-			return false
-	visiting.erase(id)
-	visited[id] = true
-	return true
+# Independent requirement snapshot from original plan §4.2 and §8.
+const EXPECTED: Array = [["attack","P",[],[],0,0],["crit","A",["attack"],[],-3,0],["size","A",["attack"],[],-2,-2],["rate","P",["attack"],[],0,-1],["def","P",["attack"],[],0,1],["coin","P",["attack"],[],1,0],["knock","A",["size"],[],-3,-2],["frag","A",["knock"],[],-4,-3],["speed","P",["rate"],[],2,-3],["count","P",["life"],[],1,-4],["shield","A",["castleHP"],[],-1,3],["castleHP","P",["def"],[],-1,2],["repair","P",["castleHP"],[],-2,3],["heart","P",["coin"],[],2,0],["fire","A",["crit"],[],-4,-1],["critd","D",[],["crit"],-3,-1],["split","A",["frag","life"],[],-2,-5],["bomb","A",["frag","speed"],[],-2,-3],["pierce","A",["fragp"],[],-7,-4],["life","P",["rate"],[],0,-5],["ice","A",["speed"],[],2,-5],["emergency","P",["repair"],[],-2,4],["burn","D",[],["fire","firefrag","field"],-5,-2],["resplit","D",[],["split"],-2,-6],["fragp","D",[],["frag"],-5,-4],["aux","P",["count"],[],3,-4],["frost","A",["ice","life"],[],1,-5],["wideShield","D",["wall"],["shield"],0,3],["wallUnlock","A",["def"],[],1,2],["coinfountain","P",["heart"],[],2,-1],["firefrag","A",["fire","frag"],[],-4,-2],["field","A",["firefrag","burn"],[],-5,-3],["chainbomb","A",["bomb","split"],[],-2,-4],["auxexpand","D",["speed"],["aux"],4,-3],["slow","D",["life"],["ice","frost"],1,-6],["icicle","A",["frost","slow"],[],2,-6],["wall","D",[],["wallUnlock"],1,3],["blockade","A",["wall","emergency","shield"],[],0,4],["frontstop","A",["blockade"],[],0,5]]
+const NUMBERS: Dictionary = {"crit":[5,4.6,2.6,3.4],"size":[28,33,63,48],"knock":[30,39,66,48],"frag":[4,5,8,6],"split":[2,3,5,4],"pierce":[3,4,7,5],"bomb":[40,46,76,64],"chainbomb":[0.65,0.6,0.3,0.45],"fire":[3,3.75,4.5,3],"firefrag":[4,5,8,6],"field":[44,50,86,68],"ice":[3,3.75,4.5,3],"frost":[48,56,80,64],"icicle":[3,4,10,7],"shield":[24,33,60,42],"wallUnlock":[0.3,0.35,0.4,0.3],"blockade":[3,3.5,6,5],"frontstop":[2,2.25,3.5,3],"attack":[10,11,15,15],"rate":[0.85,0.8173076923076923,0.7083333333333334,0.7083333333333334],"speed":[360,381.6,468,468],"life":[8,8.5,10.5,10.5],"count":[1,2,4,4],"aux":[0,2,2,2],"def":[0,0.06,0.3,0.3],"castleHP":[100,120,200,200],"repair":[0,1.2,6,6],"emergency":[0,10,30,30],"coin":[1,1.1,1.5,1.5],"coinfountain":[0,0.06,0.3,0.3],"heart":[1,2,6,6],"critd":[1.65,1.95,2.55,2.55],"fragp":[0,1,3,3],"resplit":[0,1,1,1],"burn":[1,1.2,1.6,1.6],"slow":[0,0.06,0.18,0.18],"auxexpand":[0,2,2,2],"wall":[10,10.75,13.75,13.75],"wideShield":[0,0.08,0.4,0.4]}
+var _requests: Array[Dictionary] = []
+var _accept_requests: bool = true
 
-func _reach(model: Model, id: String, wanted: int) -> bool:
-	var definition: Dictionary = model.definition(id)
-	for parent in definition.req:
-		if not _reach(model, parent, int(definition.reqLevels[parent])):
+func _adapter(request: Dictionary) -> bool:
+	_requests.append(request.duplicate(true))
+	return _accept_requests
+
+func _fresh() -> Model:
+	var model := Model.new()
+	model.activate("skill_tree")
+	model.credit_coins(100000)
+	return model
+
+func _reach(model: Model, id: String, visiting: Array = []) -> bool:
+	if model.rank(id) > 0:
+		return true
+	if id in visiting:
+		return false
+	var data: Dictionary = model.definition(id)
+	var next: Array = visiting + [id]
+	for parent in data.req:
+		if not _reach(model, parent, next):
 			return false
-	while model.rank(id) < wanted:
-		if not buy(model, id):
+	if not data.owners.is_empty():
+		var has_owner: bool = false
+		for parent in data.owners:
+			if _reach(model, parent, next):
+				has_owner = true
+				break
+		if not has_owner:
 			return false
-	return true
+	return buy(model, id)
+
+func _definitions() -> void:
+	var model := Model.new()
+	var types: Dictionary = {"A": 0, "P": 0, "D": 0}
+	var and_count: int = 0
+	var or_count: int = 0
+	var seen: Dictionary = {}
+	var coordinates: Dictionary = {}
+	for row in EXPECTED:
+		var id: String = row[0]
+		var d: Dictionary = model.definition(id)
+		check(not d.is_empty() and not seen.has(id), "definition ID " + id)
+		seen[id] = true
+		check(d.type == row[1] and d.req == row[2] and d.owners == row[3], "exact type/relations " + id)
+		types[d.type] += 1
+		and_count += d.req.size()
+		or_count += d.owners.size()
+		var pos: Vector2 = Map.POSITIONS[id]
+		check(pos == Vector2(row[4], row[5]) * Map.GRID_STEP and not coordinates.has(pos), "exact unique grid " + id)
+		coordinates[pos] = id
+		for parent in d.req + d.owners:
+			var delta: Vector2 = Map.POSITIONS[parent] - pos
+			check(model.ids().has(parent) and (delta.x == 0 or delta.y == 0 or absf(delta.x) == absf(delta.y)), "valid straight relation " + parent + " -> " + id)
+		var values: Array = NUMBERS[id]
+		var base_rank: int = 1 if d.type == "A" else 0
+		var middle_rank: int = mini(base_rank + 1, int(d.max))
+		var middle_extra: int = 1 if d.type == "A" and int(d.max) == 1 else 0
+		check(is_equal_approx(model.value(id, base_rank, 0), float(values[0])), "base " + id)
+		check(is_equal_approx(model.value(id, middle_rank, middle_extra), float(values[1])), "middle " + id)
+		check(is_equal_approx(model.value(id, int(d.max), int(d.extra)), float(values[2])), "battle maximum " + id)
+		check(is_equal_approx(model.value(id, int(d.max), 0), float(values[3])), "permanent maximum " + id)
+		if d.type == "A":
+			check(model.value(id, 0, 99) == 0.0, "unowned active disabled " + id)
+		else:
+			check(d.extra == 0 and not model.eligible(id), "passive cannot equip " + id)
+	check(model.ids().size() == 39 and Map.POSITIONS.size() == 39 and types == {"A": 18, "P": 13, "D": 8} and and_count == 42 and or_count == 11, "39 nodes, 53 relations")
+	for id in ["def", "castleHP", "repair", "emergency", "shield", "wideShield", "wallUnlock", "wall", "blockade", "frontstop"]:
+		check(Map.POSITIONS[id].y > 0.0, "defense below attack " + id)
+	var acquired: Dictionary = {}
+	var rounds: Array[int] = []
+	while true:
+		var next: Array = []
+		for id in model.ids():
+			if not acquired.has(id) and Model.prerequisites_met(model.definition(id), acquired):
+				next.append(id)
+		if next.is_empty():
+			break
+		rounds.append(next.size())
+		for id in next:
+			acquired[id] = 1
+	check(acquired.size() == 39 and rounds == [1, 5, 8, 8, 9, 7, 1], "synchronous reachability " + str(rounds))
 
 func _all_skill_cases() -> void:
-	var reference := Model.new()
-	var visited: Dictionary = {}
-	var graph_ok: bool = true
-	for id in reference.ids():
-		graph_ok = _visit(reference, id, {}, visited) and graph_ok
-	check(graph_ok and visited.size() == 40, "V06 acyclic graph with all 40 nodes")
-	if not graph_ok:
-		return
-	for id in reference.ids():
-		var model := Model.new()
-		model.activate("skill_tree")
-		model.credit_coins(100000)
-		var definition: Dictionary = model.definition(id)
-		var requirements: bool = true
-		for parent in definition.req:
-			requirements = _reach(model, parent, int(definition.reqLevels[parent])) and requirements
-		check(requirements and model.state(id) == "available" and model.snapshot().discovered.has(id), "V06 reachable and discovered " + id)
-		if not requirements:
+	for row in EXPECTED:
+		var id: String = row[0]
+		var model: Model = _fresh()
+		var d: Dictionary = model.definition(id)
+		if id != "attack":
+			var locked: Dictionary = model.snapshot()
+			check(not buy(model, id) and locked == model.snapshot(), "locked purchase atomic " + id)
+		var reachable: bool = _reach(model, id)
+		check(reachable and model.rank(id) == 1 and model.state(id) == "owned", "reachable " + id)
+		if not reachable:
 			continue
-		var before: Dictionary = model.snapshot()
-		var first_price: int = model.price(id, 0)
-		check(not before.seen.has(id) and model.view_detail(id, rev(model)).ok and model.snapshot().seen.has(id), "V06 new/viewed " + id)
-		check(buy(model, id) and model.rank(id) == 1 and model.snapshot().coins == before.coins - first_price and model.state(id) == "owned", "V06 first paid rank " + id)
-		check(model.eligible(id) == (int(definition.extra) > 0), "V07 eligibility " + id)
+		check(model.eligible(id) == (d.type == "A"), "equip type " + id)
 		var exact: bool = true
-		while model.rank(id) < int(definition.max):
-			var prior: Dictionary = model.snapshot()
+		while model.rank(id) < int(d.max):
+			var before: Dictionary = model.snapshot()
 			var cost: int = model.price(id, model.rank(id))
 			if not buy(model, id):
 				exact = false
 				break
-			exact = exact and model.snapshot().coins == prior.coins - cost and model.refund_value(id) == cost
-		before = model.snapshot()
-		check(exact and model.rank(id) == int(definition.max) and model.purchase_reason(id) == &"P6_MAX" and not buy(model, id) and model.snapshot() == before, "V06 exact paid ranks/max atomic " + id)
-		var refund_exact: bool = true
+			exact = exact and model.snapshot().coins == before.coins - cost and model.refund_value(id) == cost
+		var max_state: Dictionary = model.snapshot()
+		check(exact and not buy(model, id) and max_state == model.snapshot(), "permanent maximum atomic " + id)
+		var refunds: bool = true
 		while model.rank(id) > 0:
-			var prior: Dictionary = model.snapshot()
+			var before: Dictionary = model.snapshot()
 			var amount: int = model.refund_value(id)
 			if not model.refund_rank(id, rev(model)).ok:
-				refund_exact = false
+				refunds = false
 				break
-			refund_exact = refund_exact and model.snapshot().coins == prior.coins + amount
-		check(refund_exact and model.rank(id) == 0 and model.snapshot().paid.get(id, []).is_empty(), "V06 exact full refund " + id)
+			refunds = refunds and model.snapshot().coins == before.coins + amount
+		check(refunds and model.rank(id) == 0 and model.snapshot().paid.get(id, []).is_empty(), "receipt refund " + id)
+	var model: Model = _fresh()
+	buy(model, "attack")
+	buy(model, "attack")
+	buy(model, "crit")
+	check(model.refund_rank("attack", rev(model)).ok and model.rank("attack") == 1, "rank two to one keeps child")
+	var before: Dictionary = model.snapshot()
+	check(not model.refund_rank("attack", rev(model)).ok and model.snapshot() == before, "rank one to zero blocked by child")
+	var fixture: Dictionary = {"req": ["a"], "owners": ["b", "c"]}
+	check(Model.prerequisites_met(fixture, {"a": 1, "c": 1}) and not Model.prerequisites_met(fixture, {"a": 1}) and not Model.prerequisites_met(fixture, {"b": 1}), "AND + alternative OR")
+	var stale: int = rev(model)
+	buy(model, "size")
+	before = model.snapshot()
+	check(not model.buy_rank("size", stale).ok and before == model.snapshot(), "stale buy atomic")
 
-# All six original slot indices, every occupancy mask, same-revision races.
-func _occupancy_matrix() -> void:
+func _slot_cases() -> void:
+	var model: Model = _fresh()
+	var active_ids: Array[String] = []
+	while active_ids.size() < 18:
+		var progress: bool = false
+		for id in model.ids():
+			if model.rank(id) == 0 and model.purchase_reason(id).is_empty():
+				buy(model, id)
+				progress = true
+				if model.eligible(id):
+					active_ids.append(id)
+					var n: int = active_ids.size()
+					var expected: int = 2 if n < 5 else 3 if n < 8 else 4 if n < 11 else 5 if n < 14 else 6
+					check(model.capacity() == expected, "distinct active threshold " + str(n))
+		if not progress:
+			break
+	check(active_ids.size() == 18, "18 active acquired")
+	for id in ["crit", "bomb", "fire", "ice", "shield", "wallUnlock"]:
+		check(model.equip_first(id, rev(model)).ok, "equip simultaneously " + id)
+	var before: Dictionary = model.snapshot()
+	check(not model.equip_first("crit", rev(model)).ok and not model.equip_first("attack", rev(model)).ok and before == model.snapshot(), "duplicate/passive equip atomic")
+	check(model.place_skill("crit", 1, 0, rev(model)).ok and model.snapshot().slots[0] == "bomb", "slot swap")
+	_slot_shrink_cases()
 	for mask in range(64):
-		var model: Model = Fixture.source_preview()
+		var m: Model = Fixture.create(2)
 		for i in range(6):
 			if (mask & (1 << i)) == 0:
-				model.unequip(i, rev(model))
-		model.activate("battle")
-		model.credit_coins(10000)
+				m.unequip(i, rev(m))
+		m.activate("battle")
 		for i in range(6):
-			var before: Dictionary = model.snapshot()
+			before = m.snapshot()
 			var id: String = before.slots[i]
-			var revision: int = int(before.revision)
+			var result: Dictionary = m.buy_upgrade(i, id, int(before.revision))
 			if id.is_empty():
-				check(not model.buy_upgrade(i, id, revision).ok and model.snapshot() == before, "V04 mask %d empty %d" % [mask, i + 1])
+				check(not result.ok and before == m.snapshot(), "empty upgrade atomic %d:%d" % [mask, i])
 			else:
-				var price: int = model.price(id, int(before.bonus.get(id, 0)))
-				var first: Dictionary = model.buy_upgrade(i, id, revision)
-				var after: Dictionary = model.snapshot()
-				check(first.ok and after.coins == before.coins - price and int(after.bonus.get(id, 0)) == int(before.bonus.get(id, 0)) + 1 and after.slots == before.slots and int(after.revision) == revision + 1, "V04 mask %d occupied %d" % [mask, i + 1])
-				check(not model.buy_upgrade(i, id, revision).ok and model.snapshot() == after, "V04 mask %d same-revision race %d" % [mask, i + 1])
+				check(result.ok and m.snapshot().coins == before.coins - m.price(id, 0), "upgrade paid %d:%d" % [mask, i])
+				var after: Dictionary = m.snapshot()
+				check(not m.buy_upgrade(i, id, int(before.revision)).ok and after == m.snapshot(), "stale upgrade atomic %d:%d" % [mask, i])
 
-func _wall_matrix() -> void:
-	var absent := Model.new()
-	absent.activate("battle")
-	var before: Dictionary = absent.snapshot()
-	check(not absent.buy_wall(rev(absent)).ok and not absent.set_building(true, rev(absent)).ok and absent.snapshot() == before, "V05 unearned wall atomic")
-	var poor: Model = Fixture.poor_wall()
-	check(poor.rank("wallUnlock") == 1 and poor.snapshot().coins == 5, "V05 exact poor wall fixture")
-	poor.activate("battle")
-	poor.set_wall_inventory(0, 0)
-	before = poor.snapshot()
-	check(before.coins < poor.wall_pack() and not poor.buy_wall(rev(poor)).ok and poor.snapshot() == before, "V05 insufficient wall purchase atomic")
-	var model: Model = Fixture.source_preview(true)
+func _slot_shrink_cases() -> void:
+	for filled in [false, true]:
+		var m: Model = _fresh()
+		for id in ["attack", "crit", "size", "knock", "fire", "rate", "speed", "ice"]:
+			check(buy(m, id), "shrink fixture " + id)
+		m.place_skill("crit", 0, -1, rev(m))
+		if filled:
+			m.place_skill("size", 1, -1, rev(m))
+		m.place_skill("ice", 2, -1, rev(m))
+		var paid: Dictionary = m.snapshot().paid
+		check(m.refund_rank("fire", rev(m)).ok and m.capacity() == 2 and m.snapshot().slots[2] == "", "shrink capacity and clear overflow")
+		check(m.snapshot().slots[1] == ("size" if filled else "ice") and m.rank("ice") == 1 and m.snapshot().paid.ice == paid.ice, "shrink relocate/unequip without lost receipt")
+		if filled:
+			check(not "ice" in m.snapshot().slots, "shrink full capacity unequips overflow")
+
+func _effect_cases(model: Model) -> void:
+	var r: Dictionary = model.skill_request("frag")
+	check(r.effect.fragment_count == 4.0 and r.effect.damage_scale == 0.32 and r.effect.lifetime == 1.05 and r.effect.diameter == 6 and r.effect.pierce == 1 and not r.effect.recursive, "physical fragments exact")
+	r = model.skill_request("split")
+	check(r.effect.child_count == 2.0 and r.effect.maximum_generation == 2 and r.effect.max_split_per_ball == 1 and r.effect.damage_scale == 0.64 and r.effect.lifetime_cap == 3.5, "split generations and limits")
+	r = model.skill_request("pierce")
+	check(r.pierce == 3 and is_equal_approx(float(r.speed), model.value("speed") * 1.2) and r.effect.contact_deduplicate == "target_id", "pierce speed and distinct contact")
+	r = model.skill_request("bomb")
+	check(r.effect.radius == 40.0 and r.effect.damage_scale == 1.25 and r.effect.trigger == "collision_or_reflection", "bomb trigger")
+	r = model.skill_request("chainbomb")
+	check(r.effect.radius == 28 and r.effect.interval == 0.65 and r.effect.damage_scale == 0.72 and r.damage_coefficient == 0.75 and Model.Definitions.cooldown(model.definition("chainbomb"), 1) == 10.0, "chainbomb interval distinct from CD")
+	r = model.skill_request("fire")
+	check(r.effect.duration == 3.0 and is_equal_approx(float(r.effect.effective_tick_scale), 0.19 * 1.2) and r.effect.tick == 0.5 and r.damage_coefficient == 0.7, "burn exact")
+	r = model.skill_request("firefrag")
+	check(r.effect.burn_duration == 2.5 and r.effect.damage_scale == 0.32 and is_equal_approx(float(r.effect.effective_tick_scale), 0.19 * 1.2) and not r.effect.has("pierce"), "fire fragment own burn and no physical pierce")
+	r = model.skill_request("field")
+	check(r.effect.radius == 44.0 and r.effect.duration == 2.8 and r.effect.tick == 0.5 and is_equal_approx(float(r.effect.effective_tick_scale), 0.38 * 1.2), "field own duration and tick")
+	r = model.skill_request("ice")
+	check(r.effect.duration == 3.0 and is_equal_approx(float(r.effect.slow), 0.51) and r.effect.refresh == "stronger", "ice slow")
+	r = model.skill_request("frost")
+	check(r.effect.radius == 48.0 and r.effect.duration == 3.2 and r.effect.refresh_duration == 0.8 and is_equal_approx(float(r.effect.slow), 0.26), "frost refresh")
+	r = model.skill_request("icicle")
+	check(r.effect.icicle_count == 3.0 and r.effect.speed == 510 and r.effect.lifetime == 1.15 and r.effect.pierce == 1, "icicle exact")
+	r = model.skill_request("shield")
+	check(r.kind == "defense" and r.effect.duration == 8 and is_equal_approx(float(r.effect.reflection_half_ratio), 0.08) and is_equal_approx(float(r.effect.reflection_full_ratio), 0.16), "shield ratio")
+	r = model.skill_request("blockade")
+	check(r.effect.exclude_passed and r.effect.requires_world_line and r.effect.duration == 3.0, "blockade contract")
+	r = model.skill_request("frontstop")
+	check(r.effect.enemies_only and r.effect.duration == 2.0, "frontstop only enemies")
+
+func _battle_cases() -> void:
+	var model: Model = Fixture.create(2)
 	model.activate("battle")
-	model.credit_coins(10000)
-	for stock in [0, 1, 29, 30, 31, 49, 50]:
-		for placed in [0, 50 - stock]:
-			model.set_wall_inventory(stock, placed)
-			before = model.snapshot()
-			var pack: int = mini(20, 50 - stock - placed)
-			var result: Dictionary = model.buy_wall(rev(model))
-			var after: Dictionary = model.snapshot()
-			check(model.wall_pack() >= 0 and (result.ok and after.stock == stock + pack and after.placed == placed and after.coins == before.coins - pack and after.stock + after.placed <= 50 if pack > 0 else not result.ok and after == before), "V05 wall pack stock=%d placed=%d" % [stock, placed])
+	var before: Dictionary = model.snapshot()
+	check(not model.cast(0, "crit", rev(model)).ok and before == model.snapshot(), "no adapter no cooldown")
+	model.set_world_adapter(_adapter)
+	_accept_requests = false
+	before = model.snapshot()
+	check(not model.cast(0, "crit", rev(model)).ok and before == model.snapshot(), "adapter reject atomic")
+	_accept_requests = true
+	check(model.cast(0, "crit", rev(model)).ok, "crit accepted")
+	check(is_equal_approx(float(model.snapshot().cooldowns.crit), 5.0) and _requests.back().count == 1 and is_equal_approx(float(_requests.back().damage_coefficient), 1.95), "crit request and cooldown")
+	before = model.snapshot()
+	check(not model.cast(0, "crit", rev(model)).ok and before == model.snapshot(), "cooldown blocks repeated cast")
+	check(model.buy_upgrade(0, "crit", rev(model)).ok, "upgrade independent of cooldown")
+	model.tick(1.0)
+	check(is_equal_approx(float(model.snapshot().cooldowns.crit), 4.0), "cooldown tick")
+	model.set_interactive(false)
+	before = model.snapshot()
+	model.tick(5.0)
+	check(model.snapshot() == before, "pause stops ticks")
+	model.set_interactive(true)
+	model.activate("skill_tree")
+	before = model.snapshot()
+	model.tick(5.0)
+	check(model.snapshot() == before, "tree stops ticks")
+	check(model.place_skill("crit", 1, 0, rev(model)).ok, "move skill")
+	model.activate("battle")
+	check(is_equal_approx(float(model.snapshot().cooldowns.crit), 4.0) and model.snapshot().bonus.crit == 1, "screen/slot change preserves cooldown and bonus")
+	_requests.clear()
+	model.tick(5.0)
+	var basic: int = 0
+	var aux: int = 0
+	for r in _requests:
+		if r.source == "main":
+			basic += 1
+			check(r.count == 2 and r.diameter == 10.0 and r.effect.is_empty(), "basic shot")
+		else:
+			aux += 1
+			check(r.count == 1 and is_equal_approx(float(r.damage_coefficient), 0.55) and r.effect.is_empty(), "aux shot")
+	check(basic > 0 and aux == 8, "independent basic/aux timers")
+	for id in model.ids():
+		if not model.eligible(id):
+			continue
+		var r: Dictionary = model.skill_request(id)
+		var defense: bool = id in ["shield", "wallUnlock", "blockade", "frontstop"]
+		check(r.count == (0 if defense else 1) and r.kind == ("defense" if defense else "ball"), "request kind/count " + id)
+		check(r.r == 1 and r.e == r.r + r.t, "request ranks " + id)
+	_effect_cases(model)
+	check(model.skill_request("frag").effect.pierce == 1 and not model.skill_request("firefrag").effect.has("pierce"), "physical fragment-only pierce")
+	check(model.skill_request("wallUnlock").effect.growth_time == 3 and is_equal_approx(float(model.skill_request("wallUnlock").effect.duration), 10.75), "wall growth and duration")
+	check(model.validate_wall_area(Rect2(10, 10, 5, 10), Rect2(0, 0, 100, 100), []) and not model.validate_wall_area(Rect2(10, 10, 5, 10), Rect2(0, 0, 100, 100), [Rect2(11, 12, 2, 2)]), "wall occupied validation")
+	check(model.cast(3, "shield", rev(model)).ok, "shield accepted")
+	check(is_equal_approx(model.shield_reflection_half_width(1000.0), 80.0) and is_equal_approx(model.shield_reflection_full_width(1000.0), 160.0), "active shield reflection widths")
+	var hp: float = float(model.snapshot().hp)
+	model.apply_castle_damage(30.0)
+	check(is_equal_approx(float(model.snapshot().hp), hp - 4.2) and model.snapshot().shield_hp == 0.0, "defense then shield then HP")
+	check(model.shield_reflection_half_width(1000.0) == 0.0, "empty shield no reflection")
+	check(model.cast(5, "wallUnlock", rev(model)).ok and model.snapshot().wall_requests.size() == 1, "accepted wall state")
+	model.tick(3.0)
+	var wall_state: Dictionary = model.snapshot().wall_requests.values()[0]
+	check(wall_state.growth_remaining == 0.0 and is_equal_approx(float(wall_state.remaining), 7.75), "independent growth and lifetime")
+	model.end_battle()
+	check(model.snapshot().wall_requests.is_empty(), "battle end clears wall request")
+	check(model.snapshot().bonus.is_empty() and model.snapshot().cooldowns.is_empty() and model.snapshot().ended and model.rank("crit") == 1, "battle end clears temporary state")
+	check(model.economy_rules().fountain_extra == 2 and model.economy_rules().heart_count == 2, "economy rules")
 
 func _artwork_contract() -> void:
 	var expected: Dictionary = {
@@ -166,7 +338,6 @@ func _artwork_contract() -> void:
 		"auxexpand": "auxexpand.png",
 		"coin": "coin.png",
 		"heart": "heart.png",
-		"coinpass": "coinpass.png",
 		"coinfountain": "coinfountain.png",
 		"def": "def.png",
 		"repair": "repair.png",
@@ -175,9 +346,6 @@ func _artwork_contract() -> void:
 		"wideShield": "wide_shield.png",
 		"wallUnlock": "wall_unlock.png",
 		"wall": "wall.png",
-		"wallpass": "wallpass.png",
-		"wallknock": "wallknock.png",
-		"wallheal": "wallheal.png"
 	}
 	var pixels: Dictionary = {
 		"attack": "70520552f83325a82ff2296a11c25e9bd9cc19955b03473b192c8ef27007a122",
@@ -208,7 +376,6 @@ func _artwork_contract() -> void:
 		"auxexpand": "6111ce6e8596a6500b70a5051573f8b1a84c6d124de5c3252802c5d4c41275e3",
 		"coin": "9ba1e08019e2fc88a017fa83789cf8ed10d5116e6ea04b4f1d6111096c94894b",
 		"heart": "e6c669c27a89bee0650ee87795dc89f57819631f5fa739449ab2bc2647dfe969",
-		"coinpass": "e6fe4c0fc8c8aa86b491f6038f19241439c6f4626642197f407df3f919cf15ed",
 		"coinfountain": "cd7f8f9a8fda0133df6cebd4e70196fd3104cc1550dbc814861ebedd8bf7acd4",
 		"def": "898b42d6cee63511a273d92b60a5f94c3d471267d47fd16e7cfbf30c4c249b63",
 		"repair": "085becbbbfa3ff31ecc657a453c13745e655f24c2d7b8ccd7caa3e3d3084f7ca",
@@ -217,14 +384,11 @@ func _artwork_contract() -> void:
 		"wideShield": "5892a207a1e64de86e5834af2c8b0b084a77ad8326f4d47ffcb5a15a4d11b230",
 		"wallUnlock": "15eb8ccf5734ceb9054631f87efbb1a7ca68d0401b7c871fc9300f12f734d209",
 		"wall": "e96345dfc7cda3f9ea344a3b16a541930eb8c40c92a55e814f2468f8321b3974",
-		"wallpass": "efa663b65e1d70d143ab551159c8216d112e7e99d89d15e521ad21af8f9ae1aa",
-		"wallknock": "05892d9655932d149d062c36d6397f200a3753d73869cd757c19d12c3cbb6a09",
-		"wallheal": "6a63877051fc225e62b68e3e5ca87f293fb87e44557ea1f7c22af5fdc30fe349"
 	}
 	var model := Model.new()
 	var other := Model.new()
 	var seen: Dictionary = {}
-	check(expected.size() == 40 and Map.POSITIONS.size() == 40, "artwork 40 mapped positions")
+	check(expected.size() == 36 and Map.POSITIONS.size() == 39, "artwork 36 mapped positions")
 	for id in expected:
 		var path: String = "res://assets/ui/approved/skill_icons/" + expected[id]
 		var art: Texture2D = UI.artwork_of(model, id)
@@ -243,246 +407,21 @@ func _artwork_contract() -> void:
 				digest.start(HashingContext.HASH_SHA256)
 				digest.update(image.get_data())
 				check(digest.finish().hex_encode() == pixels[id], "artwork RGBA SHA256 " + id)
-	check(seen.size() == 40 and model.ids().size() == 40 and model.definition("root").is_empty() and not Map.POSITIONS.has("root") and UI.artwork_of(model, "root") == null, "artwork complete, root not purchase definition")
+	check(seen.size() == 36 and model.ids().size() == 39 and model.definition("root").is_empty() and not Map.POSITIONS.has("root") and UI.artwork_of(model, "root") == null, "artwork complete, root not purchase definition")
+	for id in ["castleHP", "blockade", "frontstop"]:
+		check(UI.artwork_of(model, id) == null and id in model.ids(), "new node intentional empty artwork " + id)
 	check(UI.artwork_of(model, "") == null and UI.artwork_of(model, "unknown_skill") == null, "artwork intentional null")
 	check(UI.artwork_of(null, "attack") == null, "artwork null model")
 
-func _sequential_cases() -> void:
-	var model := Model.new()
-	model.activate("skill_tree")
-	model.credit_coins(10000)
-	check(model.snapshot().discovered.keys() == ["attack"] and model.purchase_reason("attack").is_empty(), "sequential initial attack only")
-	var chain: Array[String] = ["attack", "rate", "def", "coin", "heart"]
-	var positions: Dictionary = {}
-	for id in model.ids():
-		var point: Vector2 = Map.POSITIONS[id]
-		positions[point] = true
-	check(positions.size() == 40 and Map.POSITIONS.attack == Vector2.ZERO, "fixed map 40 unique positions")
-	# Independent approved relative layout snapshot; no product JSON dependency.
-	var approved: Dictionary = {
-		"attack": Vector2(0, 0),
-		"rate": Vector2(128, -128),
-		"crit": Vector2(-128, 0),
-		"size": Vector2(-128, -128),
-		"speed": Vector2(0, -256),
-		"count": Vector2(256, -256),
-		"def": Vector2(512, -128),
-		"coin": Vector2(384, -256),
-		"critd": Vector2(-256, 0),
-		"knock": Vector2(0, -128),
-		"frag": Vector2(-256, -256),
-		"split": Vector2(-384, -128),
-		"pierce": Vector2(128, -384),
-		"life": Vector2(128, -256),
-		"bomb": Vector2(-128, -384),
-		"fire": Vector2(-256, -384),
-		"ice": Vector2(0, -384),
-		"fragp": Vector2(128, -512),
-		"resplit": Vector2(-384, -256),
-		"aux": Vector2(256, -384),
-		"burn": Vector2(-256, -512),
-		"firefrag": Vector2(-384, -384),
-		"slow": Vector2(0, -512),
-		"frost": Vector2(0, -640),
-		"icicle": Vector2(0, -768),
-		"field": Vector2(-256, -640),
-		"repair": Vector2(768, -128),
-		"shield": Vector2(512, -256),
-		"wallUnlock": Vector2(640, -256),
-		"wall": Vector2(640, -384),
-		"wallpass": Vector2(640, -512),
-		"coinpass": Vector2(640, -640),
-		"chainbomb": Vector2(-128, -512),
-		"auxexpand": Vector2(256, -512),
-		"emergency": Vector2(768, -256),
-		"heart": Vector2(384, -384),
-		"wideShield": Vector2(512, -384),
-		"coinfountain": Vector2(640, -768),
-		"wallknock": Vector2(768, -512),
-		"wallheal": Vector2(512, -512)
-	}
-	var prerequisites: Dictionary = {
-		"attack": {},
-		"rate": {"attack": 1},
-		"crit": {"attack": 1},
-		"size": {"attack": 1},
-		"speed": {"rate": 1},
-		"count": {"rate": 1},
-		"coin": {"def": 1},
-		"critd": {"crit": 1},
-		"knock": {"size": 1},
-		"frag": {"size": 1},
-		"split": {"size": 1},
-		"pierce": {"speed": 1},
-		"life": {"speed": 1},
-		"bomb": {"size": 1, "speed": 1},
-		"fire": {"size": 1, "speed": 1},
-		"ice": {"size": 1, "speed": 1},
-		"fragp": {"frag": 2, "pierce": 1},
-		"resplit": {"split": 2},
-		"aux": {"count": 1, "life": 1},
-		"burn": {"fire": 1},
-		"firefrag": {"fire": 1, "frag": 1},
-		"slow": {"ice": 1},
-		"icicle": {"frost": 1, "frag": 1},
-		"def": {"rate": 1},
-		"field": {"burn": 2},
-		"frost": {"slow": 1},
-		"repair": {"def": 1},
-		"shield": {"def": 1},
-		"wallUnlock": {"def": 1},
-		"wall": {"wallUnlock": 1},
-		"wallpass": {"wall": 1},
-		"coinpass": {"wallpass": 1, "coin": 1},
-		"chainbomb": {"bomb": 2},
-		"auxexpand": {"aux": 1},
-		"emergency": {"repair": 1},
-		"heart": {"coin": 1},
-		"wideShield": {"shield": 2},
-		"coinfountain": {"coinpass": 1},
-		"wallknock": {"wall": 1, "knock": 1},
-		"wallheal": {"wall": 1, "heart": 1}
-	}
-	for id in approved:
-		check(Map.POSITIONS.get(id) == approved[id], "clean_opt approved relative position " + id)
-		var definition: Dictionary = model.definition(id)
-		check(definition.reqLevels == prerequisites[id] and definition.req.size() == prerequisites[id].size(), "clean_opt approved prerequisite ranks " + id)
-		for parent in definition.req:
-			check(prerequisites[id].has(parent), "clean_opt approved prerequisite " + parent + ":" + id)
-	check(not positions.has(Map.JUNCTION) and Map.JUNCTION == Vector2(-128, -256), "clean_opt junction is not a node")
-	for i in range(1, chain.size()):
-		var id: String = chain[i]
-		var parent: String = chain[i - 1]
-		var data: Dictionary = model.definition(id)
-		check(data.req == [parent] and data.reqLevels == {parent: 1}, "sequential direct prerequisite " + id)
-		check(Map.POSITIONS[id] == approved[id] and Map.POSITIONS[parent] == approved[parent], "sequential approved relative placement " + id)
-		var before: Dictionary = model.snapshot()
-		check(not buy(model, id) and model.snapshot() == before, "sequential no skip " + id)
-		check(buy(model, parent) and model.purchase_reason(id).is_empty() and model.snapshot().discovered.has(id), "sequential one base rank " + id)
-	check(buy(model, "heart"), "sequential final heart")
-	for i in range(chain.size() - 1):
-		var before: Dictionary = model.snapshot()
-		check(not model.refund_rank(chain[i], rev(model)).ok and model.snapshot() == before, "sequential dependent refund atomic " + chain[i])
-	var branch := Model.new()
-	branch.activate("skill_tree")
-	branch.credit_coins(10000)
-	for i in range(5):
-		check(buy(branch, "attack"), "attack repeat " + str(i))
-	check(branch.snapshot().discovered.size() == 4 and branch.purchase_reason("def") == &"P6_LOCKED" and branch.purchase_reason("coin") == &"P6_LOCKED" and branch.purchase_reason("heart") == &"P6_LOCKED", "attack ranks cannot skip chain")
-	check(buy(branch, "crit") and buy(branch, "size") and buy(branch, "split") and branch.rank("rate") == 0, "independent branches")
-	check(branch.snapshot().discovered.has("bomb") and branch.purchase_reason("bomb") == &"P6_LOCKED", "partial specialization discovery")
-	check(branch.equip_first("split", rev(branch)).ok, "split bonus equip")
-	branch.activate("battle")
-	check(branch.buy_upgrade(0, "split", rev(branch)).ok, "split battle bonus")
-	branch.activate("skill_tree")
-	var before: Dictionary = branch.snapshot()
-	check(branch.rank("split") == 1 and before.bonus.get("split", 0) == 1 and not buy(branch, "resplit") and branch.snapshot() == before, "battle bonus excluded from base prerequisites")
-	check(buy(branch, "split") and buy(branch, "resplit"), "split base two permits resplit")
-	var refund := Model.new()
-	refund.activate("skill_tree")
-	check(buy(refund, "attack") and refund.equip_first("attack", rev(refund)).ok, "refund setup")
-	refund.activate("battle")
-	check(refund.buy_upgrade(0, "attack", rev(refund)).ok, "attack battle bonus")
-	refund.activate("skill_tree")
-	check(refund.refund_rank("attack", rev(refund)).ok and refund.rank("attack") == 0, "refund base attack")
-	check(refund.snapshot().discovered.size() == 4 and refund.snapshot().discovered.has("rate") and refund.purchase_reason("rate") == &"P6_LOCKED", "discovery persists after refund even with bonus")
-	var locked: Dictionary = refund.snapshot()
-	check(not buy(refund, "rate") and refund.snapshot() == locked, "refunded parent cannot be replaced by bonus")
 
 func _run() -> void:
-	_artwork_contract()
-	_sequential_cases()
-	var m := Model.new()
-	m.activate("skill_tree")
-	var edges: int = 0
-	var roots: int = 0
-	for id in m.ids():
-		var n: Dictionary = m.definition(id)
-		edges += n.req.size()
-		if n.req.is_empty():
-			roots += 1
-		check(Map.POSITIONS.has(id), "map " + id)
-		check(n.req.size() == n.reqLevels.size(), "prerequisite key count " + id)
-		for parent in n.req:
-			check(not m.definition(parent).is_empty() and int(n.reqLevels.get(parent, 0)) >= 1 and int(n.reqLevels.get(parent, 0)) <= int(m.definition(parent).max), "prerequisite " + parent + " -> " + id)
-	check(m.ids().size() == 40 and edges == 49 and roots == 1 and Map.POSITIONS.size() == 40 and m.definition("attack").req.is_empty(), "V06 counts")
-	var old: Dictionary = m.snapshot()
-	check(not buy(m, "fragp") and m.snapshot() == old, "V06 locked preserves state")
-	check(buy(m, "attack") and m.rank("attack") == 1 and m.snapshot().coins == 280, "V06 unlock cost")
-	check(m.snapshot().discovered.has("size") and not m.snapshot().seen.has("size"), "V06 discovered")
-	check(m.view_detail("size", rev(m)).ok and m.snapshot().seen.has("size"), "V06 view clears new")
-	check(buy(m, "size"), "V06 prerequisite unlock")
-	old = m.snapshot()
-	check(not m.refund_rank("attack", rev(m)).ok and m.snapshot() == old, "V06 blocked refund atomic")
-	check(m.refund_rank("size", rev(m)).ok and m.snapshot().coins == 280, "V06 refund exact cost")
-	check(m.equip_first("attack", rev(m)).ok and m.snapshot().slots[0] == "attack", "V07 equip")
-	check(buy(m, "rate") and m.equip_first("rate", rev(m)).ok, "V07 second equip")
-	check(m.place_skill("attack", 1, 0, rev(m)).ok and m.snapshot().slots[0] == "rate", "V07 swap")
-	old = m.snapshot()
-	check(not m.place_skill("attack", 2, 1, rev(m)).ok and m.snapshot() == old, "V07 locked target")
-	check(not m.place_skill("attack", 0, 1, rev(m) - 1).ok and m.snapshot() == old, "V07 stale target")
-	m.activate("battle")
-	old = m.snapshot()
-	check(not buy(m, "attack") and m.snapshot() == old, "V09 inactive tree command")
-	check(m.buy_upgrade(1, "attack", rev(m)).ok and m.snapshot().bonus.attack == 1, "V04 purchase by original slot")
-	old = m.snapshot()
-	check(not m.buy_upgrade(1, "rate", rev(m)).ok and m.snapshot() == old, "V04 mismatch atomic")
-	check(m.buy_upgrade(1, "attack", rev(m)).ok, "V04 second purchase")
-	old = m.snapshot()
-	check(not m.buy_upgrade(1, "attack", rev(m)).ok and m.snapshot() == old, "V04 max")
-	for hp in [0.0, 1.0, 50.0, 99.0, 100.0]:
-		check(m.set_health(hp, 100.0).ok and m.snapshot().hp == hp, "V03 HP " + str(hp))
-	check(m.set_health(-5.0, 100.0).ok and m.snapshot().hp == 0.0, "V03 negative clamp")
-	check(m.set_health(999.0, 200.0).ok and m.snapshot().hp == 200.0, "V03 max reset and clamp")
-	old = m.snapshot()
-	check(not m.set_health(NAN, 200.0).ok and not m.set_health(1.0, INF).ok and not m.set_health(1.0, 0.0).ok and m.snapshot() == old, "V03 invalid preserves")
-	var full: Model = Fixture.create(2)
-	check(full.capacity() == 6 and not String(full.snapshot().slots[5]).is_empty(), "V07 capacity six")
-	full.activate("battle")
-	check(full.snapshot().stock == 0 and full.wall_pack() == 20, "V05 zero stock visible fixture")
-	check(full.buy_wall(rev(full)).ok and full.snapshot().stock == 20, "V05 buy stock")
-	check(full.set_building(true, rev(full)).ok and full.snapshot().building, "V05 building mode")
-	full.set_interactive(false)
-	check(not full.snapshot().building, "V05 modal cancels build")
-	full.set_interactive(true)
-	full.set_wall_inventory(50, 0)
-	old = full.snapshot()
-	check(not full.buy_wall(rev(full)).ok and old == full.snapshot(), "V05 max stock atomic")
-	full.set_combat_status(10, 0, 0, true)
-	old = full.snapshot()
-	check(not full.buy_upgrade(0, "attack", rev(full)).ok and full.snapshot() == old, "V04 ended")
-	var branch := Model.new()
-	branch.activate("skill_tree")
-	branch.credit_coins(10000)
-	for id in ["attack", "rate", "size", "speed", "fire"]:
-		check(buy(branch, id), "V06 specialization path " + id)
-	old = branch.snapshot()
-	check(branch.excluded("bomb") and branch.excluded("icicle") and not buy(branch, "bomb") and branch.snapshot() == old, "V06 subtree exclusion")
-	var tight := Model.new()
-	tight.activate("skill_tree")
-	for i in range(5):
-		check(buy(tight, "attack"), "V06 paid progression " + str(i + 1))
-	check(buy(tight, "rate") and buy(tight, "def") and tight.snapshot().coins == 10, "V04 low coin setup")
-	check(tight.equip_first("attack", rev(tight)).ok, "V07 low coin equip")
-	tight.activate("battle")
-	old = tight.snapshot()
-	check(tight.upgrade_reason(0) == &"P6_POOR" and not tight.buy_upgrade(0, "attack", rev(tight)).ok and tight.snapshot() == old, "V04 insufficient coin atomic")
-	var sparse: Model = Fixture.create(1)
-	sparse.activate("battle")
-	old = sparse.snapshot()
-	check(not sparse.buy_upgrade(1, "", rev(sparse)).ok and sparse.snapshot() == old, "V04 empty original slot atomic")
-	var capacity_fixture: Model = Fixture.source_preview()
-	old = capacity_fixture.snapshot()
-	var paid: int = capacity_fixture.refund_value("crit")
-	check(capacity_fixture.refund_rank("crit", rev(capacity_fixture)).ok and capacity_fixture.capacity() == 5 and capacity_fixture.snapshot().slots[5].is_empty() and capacity_fixture.snapshot().coins == old.coins + paid, "V06/V07 capacity shrink exact refund")
+	_definitions()
 	_all_skill_cases()
-	_occupancy_matrix()
-	_wall_matrix()
-	var copy: Dictionary = branch.snapshot()
-	copy.ranks.attack = 99
-	check(branch.rank("attack") == 1, "V06 snapshot defensive copy")
+	_slot_cases()
+	_battle_cases()
+	_artwork_contract()
 	if failed == 0:
 		print("ARKANOID_PHASE6_MODEL_OK ", passed, "/", passed)
 	else:
-		printerr("ARKANOID_PHASE6_MODEL_FAIL ", failed, " of ", passed + failed)
+		printerr("ARKANOID_PHASE6_MODEL_FAIL ", failed, " passed=", passed)
 	quit(0 if failed == 0 else 1)

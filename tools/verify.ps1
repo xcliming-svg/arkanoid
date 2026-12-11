@@ -1,4 +1,4 @@
-param([string]$Godot = "godot", [switch]$Export, [ValidateSet("web", "web_guiassets_before", "web_guiassets_after")][string]$WebBuild = "web")
+param([string]$Godot = "godot", [switch]$Export, [ValidateSet("web", "web_guiassets_before", "web_guiassets_after", "web_v5")][string]$WebBuild = "web")
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 if ($Godot -eq "godot" -and -not (Get-Command $Godot -ErrorAction SilentlyContinue)) {

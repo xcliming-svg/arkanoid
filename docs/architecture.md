@@ -4,7 +4,7 @@
 
 - `scenes/main.tscn` / `scripts/main.gd`: 앱 루트, 화면/오버레이 호스트, 초기화, 세션 및 서비스 수명. 정상 Title 부착 후에만 `ARKANOID_SETUP_READY`를 한 번 출력한다.
 - `scripts/app/screen_router.gd`: 화면 ID와 씬 매핑, 허용 전이, 숨은 후보 준비, commit/abort. 기존 화면은 후보와 저장 준비가 완료되기 전까지 제거하지 않는다.
-- `scenes/{title,menu,battle,skill_tree,result}/`: 독립 씬. `scripts/ui/screen.gd`는 공통 프레젠테이션 및 StringName 의도 시그널을 담당한다. Battle/Skill Tree는 기반 구조용 표시만 있고 실제 전투/스킬 규칙은 없다.
+- `scenes/{title,menu,battle,skill_tree,result}/`: 독립 씬. `scripts/ui/screen.gd`는 공통 프레젠테이션 및 StringName 의도 시그널을 담당한다. Battle/Skill Tree는 동일 세션의 V5 스킬 모델을 공유한다. 실제 물리 전투 월드는 아직 연결되지 않았다.
 - `scenes/ui/overlay.tscn`, `scripts/ui/overlay.gd`: Pause/Settings/Confirm. 앱이 최대 두 단계의 스택, ESC 소비, 이전 process mode 및 포커스의 저장/복원을 소유한다.
 - `scripts/session/game_session.gd`: 세션 ID, 재개 지점, 복제된 성장 Dictionary, 최종 결과의 소유자. UI/파일/SceneTree 참조 없음.
 - `scripts/persistence/json_store.gd` / `schemas.gd`: 버전별 데이터 경계, 트랜잭션 및 오류 반환. 앱에 Store를 주입할 수 있다.
@@ -25,7 +25,7 @@ Title → Menu → Battle 또는 Skill Tree(유효 Continue). 세션이 있는 �
 - `save_checkpoint()` — 명시적 진행 저장. 임시 세션에서는 거부.
 - `session_snapshot()` — UI/호출자에게 Dictionary 복사본 제공.
 
-위 명령은 실제 전투/스킬 규칙이 구현될 때 소비자를 추가한다. 릴리스 UI에 강제 전환/결과 버튼은 없다. 일시정지 동안 원래 화면 및 자식 노드는 유지하고 처리와 포커스를 막는다. 실제 전투 런타임의 세부 수명/물리 상태 보존 정책은 후속 기획이다.
+V5 모델은 첫 Battle 진입 후 전투 상태를 초기화하고, 화면 왕복 및 모달 동안의 타이머 정지를 구분한다. 개별 전투 결과 기록에서 종료하고 새 개별 전투는 `request_battle_start()`로 시작한다. 릴리스 UI에 강제 전환/결과 버튼은 없다. 일시정지 동안 원래 화면 및 자식 노드는 유지하고 처리와 포커스를 막는다. 실제 전투 런타임의 세부 수명/물리 상태 보존 정책은 후속 기획이다.
 
 ## 저장
 
@@ -90,3 +90,10 @@ Native: F5 또는 godot --path .; Title/Menu, 키보드/마우스, 모달 포커
 
 ### 잔여 인수 검증 완료
 2026-12-06: 네이티브 러너가 실제 별도 Godot 프로세스 두 개를 순차 기동하여 같은 격리 저장 파일의 새 게임/이어하기 스냅샷 및 PID/종료 코드 대조. 창 focus_exited, ESC held action 해제, Pause 유지 및 Battle processing 차단, echo와 빠른 중복 클릭을 검증했다. 최초 자식 검사 3건 실패 원인은 미확정; 로그 보강 후 29/29 및 30/30 재실행 PASS. 최종 verify -Export, 13개 parser, PCK 격리, native 30/30, Web 16/16 재확인. 생산 코드 변경 없이 T02/T06 인수 PASS로 갱신하여 계획서 T01–T12 12/12 PASS. 검사 범위 및 미확정 사항은 계획서 12절 참조.
+
+## V5 스킬 및 월드 계약
+
+- `Phase6Model`: 영구 랭크/구매 영수증/장착과 전투 추가 랭크/CD/방어 효과 상태를 분리한다. 39개 노드 정의와 AND/OR 관계는 `assets/ui/data/skill_definitions.gd`, 상대 좌표는 `skill_map.gd`에 있다.
+- `set_world_adapter(Callable)`는 명시적 bool 수락 계약이다. 미연결·거절은 시전 성공 또는 CD 소비로 기록되지 않는다. 테스트 어댑터는 tests에서만 제공한다. `skill_request`, `tick`, `apply_castle_damage`, `validate_wall_area`, `shield_reflection_half_width`, `shield_reflection_full_width`, `economy_rules`를 월드에서 이용할 수 있다.
+- 가벽 위치/폭/개수, 적/포대/차단선 위치와 실제 물리·충돌·파생 효과 생성은 월드 책임이며 미확정이다. 효과 데이터에 논리 단위, 원인 이벤트, 파생 효과와 중복 방지용 식별자 계약을 제공한다.
+- `GameSession.snapshot()`의 schema_version=1 및 기존 growth 일반 정수 맵은 변경하지 않는다. V5 성장 상태는 세션에서만 유지된다. 이전 ID 및 한도 초과 값의 디스크 정리·이관은 하지 않는다.

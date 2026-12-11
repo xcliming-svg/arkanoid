@@ -1,9 +1,9 @@
-param([Parameter(Mandatory=$true)][string]$Godot, [switch]$GuiAssetsAfter)
+param([Parameter(Mandatory=$true)][string]$Godot, [switch]$GuiAssetsAfter, [switch]$V5)
 # Final requirement-based acceptance; no git staging/commit or deployment.
 Set-Location (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
-$env:ARKANOID_UI_QA_LOOP = if ($GuiAssetsAfter) { 'guiassets_after' } else { 'final' }
-$WebBuild = if ($GuiAssetsAfter) { 'web_guiassets_after' } else { 'web' }
-$LogDir = if ($GuiAssetsAfter) { 'build\ui_guiassets_after' } else { 'build\ui_standard_final' }
+$env:ARKANOID_UI_QA_LOOP = if ($V5) { 'v5' } elseif ($GuiAssetsAfter) { 'guiassets_after' } else { 'final' }
+$WebBuild = if ($V5) { 'web_v5' } elseif ($GuiAssetsAfter) { 'web_guiassets_after' } else { 'web' }
+$LogDir = if ($V5) { 'build\v5_acceptance' } elseif ($GuiAssetsAfter) { 'build\ui_guiassets_after' } else { 'build\ui_standard_final' }
 $env:ARKANOID_UI_GEOMETRY = Join-Path $LogDir 'assertions.json'
 $env:ARKANOID_UI_WEB_BUILD = $WebBuild
 New-Item -ItemType Directory -Force $LogDir | Out-Null
@@ -31,7 +31,25 @@ function Run-Check {
     } else {
         Write-Host "ACCEPTANCE_PASS $Name"
     }
-    Get-Content $Log | Select-String 'GUIASSETS_GENERATOR_OK|ARKANOID_|PHASE6_.*FAIL|PHASE6_REAL_FOCUS|PHASE6_DETAIL_SCROLL|NATIVE_UI_FOCUS|WEB_QA_FAIL|WEB_QA_DIR|SCRIPT ERROR|ERROR:'
+    Get-Content $Log | Select-String 'GUIASSETS_GENERATOR_OK|ARKANOID_|PHASE6_.*FAIL|PHASE6_REAL_FOCUS|PHASE6_DETAIL_SCROLL|NATIVE_UI_FOCUS|WEB_QA_FAIL|WEB_QA_DIR|SCRIPT ERROR|ERROR:' | Select-Object -First 60
+}
+# Resume only the browser stage after an outer time limit, and only if
+# the entire earlier acceptance passed against the identical tracked diff.
+$Pending = Join-Path $LogDir 'web_pending.sha256'
+$Signature = ''
+if ($V5) {
+    $DiffText = (@(git rev-parse HEAD) + @(git diff --binary HEAD) + @(git status --porcelain)) -join "`n"
+    $Hasher = [System.Security.Cryptography.SHA256]::Create()
+    try { $Signature = [BitConverter]::ToString($Hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($DiffText))) }
+    finally { $Hasher.Dispose() }
+    if ((Test-Path $Pending) -and (Get-Content $Pending -Raw).Trim() -eq $Signature -and (Test-Path $env:ARKANOID_UI_GEOMETRY)) {
+        Write-Host 'V5_RESUME_WEB_SAME_SOURCE'
+        Run-Check -Name 'web' -Exe 'node' -Arguments @('tools/web_qa.mjs') -Marker 'ARKANOID_WEB_QA_OK'
+        if ($Failures.Count -eq 0) { Remove-Item $Pending; Write-Host 'UI_FINAL_ACCEPTANCE_FAILED=0'; exit 0 }
+        Write-Host "UI_FINAL_ACCEPTANCE_FAILED=$($Failures.Count)"
+        exit 1
+    }
+    if (Test-Path $Pending) { Remove-Item $Pending }
 }
 Run-Check -Name 'diff' -Exe 'git' -Arguments @('diff','--check')
 Run-Check -Name 'guiassets' -Exe 'node' -Arguments @('tools/ui/generate_guiassets.mjs','--check') -Marker 'GUIASSETS_GENERATOR_OK --check'
@@ -71,7 +89,9 @@ if ($ExportOk) {
     Set-Content -Path (Join-Path $tmp 'project.godot') -Encoding ASCII -Value 'config_version=5'
     Run-Check -Name 'pack' -Exe $Godot -Arguments @('--headless','--path',$tmp,'--script','res://check_pack.gd','--',$pack) -Marker 'ARKANOID_PACK_ISOLATION_OK'
     if (-not $Failures.Contains('native')) {
+        if ($V5 -and $Failures.Count -eq 0) { Set-Content $Pending $Signature -Encoding ASCII }
         Run-Check -Name 'web' -Exe 'node' -Arguments @('tools/web_qa.mjs') -Marker 'ARKANOID_WEB_QA_OK'
+        if ($V5 -and $Failures.Count -eq 0 -and (Test-Path $Pending)) { Remove-Item $Pending }
     } else {
         $Failures.Add('web_not_run')
         Write-Host 'ACCEPTANCE_NOT_RUN web native prerequisite failed'

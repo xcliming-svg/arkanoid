@@ -30,6 +30,8 @@ func _initialize() -> void:
 		_out = "res://build/ui_standard_l" + loop
 	elif loop == "final":
 		_out = "res://build/ui_standard_final"
+	elif loop == "v5":
+		_out = "res://build/v5_acceptance"
 	elif loop in ["guiassets_before", "guiassets_after"]:
 		_out = "res://build/ui_" + loop
 	elif loop in ["rendering_before", "rendering_after", "rendering_after_retry1"]:
@@ -215,7 +217,7 @@ func _run() -> void:
 	var matched: BattleScreen = gallery.screen as BattleScreen
 	for i in range(6):
 		check(matched._faces[i]._artwork.texture == SharedUI.artwork_of(matched.model, matched.model.snapshot().slots[i]), "battle slot artwork ID " + str(i))
-	check(matched.model.snapshot().coins == 300 and matched.model.snapshot().capacity == 6, "matched source preview coins/capacity")
+	check(matched.model.active_count() == 18 and matched.model.snapshot().capacity == 6, "V5 fully acquired fixture capacity")
 	check(Rect2(Vector2.ZERO, matched.size).encloses(matched._status.get_rect()) and not matched._group.get_rect().intersects(matched._status.get_rect()), "shared HUD status inside safe layout and disjoint")
 	check(is_equal_approx(matched._group.get_rect().get_center().x, matched.size.x / 2.0), "arsenal centered on world reference")
 	check(matched._status.get_theme_stylebox("panel").get_margin(SIDE_LEFT) == T.HUD_PADDING, "HUD panel role padding")
@@ -249,50 +251,43 @@ func _run() -> void:
 	_graph_bounds(matched_tree, "all initial fit")
 	matched_tree._select("fragp")
 	await capture("matched_source_tree_detail")
-	# Rank total 36 -> 35 must lock slot six and clear only that occupant.
-	matched_tree._select("crit")
+	# Build a valid threshold fixture with exactly five distinct actives.
+	var threshold = Fixture.create(0)
+	threshold.credit_coins(10000)
+	for id in ["attack", "crit", "size", "knock", "fire", "rate", "speed", "ice"]:
+		check(threshold.buy_rank(id, int(threshold.snapshot().revision)).ok, "threshold fixture " + id)
+	threshold.place_skill("crit", 0, -1, int(threshold.snapshot().revision))
+	threshold.place_skill("ice", 2, -1, int(threshold.snapshot().revision))
+	gallery.model = threshold
+	gallery.show_page("skill_tree")
 	await settle()
-	var refund_before: Dictionary = matched_tree.model.snapshot()
-	var paid: int = matched_tree.model.refund_value("crit")
+	matched_tree = gallery.screen as TreeScreen
+	matched_tree._select("fire")
+	await settle()
+	var refund_before: Dictionary = threshold.snapshot()
+	var paid: int = threshold.refund_value("fire")
 	await _click(matched_tree._refund_button)
-	var refunded: Dictionary = matched_tree.model.snapshot()
-	check(refunded.coins == refund_before.coins + paid and matched_tree.model.rank("crit") == 0, "V06 actual refund returns recorded payment")
-	check(refunded.capacity == 5 and String(refunded.slots[5]).is_empty() and matched_tree._slots[5].disabled, "V06/V07 refund capacity shrink clears sixth slot")
-	for i in range(5):
-		check(refunded.slots[i] == refund_before.slots[i], "V07 refund preserves other slot " + str(i + 1))
-	await capture("tree_refund_capacity")
+	var refunded: Dictionary = threshold.snapshot()
+	check(refunded.coins == refund_before.coins + paid and threshold.rank("fire") == 0, "V5 actual refund receipt")
+	check(refunded.capacity == 2 and refunded.slots[1] == "ice" and refunded.slots[2].is_empty() and matched_tree._slots[2].disabled, "V5 capacity shrink relocates overflow")
 	matched_tree._close()
 	await settle()
-	var locked_before: Dictionary = matched_tree.model.snapshot()
+	var locked_before: Dictionary = threshold.snapshot()
 	var locked_start: Vector2 = matched_tree._slots[0].get_global_rect().get_center()
-	var locked_end: Vector2 = matched_tree._slots[5].get_global_rect().get_center()
-	check(await _drag_begin(locked_start, locked_end), "V07 locked target pointer drag started")
+	var locked_end: Vector2 = matched_tree._slots[2].get_global_rect().get_center()
+	check(await _drag_begin(locked_start, locked_end), "V5 locked target pointer drag started")
 	await _mouse_button(locked_end, false)
 	await settle()
-	check(matched_tree.model.snapshot() == locked_before, "V07 actual locked target rejects drop")
+	check(threshold.snapshot() == locked_before, "V5 locked target rejects drop")
+	await capture("tree_refund_capacity")
 	gallery.model = Fixture.source_preview(true)
 	gallery.show_page("battle")
 	await capture("matched_source_battle_wall")
 	var wall_battle: BattleScreen = gallery.screen as BattleScreen
-	check(wall_battle._wall_face._artwork.texture == SharedUI.artwork_of(wall_battle.model, "wall"), "battle wall artwork ID")
-	_face_content(wall_battle._wall_face, "wall slot")
-	await _click(wall_battle._wall_mode)
-	check(wall_battle.model.snapshot().building, "V05 wall actual mode button")
-	check(wall_battle._wall_build_status.visible and wall_battle._wall_face._artwork.visible, "wall building caption and artwork visible")
+	check(wall_battle._faces[5]._artwork.texture == SharedUI.artwork_of(wall_battle.model, "wallUnlock"), "V5 wall normal active artwork")
+	var wall_before: Dictionary = wall_battle.model.snapshot()
 	await _key(KEY_B)
-	check(not wall_battle.model.snapshot().building, "V05 wall actual B toggles mode")
-	await _key(KEY_B)
-	check(wall_battle.model.snapshot().building and wall_battle.cancel_local(), "V05 local cancel handled")
-	check(not wall_battle.model.snapshot().building, "V05 local cancel clears building")
-	await _click(wall_battle._wall_mode)
-	# Deterministic signal delivery test, NOT an actual OS focus transition.
-	root.focus_exited.emit()
-	await settle()
-	check(not wall_battle.model.snapshot().building, "V05 simulated window focus signal clears building")
-	await _click(wall_battle._wall_mode)
-	check(wall_battle.model.snapshot().building, "V05 build active before actual OS transition")
-	var build_focus: bool = await _real_focus_transfer("wall")
-	check(build_focus and not wall_battle.model.snapshot().building and not wall_battle._wall_mode.button_pressed, "V05 actual OS focus clears building and selection")
+	check(wall_battle.model.snapshot() == wall_before and not wall_battle.cancel_local(), "V5 removed B mode")
 	await _battle_boundaries(wall_battle)
 	await _remaining_battle_cases()
 	gallery.set_fixture(1)
@@ -300,28 +295,23 @@ func _run() -> void:
 	var sparse: BattleScreen = gallery.screen as BattleScreen
 	var sparse_before: Dictionary = sparse.model.snapshot()
 	for index in [1, 2, 4]:
-		check(not sparse._cards[index].visible, "V04 sparse empty card " + str(index + 1))
+		check(sparse._cards[index].visible and sparse._casts[index].disabled, "V5 sparse empty card " + str(index + 1))
 		check(sparse._faces[index]._artwork.texture == null and not sparse._faces[index]._artwork.visible, "sparse card texture clear " + str(index))
 	for key in [KEY_2, KEY_3, KEY_5]:
 		await _key(key)
 	check(sparse.model.snapshot() == sparse_before, "V04 actual empty index keys preserve sparse model")
 	await _key(KEY_4)
-	check(int(sparse.model.snapshot().bonus.get("def", 0)) == int(sparse_before.bonus.get("def", 0)) + 1, "V04 sparse key four maps to original slot")
-	var tight = Fixture.create(0)
-	for i in range(5):
-		tight.buy_rank("attack", int(tight.snapshot().revision))
-	tight.buy_rank("rate", int(tight.snapshot().revision))
-	tight.buy_rank("def", int(tight.snapshot().revision))
-	tight.equip_first("attack", int(tight.snapshot().revision))
+	check(sparse.model.snapshot() == sparse_before, "V5 missing world rejects slot four without upgrade")
+	var tight = Fixture.poor_wall()
 	gallery.model = tight
 	gallery.show_page("battle")
 	await settle()
 	var poor: BattleScreen = gallery.screen as BattleScreen
 	var poor_before: Dictionary = poor.model.snapshot()
-	check(poor._buys[0].disabled, "V04 actual poor purchase disabled")
+	check(poor._buys[0].disabled, "V5 actual poor purchase disabled")
 	await _click_point(poor._buys[0].get_global_rect().get_center())
 	await _key(KEY_1)
-	check(poor.model.snapshot() == poor_before and not poor._feedback.text.is_empty(), "V04 poor click/key preserve model and feedback")
+	check(poor.model.snapshot() == poor_before and not poor._feedback.text.is_empty(), "V5 poor click/key preserve model and feedback")
 	await capture("battle_poor")
 	gallery.set_fixture(2)
 	for hp in [0.0, 1.0, 50.0, 99.0, 100.0]:
@@ -352,7 +342,7 @@ func _run() -> void:
 	_graph_bounds(tree, "all full fixture fit")
 	var attack_node: Button = tree._nodes.attack
 	check(attack_node.get_global_transform().get_scale().is_equal_approx(Vector2.ONE), "V08 fit keeps graph glyph scale 1")
-	check(attack_node.tooltip_text.is_empty() and attack_node.text.is_empty(), "V08 graph information only in detail")
+	check(not attack_node.tooltip_text.is_empty() and attack_node.text.is_empty(), "V5 graph caption hidden and accessible tooltip")
 	var pivot: Vector2 = tree._view.size / 2.0
 	var map_point: Vector2 = (pivot - tree._pan) / tree._zoom
 	tree._zoom_at(0.2, pivot)
@@ -411,17 +401,17 @@ func _run() -> void:
 	# The scroll container also owns two non-artwork decoration textures.
 	# Inspect the explicit sample grid, not unrelated scrollbar ornaments.
 	var samples: Array[Node] = gallery.artwork_grid.find_children("*", "TextureRect", true, false)
-	check(samples.size() == 120, "gallery 40 IDs x 3 artwork sizes")
+	check(samples.size() == 117, "gallery 39 IDs x 3 artwork sizes")
 	var sample_keys: Dictionary = {}
 	for sample in samples:
 		var art: TextureRect = sample as TextureRect
 		var id: String = art.get_meta(&"skill_id", "")
 		var extent: int = art.get_meta(&"sample_extent", 0)
 		var key: String = "%s:%d" % [id, extent]
-		check(not sample_keys.has(key) and art.texture != null and art.texture == SharedUI.artwork_of(gallery.model, id), "gallery exact identity " + key)
+		check(not sample_keys.has(key) and art.texture == SharedUI.artwork_of(gallery.model, id), "gallery exact identity " + key)
 		sample_keys[key] = true
 		check(art.size == Vector2.ONE * extent and extent in [40, 32, 24] and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "gallery artwork actual size " + key + " " + str(art.size))
-	check(sample_keys.size() == 120, "gallery 120 distinct samples")
+	check(sample_keys.size() == 117, "gallery 117 distinct samples")
 	await capture("skill_artwork_40_32_24")
 	root.remove_child(gallery)
 	gallery.queue_free()
@@ -445,51 +435,44 @@ func _run() -> void:
 
 func _remaining_battle_cases() -> void:
 	var keys: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
-	# Actual UI for every count, alternating holes. All 64 masks are tested in model runner.
 	var order: Array[int] = [5, 0, 3, 1, 4, 2]
 	for count in range(7):
 		var model = Fixture.source_preview()
 		for i in range(count, 6):
 			model.unequip(order[i], int(model.snapshot().revision))
-		model.credit_coins(10000)
 		gallery.model = model
 		gallery.show_page("battle")
 		await settle()
 		var battle: BattleScreen = gallery.screen as BattleScreen
-		var visible_count: int = 0
+		var requests: Array[Dictionary] = []
+		model.set_world_adapter(func(request: Dictionary) -> bool:
+			requests.append(request)
+			return true
+		)
 		for i in range(6):
 			var before: Dictionary = model.snapshot()
 			var id: String = before.slots[i]
-			check(battle._cards[i].visible == (not id.is_empty()), "V04 count %d visibility %d" % [count, i + 1])
+			check(battle._cards[i].visible and battle._casts[i].disabled == id.is_empty(), "V5 count %d slot %d" % [count, i + 1])
+			await _key(keys[i])
+			var after: Dictionary = model.snapshot()
 			if id.is_empty():
-				await _key(keys[i])
-				check(model.snapshot() == before, "V04 count %d empty key %d" % [count, i + 1])
+				check(after == before, "V5 empty key atomic %d:%d" % [count, i])
 			else:
-				visible_count += 1
-				await _key(keys[i])
-				var after: Dictionary = model.snapshot()
-				check(after.coins == before.coins - model.price(id, 0) and int(after.bonus.get(id, 0)) == 1 and int(after.revision) == int(before.revision) + 1, "V04 count %d original key %d" % [count, i + 1])
-		check(visible_count == count and (count == 0 or is_equal_approx(battle._group.get_rect().get_center().x, battle.size.x / 2.0)), "V04 count %d centered" % count)
+				check(after.cooldowns.has(id) and after.bonus == before.bonus and after.coins == before.coins, "V5 key cast only %d:%d" % [count, i])
+				await _click(battle._buys[i])
+				check(int(model.snapshot().bonus.get(id, 0)) == 1 and model.snapshot().coins == before.coins - model.price(id, 0), "V5 separate purchase %d:%d" % [count, i])
+		check(requests.size() == count and is_equal_approx(battle._group.get_rect().get_center().x, battle.size.x / 2.0), "V5 count %d requests and center" % count)
 		await capture("battle_count_" + str(count))
-	gallery.model = Fixture.poor_wall()
-	gallery.show_page("battle")
-	await settle()
-	var poor: BattleScreen = gallery.screen as BattleScreen
-	poor.model.set_wall_inventory(0, 0)
-	await settle()
-	var poor_before: Dictionary = poor.model.snapshot()
-	check(poor._wall.visible and poor._wall_buy.disabled and poor_before.coins == 5, "V05 actual poor wall disabled")
-	await _click_point(poor._wall_buy.get_global_rect().get_center())
-	check(poor.model.snapshot() == poor_before, "V05 actual poor wall click atomic")
-	await capture("battle_wall_poor")
 	gallery.model = Fixture.source_preview()
 	gallery.show_page("battle")
 	await settle()
 	var race: BattleScreen = gallery.screen as BattleScreen
-	check(not race._wall.visible, "V05 unearned wall hidden")
+	var requests: Array[Dictionary] = []
+	race.model.set_world_adapter(func(request: Dictionary) -> bool:
+		requests.append(request)
+		return true
+	)
 	var before: Dictionary = race.model.snapshot()
-	await _key(KEY_B)
-	check(race.model.snapshot() == before, "V05 unearned wall key atomic")
 	var point: Vector2 = race._buys[0].get_global_rect().get_center()
 	await _mouse_motion(point, point)
 	await _mouse_button(point, true)
@@ -497,9 +480,9 @@ func _remaining_battle_cases() -> void:
 	await _mouse_button(point, false)
 	await settle()
 	var after: Dictionary = race.model.snapshot()
-	check(int(after.bonus.get("attack", 0)) == 1 and after.coins == before.coins - race.model.price("attack", 0) and int(after.revision) == int(before.revision) + 1, "V04 held mouse plus key commits once with another rank still available")
+	check(requests.size() == 1 and after.bonus.get("crit", 0) == 1 and after.coins == before.coins - race.model.price("crit", 0), "V5 held purchase and cast independent")
 	await _click(race._buys[0])
-	check(int(race.model.snapshot().bonus.get("attack", 0)) == 2, "V04 a fresh click can buy the next rank")
+	check(race.model.snapshot().bonus.get("crit", 0) == 2 and requests.size() == 1, "V5 upgrade does not cast")
 	await capture("battle_purchase_race")
 
 func _keyboard_graph_cases(tree: TreeScreen) -> void:
@@ -566,6 +549,8 @@ func _edge_raster_probe(tree: TreeScreen, tag: String) -> void:
 			var b: Vector2 = to_pixels * points[i + 1]
 			var count: int = maxi(1, ceili(a.distance_to(b) / 2.0))
 			for k in range(1, count):
+				if path.kind == "OR" and fposmod(points[i].distance_to(points[i + 1]) * float(k) / count, 14.0) > 7.0:
+					continue
 				var point: Vector2 = a.lerp(b, float(k) / count)
 				if not viewport.has_point(point):
 					continue
@@ -599,7 +584,6 @@ func _responsive_matrix() -> void:
 		check(bounds.encloses(battle._group.get_rect()) and bounds.encloses(battle._status.get_rect()) and not battle._group.get_rect().intersects(battle._status.get_rect()) and not battle._group.get_rect().intersects(battle._health.get_rect()), "V10 dense HUD layout " + str(res))
 		for i in range(6):
 			_face_content(battle._faces[i], "V10 dense slot " + str(res) + "/" + str(i + 1))
-		_face_content(battle._wall_face, "V10 dense wall " + str(res))
 		await capture("acceptance_battle_" + str(res.x) + "x" + str(res.y))
 		gallery.show_page("skill_tree")
 		await settle()
@@ -619,7 +603,7 @@ func _responsive_matrix() -> void:
 				if is_equal_approx(zoom, T.ZOOM_MIN):
 					await _edge_raster_probe(tree, str(res) + " min zoom")
 		if res in [Vector2i(1024, 576), Vector2i(853, 480)]:
-			for id in ["firefrag", "icicle", "coinfountain", "wallknock", "attack"]:
+			for id in ["firefrag", "icicle", "coinfountain", "frontstop", "attack"]:
 				tree._ensure_visible(id)
 				await settle()
 				check(tree._view.get_global_rect().encloses(tree._nodes[id].get_global_rect()), "clean_opt maximum zoom pan reaches " + id + " " + str(res))
@@ -643,7 +627,7 @@ func _sequential_tree_cases() -> void:
 	await settle()
 	var tree: TreeScreen = gallery.screen as TreeScreen
 	tree.model.credit_coins(1000)
-	var chain: Array[String] = ["attack", "rate", "def", "coin", "heart"]
+	var chain: Array[String] = ["attack", "def", "castleHP", "repair", "emergency"]
 	for i in range(chain.size()):
 		var id: String = chain[i]
 		var node: Button = tree._nodes[id]
@@ -683,35 +667,20 @@ func _artwork_exclusion_and_clear() -> void:
 	await settle()
 	var tree: TreeScreen = gallery.screen as TreeScreen
 	tree._set_view(true)
-	tree._select("fire")
-	await settle()
-	await _click(tree._buy_button)
-	await settle()
-	check(tree.model.state("fire") == "owned" and tree.model.state("ice") == "excluded", "actual specialization purchase excludes alternative")
-	check(tree._node_faces.ice._artwork.texture == null and not tree._node_faces.ice._artwork.visible, "excluded graph artwork concealed")
-	tree._select("ice")
-	await settle()
-	check(tree._detail_preview._artwork.texture == null, "excluded detail artwork concealed")
-	for art in tree._condition_art:
-		check(art.texture == null, "excluded condition artwork concealed")
-	await capture("skill_artwork_excluded")
+	check(tree.model.state("fire") == "owned" and tree.model.state("ice") == "owned" and tree.model.state("bomb") == "owned", "V5 coexistence without exclusion")
+	for id in ["castleHP", "blockade", "frontstop"]:
+		tree._select(id)
+		await settle()
+		check(tree._detail_preview._artwork.texture == null and tree._node_faces[id]._artwork.texture == null and tree._details.visible, "V5 intentionally empty art " + id)
+		await capture("v5_empty_art_" + id)
 	tree._close()
-	await settle()
-	var refund: Dictionary = tree.model.refund_rank("wallUnlock", int(tree.model.snapshot().revision))
-	await settle()
-	check(refund.ok and tree._wall_face._artwork.texture == null and not tree._wall.visible, "tree wall artwork cleared after refund")
-	gallery.model = Fixture.source_preview(true)
 	gallery.show_page("battle")
 	await settle()
 	var battle: BattleScreen = gallery.screen as BattleScreen
-	# Deliberately retain this BattleScreen while driving the model through a
-	# legal tree edit; ensure the change signal clears the same face objects.
 	battle.model.activate("skill_tree")
 	var removed: Dictionary = battle.model.unequip(0, int(battle.model.snapshot().revision))
-	var wall_refund: Dictionary = battle.model.refund_rank("wallUnlock", int(battle.model.snapshot().revision))
 	await settle()
-	check(removed.ok and battle._faces[0]._artwork.texture == null and not battle._cards[0].visible, "same battle face stale texture cleared")
-	check(wall_refund.ok and battle._wall_face._artwork.texture == null and not battle._wall.visible, "same battle wall stale texture cleared")
+	check(removed.ok and battle._faces[0]._artwork.texture == null and battle._casts[0].disabled, "V5 same battle face stale texture cleared")
 
 func _check_hp_pixels(battle: BattleScreen, ratio: float) -> void:
 	var image: Image = root.get_texture().get_image()
@@ -746,34 +715,30 @@ func _hp_input_probe(battle: BattleScreen) -> void:
 
 func _battle_boundaries(battle: BattleScreen) -> void:
 	var model = battle.model
-	# Full fixture with positive coin budget and all six original indices.
-	model.credit_coins(10000)
-	await settle()
+	var requests: Array[Dictionary] = []
+	model.set_world_adapter(func(request: Dictionary) -> bool:
+		requests.append(request)
+		return true
+	)
 	var keys: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
 	for i in range(6):
 		var before: Dictionary = model.snapshot()
 		var id: String = before.slots[i]
-		await _key(keys[i])
+		if i == 0:
+			await _click(battle._casts[i])
+		else:
+			await _key(keys[i])
 		var after: Dictionary = model.snapshot()
-		check(int(after.bonus.get(id, 0)) == int(before.bonus.get(id, 0)) + 1 and after.coins == before.coins - model.price(id, int(before.bonus.get(id, 0))) and int(after.revision) == int(before.revision) + 1, "V04 keyboard original index " + str(i + 1))
-	model.set_wall_inventory(0, 0)
-	await settle()
-	var cost: int = model.wall_pack()
-	var coins: int = model.snapshot().coins
-	await _click(battle._wall_buy)
-	check(model.snapshot().stock == cost and model.snapshot().coins == coins - cost, "V05 zero stock actual purchase")
-	model.set_wall_inventory(50, 0)
-	await settle()
-	check(battle._wall_buy.disabled, "V05 maximum stock disables button")
-	var full: Dictionary = model.snapshot()
-	await _click_point(battle._wall_buy.get_global_rect().get_center())
-	check(model.snapshot() == full, "V05 disabled purchase preserves data")
-	model.set_combat_status(0, 0, 0, true)
+		check(after.cooldowns.has(id) and after.bonus == before.bonus and after.coins == before.coins, "V5 cast original index " + str(i + 1))
+		await _key(keys[i])
+		check(model.snapshot() == after, "V5 cooldown blocks repeat " + str(i + 1))
+	check(requests.size() == 6 and requests[5].kind == "defense", "V5 wall defense through normal slot")
+	model.set_combat_status(0, 0, true)
 	await settle()
 	var ended: Dictionary = model.snapshot()
 	await _key(KEY_1)
 	await _key(KEY_B)
-	check(model.snapshot() == ended and battle._wall_mode.disabled and battle._buys[0].disabled, "V04/V05 ended blocks actual keys and buttons")
+	check(model.snapshot() == ended and battle._casts[0].disabled and battle._buys[0].disabled, "V5 ended blocks keys/buttons")
 
 func _key(code: Key, echo: bool = false) -> void:
 	var event := InputEventKey.new()
@@ -892,24 +857,34 @@ func _check_drag_artwork(tree: TreeScreen, id: String) -> void:
 # Check actual snapped geometry in graph coordinates, including the half
 # stroke and one physical-pixel allowance. Only the incident frame at a
 # segment endpoint is exempt. All graph text must be absent.
+func _endpoint_on_frame(point: Vector2, rect: Rect2) -> bool:
+	var distance: float = minf(minf(absf(point.x - rect.position.x), absf(point.x - rect.end.x)), minf(absf(point.y - rect.position.y), absf(point.y - rect.end.y)))
+	return rect.grow(0.01).has_point(point) and distance <= 0.01
+
+func _segment_pair(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> String:
+	var ab: Vector2 = b - a
+	var cd: Vector2 = d - c
+	var denominator: float = ab.cross(cd)
+	if absf(denominator) < 0.001:
+		if absf((c - a).cross(ab)) > 0.001 or ab.length_squared() < 0.001:
+			return ""
+		var t0: float = (c - a).dot(ab) / ab.length_squared()
+		var t1: float = (d - a).dot(ab) / ab.length_squared()
+		var overlap: float = minf(1.0, maxf(t0, t1)) - maxf(0.0, minf(t0, t1))
+		return "overlap" if overlap * ab.length() > 0.01 else ""
+	var t: float = (c - a).cross(cd) / denominator
+	var u: float = (c - a).cross(ab) / denominator
+	return "crossing" if t > 0.0001 and t < 0.9999 and u > 0.0001 and u < 0.9999 else ""
+
 func _clean_opt_geometry(tree: TreeScreen, tag: String, fitted: bool = false) -> void:
 	var paths: Array[Dictionary] = tree._edges.render_paths()
-	var expected_shared: Dictionary = {}
-	var direct_count: int = 0
-	for edge in tree._edges.visible_connections():
-		var parent: String = edge.parent
-		var child: String = edge.child
-		if not LayoutMap.is_shared_path(parent, child):
-			direct_count += 1
-			continue
-		var rank_ok: bool = tree.model.rank(parent) >= int(tree.model.definition(child).reqLevels[parent])
-		var state: String = tree.model.state(child)
-		var priority: int = 2 if rank_ok and state == "owned" else 1 if rank_ok and state == "available" else 0
-		for key in [parent + ":", ":" + child]:
-			expected_shared[key] = maxi(int(expected_shared.get(key, 0)), priority)
-	var shared: Dictionary = {}
+	var expected_count: int = tree._edges.visible_connections().size()
 	var measurements: Dictionary = {"tag": tag, "window": str(root.size), "zoom": tree._zoom, "clearance": tree._edges.frame_clearance, "frames": {}, "paths": []}
 	var frame_hits: Array[String] = []
+	var angle_errors: Array[String] = []
+	var endpoint_errors: Array[String] = []
+	var crossings: Array[String] = []
+	var shared_overlaps: Array[String] = []
 	var visible_text: Array[String] = []
 	var empty_paths: Array[String] = []
 	var clipped_paths: Array[String] = []
@@ -924,7 +899,7 @@ func _clean_opt_geometry(tree: TreeScreen, tag: String, fitted: bool = false) ->
 		var node: Button = tree._nodes[id]
 		if node.visible:
 			frame_rects[id] = to_graph * node.get_global_rect()
-			if not node.text.is_empty() or not node.tooltip_text.is_empty():
+			if not node.text.is_empty():
 				visible_text.append(String(id))
 			for descendant in node.find_children("*", "Label", true, false):
 				var label: Label = descendant as Label
@@ -943,8 +918,6 @@ func _clean_opt_geometry(tree: TreeScreen, tag: String, fitted: bool = false) ->
 				node_overlaps.append(String(ids[i]) + ":" + String(ids[j]))
 	for path in paths:
 		var label: String = String(path.parent) + ":" + String(path.child)
-		if path.parent == "" or path.child == "":
-			shared[label] = path.priority
 		var raw: PackedVector2Array = path.points
 		for i in range(raw.size() - 1):
 			var a: Vector2 = raw[i]
@@ -958,10 +931,15 @@ func _clean_opt_geometry(tree: TreeScreen, tag: String, fitted: bool = false) ->
 		var rendered: Array = []
 		for point in points:
 			rendered.append([point.x - origin.x, point.y - origin.y])
-		measurements.paths.append({"edge": label, "points": rendered})
-		if points.size() < 2 or points[0].is_equal_approx(points[-1]):
+		measurements.paths.append({"edge": label, "kind": path.kind, "points": rendered})
+		if points.size() != 2 or points[0].is_equal_approx(points[-1]):
 			empty_paths.append(label)
 			continue
+		var vector: Vector2 = points[1] - points[0]
+		if not (absf(vector.x) < 0.01 or absf(vector.y) < 0.01 or absf(absf(vector.x) - absf(vector.y)) < 0.01):
+			angle_errors.append(label)
+		if not _endpoint_on_frame(points[0], frame_rects[path.parent]) or not _endpoint_on_frame(points[1], frame_rects[path.child]):
+			endpoint_errors.append(label)
 		if fitted:
 			var viewport: Rect2 = tree._view.get_global_rect().grow(-T.EDGE_WIDTH * tree._zoom / 2.0)
 			for point in points:
@@ -980,12 +958,34 @@ func _clean_opt_geometry(tree: TreeScreen, tag: String, fitted: bool = false) ->
 				var hit: Vector2 = GraphEdges.segment_rect_interval(a, b, rect.grow(pad))
 				if hit.x <= hit.y:
 					frame_hits.append(label + " / " + id)
-	check(paths.size() == direct_count + expected_shared.size() and shared == expected_shared, "clean_opt shared segment count and state " + tag + " " + str(shared))
+	for first in range(paths.size()):
+		for second in range(first + 1, paths.size()):
+			var a: Dictionary = paths[first]
+			var b: Dictionary = paths[second]
+			var ap: PackedVector2Array = a.points
+			var bp: PackedVector2Array = b.points
+			if ap.size() != 2 or bp.size() != 2:
+				continue
+			var relation: String = _segment_pair(ap[0], ap[1], bp[0], bp[1])
+			var pair: String = "%s:%s × %s:%s" % [a.parent, a.child, b.parent, b.child]
+			if relation == "overlap":
+				shared_overlaps.append(pair)
+			elif relation == "crossing":
+				crossings.append(pair)
+	check(paths.size() == expected_count, "V5 one path per relation " + tag)
+	check(angle_errors.is_empty(), "V5 no rendered angle violations " + tag + " " + str(angle_errors))
+	check(endpoint_errors.is_empty(), "V5 frame boundary endpoints " + tag + " " + str(endpoint_errors))
+	check(shared_overlaps.is_empty(), "V5 no positive-length shared segments " + tag + " " + str(shared_overlaps))
+	check(crossings.size() <= 3, "V5 interior crossings <=3 " + tag + " " + str(crossings))
+	measurements["crossings"] = crossings
+	measurements["shared_overlaps"] = shared_overlaps
+	measurements["angle_errors"] = angle_errors
+	measurements["endpoint_errors"] = endpoint_errors
 	check(duplicate_segments.is_empty(), "clean_opt duplicate segments " + tag + " " + str(duplicate_segments))
 	check(empty_paths.is_empty(), "clean_opt all paths render " + tag + " " + str(empty_paths))
 	check(node_overlaps.is_empty(), "clean_opt node overlaps " + tag + " " + str(node_overlaps))
 	check(frame_hits.is_empty(), "clean_opt unrelated frame intrusion " + tag + " " + str(frame_hits))
-	check(visible_text.is_empty(), "clean_opt graph has no visible node text or tooltips " + tag + " " + str(visible_text))
+	check(visible_text.is_empty(), "V5 graph has no visible node captions " + tag + " " + str(visible_text))
 	if fitted:
 		check(clipped_paths.is_empty(), "clean_opt fitted edge bounds " + tag + " " + str(clipped_paths))
 	measurements["frame_hits"] = frame_hits
@@ -997,14 +997,13 @@ func _artwork_graph_cases(tree: TreeScreen) -> void:
 	tree._close()
 	tree._set_view(true)
 	await settle()
-	check(tree._wall_face._artwork.texture == SharedUI.artwork_of(tree.model, "wallUnlock"), "tree wall unlock artwork ID")
 	for zoom in [T.ZOOM_MIN, T.ZOOM_DEFAULT, T.ZOOM_MAX]:
 		tree._zoom_at(zoom - tree._zoom, tree._view.size / 2.0)
 		await settle()
 		check((tree._nodes.attack as Control).size.x >= T.NODE_MIN, "attack interactive minimum at zoom %.2f" % zoom)
 		for id in tree._nodes:
 			var face: Face = tree._node_faces[id]
-			var hidden: bool = tree.model.state(id) in ["locked", "excluded"]
+			var hidden: bool = tree.model.state(id) in ["locked"]
 			var expected: Texture2D = null if hidden else SharedUI.artwork_of(tree.model, id)
 			check(face._artwork.texture == expected and face._artwork.visible == (expected != null), "graph state artwork %s %.2f" % [id, zoom])
 			if expected != null:
@@ -1020,18 +1019,16 @@ func _artwork_graph_cases(tree: TreeScreen) -> void:
 	check(tree._detail_preview._artwork.texture == SharedUI.artwork_of(tree.model, "fire"), "revealed detail artwork")
 	check(tree._detail_title.text == SharedUI.name_of(tree.model, "fire") and tree._detail_rank.text.contains("%d/%d" % [tree.model.rank("fire"), tree.model.definition("fire").max]) and not tree._detail_state.text.is_empty() and not tree._detail_desc.text.is_empty(), "clean_opt details retain skill name rank state and description")
 	var data: Dictionary = tree.model.definition("fire")
-	var condition_ids: Array = data.req + tree.model.incompatible_specializations("fire")
+	var condition_ids: Array = data.req + data.owners
 	for i in range(condition_ids.size()):
 		var id: String = condition_ids[i]
 		var allowed: bool = tree.model.snapshot().discovered.has(id) and tree.model.state(id) not in ["locked", "excluded"]
 		check(tree._condition_art[i].texture == (SharedUI.artwork_of(tree.model, id) if allowed else null) and not tree._condition_labels[i].text.is_empty(), "condition artwork and text " + id)
 	await capture("skill_artwork_conditions")
-	tree._select("icicle")
+	tree._select("castleHP")
 	await settle()
-	check(tree._detail_preview._artwork.texture == null, "locked detail artwork concealed")
-	check(tree._detail_title.text == SharedUI.name_of(tree.model, "icicle") and tree._detail_rank.text.contains("%d/%d" % [tree.model.rank("icicle"), tree.model.definition("icicle").max]) and not tree._detail_state.text.is_empty(), "clean_opt locked detail retains information")
-	for art in tree._condition_art:
-		check(art.texture == null, "concealed condition cleared")
+	check(tree._detail_preview._artwork.texture == null, "V5 new detail artwork intentionally empty")
+	check(tree._detail_title.text == SharedUI.name_of(tree.model, "castleHP") and not tree._detail_extra.visible, "V5 passive details retain rank and omit battle upgrade")
 	tree._close()
 	await settle()
 	check(tree._detail_preview._artwork.texture == null, "closed detail cleared")
@@ -1118,14 +1115,14 @@ func _drag_cases(tree: TreeScreen) -> void:
 	tree._fit()
 	await settle()
 	var replace_before: Dictionary = tree.model.snapshot()
-	var replace_start: Vector2 = (tree._nodes.speed as Control).get_global_rect().get_center()
+	var replace_start: Vector2 = (tree._nodes.pierce as Control).get_global_rect().get_center()
 	var replace_end: Vector2 = tree._slots[0].get_global_rect().get_center()
 	active = await _drag_begin(replace_start, replace_end)
 	check(active, "V07 unequipped graph node pointer drag started")
-	_check_drag_artwork(tree, "speed")
+	_check_drag_artwork(tree, "pierce")
 	await _mouse_button(replace_end, false)
 	await settle()
-	check(tree.model.snapshot().slots[0] == "speed" and int(tree.model.snapshot().revision) == int(replace_before.revision) + 1, "V07 actual node drop replaces occupant once")
+	check(tree.model.snapshot().slots[0] == "pierce" and int(tree.model.snapshot().revision) == int(replace_before.revision) + 1, "V07 actual node drop replaces occupant once")
 	await capture("tree_drag_replace")
 
 func _wheel(point: Vector2, direction: MouseButton) -> void:
@@ -1169,7 +1166,7 @@ func _graph_interaction_cases(tree: TreeScreen) -> void:
 		if not tree.model.snapshot().discovered.has(id):
 			hidden = id
 			break
-	check(not hidden.is_empty(), "V08 hidden selection fixture")
+	check(hidden.is_empty(), "V5 fully acquired fixture has no hidden nodes; undiscovered behavior exercised in product integration")
 	if not hidden.is_empty():
 		tree._select(hidden)
 		await settle()
@@ -1253,7 +1250,7 @@ func _integration() -> void:
 	web_geometry["tree_all"] = _rect_data(tree._tools.get_child(1) as Control)
 	await _click(tree._all_view)
 	await settle()
-	check(tree._edges.shown.size() == 40 and tree._edges.visible_connections().size() == 49, "sequential product full 40 nodes 49 edges")
+	check(tree._edges.shown.size() == 39 and tree._edges.visible_connections().size() == 53, "sequential product full 39 nodes 53 edges")
 	_graph_bounds(tree, "sequential product all fit")
 	await capture("product_tree_all_fit")
 	var unopened: Dictionary = model.snapshot()
@@ -1268,7 +1265,7 @@ func _integration() -> void:
 	await capture("product_tree_detail")
 	web_geometry["tree_unlock"] = _rect_data(tree._buy_button)
 	print("PHASE6_DETAIL_RECT ", tree._details.get_rect(), " info_min=", tree._detail_info.get_combined_minimum_size(), " scroll_min=", tree._detail_scroll.get_combined_minimum_size())
-	check(tree._details.size.y < 340.0, "V08 detail short content compact height")
+	check(tree._details.size.y <= tree._view.size.y - 2.0 * T.GAP, "V5 full value detail height constrained by graph")
 	check(Rect2(Vector2.ZERO, tree._view.size).encloses(tree._details.get_rect()), "V08 product detail inside graph")
 	var fixed_positions: Dictionary = tree._positions.duplicate()
 	var camera_zoom: float = tree._zoom
@@ -1277,7 +1274,7 @@ func _integration() -> void:
 	await _click(tree._buy_button)
 	check(model.rank("attack") == 1 and model.snapshot().coins == 280, "V06 GUI unlock")
 	check(tree._positions == fixed_positions and tree._zoom == camera_zoom and tree._pan == camera_pan and (tree._nodes.attack as Control).get_global_rect() == attack_rect, "sequential first purchase preserves camera and position")
-	check(tree._edges.shown.size() == 4 and tree._edges.visible_connections().size() == 3 and tree._nodes.rate.visible and tree._nodes.crit.visible and tree._nodes.size.visible, "sequential first purchase shows three children and edges")
+	check(tree._edges.shown.size() == 6 and tree._edges.visible_connections().size() == 5 and tree._nodes.rate.visible and tree._nodes.crit.visible and tree._nodes.size.visible, "sequential first purchase shows five children and edges")
 	web_geometry["tree_refund"] = _rect_data(tree._refund_button)
 	await _key(KEY_ESCAPE)
 	await capture("product_tree_first_unlock")
@@ -1288,7 +1285,7 @@ func _integration() -> void:
 	var refund_positions: Dictionary = tree._positions.duplicate()
 	await _click(tree._refund_button)
 	check(tree._positions == refund_positions and tree._zoom == refund_zoom and tree._pan == refund_pan, "clean_opt refund preserves camera and relative positions")
-	check(model.rank("attack") == 0 and model.snapshot().coins == 300 and tree._edges.shown.size() == 4 and tree._edges.visible_connections().size() == 3 and tree._nodes.rate.get_meta(&"graph_state") == "locked", "sequential refund keeps visible locked children")
+	check(model.rank("attack") == 0 and model.snapshot().coins == 300 and tree._edges.shown.size() == 6 and tree._edges.visible_connections().size() == 5 and tree._nodes.rate.get_meta(&"graph_state") == "locked", "sequential refund keeps visible locked children")
 	await _key(KEY_ESCAPE)
 	await capture("product_tree_refund_locked")
 	await _click(tree._nodes.rate as Button)
@@ -1297,13 +1294,20 @@ func _integration() -> void:
 	await _click(tree._nodes.attack as Button)
 	await _click(tree._buy_button)
 	check(model.rank("attack") == 1 and model.snapshot().coins == 280, "sequential repurchase after refund")
+	check(not tree._equip_button.visible, "V5 attack passive cannot equip")
+	await _key(KEY_ESCAPE)
+	await _click(tree._nodes.crit as Button)
+	web_geometry["tree_crit"] = _rect_data(tree._nodes.crit as Control)
+	web_geometry["tree_crit_unlock"] = _rect_data(tree._buy_button)
+	await _click(tree._buy_button)
+	check(model.rank("crit") == 1, "V5 GUI acquire active")
 	web_geometry["tree_equip"] = _rect_data(tree._equip_button)
 	await _click(tree._equip_button)
-	check(model.snapshot().slots[0] == "attack", "V07 GUI equip")
+	check(model.snapshot().slots[0] == "crit", "V5 GUI equip active")
 	await capture("product_tree_equipped")
 	await _key(KEY_ESCAPE)
 	check(not tree._details.visible and app._top_modal() == null, "V08 local escape before pause")
-	check(root.gui_get_focus_owner() == tree._nodes.attack, "V08 close restores node focus")
+	check(root.gui_get_focus_owner() == tree._nodes.crit, "V08 close restores node focus")
 	await _click(tree._first_focus as Button)
 	check(app.current_screen_id() == "battle" and app._session.ui_model() == model, "V09 tree to same battle provider")
 	if app.current_screen_id() != "battle":
@@ -1316,8 +1320,11 @@ func _integration() -> void:
 	check(battle._cards[0].get_global_rect().size.is_equal_approx(Vector2(T.SLOT, T.SLOT + T.BUY_GAP + T.PURCHASE_HEIGHT)), "V04 actual shared card dimensions")
 	check(is_equal_approx(battle._group.get_rect().end.y + T.TIGHT, battle._backdrop.wall_bottom), "V04 actual slot relationship to wall baseline")
 	check(not battle._group.get_rect().intersects(battle._status.get_rect()), "V10 arsenal and status separate")
+	var before_cast: Dictionary = model.snapshot()
 	await _key(KEY_1)
-	check(model.snapshot().bonus.get("attack", 0) == 1, "V04 actual key upgrade")
+	check(model.snapshot() == before_cast, "V5 actual key missing adapter no upgrade")
+	await _click(battle._buys[0])
+	check(model.snapshot().bonus.get("crit", 0) == 1, "V5 actual purchase button upgrade")
 	var before_echo: Dictionary = model.snapshot()
 	await _key(KEY_1, true)
 	check(model.snapshot() == before_echo, "V04 echo ignored")
@@ -1335,10 +1342,10 @@ func _integration() -> void:
 	web_geometry["small_battle_tree"] = _rect_data(battle._first_focus)
 	check(Rect2(Vector2.ZERO, battle.size).encloses(battle._buys[0].get_global_rect()), "V10 small battle buy within logical viewport")
 	var small_before: Dictionary = model.snapshot()
-	var small_cost: int = model.price("attack", int(small_before.bonus.get("attack", 0)))
+	var small_cost: int = model.price("crit", int(small_before.bonus.get("crit", 0)))
 	await _click(battle._buys[0])
 	var small_after: Dictionary = model.snapshot()
-	check(small_after.bonus.get("attack", 0) == 2, "V04 GUI purchase")
+	check(small_after.bonus.get("crit", 0) == 2, "V04 GUI purchase")
 	check(small_after.coins == small_before.coins - small_cost and int(small_after.revision) == int(small_before.revision) + 1, "V10 small actual purchase exact cost and revision")
 	check(battle._buys[0].disabled, "V10 small maximum purchase disabled")
 	await _click_point(battle._buys[0].get_global_rect().get_center())
@@ -1430,36 +1437,16 @@ func _integration() -> void:
 	var outcome_events: Array[bool] = []
 	app.battle_outcome_recorded.connect(func(won: bool) -> void: outcome_events.append(won))
 	var before_outcome: Dictionary = model.snapshot()
-	check(app.record_battle_outcome(false) and app.record_battle_outcome(true) and outcome_events == [false, true] and app.current_screen_id() == "battle" and model.snapshot() == before_outcome and app.session_snapshot() == saved, "V05 battle outcomes independent of UI and final result")
+	check(app.record_battle_outcome(false) and app.record_battle_outcome(true) and outcome_events == [false, true] and app.current_screen_id() == "battle" and model.snapshot().ended and model.snapshot().bonus.is_empty() and app.session_snapshot() == saved, "V05 battle outcomes independent of UI and final result")
 	model.credit_coins(50)
-	model.set_combat_status(123, 3723, 0, false)
+	model.set_combat_status(123, 3723, false)
 	await settle()
 	check(model.snapshot().coins == before_outcome.coins + 50 and battle._coin.text == str(model.snapshot().coins) and battle._kills.text == "123" and battle._time.text == "62:03" and app.current_screen_id() == "battle" and app.session_snapshot() == saved, "V05 provider rewards and long timer independent of session")
-	await _click(battle._first_focus as Button)
-	check(app.current_screen_id() == "skill_tree", "V05 wall test enters tree")
-	if app.current_screen_id() == "skill_tree":
-		tree = app._router.current as TreeScreen
-		check(model.buy_rank("rate", int(model.snapshot().revision)).ok, "V05 wall path rate")
-		check(model.buy_rank("def", int(model.snapshot().revision)).ok, "V05 wall path defense")
-		check(model.buy_rank("wallUnlock", int(model.snapshot().revision)).ok, "V05 wall path unlock")
-		await settle()
-		await _click(tree._first_focus as Button)
-		check(app.current_screen_id() == "battle", "V05 wall test returns battle")
-		if app.current_screen_id() == "battle":
-			battle = app._router.current as BattleScreen
-			await settle()
-			check(battle._wall.visible, "V05 unlocked wall visible in actual app")
-			await _key(KEY_B)
-			check(model.snapshot().building, "V05 actual app B activates wall")
-			await _key(KEY_ESCAPE)
-			check(not model.snapshot().building and app._top_modal() == null, "V05 actual app ESC cancels wall before pause")
-			await _key(KEY_B)
-			await _click(battle._first_focus as Button)
-			check(app.current_screen_id() == "skill_tree" and not model.snapshot().building, "V05 route clears wall mode")
-			if app.current_screen_id() == "skill_tree":
-				tree = app._router.current as TreeScreen
-				await _click(tree._first_focus as Button)
-				check(app.current_screen_id() == "battle" and not model.snapshot().building, "V05 route return stays out of wall mode")
+	await _key(KEY_B)
+	check(app.current_screen_id() == "battle" and app._top_modal() == null, "V5 removed wall shortcut in product")
+	await _key(KEY_ESCAPE)
+	check(app._top_modal() != null, "V5 ordinary ESC pauses")
+	await _key(KEY_ESCAPE)
 	check(app.request_final_result(true) and app.current_screen_id() == "result", "result scene via existing contract")
 	if app.current_screen_id() == "result":
 		await capture("product_result")

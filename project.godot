@@ -19,6 +19,36 @@ pause={
 "events": [Object(InputEventKey,"physical_keycode":4194305)]
 }
 
+skill_cast_1={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":49)]
+}
+
+skill_cast_2={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":50)]
+}
+
+skill_cast_3={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":51)]
+}
+
+skill_cast_4={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":52)]
+}
+
+skill_cast_5={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":53)]
+}
+
+skill_cast_6={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":54)]
+}
+
 [internationalization]
 locale/translations=PackedStringArray("res://assets/i18n/ko.po")
 locale/fallback="ko"

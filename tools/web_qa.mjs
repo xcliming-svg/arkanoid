@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const project = resolve(fileURLToPath(new URL('..', import.meta.url)));
-// Only the two explicit migration baseline builds may override the usual export root.
+// Explicit baseline and V5 local QA builds may override the usual export root.
 const webTag = process.env.ARKANOID_UI_WEB_BUILD ?? 'web';
 const renderingTag = ['ui_rendering_quality/before/export','ui_rendering_quality/after/export','ui_rendering_quality/after_retry1/export'].includes(webTag);
-if (!renderingTag && !['web','web_guiassets_before','web_guiassets_after'].includes(webTag)) throw Error('Invalid Web QA build tag');
+if (!renderingTag && !['web','web_guiassets_before','web_guiassets_after','web_v5'].includes(webTag)) throw Error('Invalid Web QA build tag');
 const web = join(project, 'build', webTag);
 const qaParent = renderingTag ? resolve(web, '..', 'web') : join(project, 'build');
 if (renderingTag) mkdirSync(qaParent, { recursive: true });
@@ -94,7 +94,7 @@ function loadGeometry() {
   const report = JSON.parse(readFileSync(geometryPath, 'utf8'));
   const g = report.web_geometry;
   if (report.failed !== 0 || !g || JSON.stringify(g.viewport) !== '[1024,576]') throw Error('Run passing native product QA at 1024x576 first');
-  for (const k of ['pause_settings','pause_exit','bgm_volume','sfx_mute','settings_apply','tree_attack','tree_coin','tree_slot0','tree_done','tree_unlock','tree_equip','battle_buy','battle_coin','tree_growth','tree_all','tree_refund','tree_rate_growth']) {
+  for (const k of ['pause_settings','pause_exit','bgm_volume','sfx_mute','settings_apply','tree_attack','tree_coin','tree_slot0','tree_done','tree_unlock','tree_crit','tree_crit_unlock','tree_equip','battle_buy','battle_coin','tree_growth','tree_all','tree_refund','tree_rate_growth']) {
     const r = g[k];
     if (!Array.isArray(r) || r.length !== 4 || !r.every(Number.isFinite) || r[0] < 0 || r[1] < 0 || r[2] <= 0 || r[3] <= 0 || r[0] + r[2] > 1024 || r[1] + r[3] > 576) throw Error('Invalid native UI geometry: '+k);
   }
@@ -299,6 +299,11 @@ try {
   await clickRect(geometry.tree_attack);
   await clickRect(geometry.tree_unlock);
   await capture('web_functional_repurchased');
+  await key('Escape');
+  await clickRect(geometry.tree_crit);
+  const coinBeforeCrit = await region(geometry.tree_coin);
+  await clickRect(geometry.tree_crit_unlock);
+  check((await region(geometry.tree_coin)) !== coinBeforeCrit, 'active skill purchase changes coin region');
   const slotBefore = await region(geometry.tree_slot0);
   await clickRect(geometry.tree_equip);
   await capture('web_functional_equipped');
@@ -308,6 +313,8 @@ try {
   const armedBattle = await capture('web_functional_battle_equipped');
   check(!armedBattle.equals(battle), 'equipped skill changes rendered Battle HUD');
   const coinBeforePurchase = await region(geometry.battle_coin);
+  await key('1','Digit1',49);
+  check((await region(geometry.battle_coin)) === coinBeforePurchase, 'numeric cast key does not buy upgrades');
   await clickRect(geometry.battle_buy);
   await capture('web_functional_purchase');
   check((await region(geometry.battle_coin)) !== coinBeforePurchase, 'purchase changes rendered coin region');

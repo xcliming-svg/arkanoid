@@ -134,6 +134,12 @@ static func _install_frames(local: Theme) -> void:
 	local.set_color(&"font_disabled_color", slot_role, T.MUTED)
 	for state in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
 		local.set_color(state, slot_role, T.TEXT)
+	var graph_rims: Dictionary = {&"Phase6GraphLocked": T.EDGE_LOCKED, &"Phase6GraphReady": T.EDGE_READY, &"Phase6GraphOwned": T.EDGE_OWNED, &"Phase6GraphEquipped": T.COIN}
+	for role: StringName in graph_rims:
+		local.set_type_variation(role, slot_role)
+		var rim: Color = graph_rims[role]
+		var frame: StyleBoxTexture = _pixel_frame(T.SURFACE, rim, T.SLOT_INSET, T.SLOT_FRAME, T.TIGHT)
+		local.set_stylebox(&"normal", role, SplitFrame.from_texture(frame, true))
 	for variation in [&"Phase6SlotFrame", &"Phase6Detail", &"Phase6Status", &"Phase6MenuPanel"]:
 		local.set_type_variation(variation, &"Phase6Panel")
 		# SlotFace itself owns the identical inset for passive/interactive slots.

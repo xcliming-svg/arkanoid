@@ -18,13 +18,9 @@ var _header: HBoxContainer
 var _footer: Label
 var _cards: Array[VBoxContainer] = []
 var _faces: Array[Face] = []
-var _wall_face: Face
+var _casts: Array[Button] = []
 var _buys: Array[Button] = []
 var _pending_buys: Dictionary = {}
-var _wall: VBoxContainer
-var _wall_mode: Button
-var _wall_build_status: Label
-var _wall_buy: Button
 var _geometry: Dictionary = {}
 var _display: Dictionary = {}
 
@@ -50,38 +46,14 @@ func _build() -> void:
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_theme_constant_override("separation", T.BUY_GAP)
 		_group.add_child(card)
-		var frame: PanelContainer = UI.panel(card)
-		frame.theme_type_variation = &"Phase6SlotFrame"
-		frame.custom_minimum_size = Vector2(slot_size(), slot_size())
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var frame: Button = UI.role_button(card, "", _cast.bind(i), Vector2(slot_size(), slot_size()), &"Phase6Slot")
+		_casts.append(frame)
 		_faces.append(UI.slot_face(frame))
 		var buy: Button = UI.role_button(card, "", _complete_buy.bind(i), Vector2(slot_size(), buy_height()), &"Phase6Buy")
 		buy.button_down.connect(_begin_buy.bind(i))
 		buy.add_theme_constant_override("h_separation", T.BUTTON_ICON_GAP)
 		_buys.append(buy)
 		_cards.append(card)
-	_wall = VBoxContainer.new()
-	_wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var wall_gap := Control.new()
-	wall_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wall_gap.name = "WallGap"
-	wall_gap.custom_minimum_size.x = T.WALL_GAP - 2 * T.GAP
-	_group.add_child(wall_gap)
-	_group.add_child(_wall)
-	_wall.add_theme_constant_override("separation", T.BUY_GAP)
-	_wall_mode = UI.role_button(_wall, "", _toggle_wall, Vector2(slot_size(), slot_size()), &"Phase6Slot")
-	_wall_mode.clip_text = true
-	_wall_face = UI.slot_face(_wall_mode)
-	# Preserve the explicit building caption without consuming the artwork area.
-	_wall_build_status = UI.label(_wall_mode, Text.get_text(&"P6_BUILD_EXIT_SHORT"))
-	_wall_build_status.theme_type_variation = &"Phase6GraphCaption"
-	_wall_build_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_wall_build_status.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_wall_build_status.offset_top = -T.STATUS_ROW
-	_wall_build_status.offset_bottom = -T.MICRO
-	_wall_build_status.hide()
-	_wall_buy = UI.role_button(_wall, "", _buy_wall, Vector2(slot_size(), buy_height()), &"Phase6Buy")
-	_wall_buy.add_theme_constant_override("h_separation", T.BUTTON_ICON_GAP)
 	_status = UI.panel(_hud)
 	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status.theme_type_variation = &"Phase6Status"
@@ -174,40 +146,29 @@ func _refresh() -> void:
 	_display = model.snapshot()
 	for i in range(6):
 		var id: String = _display.slots[i]
-		_cards[i].visible = not id.is_empty()
+		_cards[i].visible = true
+		var locked: bool = i >= int(_display.capacity)
+		_casts[i].disabled = locked or id.is_empty()
 		if id.is_empty():
 			_faces[i].set_artwork(null)
-			_faces[i].present("", "", "")
-			(_faces[i].get_parent() as Control).tooltip_text = ""
+			_faces[i].present(str(i + 1), Text.get_text(&"P6_LOCKED" if locked else &"P6_EMPTY"), "")
+			_casts[i].tooltip_text = Text.get_text(&"P6_LOCKED" if locked else &"P6_EMPTY")
+			_buys[i].text = "-"
+			_buys[i].icon = null
+			_buys[i].disabled = true
 			continue
 		var bonus: int = int(_display.bonus.get(id, 0))
-		_faces[i].set_artwork(UI.artwork_of(model, id))
-		_faces[i].present(str(i + 1), UI.compact_name(model, id), "+%d" % bonus, true)
-		(_faces[i].get_parent() as Control).tooltip_text = UI.name_of(model, id)
+		_faces[i].set_artwork(UI.artwork_of(model, id), true)
+		var cd: float = float(_display.cooldowns.get(id, 0.0))
+		var cast_reason: StringName = model.cast_reason(i)
+		_faces[i].present(str(i + 1), UI.compact_name(model, id), "%ds" % ceili(cd) if cd > 0.0 else Text.get_text(&"P6_CAST_READY") if cast_reason.is_empty() else Text.get_text(&"P6_CAST_WAIT"), true)
+		_casts[i].disabled = not cast_reason.is_empty()
+		_casts[i].tooltip_text = "%s · %s" % [UI.name_of(model, id), ("%.2fs" % cd) if cd > 0.0 else Text.get_text(cast_reason) if not cast_reason.is_empty() else Text.get_text(&"P6_CAST_READY")]
 		var reason: StringName = model.upgrade_reason(i)
 		_buys[i].text = Text.get_text(&"P6_MAX") if reason == &"P6_MAX" else str(model.price(id, bonus))
 		_buys[i].icon = null if reason == &"P6_MAX" else _price_icon
 		_buys[i].disabled = not reason.is_empty()
 		_buys[i].tooltip_text = "%s · +%d/%d · %s" % [UI.name_of(model, id), bonus, int(model.definition(id).extra), Text.get_text(reason) if not reason.is_empty() else str(model.price(id, bonus))]
-	_wall.visible = model.rank("wallUnlock") > 0
-	var has_skills: bool = false
-	for id in _display.slots:
-		has_skills = has_skills or not String(id).is_empty()
-	var wall_gap: Control = _group.get_node("WallGap") as Control
-	wall_gap.visible = _wall.visible and has_skills
-	_wall_face.set_artwork(UI.artwork_of(model, "wall") if _wall.visible else null)
-	_wall_face.present("B", Text.get_text(&"P6_BUILD_EXIT_SHORT" if _display.building else &"P6_WALL"), str(_display.stock))
-	_wall_build_status.visible = _wall.visible and _display.building
-	_wall_mode.tooltip_text = Text.get_text(&"P6_BUILD_EXIT") if _display.building else Text.get_text(&"P6_WALL") + " [B]"
-	_wall_mode.mouse_default_cursor_shape = Control.CURSOR_CROSS if _display.building else Control.CURSOR_POINTING_HAND
-	_wall_mode.toggle_mode = true
-	_wall_mode.set_pressed_no_signal(_display.building)
-	_wall_mode.disabled = _display.ended
-	_wall_buy.text = Text.get_text(&"P6_MAX") if model.wall_pack() == 0 else str(model.wall_pack())
-	_wall_buy.icon = null if model.wall_pack() == 0 else _price_icon
-	_wall_buy.disabled = _display.ended or model.wall_pack() == 0 or _display.coins < model.wall_pack()
-	var wall_reason: StringName = &"P6_ENDED" if _display.ended else &"P6_MAX" if model.wall_pack() == 0 else &"P6_POOR" if _display.coins < model.wall_pack() else &""
-	_wall_buy.tooltip_text = "%s · %s" % [Text.get_text(&"P6_WALL"), Text.get_text(wall_reason) if not wall_reason.is_empty() else str(model.wall_pack())]
 	_coin.text = str(_display.coins)
 	_kills.text = str(_display.kills)
 	_time.text = "%02d:%02d" % [int(float(_display.seconds) / 60.0), int(_display.seconds) % 60]
@@ -229,28 +190,17 @@ func _complete_buy(i: int) -> void:
 func _buy(i: int) -> void:
 	_show_result(model.buy_upgrade(i, _display.slots[i], int(_display.revision)))
 
-func _buy_wall() -> void:
-	_show_result(model.buy_wall(int(_display.revision)))
-
-func _toggle_wall() -> void:
-	_show_result(model.set_building(not _display.building, int(_display.revision)))
-
-func cancel_local() -> bool:
-	if _display.get("building", false):
-		_show_result(model.set_building(false, int(_display.revision)))
-		return true
-	return false
+func _cast(i: int) -> void:
+	_show_result(model.cast(i, _display.slots[i], int(_display.revision)))
 
 func clear_local() -> void:
 	_pending_buys.clear()
-	cancel_local()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode >= KEY_1 and event.keycode <= KEY_6:
-		_buy(int(event.keycode - KEY_1))
-		get_viewport().set_input_as_handled()
-	elif event.keycode == KEY_B and _wall.visible:
-		_toggle_wall()
-		get_viewport().set_input_as_handled()
+	for i in range(6):
+		if event.is_action_pressed(StringName("skill_cast_%d" % (i + 1))):
+			_cast(i)
+			get_viewport().set_input_as_handled()
+			return

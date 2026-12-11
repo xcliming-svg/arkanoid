@@ -88,7 +88,7 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	var face := Face.new()
 	preview.add_child(face)
 	face.present("", UI.compact_name(model, skill_id), "")
-	face.set_artwork(UI.artwork_of(model, skill_id))
+	face.set_artwork(UI.artwork_of(model, skill_id), true)
 	set_drag_preview(preview)
 	return {"owner": model.get_instance_id(), "origin": get_instance_id(), "id": skill_id, "source": data.slots.find(skill_id), "revision": data.revision}
 

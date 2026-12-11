@@ -224,10 +224,18 @@ func _transition_session_screen(target: String) -> bool:
 	_session.ui_model().activate(target)
 	return true
 
+## A later world controller calls this for a new individual battle.
+func request_battle_start() -> bool:
+	if not _can_command_session() or current_screen_id() != Session.BATTLE or _session.ui_model().snapshot().battle_active:
+		return false
+	_session.ui_model().start_battle()
+	return true
+
 func record_battle_outcome(won: bool) -> bool:
 	# Individual battle outcomes are notifications, never final session outcomes.
 	if not _can_command_session() or current_screen_id() != Session.BATTLE:
 		return false
+	_session.ui_model().end_battle()
 	battle_outcome_recorded.emit(won)
 	return true
 
@@ -396,3 +404,7 @@ func _clear_held_pause() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_clear_held_pause()
+
+func _process(delta: float) -> void:
+	if _session != null:
+		_session.ui_model().tick(delta)

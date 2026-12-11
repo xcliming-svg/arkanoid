@@ -6,6 +6,7 @@ var _name: Label
 var _value: Label
 var _artwork: TextureRect
 var _artwork_texture: Texture2D
+var _reserved_identity: bool = false
 var _content: Array[String] = ["", "", ""]
 var _accent: bool = false
 var _graph_compact: bool = false
@@ -57,16 +58,17 @@ func set_graph_compact(value: bool) -> void:
 	_layout()
 
 func rank_is_external(target: Vector2) -> bool:
-	if _artwork_texture == null:
+	if _artwork_texture == null and not _reserved_identity:
 		return false
 	var line: float = maxf(_key.get_combined_minimum_size().y, _value.get_combined_minimum_size().y)
 	return target.y - 2.0 * T.SLOT_INSET - line - T.MICRO < 24.0
 
 ## Optional skill art occupies the identity area while the rank remains separate.
-func set_artwork(texture: Texture2D) -> void:
-	if texture == _artwork_texture:
+func set_artwork(texture: Texture2D, reserve_identity: bool = false) -> void:
+	if texture == _artwork_texture and reserve_identity == _reserved_identity:
 		return
 	_artwork_texture = texture
+	_reserved_identity = reserve_identity
 	if is_instance_valid(_artwork):
 		_artwork.texture = texture
 		_layout()
@@ -106,7 +108,7 @@ func _layout() -> void:
 			if item.get_theme_font_size("font_size") != T.BODY:
 				item.add_theme_font_size_override("font_size", T.BODY)
 		line = maxf(_key.get_combined_minimum_size().y, maxf(_name.get_combined_minimum_size().y, _value.get_combined_minimum_size().y))
-	if _artwork_texture != null:
+	if _artwork_texture != null or _reserved_identity:
 		_layout_artwork(inset, width, height, line, has_index)
 		return
 	_artwork.hide()
@@ -153,7 +155,7 @@ func _layout_artwork(inset: float, width: float, height: float, line: float, has
 	var extent: float = floorf(minf(40.0, minf(width, art_height)))
 	_artwork.position = Vector2(inset + floorf((width - extent) / 2.0), art_top + floorf((art_height - extent) / 2.0))
 	_artwork.size = Vector2.ONE * extent
-	_artwork.visible = extent > 0.0
+	_artwork.visible = extent > 0.0 and _artwork_texture != null
 	if _graph_icon_only:
 		_key.hide()
 		_name.hide()

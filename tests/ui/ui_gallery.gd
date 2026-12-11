@@ -42,7 +42,7 @@ func _ready() -> void:
 	UI.button(tools, Text.get_text(&"P6_SLOT_FIXTURE"), _cycle_fixture)
 	UI.button(tools, Text.get_text(&"P6_HP_FIXTURE"), _cycle_hp)
 	UI.button(tools, Text.get_text(&"P6_GALLERY_STATES"), show_page.bind("states"))
-	UI.button(tools, "Artwork 40", show_page.bind("skill_icons"))
+	UI.button(tools, "Artwork 39", show_page.bind("skill_icons"))
 	host = Control.new()
 	host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(host)
@@ -132,7 +132,7 @@ func _show_skill_icons() -> void:
 	state_panel = UI.panel(host)
 	state_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var box := UI.column(state_panel, T.MICRO)
-	UI.label(box, "Skill artwork · 40 / 32 / 24 px · local QA only", T.HEADING)
+	UI.label(box, "V5 skill artwork · 40 / 32 / 24 px · local QA only", T.HEADING)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(scroll)

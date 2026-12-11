@@ -5,7 +5,7 @@ Godot 4.7.2 Standard / GDScript / Compatibility
 [GitHub](https://github.com/xcliming-svg/arkanoid) · [Actions](https://github.com/xcliming-svg/arkanoid/actions) · [Pages preview (after deployment)](https://xcliming-svg.github.io/arkanoid/)
 
 ## Current scope
-Foundation implementation: title, main menu, battle/skill-tree placeholders, result, pause/settings/confirmation overlays, session routing, versioned progress/settings files, Korean UI with bundled Fusion Pixel Font 10px proportional (2026.11.10), and audio bus settings. Gameplay, final artwork and actual audio content remain separate. See [architecture](docs/architecture.md), [implementation plan](docs/foundation_implementation_plan.md), and [read-only reference notes](docs/reference.md).
+Foundation UI and V5 skill system: 39 skill definitions, 53 AND/OR relationships, session-local growth and loadout, separate cast/upgrade input, battle timing and world request contracts. Actual projectile/enemy physics, world placement, final artwork and audio content remain separate. V1 persistence remains unchanged. Korean UI uses the bundled Fusion Pixel Font 10px proportional (2026.11.10). See [architecture](docs/architecture.md), [implementation plan](docs/foundation_implementation_plan.md), and [read-only reference notes](docs/reference.md).
 
 ## Local run
 Open project.godot with Godot 4.7.2 Standard and press F5. Install matching export templates for local export. Set the console binary on PATH as godot (or godot_console), or supply its path to tools/verify.ps1.
@@ -24,6 +24,8 @@ not substitute for real native-window or browser QA. See architecture for
 additional checks and known limitations.
 
 Font provenance: [official Fusion Pixel release](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10), `assets/ui/fonts/SOURCE.txt`, `OFL.txt` and `LICENSES/`. The seven original regional TTFs are included. To independently retrieve and verify them, run `.\tools\install_fusion_font.ps1` from the repository root. Native GUI QA: `godot --path . --script res://tests/native_ui_runner.gd`; local Chrome/Edge Web QA after export: `node tools/web_qa.mjs` (Node with built-in WebSocket, no extra packages). QA output is under ignored `build/`.
+
+V5 requirements: [original plan](docs/SKILL_SYSTEM_V5_IMPLEMENTATION_PLAN.md), [development spec](docs/SKILL_SYSTEM_V5_DEVELOPMENT_SPEC.md). Local V5 acceptance: `tools/ui/final_acceptance.ps1 -Godot <console executable> -V5`. Logs and captures: `build/v5_acceptance/`, browser output `build/web_qa_*/`. Local export is not deployment.
 
 ## GitHub Pages
 Configure Settings > Pages > Build and deployment > Source = GitHub Actions. Push to main triggers import, startup smoke test, Web export and deploy. PRs build but do not deploy. Verify the Actions job succeeded, then open the Pages URL. Web export is single-threaded for static hosting; no cross-origin isolation headers are required for threads.

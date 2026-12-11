@@ -4,7 +4,7 @@ const Map = preload("res://assets/ui/data/skill_map.gd")
 const SkillButton = preload("res://scripts/ui/components/phase6_skill_button.gd")
 const Edges = preload("res://scripts/ui/components/phase6_graph_edges.gd")
 const GRAPH_SIZE := Vector2(1536, 1152)
-const MAP_ORIGIN := Vector2(576, 960)
+const MAP_ORIGIN := Vector2(768, 640)
 const NODE_SIZE := Vector2(T.SLOT, T.SLOT)
 const NODE_CAPTION := Vector2(T.NODE_CAPTION_WIDTH, T.NODE_CAPTION_HEIGHT)
 const HEADER_HEIGHT := T.BUTTON_HEIGHT + 2 * T.GAP
@@ -38,7 +38,6 @@ var _remove_buttons: Array[Button] = []
 var _detail_preview: Face
 var _node_faces: Dictionary = {}
 var _loadout_faces: Array[Face] = []
-var _wall_face: Face
 var _detail_desc: Label
 var _detail_conditions: Label
 var _condition_rows: VBoxContainer
@@ -49,7 +48,6 @@ var _buy_button: Button
 var _equip_button: Button
 var _refund_button: Button
 var _slots: Array[SkillButton] = []
-var _wall: Button
 var _nodes: Dictionary = {}
 var _positions: Dictionary = {}
 var _display: Dictionary = {}
@@ -155,14 +153,6 @@ func _build() -> void:
 		# Reserve the same footer height; empty/locked slots have no action surface.
 		remove.modulate.a = 0.0
 		remove.disabled = true
-	var gap := Control.new()
-	gap.custom_minimum_size.x = maxi(0, T.WALL_GAP - 2 * T.GAP)
-	row.add_child(gap)
-	_wall = UI.role_button(row, "", _select.bind("wallUnlock"), Vector2(slot_size(), slot_size()), &"Phase6Slot")
-	_wall.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_wall_face = UI.slot_face(_wall)
-	_wall_face.present("B", Text.get_text(&"P6_WALL"), "")
-	_wall.tooltip_text = Text.get_text(&"P6_WALL")
 	_notice = UI.label(_root, "")
 	_notice.position = Vector2(T.SAFE, HEADER_HEIGHT)
 	_notice.hide()
@@ -309,18 +299,19 @@ func _refresh() -> void:
 		node.visible = visible_node
 		if visible_node:
 			shown[id] = true
-		var concealed: bool = status in ["locked", "excluded", "undiscovered"]
+		var concealed: bool = status in ["locked", "undiscovered"]
 		var face: Face = _node_faces[id]
-		face.set_artwork(null if concealed or not visible_node else UI.artwork_of(model, id))
+		face.set_artwork(null if concealed or not visible_node else UI.artwork_of(model, id), visible_node)
 		node.set_meta(&"graph_state", status)
+		node.theme_type_variation = &"Phase6GraphEquipped" if id in _display.slots else &"Phase6GraphOwned" if model.rank(id) > 0 else &"Phase6GraphReady" if status == "available" else &"Phase6GraphLocked"
 		# Preserve the previous icon sizing calculation; rank text is never drawn.
 		var mark: String = ""
-		if id in _display.slots or (id == "wallUnlock" and model.rank(id) > 0):
+		if id in _display.slots:
 			mark = " +"
 		elif status == "available" and not _display.seen.has(id):
 			mark = " !"
 		node.set_meta(&"graph_rank", "?" if concealed else "%d/%d%s" % [model.rank(id), data.max, mark])
-		node.tooltip_text = ""
+		node.tooltip_text = UI.name_of(model, id) + " · " + String(node.get_meta(&"graph_rank"))
 		node.set_pressed_no_signal(id == _selected)
 		node.skill_id = id if model.eligible(id) else ""
 	_edges.shown = shown
@@ -330,9 +321,9 @@ func _refresh() -> void:
 		var id: String = _display.slots[i]
 		item.skill_id = id
 		item.disabled = i >= int(_display.capacity)
-		_loadout_faces[i].set_artwork(null if item.disabled or id.is_empty() else UI.artwork_of(model, id))
-		_loadout_faces[i].present(str(i + 1), Text.get_text(&"P6_LOCKED") if item.disabled else Text.get_text(&"P6_EMPTY") if id.is_empty() else UI.compact_name(model, id), "Lv.%d" % Model.THRESHOLDS[i] if item.disabled else "" if id.is_empty() else "Lv.%d" % model.rank(id))
-		var slot_caption: String = Text.get_text(&"P6_LOCKED") + " Lv.%d" % Model.THRESHOLDS[i] if item.disabled else Text.get_text(&"P6_EMPTY") if id.is_empty() else UI.name_of(model, id) + " · Lv.%d" % model.rank(id)
+		_loadout_faces[i].set_artwork(null if item.disabled or id.is_empty() else UI.artwork_of(model, id), not item.disabled and not id.is_empty())
+		_loadout_faces[i].present(str(i + 1), Text.get_text(&"P6_LOCKED") if item.disabled else Text.get_text(&"P6_EMPTY") if id.is_empty() else UI.compact_name(model, id), "%d A" % Model.THRESHOLDS[i] if item.disabled else "" if id.is_empty() else "Lv.%d" % model.rank(id))
+		var slot_caption: String = Text.get_text(&"P6_LOCKED") + " %d A" % Model.THRESHOLDS[i] if item.disabled else Text.get_text(&"P6_EMPTY") if id.is_empty() else UI.name_of(model, id) + " · Lv.%d" % model.rank(id)
 		item.tooltip_text = "%d · %s" % [i + 1, slot_caption]
 		item.set_pressed_no_signal(not id.is_empty() and id == _moving)
 		item.set_click_move({} if _moving.is_empty() else {"owner": model.get_instance_id(), "id": _moving, "source": _display.slots.find(_moving), "revision": _move_revision})
@@ -340,10 +331,6 @@ func _refresh() -> void:
 		remove_button.disabled = id.is_empty()
 		remove_button.mouse_filter = Control.MOUSE_FILTER_IGNORE if id.is_empty() else Control.MOUSE_FILTER_STOP
 		remove_button.modulate.a = 0.0 if id.is_empty() else 1.0
-	_wall.visible = model.rank("wallUnlock") > 0
-	_wall_face.set_artwork(UI.artwork_of(model, "wallUnlock") if _wall.visible else null)
-	var wall_gap: Control = _wall.get_parent().get_child(6) as Control
-	wall_gap.visible = _wall.visible
 	if not _selected.is_empty() and not shown.has(_selected):
 		_selected = ""
 		_details.hide()
@@ -397,8 +384,6 @@ func _update_focus_chain() -> void:
 			order.append(_slots[i])
 		if not _remove_buttons[i].disabled:
 			order.append(_remove_buttons[i])
-	if _wall.visible:
-		order.append(_wall)
 	order.append(_first_focus)
 	for i in range(order.size()):
 		var control: Control = order[i]
@@ -443,25 +428,28 @@ func _refresh_detail() -> void:
 	var status: String = _graph_state(_selected)
 	var rank: int = model.rank(_selected)
 	_detail_title.text = UI.name_of(model, _selected)
-	var concealed: bool = status in ["locked", "excluded", "undiscovered"]
-	_detail_preview.set_artwork(null if concealed else UI.artwork_of(model, _selected))
-	_detail_preview.present("", "?" if concealed else UI.compact_name(model, _selected), "" if concealed else str(rank))
+	var concealed: bool = status in ["locked", "undiscovered"]
+	_detail_preview.set_artwork(null if concealed else UI.artwork_of(model, _selected), true)
+	_detail_preview.present("", "", "" if concealed else str(rank))
 	_detail_state.text = Text.get_text(StringName("P6_" + status.to_upper()))
-	if _selected in _display.slots or (_selected == "wallUnlock" and rank > 0):
+	if _selected in _display.slots:
 		_detail_state.text += " · " + Text.get_text(&"P6_EQUIPPED")
 	_detail_rank.text = "%s\n%d/%d" % [Text.get_text(&"P6_LEVEL"), rank, data.max]
+	_detail_extra.visible = data.type == "A"
 	_detail_extra.text = "%s\n+%d" % [Text.get_text(&"P6_EXTRA"), data.extra]
-	_detail_desc.text = "%s\n%s\n%s" % [Text.get_text(StringName(data.desc_key)), Text.get_text(StringName(data.applies_key)), Text.get_text(StringName(data.growth_key))]
+	var base_rank: int = 1 if data.type == "A" else 0
+	var type_key: StringName = StringName("P6_TYPE_" + String(data.type))
+	_detail_desc.text = "%s\n%s\n%s\n%s: %s\n%s: %s\n%s: %s\n%s: %s" % [Text.get_text(type_key), Text.get_text(StringName(data.desc_key)), Text.get_text(StringName(data.applies_key)), Text.get_text(&"P6_VALUE_BASE"), _format_value(data, base_rank, 0), Text.get_text(&"P6_VALUE_CURRENT"), _format_value(data, rank, 0), Text.get_text(&"P6_VALUE_NEXT"), _format_value(data, mini(rank + 1, int(data.max)), 0), Text.get_text(&"P6_VALUE_MAX"), _format_value(data, int(data.max), 0)]
+	if data.type == "A":
+		_detail_desc.text += "\n%s: %s\nCD: %.2fs" % [Text.get_text(&"P6_VALUE_BATTLE_MAX"), _format_value(data, int(data.max), int(data.extra)), Model.Definitions.cooldown(data, maxi(1, rank), 0)]
 	var conditions: Array[String] = []
 	var condition_ids: Array[String] = []
 	for parent in data.req:
-		var needed: int = int(data.reqLevels[parent])
-		conditions.append("%s %s Lv.%d (%d)" % ["[+]" if model.rank(parent) >= needed else "[ ]", UI.name_of(model, parent), needed, model.rank(parent)])
+		conditions.append("AND %s %s" % ["[+]" if model.rank(parent) >= 1 else "[ ]", UI.name_of(model, parent)])
 		condition_ids.append(parent)
-	for other in model.incompatible_specializations(_selected):
-		var condition: String = Text.get_text(&"P6_REQUIRED_UNOWNED") % UI.name_of(model, other)
-		conditions.append("%s %s" % ["[+]" if model.rank(other) == 0 else "[ ]", condition])
-		condition_ids.append(other)
+	for owner in data.owners:
+		conditions.append("OR %s %s" % ["[+]" if model.rank(owner) >= 1 else "[ ]", UI.name_of(model, owner)])
+		condition_ids.append(owner)
 	var reason: StringName = model.purchase_reason(_selected)
 	var show_price: bool = reason.is_empty() or reason == &"P6_POOR"
 	var action: String = Text.get_text(&"P6_UPGRADE" if rank > 0 else &"P6_UNLOCK")
@@ -487,6 +475,14 @@ func _refresh_detail() -> void:
 	_set_condition_rows(conditions, condition_ids, concealed)
 	_schedule_detail_layout()
 
+func _format_value(data: Dictionary, permanent: int, extra: int) -> String:
+	if data.type == "A" and permanent == 0:
+		return Text.get_text(&"P6_LOCKED")
+	var v: float = model.value(data.id, permanent, extra)
+	if data.unit == "ratio":
+		return "%.2f%%" % (v * 100.0)
+	return "%s %s" % [str(snappedf(v, 0.0001)), Text.get_text(StringName("P6_UNIT_" + String(data.unit)))]
+
 func _set_condition_rows(conditions: Array[String], ids: Array[String], concealed: bool) -> void:
 	_detail_conditions.text = Text.get_text(&"P6_REQUIREMENTS") if not conditions.is_empty() else ""
 	_detail_conditions.visible = not conditions.is_empty()
@@ -502,10 +498,10 @@ func _set_condition_rows(conditions: Array[String], ids: Array[String], conceale
 	for i in range(_condition_labels.size()):
 		var active: bool = i < conditions.size()
 		var id: String = ids[i] if i < ids.size() else ""
-		var revealed: bool = active and not concealed and not id.is_empty() and _display.discovered.has(id) and model.state(id) not in ["locked", "excluded"]
+		var revealed: bool = active and not concealed and not id.is_empty() and _display.discovered.has(id) and model.state(id) not in ["locked"]
 		var art: TextureRect = _condition_art[i]
 		art.texture = UI.artwork_of(model, id) if revealed else null
-		art.visible = art.texture != null
+		art.visible = active and not id.is_empty()
 		_condition_labels[i].text = conditions[i] if active else ""
 		(_condition_labels[i].get_parent() as Control).visible = active
 
@@ -580,10 +576,6 @@ func _bounds() -> Rect2:
 		var node: Button = _nodes[id]
 		if node.visible:
 			bounds = bounds.expand(_positions[id])
-	# Include exterior detours only when their actual relationship is shown.
-	for edge in _edges.visible_connections():
-		for bend in Map.BENDS.get(String(edge.parent) + ":" + String(edge.child), []):
-			bounds = bounds.expand(_positions.attack + (bend as Vector2))
 	return bounds
 
 # Frame sizes are not uniformly scaled by the camera. Measure
@@ -686,6 +678,7 @@ func _update_graph_nodes() -> void:
 		node.size = target.max(node.get_combined_minimum_size())
 		node.position = _pixel_aligned_position(_content, _positions[id] - node.size * inverse / 2.0)
 		face.set_graph_compact(face.rank_is_external(node.size))
+		_edges.frames[id] = Rect2(node.position, node.size * inverse)
 	var window: Window = get_window()
 	var physical_scale: float = window.get_stretch_transform().get_scale().y if window != null else 1.0
 	_edges.frame_clearance = T.EDGE_WIDTH / 2.0 + 1.0 / (_zoom * maxf(physical_scale, 0.01))
