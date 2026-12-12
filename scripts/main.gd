@@ -5,6 +5,7 @@ const Router = preload("res://scripts/app/screen_router.gd")
 const Screen = preload("res://scripts/ui/screen.gd")
 const Overlay = preload("res://scripts/ui/overlay.gd")
 const Session = preload("res://scripts/session/game_session.gd")
+const BattleScreen = preload("res://scripts/ui/battle_screen.gd")
 const Store = preload("res://scripts/persistence/json_store.gd")
 const Schemas = preload("res://scripts/persistence/schemas.gd")
 const AudioSettings = preload("res://scripts/audio/audio_settings.gd")
@@ -174,7 +175,7 @@ func _new_game(overwrite: bool) -> bool:
 	if Schemas.progress(candidate.snapshot()) != Store.OK_STATUS:
 		_notice(&"UI_SAVE_FAILED")
 		return false
-	var data: Dictionary = {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "notice": &"UI_TEMP_SESSION" if temporary else &""}
+	var data: Dictionary = {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "notice": &"UI_TEMP_SESSION" if temporary else &""}
 	if _prepare(Session.BATTLE, data) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
@@ -197,7 +198,7 @@ func _continue_game() -> bool:
 		return false
 	var data: Dictionary = saved.data
 	var candidate := Session.new(data.session_id, data.resume_point_id, data.growth)
-	if _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model()}) == null:
+	if _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id}) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
 	_session = candidate
@@ -214,7 +215,7 @@ func request_session_screen(target: String) -> bool:
 
 # Called only from the public guarded command or the guarded screen intent.
 func _transition_session_screen(target: String) -> bool:
-	var data: Dictionary = {"session_id": _session.session_id(), "ui_model": _session.ui_model(), "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
+	var data: Dictionary = {"session_id": _session.session_id(), "ui_model": _session.ui_model(), "battlefield_id": _session.battlefield_id, "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
 	if _prepare(target, data) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
@@ -222,6 +223,16 @@ func _transition_session_screen(target: String) -> bool:
 	_session.move_to(target)
 	_router.commit()
 	_session.ui_model().activate(target)
+	return true
+
+## Runtime-only world selection, without a product selection UI or save changes.
+func request_battlefield(value: Variant) -> bool:
+	if not _can_command_session() or current_screen_id() != Session.BATTLE:
+		return false
+	var battle := _router.current as BattleScreen
+	if battle == null or not battle.apply_battlefield(value):
+		return false
+	_session.battlefield_id = battle._battlefield.definition.id
 	return true
 
 ## A later world controller calls this for a new individual battle.

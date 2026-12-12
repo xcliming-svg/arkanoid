@@ -77,9 +77,13 @@ func _draw() -> void:
 			var delta: Vector2 = points[1] - points[0]
 			var length: float = delta.length()
 			var direction: Vector2 = delta.normalized()
-			var distance: float = 0.0
-			while distance < length:
-				draw_line(points[0] + direction * distance, points[0] + direction * minf(distance + 8.0, length), color, T.EDGE_WIDTH, true)
-				distance += 14.0
+			# Fit the dash pattern to both frame boundaries.
+			var dash_count: int = maxi(2, roundi((length + 6.0) / 14.0))
+			var dash_length: float = minf(8.0, length / (1.5 * dash_count))
+			var step: float = (length - dash_length) / (dash_count - 1)
+			for i in range(dash_count):
+				var start: Vector2 = points[0] + direction * (step * i)
+				var finish: Vector2 = points[1] if i == dash_count - 1 else start + direction * dash_length
+				draw_line(start, finish, color, T.EDGE_WIDTH, true)
 		else:
 			draw_line(points[0], points[1], color, T.EDGE_WIDTH, true)

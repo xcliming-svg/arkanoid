@@ -14,7 +14,11 @@ func _initialize() -> void:
 		"res://tests/native_ui_runner.gd.remap",
 		"res://tests/ui", "res://tests/ui/ui_gallery.tscn", "res://tests/ui/ui_gallery.tscn.remap",
 		"res://tests/ui/phase6_model_runner.gd", "res://tests/ui/phase6_native_runner.gd",
-		"res://tests/ui/phase6_fixture.gd", "res://tools", "res://docs", "res://build"
+		"res://tests/ui/phase6_fixture.gd", "res://tests/battlefield_runner.gd", "res://tests/battlefield_runner.gd.remap",
+		"res://tests/ui/battlefield_probe.tscn", "res://tests/ui/battlefield_probe.tscn.remap",
+		"res://tests/ui/battlefield_probe.gd", "res://tests/ui/battlefield_probe_drawing.gd",
+		"res://scripts/ui/components/phase6_battle_backdrop.gd", "res://scripts/ui/components/phase6_battle_backdrop.gd.remap",
+		"res://tools", "res://docs", "res://build"
 	]
 	var failed: bool = false
 	for path in forbidden:
@@ -33,7 +37,7 @@ func _initialize() -> void:
 		if not FileAccess.file_exists("res://assets/ui/fonts/" + notice):
 			print("PACK_FONT_LICENSE_MISSING " + notice)
 			failed = true
-	for required in ["res://assets/ui/generated/arkanoid_theme.tres", "res://assets/ui/generated/phase6_tokens.gd", "res://assets/ui/data/skill_definitions.gd", "res://assets/ui/data/skill_map.gd", "res://scripts/session/phase6_model.gd", "res://scripts/ui/battle_screen.gd", "res://scripts/ui/skill_tree_screen.gd", "res://scripts/ui/components/phase6_battle_backdrop.gd", "res://scripts/ui/components/phase6_tree_grid.gd", "res://scripts/ui/components/phase6_status_icon.gd", "res://scripts/ui/components/phase6_ui.gd", "res://scripts/ui/components/phase6_slot_face.gd", "res://scripts/ui/components/phase6_font_scale.gd", "res://scripts/ui/components/phase6_split_frame.gd"]:
+	for required in ["res://assets/ui/generated/arkanoid_theme.tres", "res://assets/ui/generated/phase6_tokens.gd", "res://assets/ui/data/skill_definitions.gd", "res://assets/ui/data/skill_map.gd", "res://scripts/session/phase6_model.gd", "res://scripts/ui/battle_screen.gd", "res://scripts/ui/skill_tree_screen.gd", "res://scenes/world/battlefield.tscn", "res://scripts/world/battlefield.gd", "res://scripts/world/battlefield_definition.gd", "res://data/battlefields/spring.tres", "res://data/battlefields/summer.tres", "res://data/battlefields/autumn.tres", "res://data/battlefields/winter.tres", "res://scripts/ui/components/phase6_tree_grid.gd", "res://scripts/ui/components/phase6_status_icon.gd", "res://scripts/ui/components/phase6_ui.gd", "res://scripts/ui/components/phase6_slot_face.gd", "res://scripts/ui/components/phase6_font_scale.gd", "res://scripts/ui/components/phase6_split_frame.gd"]:
 		if not ResourceLoader.exists(required) and not FileAccess.file_exists(required + ".remap"):
 			print("PACK_PHASE6_MISSING " + required)
 			failed = true

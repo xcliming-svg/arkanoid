@@ -435,13 +435,28 @@ func _refresh_detail() -> void:
 	if _selected in _display.slots:
 		_detail_state.text += " · " + Text.get_text(&"P6_EQUIPPED")
 	_detail_rank.text = "%s\n%d/%d" % [Text.get_text(&"P6_LEVEL"), rank, data.max]
-	_detail_extra.visible = data.type == "A"
-	_detail_extra.text = "%s\n+%d" % [Text.get_text(&"P6_EXTRA"), data.extra]
-	var base_rank: int = 1 if data.type == "A" else 0
+	var is_active: bool = data.type == "A"
+	var bonus: int = int(_display.bonus.get(_selected, 0)) if is_active else 0
+	var max_rank: int = int(data.max)
+	var max_bonus: int = int(data.extra)
+	_detail_extra.visible = is_active
+	_detail_extra.text = "%s\n+%d/%d" % [Text.get_text(&"P6_EXTRA"), bonus, max_bonus]
+	var base_rank: int = 1 if is_active else 0
 	var type_key: StringName = StringName("P6_TYPE_" + String(data.type))
-	_detail_desc.text = "%s\n%s\n%s\n%s: %s\n%s: %s\n%s: %s\n%s: %s" % [Text.get_text(type_key), Text.get_text(StringName(data.desc_key)), Text.get_text(StringName(data.applies_key)), Text.get_text(&"P6_VALUE_BASE"), _format_value(data, base_rank, 0), Text.get_text(&"P6_VALUE_CURRENT"), _format_value(data, rank, 0), Text.get_text(&"P6_VALUE_NEXT"), _format_value(data, mini(rank + 1, int(data.max)), 0), Text.get_text(&"P6_VALUE_MAX"), _format_value(data, int(data.max), 0)]
-	if data.type == "A":
-		_detail_desc.text += "\n%s: %s\nCD: %.2fs" % [Text.get_text(&"P6_VALUE_BATTLE_MAX"), _format_value(data, int(data.max), int(data.extra)), Model.Definitions.cooldown(data, maxi(1, rank), 0)]
+	var description: PackedStringArray = [
+		Text.get_text(type_key),
+		Text.get_text(StringName(data.desc_key)),
+		Text.get_text(StringName(data.applies_key)),
+		"%s: %s" % [Text.get_text(&"P6_VALUE_BASE"), _format_value(data, base_rank, 0)],
+		"%s: %s" % [Text.get_text(&"P6_VALUE_CURRENT"), _format_value(data, rank, bonus)],
+	]
+	if rank < max_rank:
+		description.append("%s: %s" % [Text.get_text(&"P6_VALUE_NEXT"), _format_value(data, rank + 1, bonus)])
+	description.append("%s: %s" % [Text.get_text(&"P6_VALUE_MAX"), _format_value(data, max_rank, 0)])
+	if is_active:
+		description.append("%s: %s" % [Text.get_text(&"P6_VALUE_BATTLE_MAX"), _format_value(data, max_rank, max_bonus)])
+		description.append("CD: %.2fs" % Model.Definitions.cooldown(data, maxi(1, rank), bonus))
+	_detail_desc.text = "\n".join(description)
 	var conditions: Array[String] = []
 	var condition_ids: Array[String] = []
 	for parent in data.req:

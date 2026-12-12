@@ -10,6 +10,7 @@ var _resume: String
 var _growth: Dictionary
 var _outcome: Outcome = Outcome.NONE
 var _ui_model: UiModel = UiModel.new()
+var battlefield_id: StringName = &"spring"
 
 ## Ephemeral Phase 6 provider; deliberately excluded from the v1 snapshot.
 func ui_model() -> UiModel:

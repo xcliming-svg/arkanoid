@@ -9,6 +9,8 @@ func _ready() -> void:
 	custom_minimum_size.y = T.HP_HEIGHT
 
 func present(current: float, maximum: float) -> void:
+	if not is_finite(current) or not is_finite(maximum) or maximum <= 0.0 or current < 0.0 or current > maximum:
+		return
 	_hp = current
 	_maximum = maximum
 	queue_redraw()

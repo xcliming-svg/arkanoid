@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BattlefieldDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/battlefield_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"winter"
+world_size = Vector2i(2048, 1158)
+cell_size = 32
+wall_top = 992
+wall_bottom = 1144

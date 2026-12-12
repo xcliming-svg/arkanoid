@@ -3,6 +3,7 @@ extends RefCounted
 signal changed
 const Definitions = preload("res://assets/ui/data/skill_definitions.gd")
 const THRESHOLDS: Array[int] = [0, 0, 5, 8, 11, 14]
+const DEFAULT_BATTLE_SECONDS: int = 900
 var _defs: Dictionary = {}
 var _ranks: Dictionary = {}
 var _paid: Dictionary = {}
@@ -14,7 +15,7 @@ var _coins: int = 300
 var _hp: float = 100.0
 var _max_hp: float = 100.0
 var _kills: int = 0
-var _seconds: int = 900
+var _seconds: int = DEFAULT_BATTLE_SECONDS
 var _cooldowns: Dictionary = {}
 var _battle_active: bool = false
 var _battle_started: bool = false
@@ -173,6 +174,8 @@ func start_battle() -> void:
 	_battle_started = true
 	_battle_active = true
 	_ended = false
+	_kills = 0
+	_seconds = DEFAULT_BATTLE_SECONDS
 	_max_hp = value("castleHP")
 	_hp = _max_hp
 	_publish()
@@ -209,7 +212,8 @@ func buy_rank(id: String, revision: int) -> Dictionary:
 	_coins -= cost
 	_ranks[id] = rank(id) + 1
 	_discover()
-	_sync_max_hp()
+	if id == "castleHP":
+		_sync_max_hp()
 	return _publish()
 
 func refund_rank(id: String, revision: int) -> Dictionary:
@@ -234,7 +238,8 @@ func refund_rank(id: String, revision: int) -> Dictionary:
 				if _slots[target].is_empty():
 					_slots[target] = overflow
 					break
-	_sync_max_hp()
+	if id == "castleHP":
+		_sync_max_hp()
 	return _publish()
 
 func can_place(id: String, target: int, source: int, revision: int) -> bool:
@@ -397,8 +402,11 @@ func shield_reflection_full_width(width: float) -> float:
 func economy_rules() -> Dictionary:
 	return {"coin_multiplier": value("coin"), "fountain_chance": value("coinfountain"), "fountain_extra": int(_defs.coinfountain.effect.extra_count), "heart_count": int(value("heart"))}
 
+## Validate the full area swept by bottom-up growth against the world's occupancy.
 func validate_wall_area(area: Rect2, field: Rect2, occupied: Array[Rect2]) -> bool:
-	if not area.position.is_finite() or not area.size.is_finite() or area.size.x <= 0 or area.size.y <= 0 or not field.encloses(area):
+	if not area.position.is_finite() or not area.size.is_finite() or not area.has_area():
+		return false
+	if not field.position.is_finite() or not field.size.is_finite() or not field.has_area() or not field.encloses(area):
 		return false
 	for rect in occupied:
 		if area.intersects(rect):
@@ -408,7 +416,7 @@ func validate_wall_area(area: Rect2, field: Rect2, occupied: Array[Rect2]) -> bo
 func tick(delta: float) -> void:
 	if _requesting or _publishing or not _battle_active or _ended or not _interactive or _mode != "battle" or not is_finite(delta) or delta <= 0.0:
 		return
-	var dirty: bool = not _cooldowns.is_empty() or _shield_time > 0.0 or not _defense_times.is_empty() or not _wall_requests.is_empty()
+	var timed_state: bool = not _cooldowns.is_empty() or _shield_time > 0.0 or not _defense_times.is_empty() or not _wall_requests.is_empty()
 	var boundary: bool = false
 	for id in _cooldowns.keys():
 		_cooldowns[id] = maxf(0.0, float(_cooldowns[id]) - delta)
@@ -419,16 +427,22 @@ func tick(delta: float) -> void:
 		_defense_times[id] = maxf(0.0, float(_defense_times[id]) - delta)
 		if _defense_times[id] == 0.0:
 			_defense_times.erase(id)
+			boundary = true
 	for request_id in _wall_requests.keys():
 		var wall_state: Dictionary = _wall_requests[request_id]
+		var was_growing: bool = float(wall_state.growth_remaining) > 0.0
 		wall_state.remaining = maxf(0.0, float(wall_state.remaining) - delta)
 		wall_state.growth_remaining = maxf(0.0, float(wall_state.growth_remaining) - delta)
 		if wall_state.remaining == 0.0:
 			_wall_requests.erase(request_id)
 			boundary = true
-	_shield_time = maxf(0.0, _shield_time - delta)
-	if _shield_time == 0.0:
-		_shield_hp = 0.0
+		elif was_growing and wall_state.growth_remaining == 0.0:
+			boundary = true
+	if _shield_time > 0.0:
+		_shield_time = maxf(0.0, _shield_time - delta)
+		if _shield_time == 0.0:
+			_shield_hp = 0.0
+			boundary = true
 	_emergency_cd = maxf(0.0, _emergency_cd - delta)
 	_basic_time += delta
 	var interval: float = value("rate")
@@ -448,11 +462,12 @@ func tick(delta: float) -> void:
 		_repair_time -= repair_interval
 		var prior: float = _hp
 		_hp = minf(_max_hp, _hp + value("repair"))
-		dirty = dirty or prior != _hp
+		if _hp != prior:
+			boundary = true
 	if _try_emergency():
-		dirty = true
+		boundary = true
 	_ui_tick += delta
-	if dirty and (_ui_tick >= 0.1 or boundary):
+	if boundary or (timed_state and _ui_tick >= 0.1):
 		_ui_tick = 0.0
 		_publishing = true
 		changed.emit()

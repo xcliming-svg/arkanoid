@@ -548,10 +548,25 @@ func _edge_raster_probe(tree: TreeScreen, tag: String) -> void:
 			var a: Vector2 = to_pixels * points[i]
 			var b: Vector2 = to_pixels * points[i + 1]
 			var count: int = maxi(1, ceili(a.distance_to(b) / 2.0))
-			for k in range(1, count):
-				if path.kind == "OR" and fposmod(points[i].distance_to(points[i + 1]) * float(k) / count, 14.0) > 7.0:
-					continue
-				var point: Vector2 = a.lerp(b, float(k) / count)
+			var fractions: Array[float] = []
+			if path.kind == "OR":
+				# The fitted dash pattern is not a fixed 7/7 repeat. Independently
+				# derive each expected visible interval from the path length and
+				# sample every dash, including short dashes at minimum zoom.
+				var length: float = points[i].distance_to(points[i + 1])
+				if length > 0.0:
+					var dash_count: int = maxi(2, roundi((length + 6.0) / 14.0))
+					var dash_fraction: float = minf(8.0 / length, 1.0 / (1.5 * dash_count))
+					var stride: float = (1.0 - dash_fraction) / (dash_count - 1)
+					var dash_samples: int = maxi(1, ceili(a.distance_to(b) * dash_fraction / 2.0))
+					for dash in range(dash_count):
+						for k in range(dash_samples):
+							fractions.append(dash * stride + dash_fraction * (float(k) + 0.5) / dash_samples)
+			else:
+				for k in range(1, count):
+					fractions.append(float(k) / count)
+			for fraction in fractions:
+				var point: Vector2 = a.lerp(b, fraction)
 				if not viewport.has_point(point):
 					continue
 				var occluded: bool = false
@@ -1233,7 +1248,7 @@ func _integration() -> void:
 	await capture("product_battle_empty")
 	check(battle.slot_size() == T.SLOT and battle.buy_height() == T.PURCHASE_HEIGHT, "V10 shared slot and purchase dimensions")
 	check(battle._health.position.is_equal_approx(Vector2(0, battle.size.y - T.HP_HEIGHT)) and battle._health.size.is_equal_approx(Vector2(battle.size.x, T.HP_HEIGHT)), "V03 full-width physical bottom HP")
-	check(battle._backdrop.wall_top < battle._group.position.y and battle._backdrop.wall_bottom <= battle._health.position.y, "V10 HUD inside preview geometry")
+	check(battle._view_to_local_rect(battle._battlefield.get_hud_geometry().wall).end.y <= battle._health.position.y and not battle._group.get_rect().intersects(battle._health.get_rect()) and not battle._status.get_rect().intersects(battle._group.get_rect()), "V10 projected wall bottom and HUD separation")
 	check(battle._status.position.x > battle.size.x / 2.0 and battle._status.get_rect().end.x <= battle.size.x, "V05 status in right bay")
 	await _click(battle._first_focus as Button)
 	check(app.current_screen_id() == "skill_tree", "V09 mouse battle to tree")
@@ -1318,7 +1333,7 @@ func _integration() -> void:
 	web_geometry["battle_buy"] = _rect_data(battle._buys[0])
 	web_geometry["battle_coin"] = _rect_data(battle._coin)
 	check(battle._cards[0].get_global_rect().size.is_equal_approx(Vector2(T.SLOT, T.SLOT + T.BUY_GAP + T.PURCHASE_HEIGHT)), "V04 actual shared card dimensions")
-	check(is_equal_approx(battle._group.get_rect().end.y + T.TIGHT, battle._backdrop.wall_bottom), "V04 actual slot relationship to wall baseline")
+	check(is_equal_approx(battle._group.get_rect().end.y, minf(roundf(battle._view_to_local_rect(battle._battlefield.get_hud_geometry().wall).end.y), battle._health.position.y - T.HP_BORDER) - T.TIGHT), "V04 actual slot relationship to projected wall baseline")
 	check(not battle._group.get_rect().intersects(battle._status.get_rect()), "V10 arsenal and status separate")
 	var before_cast: Dictionary = model.snapshot()
 	await _key(KEY_1)
