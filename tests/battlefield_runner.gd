@@ -83,6 +83,13 @@ func _shared_instances() -> void:
 	var original_b := b.get_hud_geometry()
 	check(a.configure(BattlefieldDefinition.load_definition(&"winter")),"one instance changes season")
 	check(b.definition == shared and b.get_hud_geometry() == original_b and shared.world_size == Vector2i(1024,576) and shared.wall_top == 480 and shared.wall_bottom == 569,"other instance and shared definition unchanged")
+	var winter := a.definition
+	var winter_camera := a.camera.position
+	va.size = Vector2i(800, 600)
+	check(not a.configure(shared) and a.definition == winter and a.camera.position == winter_camera, "reject mismatched logical viewport without switching")
+	va.size = Vector2i(Battlefield.VIEW_SIZE)
+	a.camera.enabled = false
+	check(not a.configure(shared) and a.definition == winter and a.camera.position == winter_camera, "reject disabled camera without switching")
 	va.queue_free()
 	vb.queue_free()
 
@@ -112,6 +119,28 @@ func _projection(battle: Battle, id: String) -> void:
 	check(close_point(battle._group.get_rect().get_center()*Vector2(1,0),Vector2(battle._geometry.center_x,0)),id + " centered HUD")
 	check(not battle._group.get_rect().intersects(battle._status.get_rect()) and not battle._group.get_rect().intersects(battle._health.get_rect()),id + " separate HUD")
 
+func _hud_rejection(app: App, battle: Battle) -> void:
+	var original := battle._geometry.duplicate(true)
+	var hp := battle._health.get_rect()
+	var invalid := original.duplicate(true)
+	invalid.hp_rect = Rect2(hp.position, Vector2(hp.size.x, T.HP_HEIGHT - 1))
+	check(not battle.set_geometry(invalid) and battle._geometry == original and battle._health.get_rect() == hp, "undersized HP rejected without changing layout")
+	var overlap := original.duplicate(true)
+	var bay: Rect2 = original.right_bay
+	bay.position.y = hp.end.y - bay.size.y
+	overlap.right_bay = bay
+	check(battle.set_geometry(overlap) and not battle._status.get_rect().intersects(hp) and not battle._status.get_rect().intersects(battle._group.get_rect()), "status falls back when the bay covers HP")
+	check(battle.set_geometry(original), "restore original HUD")
+	var previous := battle._battlefield.definition
+	var previous_transform := battle._world_viewport.get_canvas_transform()
+	var minimum := battle._status.custom_minimum_size
+	battle._status.custom_minimum_size = battle._view_rect.size * 2.0
+	var switched := app.request_battlefield(&"winter")
+	battle._status.custom_minimum_size = minimum
+	check(not switched and app._session.battlefield_id == previous.id and battle._battlefield.definition == previous, "HUD failure preserves session and season")
+	check(battle._geometry == original and battle._world_viewport.get_canvas_transform() == previous_transform, "HUD failure preserves layout and camera")
+	battle._relayout()
+
 func _run() -> void:
 	_catalog()
 	_shared_instances()
@@ -138,6 +167,8 @@ func _run() -> void:
 	check(battle._battlefield.definition.id == &"spring" and not saved.has("battlefield_id"),"new spring / v1 snapshot")
 	var camera := battle._battlefield.camera
 	var count := battle.get_child_count()
+	await process_frame
+	_hud_rejection(app, battle)
 	for cycle in range(2):
 		for id: String in EXPECTED:
 			check(app.request_battlefield(id),"apply " + id)

@@ -39,11 +39,16 @@ func _ready() -> void:
 		prepared = false
 
 func apply_battlefield(value: Variant) -> bool:
-	var definition := BattlefieldDefinition.load_definition(value)
-	if not prepared or not _battlefield.configure(definition):
+	if not prepared or not is_inside_tree() or not is_instance_valid(_battlefield):
 		return false
-	_relayout()
-	return true
+	var previous := _battlefield.definition
+	if not _battlefield.configure(BattlefieldDefinition.load_definition(value)):
+		return false
+	if _try_relayout():
+		return true
+	# The session only commits on success. Keep the previous camera and HUD paired.
+	_battlefield.configure(previous)
+	return false
 
 func _exit_tree() -> void:
 	if is_instance_valid(_world):
@@ -116,21 +121,53 @@ func set_geometry(value: Dictionary) -> bool:
 	var center: float = float(value.get("center_x", field.get_center().x))
 	if not _view_rect.encloses(field) or not field.encloses(hp) or (value.has("right_bay") and not field.encloses(bay)):
 		return false
-	if baseline < field.position.y or baseline > hp.position.y - T.HP_BORDER or center < field.position.x or center > field.end.x:
+	if not is_instance_valid(_group) or hp.size.y < T.HP_HEIGHT:
 		return false
+	var safe := _view_rect.grow(-T.SAFE).intersection(field)
+	var group_size := _group.get_combined_minimum_size()
+	var group_height := maxf(slot_size() + T.BUY_GAP + buy_height(), group_size.y)
+	if not safe.has_area() or safe.size.x < group_size.x or baseline < safe.position.y + group_height or baseline > hp.position.y - T.HP_BORDER:
+		return false
+	if center < field.position.x or center > field.end.x:
+		return false
+	var group_x := clampf(center - group_size.x / 2.0, safe.position.x, safe.end.x - group_size.x)
+	var group := Rect2(Vector2(group_x, baseline - group_height), group_size)
+	var status_size := _status.get_combined_minimum_size().max(Vector2(T.STATUS_WIDTH, group_height))
+	var header := Rect2(Vector2.ZERO, _header.get_combined_minimum_size())
+	header.position = Vector2(safe.end.x - header.size.x, safe.position.y)
+	if bay.size.x < status_size.x or bay.size.y < status_size.y or bay.intersects(group) or bay.intersects(hp) or bay.intersects(header):
+		bay = Rect2(Vector2(safe.end.x - status_size.x, group.position.y - status_size.y - T.GAP), status_size)
+		if not safe.encloses(bay) or bay.position.y < header.end.y + T.GROUP_GAP:
+			return false
+	if not field.encloses(header) or bay.intersects(header) or group.intersects(header) or hp.intersects(header):
+		return false
+
+	# Commit only after all controls fit, including the fallback status panel.
 	_geometry = value.duplicate(true)
-	_layout_hud()
+	_geometry["right_bay"] = bay
+	_header.size = header.size
+	_header.position = header.position
+	_notice.position = safe.position
+	_feedback.position = _notice.position + Vector2(0, _notice.get_combined_minimum_size().y + T.GAP)
+	_health.position = hp.position
+	_health.size = hp.size
+	_group.size = group.size
+	_group.position = group.position
+	_status.size = bay.size
+	_status.position = bay.position
 	return true
 
 func _relayout() -> void:
+	_try_relayout()
+
+func _try_relayout() -> bool:
 	if not is_inside_tree() or not is_instance_valid(_group) or not is_instance_valid(_battlefield):
-		return
+		return false
 	var available := size if size.x > 0 and size.y > 0 else Battlefield.VIEW_SIZE
 	var factor := minf(available.x / Battlefield.VIEW_SIZE.x, available.y / Battlefield.VIEW_SIZE.y)
 	var dimensions := Battlefield.VIEW_SIZE * factor
+	var previous_view := _view_rect
 	_view_rect = Rect2((available - dimensions) / 2.0, dimensions)
-	_world.position = _view_rect.position
-	_world.size = _view_rect.size
 	var projected := _battlefield.get_hud_geometry()
 	var field := _view_to_local_rect(projected.display)
 	var hp := Rect2(field.position.x, field.end.y - T.HP_HEIGHT, field.size.x, T.HP_HEIGHT)
@@ -145,50 +182,16 @@ func _relayout() -> void:
 	var bay := Rect2(maxf(left, safe.position.x), baseline - height, minf(right, safe.end.x) - maxf(left, safe.position.x), height)
 	if bay.size.x <= 0.0:
 		bay = Rect2(field.position.x, field.position.y, 1, 1)
-	set_geometry({"playfield_rect": field, "hp_rect": hp, "right_bay": bay, "baseline": baseline, "center_x": field.get_center().x})
+	if not set_geometry({"playfield_rect": field, "hp_rect": hp, "right_bay": bay, "baseline": baseline, "center_x": field.get_center().x}):
+		_view_rect = previous_view
+		return false
+	_world.position = _view_rect.position
+	_world.size = _view_rect.size
+	return true
 
 func _view_to_local_rect(rect: Rect2) -> Rect2:
 	var scale_factor := _view_rect.size / Battlefield.VIEW_SIZE
 	return Rect2(_view_rect.position + rect.position * scale_factor, rect.size * scale_factor)
-
-func _layout_hud() -> void:
-	if not is_instance_valid(_group):
-		return
-	var viewport := _view_rect
-	if viewport.size.x <= 0 or viewport.size.y <= 0:
-		return
-	var safe := viewport.grow(-T.SAFE)
-	if safe.size.x <= 0 or safe.size.y <= T.SLOT + T.BUTTON_HEIGHT:
-		return
-	var field: Rect2 = _geometry.get("playfield_rect", viewport)
-	if not viewport.encloses(field):
-		field = viewport
-	_header.size = _header.get_combined_minimum_size()
-	_header.position = Vector2(safe.end.x - _header.size.x, safe.position.y)
-	_notice.position = safe.position
-	_feedback.position = _notice.position + Vector2(0, _notice.get_combined_minimum_size().y + T.GAP)
-	var group_size := _group.get_combined_minimum_size()
-	var group_height := maxf(slot_size() + T.BUY_GAP + buy_height(), group_size.y)
-	var fallback_hp := Rect2(field.position.x, field.end.y - T.HP_HEIGHT, field.size.x, T.HP_HEIGHT)
-	var hp_rect: Rect2 = _geometry.get("hp_rect", fallback_hp)
-	var minimum_bottom := safe.position.y + group_height
-	if not viewport.encloses(hp_rect) or hp_rect.position.y - T.HP_BORDER < minimum_bottom:
-		return
-	var maximum_bottom := hp_rect.position.y - T.HP_BORDER
-	var bottom := clampf(float(_geometry.get("baseline", maximum_bottom - WALL_EDGE)), minimum_bottom, maximum_bottom)
-	var center: float = float(_geometry.get("center_x", field.get_center().x))
-	_health.position = hp_rect.position
-	_health.size = hp_rect.size
-	_group.size = group_size
-	_group.position = Vector2(clampf(center - group_size.x / 2, safe.position.x, maxf(safe.position.x, safe.end.x - group_size.x)), bottom - group_height)
-	var status_size := _status.get_combined_minimum_size().max(Vector2(T.STATUS_WIDTH, group_height))
-	var bay: Rect2 = _geometry.get("right_bay", Rect2())
-	if viewport.encloses(bay) and bay.size.x >= status_size.x and bay.size.y >= status_size.y and not bay.intersects(_group.get_rect()):
-		_status.size = bay.size
-		_status.position = bay.position
-	else:
-		_status.size = status_size
-		_status.position = Vector2(safe.end.x - status_size.x, maxf(safe.position.y + T.BUTTON_HEIGHT + T.GROUP_GAP, _group.position.y - status_size.y - T.GAP))
 
 func field_point_at(local_point: Vector2) -> Variant:
 	if not is_instance_valid(_battlefield) or not local_point.is_finite() or not _view_rect.has_point(local_point):

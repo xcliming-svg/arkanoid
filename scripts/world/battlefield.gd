@@ -20,7 +20,8 @@ func configure(candidate: BattlefieldDefinition) -> bool:
 	var next_zoom := dimensions / world
 	if not dimensions.is_finite() or not next_zoom.is_finite() or dimensions.x <= 0 or dimensions.y <= 0 or next_zoom.x <= 0 or next_zoom.y <= 0:
 		return false
-	if not get_viewport() is SubViewport or camera.get_viewport() != get_viewport():
+	var viewport := get_viewport() as SubViewport
+	if viewport == null or viewport.size != Vector2i(VIEW_SIZE) or not camera.enabled or camera.get_viewport() != viewport:
 		return false
 	definition = canonical
 	display = Rect2(inset, dimensions)
