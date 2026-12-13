@@ -1335,9 +1335,20 @@ func _integration() -> void:
 	check(battle._cards[0].get_global_rect().size.is_equal_approx(Vector2(T.SLOT, T.SLOT + T.BUY_GAP + T.PURCHASE_HEIGHT)), "V04 actual shared card dimensions")
 	check(is_equal_approx(battle._group.get_rect().end.y, minf(roundf(battle._view_to_local_rect(battle._battlefield.get_hud_geometry().wall).end.y), battle._health.position.y - T.HP_BORDER) - T.TIGHT), "V04 actual slot relationship to projected wall baseline")
 	check(not battle._group.get_rect().intersects(battle._status.get_rect()), "V10 arsenal and status separate")
+	# Isolate command atomicity from autonomous fixed-step combat.
+	# Retain the missing-adapter rejection test, then exercise the production adapter.
+	app.set_physics_process(false)
+	var runtime = app._session.battle
+	model.set_world_adapter(Callable())
 	var before_cast: Dictionary = model.snapshot()
 	await _key(KEY_1)
 	check(model.snapshot() == before_cast, "V5 actual key missing adapter no upgrade")
+	model.set_world_adapter(runtime.accept)
+	before_cast = model.snapshot()
+	var accepted_before: int = runtime.accepted.size()
+	await _key(KEY_1)
+	var cast_state: Dictionary = model.snapshot()
+	check(runtime.accepted.size() == accepted_before + 1 and cast_state.cooldowns.has("crit") and cast_state.coins == before_cast.coins and cast_state.bonus == before_cast.bonus, "V5 actual key casts one ball without upgrade")
 	await _click(battle._buys[0])
 	check(model.snapshot().bonus.get("crit", 0) == 1, "V5 actual purchase button upgrade")
 	var before_echo: Dictionary = model.snapshot()
@@ -1366,6 +1377,7 @@ func _integration() -> void:
 	await _click_point(battle._buys[0].get_global_rect().get_center())
 	check(model.snapshot() == small_after, "V10 small maximum click atomic")
 	await capture("product_battle_853x480")
+	app.set_physics_process(true)
 	await _click(battle._first_focus as Button)
 	check(app.current_screen_id() == "skill_tree", "V10 actual small product Battle to Tree")
 	if app.current_screen_id() != "skill_tree":

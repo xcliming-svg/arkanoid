@@ -892,3 +892,18 @@ msgstr "단위/초"
 
 msgid "P6_UNIT_multiplier"
 msgstr "배"
+
+msgid "LEGION_STAGE_FMT"
+msgstr "S%02d %s · %d/5 구간"
+
+msgid "LEGION_NEXT"
+msgstr "다음 스테이지"
+
+msgid "LEGION_RETRY"
+msgstr "재도전"
+
+msgid "LEGION_DRAIN_ACTIVE"
+msgstr "잔여 병력 진입"
+
+msgid "LEGION_DRAIN_DETAIL"
+msgstr "실제 진입 %d/%d · 강화 %d/%d · 남은 추가 시간"

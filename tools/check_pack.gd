@@ -18,9 +18,13 @@ func _initialize() -> void:
 		"res://tests/ui/battlefield_probe.tscn", "res://tests/ui/battlefield_probe.tscn.remap",
 		"res://tests/ui/battlefield_probe.gd", "res://tests/ui/battlefield_probe_drawing.gd",
 		"res://scripts/ui/components/phase6_battle_backdrop.gd", "res://scripts/ui/components/phase6_battle_backdrop.gd.remap",
-		"res://tools", "res://docs", "res://build"
+		"res://tools", "res://docs", "res://build", "res://local", "res://local/legion/spritesheet.png", "res://demo"
 	]
 	var failed: bool = false
+	for data_path: String in ["res://data/legion/enemies.json","res://data/legion/stages.json"]:
+		if not FileAccess.file_exists(data_path):
+			print("PACK_LEGION_DATA_MISSING " + data_path)
+			failed = true
 	for path in forbidden:
 		if DirAccess.dir_exists_absolute(path) or FileAccess.file_exists(path) or ResourceLoader.exists(path):
 			print("PACK_FORBIDDEN " + path)

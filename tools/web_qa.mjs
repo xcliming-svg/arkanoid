@@ -122,6 +122,14 @@ async function region(r) {
   const clip = {x,y,width:Math.ceil(r[0]+r[2])-x,height:Math.ceil(r[1]+r[3])-y,scale:1};
   return (await cdp('Page.captureScreenshot',{format:'png',clip})).data;
 }
+// The live world, timer, balls and monster positions change every physics tick.
+// Compare the Battle-specific stable coin and empty purchase control regions,
+// not whole PNGs of a moving world. Continue/reload v1 is checked separately.
+async function battleHudSignature(g) {
+  const map = await canvasMapper();
+  return [await region(map(g.battle_coin)), await region(map(g.battle_buy))];
+}
+function sameHud(a,b) { return a.length === b.length && a.every((value,i) => value === b[i]); }
 // Inspect only the isolated origin's persisted Godot save files.
 async function stored(fileName) {
   return evaluate(`(async () => {
@@ -219,6 +227,10 @@ try {
   await capture('web_pause_return');
   await key('Escape');
   await capture('web_resume');
+  const battleHud = await battleHudSignature(geometry);
+  const fieldBefore = await region([64,80,700,300]);
+  const fieldAfter = await region([64,80,700,300]);
+  check(fieldBefore !== fieldAfter, 'live battle field changes while active');
   const oldReady = readyCount();
   await cdp('Page.reload',{ignoreCache:true});
   await until(() => readyCount() > oldReady,30000);
@@ -231,7 +243,7 @@ try {
   await key('Tab');
   await key('Enter');
   const continued = await capture('web_continue');
-  check(continued.equals(battle), 'Continue returns to the same rendered battle screen');
+  check(!continued.equals(menu) && sameHud(await battleHudSignature(geometry),battleHud), 'Continue restores Battle-specific stable HUD');
   await key('Escape');
   await capture('web_exit_disabled_before');
   // Compare stable UI regions, excluding the previously focused Resume button.
@@ -245,7 +257,7 @@ try {
   check(beforeExit === afterExit && await evaluate("!document.getElementById('status')"), 'Web Exit disabled and page remains open');
   await key('Escape');
   const resumedAfterExit = await capture('web_resume_after_exit');
-  check(resumedAfterExit.equals(battle), 'ESC still resumes battle after disabled Exit click');
+  check(!resumedAfterExit.equals(pause) && sameHud(await battleHudSignature(geometry),battleHud), 'ESC still resumes Battle HUD after disabled Exit click');
   // Phase 6 product navigation: the focused battle action opens the tree;
   // the tree's default action returns to the same session without changing v1.
   await key('Enter');
@@ -253,7 +265,7 @@ try {
   check(!tree.equals(battle), 'Phase 6 Battle to Tree rendered transition');
   await key('Enter');
   const returned = await capture('web_phase6_return');
-  check(returned.equals(battle), 'Phase 6 Tree to Battle returns to prior HUD');
+  check(!returned.equals(tree) && sameHud(await battleHudSignature(geometry),battleHud), 'Phase 6 Tree to Battle returns to prior stable HUD');
   check(JSON.stringify(await progress()) === JSON.stringify(before), 'Phase 6 UI navigation preserves stored v1');
   for (const [width,height] of [[1280,720],[1920,1080],[2048,1152],[853,480],[1024,768]]) {
     await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -347,6 +359,7 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:576,deviceScaleFactor:1,mobile:false});
   await capture('web_standard_restored');
   check(JSON.stringify(await progress()) === JSON.stringify(before), 'small viewport interactions preserve v1 checkpoint');
+  check(logs.some(line => line.includes('ARKANOID_LEGION_ART_FALLBACK web-public')), 'public Web uses intentional licensed-art fallback');
   check(!errors.length, 'browser console and runtime errors absent');
 } catch (e) {
   failures++;

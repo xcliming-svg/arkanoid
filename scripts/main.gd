@@ -11,6 +11,8 @@ const Schemas = preload("res://scripts/persistence/schemas.gd")
 const AudioSettings = preload("res://scripts/audio/audio_settings.gd")
 const Layout = preload("res://scripts/ui/ui_layout.gd")
 const ProductUI = preload("res://scripts/ui/components/phase6_ui.gd")
+const LegionCatalog = preload("res://scripts/legion/legion_catalog.gd")
+const LegionRuntime = preload("res://scripts/legion/battle_runtime.gd")
 const OVERLAY_PATH: String = "res://scenes/ui/overlay.tscn"
 const UI_FONT_PATH: String = "res://assets/ui/fonts/fusion-pixel-10px-proportional-ko.ttf"
 var _progress: Store
@@ -19,6 +21,7 @@ var _settings: Dictionary
 var _audio := AudioSettings.new()
 var _router: Router
 var _session: Session
+var _legion_catalog: LegionCatalog
 var _modals: Array[Overlay] = []
 var _focus_stack: Array[Dictionary] = []
 var _initial_notice: StringName = &""
@@ -112,6 +115,7 @@ func _go_menu() -> bool:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
 	_clear_modals()
+	_release_battle()
 	_session = null
 	_temporary_session = false
 	_router.commit()
@@ -149,6 +153,10 @@ func _on_screen_intent(action: StringName, source: Screen) -> void:
 		&"menu":
 			if current_screen_id() == "result":
 				_go_menu()
+		&"legion_next":
+			if current_screen_id() == Session.BATTLE:
+				_handling = false
+				request_battle_start()
 	_handling = false
 
 func _request_new() -> void:
@@ -175,7 +183,11 @@ func _new_game(overwrite: bool) -> bool:
 	if Schemas.progress(candidate.snapshot()) != Store.OK_STATUS:
 		_notice(&"UI_SAVE_FAILED")
 		return false
-	var data: Dictionary = {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "notice": &"UI_TEMP_SESSION" if temporary else &""}
+	candidate.battle = _make_battle(candidate, 1)
+	if candidate.battle == null:
+		_notice(&"UI_SCREEN_FAILED")
+		return false
+	var data: Dictionary = {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "legion_runtime": candidate.battle, "notice": &"UI_TEMP_SESSION" if temporary else &""}
 	if _prepare(Session.BATTLE, data) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
@@ -188,7 +200,7 @@ func _new_game(overwrite: bool) -> bool:
 	_session = candidate
 	_temporary_session = temporary
 	_router.commit()
-	_session.ui_model().activate(Session.BATTLE)
+	_activate_session_screen(Session.BATTLE)
 	return true
 
 func _continue_game() -> bool:
@@ -198,13 +210,17 @@ func _continue_game() -> bool:
 		return false
 	var data: Dictionary = saved.data
 	var candidate := Session.new(data.session_id, data.resume_point_id, data.growth)
-	if _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id}) == null:
+	candidate.battle = _make_battle(candidate, 1)
+	if candidate.battle == null:
+		_notice(&"UI_SCREEN_FAILED")
+		return false
+	if _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "legion_runtime": candidate.battle}) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
 	_session = candidate
 	_temporary_session = false
 	_router.commit()
-	_session.ui_model().activate(candidate.resume_point())
+	_activate_session_screen(candidate.resume_point())
 	return true
 
 ## Future gameplay controller commands. No test buttons or game rules in release UI.
@@ -215,14 +231,14 @@ func request_session_screen(target: String) -> bool:
 
 # Called only from the public guarded command or the guarded screen intent.
 func _transition_session_screen(target: String) -> bool:
-	var data: Dictionary = {"session_id": _session.session_id(), "ui_model": _session.ui_model(), "battlefield_id": _session.battlefield_id, "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
+	var data: Dictionary = {"session_id": _session.session_id(), "ui_model": _session.ui_model(), "battlefield_id": _session.battlefield_id, "legion_runtime": _session.battle, "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
 	if _prepare(target, data) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
 	_router.current.clear_local()
 	_session.move_to(target)
 	_router.commit()
-	_session.ui_model().activate(target)
+	_activate_session_screen(target)
 	return true
 
 ## Runtime-only world selection, without a product selection UI or save changes.
@@ -233,20 +249,42 @@ func request_battlefield(value: Variant) -> bool:
 	if battle == null or not battle.apply_battlefield(value):
 		return false
 	_session.battlefield_id = battle._battlefield.definition.id
+	battle.set_legion_runtime(_session.battle if _session.battle != null and _session.battle.field.id == _session.battlefield_id else null)
 	return true
 
-## A later world controller calls this for a new individual battle.
+## Restart the same stage on defeat; advance only on a recorded win.
 func request_battle_start() -> bool:
 	if not _can_command_session() or current_screen_id() != Session.BATTLE or _session.ui_model().snapshot().battle_active:
 		return false
-	_session.ui_model().start_battle()
+	var previous := _session.battle
+	var next_id := _session.stage_id
+	if previous != null and previous.ended and previous.won:
+		if next_id == 16:
+			return request_final_result(true)
+		next_id += 1
+	var candidate := _make_battle(_session, next_id)
+	var battle := _router.current as BattleScreen
+	if candidate == null or battle == null or not battle.apply_battlefield(candidate.field.id):
+		_notice(&"UI_SCREEN_FAILED")
+		return false
+	_release_battle()
+	_session.stage_id = next_id
+	_session.battlefield_id = candidate.field.id
+	_session.battle = candidate
+	battle.set_legion_runtime(candidate)
+	candidate.start()
 	return true
 
 func record_battle_outcome(won: bool) -> bool:
 	# Individual battle outcomes are notifications, never final session outcomes.
 	if not _can_command_session() or current_screen_id() != Session.BATTLE:
 		return false
-	_session.ui_model().end_battle()
+	if _session.battle != null:
+		if not _session.battle.ended:
+			_session.battle._finish(won)
+		_session.battle.reported = true
+	elif _session.ui_model().snapshot().battle_active:
+		_session.ui_model().end_battle()
 	battle_outcome_recorded.emit(won)
 	return true
 
@@ -258,6 +296,7 @@ func request_final_result(success: bool) -> bool:
 		return false
 	_router.current.clear_local()
 	_session.finish(Session.Outcome.SUCCESS if success else Session.Outcome.FAILURE)
+	_release_battle()
 	_router.commit()
 	_session.ui_model().activate("result")
 	return true
@@ -416,6 +455,44 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_clear_held_pause()
 
-func _process(delta: float) -> void:
-	if _session != null:
-		_session.ui_model().tick(delta)
+func _make_battle(owner: Session, stage_id: int) -> LegionRuntime:
+	if _legion_catalog == null:
+		var source := LegionCatalog.new()
+		if not source.load_data():
+			push_error("Legion catalog: " + source.error)
+			return null
+		_legion_catalog = source
+	var stage := _legion_catalog.stage(stage_id)
+	if stage.is_empty():
+		return null
+	var definition := BattlefieldDefinition.load_definition(stage.season)
+	var runtime := LegionRuntime.new()
+	if not runtime.configure(_legion_catalog, definition, stage_id, owner.ui_model(), hash(owner.session_id()) + stage_id):
+		return null
+	return runtime
+
+func _activate_session_screen(target: String) -> void:
+	if target == Session.BATTLE and _session.battle != null and not _session.battle.started:
+		_session.battle.start()
+	_session.ui_model().activate(target)
+
+func _release_battle() -> void:
+	if _session != null and _session.battle != null:
+		_session.ui_model().set_world_adapter(Callable())
+
+func _exit_tree() -> void:
+	_release_battle()
+
+func _physics_process(_delta: float) -> void:
+	if _session == null or not _modals.is_empty() or current_screen_id() != Session.BATTLE:
+		return
+	var runtime := _session.battle
+	if runtime == null or runtime.field.id != _session.battlefield_id:
+		return
+	if not runtime.ended:
+		runtime.step()
+	if runtime.ended and not runtime.reported:
+		runtime.reported = true
+		record_battle_outcome(runtime.won)
+		if runtime.won and _session.stage_id == 16:
+			request_final_result(true)

@@ -5,7 +5,7 @@ Godot 4.7.2 Standard / GDScript / Compatibility
 [GitHub](https://github.com/xcliming-svg/arkanoid) · [Actions](https://github.com/xcliming-svg/arkanoid/actions) · [Pages preview (after deployment)](https://xcliming-svg.github.io/arkanoid/)
 
 ## Current scope
-Foundation UI and V5 skill system: 39 skill definitions, 53 AND/OR relationships, session-local growth and loadout, separate cast/upgrade input, battle timing and world request contracts. Actual projectile/enemy physics, world placement, final artwork and audio content remain separate. V1 persistence remains unchanged. Korean UI uses the bundled Fusion Pixel Font 10px proportional (2026.11.10). See [architecture](docs/architecture.md), [implementation plan](docs/foundation_implementation_plan.md), and [read-only reference notes](docs/reference.md).
+Foundation UI and V5 skill system: 39 skill definitions, 53 AND/OR relationships, session-local growth and loadout, separate cast/upgrade input, battle timing and world request contracts. Legion V2.1 combat implementation is present in scripts/legion and data/legion: stage scheduling, enemy simulation, projectile and V5 world adapter, and Battle HUD integration. Engine regression and native/Web interaction checks pass; campaign balance, frame-time targets, and full acceptance remain incomplete. The current lower-boundary trial allows one ordinary rebound per ball, independently of wide-shield reflection. V1 persistence remains unchanged; the campaign stage is session-local. Licensed monster art is local-only and not included in public export. Korean UI uses the bundled Fusion Pixel Font 10px proportional (2026.11.10). See [architecture](docs/architecture.md), [implementation plan](docs/foundation_implementation_plan.md), and [read-only reference notes](docs/reference.md).
 
 ## Local run
 Open project.godot with Godot 4.7.2 Standard and press F5. Install matching export templates for local export. Set the console binary on PATH as godot (or godot_console), or supply its path to tools/verify.ps1.
@@ -15,6 +15,16 @@ PowerShell, from this directory:
 .\tools\verify.ps1
 .\tools\verify.ps1 -Godot "C:\path\Godot_v4.7.2-stable_win64_console.exe" -Export
 godot --headless --path . --script res://tests/foundation_runner.gd
+.\tools\verify_legion.ps1 -Resume
+.\tools\verify_legion.ps1 -Full -Export -Resume
+
+# Implementation-only is the default above: functional, native/Web and checkpoint parity.
+# Balance and entry diagnostics remain explicit; full acceptance is separate.
+.\tools\verify_legion.ps1 -Full -Resume -DevTarget All
+.\tools\verify_legion.ps1 -Full -Export -Resume -Acceptance
+
+# Include the separately deferred performance suite:
+.\tools\verify_legion.ps1 -Full -Export -Resume -Performance
 ```
 
 The scenario runner uses a random isolated user:// test directory and prints

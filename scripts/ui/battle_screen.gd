@@ -2,6 +2,12 @@ extends "res://scripts/ui/phase6_screen.gd"
 const Face = preload("res://scripts/ui/components/phase6_slot_face.gd")
 const Health = preload("res://scripts/ui/components/phase6_health.gd")
 const WALL_EDGE := T.TIGHT
+const LegionRuntime = preload("res://scripts/legion/battle_runtime.gd")
+const LegionRenderer = preload("res://scripts/legion/battle_renderer.gd")
+var _legion: LegionRuntime
+var _legion_renderer: LegionRenderer
+var _stage_label: Label
+var _next_stage: Button
 signal field_pointer(point: Vector2)
 var _battlefield: Battlefield
 var _world_viewport: SubViewport
@@ -35,8 +41,49 @@ func _ready() -> void:
 		return
 	_world.texture = _world_viewport.get_texture()
 	super._ready()
+	set_legion_runtime(_data.get("legion_runtime") as LegionRuntime)
+	field_pointer.connect(_aim_legion)
 	if _geometry.size() != 5:
 		prepared = false
+
+func set_legion_runtime(runtime: LegionRuntime) -> void:
+	_legion = runtime if runtime != null and runtime.field.id == _battlefield.definition.id else null
+	if _legion != null and not is_instance_valid(_legion_renderer):
+		_legion_renderer = LegionRenderer.new()
+		_legion_renderer.z_index = 10
+		_battlefield.add_child(_legion_renderer)
+	if is_instance_valid(_legion_renderer):
+		_legion_renderer.runtime = _legion
+	_refresh_legion()
+
+func _aim_legion(point: Vector2) -> void:
+	if _legion != null:
+		_legion.set_aim(point)
+
+func _refresh_legion() -> void:
+	if not is_instance_valid(_stage_label) or not is_instance_valid(_next_stage):
+		return
+	_stage_label.visible = _legion != null
+	_next_stage.visible = _legion != null and _legion.ended
+	if _legion == null:
+		if is_instance_valid(_time):
+			_time.tooltip_text = ""
+		return
+	var segment := 5
+	for i: int in range(_legion.stage.segments.size()):
+		if _legion.elapsed() < float(_legion.stage.segments[i].end):
+			segment = i + 1
+			break
+	_stage_label.text = Text.get_text(&"LEGION_STAGE_FMT") % [int(_legion.stage.id), String(_legion.stage.name), segment]
+	if _legion.entry_drain_active():
+		_stage_label.text += " · " + Text.get_text(&"LEGION_DRAIN_ACTIVE")
+		if is_instance_valid(_time):
+			_time.tooltip_text = Text.get_text(&"LEGION_DRAIN_DETAIL") % [_legion.enemies.entered,int(_legion.stage.expected_count),_legion.enemies.enhanced_entered,int(_legion.stage.expected_enhanced)]
+	elif is_instance_valid(_time):
+		_time.tooltip_text = ""
+	if _legion.ended:
+		_stage_label.text += " · " + Text.get_text(&"UI_SUCCESS" if _legion.won else &"UI_FAILURE")
+		_next_stage.text = Text.get_text(&"LEGION_NEXT" if _legion.won else &"LEGION_RETRY")
 
 func apply_battlefield(value: Variant) -> bool:
 	if not prepared or not is_inside_tree() or not is_instance_valid(_battlefield):
@@ -53,6 +100,10 @@ func apply_battlefield(value: Variant) -> bool:
 func _exit_tree() -> void:
 	if is_instance_valid(_world):
 		_world.texture = null
+	_legion = null
+	if is_instance_valid(_legion_renderer):
+		_legion_renderer.runtime = null
+	_legion_renderer = null
 	_battlefield = null
 	_world_viewport = null
 	super._exit_tree()
@@ -95,6 +146,11 @@ func _build() -> void:
 	_hud.add_child(_health)
 	_feedback = UI.label(_hud, "")
 	_notice = UI.label(_hud, "")
+	_stage_label = UI.label(_hud, "")
+	_stage_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage_label.hide()
+	_next_stage = UI.role_button(_hud, "", func() -> void: intent.emit(&"legion_next"), Vector2(T.BUTTON_MIN_WIDTH, T.BUTTON_HEIGHT), &"Phase6Command")
+	_next_stage.hide()
 	theme_changed.connect(_on_ui_theme_changed)
 
 func _on_ui_theme_changed() -> void:
@@ -149,6 +205,9 @@ func set_geometry(value: Dictionary) -> bool:
 	_header.position = header.position
 	_notice.position = safe.position
 	_feedback.position = _notice.position + Vector2(0, _notice.get_combined_minimum_size().y + T.GAP)
+	_stage_label.position = _feedback.position + Vector2(0, _feedback.get_combined_minimum_size().y + T.GAP)
+	_next_stage.position = _stage_label.position + Vector2(0, _stage_label.get_combined_minimum_size().y + T.GAP)
+	_next_stage.size = _next_stage.get_combined_minimum_size()
 	_health.position = hp.position
 	_health.size = hp.size
 	_group.size = group.size
@@ -212,7 +271,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	var local_point := get_global_transform_with_canvas().affine_inverse() * point
-	for control: Control in [_header, _group, _status, _health, _notice, _feedback]:
+	for control: Control in [_header, _group, _status, _health, _notice, _feedback, _stage_label, _next_stage]:
 		if control.visible and control.get_rect().has_point(local_point):
 			return
 	var caption_area := Rect2(_health.position - Vector2(0, _health.get_theme_default_font_size() + T.TIGHT), Vector2(_health.size.x, _health.get_theme_default_font_size() + T.TIGHT))
@@ -254,6 +313,7 @@ func _refresh() -> void:
 	_kills.text = str(_display.kills)
 	_time.text = "%02d:%02d" % [int(float(_display.seconds) / 60.0), int(_display.seconds) % 60]
 	_health.present(float(_display.hp), float(_display.max_hp))
+	_refresh_legion()
 	_relayout.call_deferred()
 
 func _begin_buy(i: int) -> void:

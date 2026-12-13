@@ -97,3 +97,14 @@ Native: F5 또는 godot --path .; Title/Menu, 키보드/마우스, 모달 포커
 - `set_world_adapter(Callable)`는 명시적 bool 수락 계약이다. 미연결·거절은 시전 성공 또는 CD 소비로 기록되지 않는다. 테스트 어댑터는 tests에서만 제공한다. `skill_request`, `tick`, `apply_castle_damage`, `validate_wall_area`, `shield_reflection_half_width`, `shield_reflection_full_width`, `economy_rules`를 월드에서 이용할 수 있다.
 - 가벽 위치/폭/개수, 적/포대/차단선 위치와 실제 물리·충돌·파생 효과 생성은 월드 책임이며 미확정이다. 효과 데이터에 논리 단위, 원인 이벤트, 파생 효과와 중복 방지용 식별자 계약을 제공한다.
 - `GameSession.snapshot()`의 schema_version=1 및 기존 growth 일반 정수 맵은 변경하지 않는다. V5 성장 상태는 세션에서만 유지된다. 이전 ID 및 한도 초과 값의 디스크 정리·이관은 하지 않는다.
+
+## 군단 캠페인 V2.1 연결 (기능 회귀 통과, 인수 미완료)
+
+- data/legion/enemies.json, stages.json은 원문 수치를 보관한다. legion_catalog.gd가 타입·범위·시간·최초 출현을 검사하고 spawn_schedule.gd가 [시작, 끝) 요청을 전개한다.
+- GameSession은 stage_id, BattlefieldDefinition과 일치하는 battle_runtime 참조를 소유한다. 실제 전투는 main.gd의 고정 물리 틱에서 한 번 진행하며 모달/스킬 트리 동안 동결한다. V1 영구 저장 스키마는 유지하고 캠페인 스테이지는 세션 한정이다.
+- battle_runtime.gd는 V5 동기 요청과 공/적탄/방어·장판을 연결한다. enemy_field.gd, enemy_state.gd, spawn_director.gd, spatial_grid.gd는 군단 예약·입장·행동·이동·경계 및 피해를 소유한다. battle_renderer.gd는 월드 상태를 읽으며 Battle HUD에서 조준/스테이지/진행을 표시한다.
+- 원본 팩은 local/legion/spritesheet.png만 읽는다. Git 및 공개 Web export에서 제외한다. 로컬 에셋 부재 시 대체 도형을 사용한다. 이름-외형 좌표 대응은 미확정이다.
+- 미확정 하단 규칙: 현재 인수 시험 후보는 공당 일반 하단 반사 1회 후 소멸이다. 광역 보호막 반사는 별도이며 일반 반사 횟수를 소모하지 않는다. 비교용 legacy/limited-rebound/lifetime-rebound 옵션은 Runtime.configure에서 지원한다. 수명 반사 시험은 일부 권장 T1 전투만 승리하여 제품 기본값으로 채택하지 않았다. 성능/난이도 최종 인수는 미완료다.
+- 진형은 병종/역할별 행과 H/X/Z 측면 배치를 구분하며, X 중앙 유지군과 측면 기동군을 분리한다. 재편은 가벽·점유와 측면 진입 경로를 검사한다. 화상 실제 적용 피해를 발생 스킬별 통계로 전달하고 종료 시 적·공간 격자를 정리한다. 신규 진형 폭과 기동 파형은 시험 설정이다.
+- 빠른 검사: tools/verify_legion.ps1 -Resume. 기능 우선 장기 검사: tools/verify_legion.ps1 -Full -Export -Resume. 사용자 요청으로 성능 시험은 -Performance 추가 시에만 수행한다(-Full -Export -Resume -Performance). 과거 비교 시험은 -HistoricalTrials 추가 시 재실행한다. build/legion/에 실제 검사 로그, 원본 해시 기반 재개 스탬프, 캠페인 결과와 summary.json을 기록한다. 성능 보류는 PASS가 아니다. 테스트 및 미확정 시험값은 docs/ARKANOID_STAGE_LEGION_PROGRESS_V2_1.md에서 구분한다.
+- 실제 Godot import/기동, 기능 회귀와 네이티브/Web 실조작 검사는 통과했다. 500~1500개 활성 부하의 60 FPS 목표와 권장 성장 자동전 밸런스는 미달이다. 최신 소스의 정규 캠페인 검증 및 전체 인수는 미완료이며 상세 기록은 진행 문서를 참조한다.

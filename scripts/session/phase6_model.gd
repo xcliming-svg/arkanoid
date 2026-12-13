@@ -167,15 +167,15 @@ func _reset_battle_state() -> void:
 	_shield_hp = 0.0
 	_shield_time = 0.0
 
-func start_battle() -> void:
-	if _publishing or _requesting:
+func start_battle(duration: int = DEFAULT_BATTLE_SECONDS) -> void:
+	if duration <= 0 or _publishing or _requesting:
 		return
 	_reset_battle_state()
 	_battle_started = true
 	_battle_active = true
 	_ended = false
 	_kills = 0
-	_seconds = DEFAULT_BATTLE_SECONDS
+	_seconds = duration
 	_max_hp = value("castleHP")
 	_hp = _max_hp
 	_publish()
