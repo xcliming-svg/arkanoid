@@ -2,5 +2,5 @@ DarkMonsterPack — original spritesheet.png (224 × 224, 49 cells of 32 × 32).
 Source: castle-arkanoid/demo/DarkMonsterPack/DarkMonsterPack/spritesheet.png.
 Copied unchanged; see LICENSE.txt. User authorized game use on 2026-12-14.
 The atlas is included when exporting the game from a workspace containing it.
-The raw sheet is excluded from public Git; do not distribute it separately.
+The raw sheet is tracked for private project source use at the user's request. Do not push this asset to a public repository or distribute it separately.
 The existing row/column map in data/legion/enemies.json is approved by the user (keep, 2026-12-14); this is a product mapping decision, not independent publisher name certification.

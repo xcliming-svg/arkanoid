@@ -6,9 +6,7 @@
 /build/
 /dist/
 /local/
-# Original monster artwork is available to local game exports, not raw public Git.
-/assets/legion/spritesheet.png
-/assets/legion/spritesheet.png.import
+# Legion atlas is tracked for private source use only. Do not push to a public repository.
 /demo/
 /reference/
 *.tmp
