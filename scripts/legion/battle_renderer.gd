@@ -67,8 +67,12 @@ func _draw() -> void:
 			"얼음": c = Color(0.4, 0.85, 1.0)
 		draw_circle(ball.position, float(ball.radius), c)
 	if not runtime.ended:
-		var origin := runtime._origin(5.0, "main")
-		var direction := runtime.aim - origin
-		direction.y = minf(direction.y, -32.0)
-		draw_line(origin, origin + direction.normalized() * 38.0, Color(0.8, 1.0, 0.85, 0.8), 2.0)
-		draw_circle(origin, 7.0, Color(0.75, 0.9, 0.85))
+		var span := runtime.shield_reflection_span()
+		if span.y > span.x:
+			draw_line(Vector2(span.x,definition.wall_top),Vector2(span.y,definition.wall_top),Color(0.3,0.7,1.0,0.9),3.0)
+		# Same existing cannon marker and aim direction for every actual source.
+		for origin: Vector2 in runtime.cannon_origins():
+			var direction := runtime.aim - origin
+			direction.y = minf(direction.y, -32.0)
+			draw_line(origin, origin + direction.normalized() * 38.0, Color(0.8, 1.0, 0.85, 0.8), 2.0)
+			draw_circle(origin, 7.0, Color(0.75, 0.9, 0.85))

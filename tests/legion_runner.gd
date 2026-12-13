@@ -33,23 +33,31 @@ func _run() -> void:
 		quit(1)
 		return
 	_schedule()
+	_invalid_action_contract()
 	_geometry()
 	_art()
 	_species()
+	_species_tick_contract()
 	_spawn()
 	_row_admission_contract()
 	_lane_admission_contract()
 	_z_stream_contract()
 	_staged_row_contract()
 	_z_two_front_contract()
+	_z_product_flank_contract()
 	_formation_contract()
+	_moving_formation_contract()
+	_s15_crossing_role_contract()
+	_measurement_contract()
 	_hz_column_contract()
 	_spawn_reform_contract()
+	_reform_completion_contract()
 	_movement_budget_contract()
 	_periodic_and_cleanup_contract()
 	_front_sort_contract()
 	_grid_aura_contract()
 	_skills()
+	_world_request_and_event_contract()
 	_effect_coefficients()
 	_skill_aim_contract()
 	_upgrade_world_contract()
@@ -59,6 +67,8 @@ func _run() -> void:
 	_support_phase_contract()
 	_playfield_area_contract()
 	_contact_geometry_contract()
+	_ball_trajectory_contract()
+	_cannon_and_shield_span_contract()
 	_dense_contact_contract()
 	_tick_phase_contract()
 	_wall_expiry_contract()
@@ -127,6 +137,77 @@ func _schedule() -> void:
 		if troop.once and troop.enhanced:
 			one_off += int(troop.count)
 	check(one_off == 26, "S16 720s one-off elites")
+
+func _invalid_action_contract() -> void:
+	var stages: Array = Catalog._read("stages")
+	var mutations := [
+		[14,"shield_ratio",null],[27,"target_limit",1.5],[34,"damage_reduction",1.1],
+		[41,"shots",null],[49,"warning",6.0],[1,"unknown_action",1.0],[10,"charge_period",0.5]
+	]
+	for mutation: Array in mutations:
+		var raw: Array = Catalog._read("enemies")
+		var action: Dictionary = raw[int(mutation[0])-1].action
+		if mutation[2]==null:
+			action.erase(mutation[1])
+		else:
+			action[mutation[1]]=mutation[2]
+		check(not Catalog.new().configure(raw,stages),"reject invalid species %d %s" % [mutation[0],mutation[1]])
+
+func _world_request_and_event_contract() -> void:
+	var model := Model.new()
+	var runtime := Runtime.new()
+	var ready := runtime.configure(source,BattlefieldDefinition.load_definition("spring"),1,model,501)
+	check(ready,"world input fixture configure")
+	if not ready:
+		return
+	var base := {"id":"","source":"main","kind":"ball","request_id":50001,"count":1,"damage":10.0,"base_damage":10.0,"diameter":10.0,"speed":360.0,"lifetime":8.0,"pierce":0,"effect":{}}
+	check(not runtime.accept(base) and runtime.balls.is_empty() and runtime.accepted.is_empty(),"unstarted world rejects without mutation")
+	runtime.start()
+	model.activate("battle")
+	var invalid: Array[Dictionary] = []
+	var no_id: Dictionary = base.duplicate(true)
+	no_id.erase("id")
+	invalid.append(no_id)
+	for mutation: Array in [["request_id",-1],["count",1.5],["pierce",-1],["source","aux_x"],["effect",[]],["id","unknown"]]:
+		var request: Dictionary = base.duplicate(true)
+		request[mutation[0]]=mutation[1]
+		invalid.append(request)
+	var bad_effect: Dictionary = base.duplicate(true)
+	bad_effect.id="chainbomb"
+	bad_effect.effect={"interval":0.0,"radius":28.0,"damage_scale":0.72}
+	invalid.append(bad_effect)
+	invalid.append({"id":"shield","kind":"defense","source":"castle","request_id":50002,"value":24.0,"effect":{"duration":8.0}})
+	var clean := true
+	for request: Dictionary in invalid:
+		clean=clean and not runtime.accept(request) and runtime.balls.is_empty() and runtime.defense.is_empty() and runtime.accepted.is_empty()
+	check(clean,"malformed world requests rejected atomically")
+	check(runtime.accept(base) and not runtime.accept(base) and runtime.balls.size()==1,"valid request accepted once")
+	var target := _add_enemy(runtime.enemies,9,10001,Vector2(512,200))
+	var bomb: Dictionary = base.duplicate(true)
+	bomb.id="bomb"
+	bomb.effect={"radius":40.0,"damage_scale":1.25}
+	var ball := runtime._new_ball(bomb,target.position,Vector2(0,-360))
+	var before := target.hp
+	var event_id := runtime._next_event(ball)
+	runtime._hit(ball,target,Vector2.DOWN,0.0,event_id)
+	runtime._collision_effect(ball,0.0,event_id)
+	var once := target.hp
+	runtime._hit(ball,target,Vector2.DOWN,0.0,event_id)
+	runtime._collision_effect(ball,0.0,event_id)
+	check(absf(before-once-22.5)<0.001 and target.hp==once,"same physical event does not repeat direct or explosion damage")
+	var frag: Dictionary = base.duplicate(true)
+	frag.id="frag"
+	frag.effect={"fragment_count":4,"diameter":6,"lifetime":1.05,"damage_scale":0.32,"pierce":0}
+	var parent := runtime._new_ball(frag,Vector2(256,200),Vector2(0,-360))
+	var contact := runtime._next_event(parent)
+	runtime._collision_effect(parent,0.0,contact)
+	runtime._collision_effect(parent,0.0,contact)
+	var ids: Dictionary = {}
+	for child: Dictionary in runtime._new_balls:
+		ids[child.uid]=true
+	check(runtime._new_balls.size()==4 and ids.size()==4,"same event spawns exactly four uniquely identified children")
+	runtime._finish(true)
+	check(not runtime.accept(base) and runtime.balls.is_empty(),"ended world rejects launch")
 
 func _geometry() -> void:
 	var stop := [416,544,672,928]
@@ -280,6 +361,253 @@ func _formation_contract() -> void:
 		swarm._advance(u,Runtime.DT,false,-1.0,walls)
 	check(swarm.grid.vacant(u.bounds(),u.uid) and not u.bounds().intersects(walls[0]) and u.position.y<=swarm.max_y(u)+0.001,"reform movement non-overlap and boundary")
 
+func _moving_formation_contract() -> void:
+	# Isolated first/repeated real schedule packets. Later events are consumed
+	# without admission ONLY in this fixture; never a campaign/entry acceptance.
+	var cases := {"M":[1,0],"W":[1,144],"V":[2,96],"L":[3,120],"R":[3,180],"H":[8,240],"G":[6,288],"X":[5,144],"Z":[16,736]}
+	for form: String in cases:
+		var stage_id: int = cases[form][0]
+		var start: int = cases[form][1]
+		var swarm := Enemies.new()
+		swarm.configure(source,BattlefieldDefinition.load_definition(source.stage(stage_id).season),stage_id,501)
+		var d := swarm.director
+		d.schedule.drain_until(float(start)-Runtime.DT)
+		d.request_until(float(start))
+		d.schedule.drain_until(float(source.stage(stage_id).duration))
+		var safe := true
+		var moved := false
+		var prior: Dictionary = {}
+		for tick in range(720):
+			swarm.step(float(start)+tick*Runtime.DT,Runtime.DT)
+			var sample: Array = []
+			for unit: Unit in swarm.units.values():
+				var pos := unit.position
+				safe = safe and swarm.grid.vacant(unit.bounds(),unit.uid) and unit.bounds().position.x>=-0.001 and unit.bounds().end.x<=swarm.world_width+0.001 and unit.position.y<=swarm.max_y(unit)+0.001
+				if prior.has(unit.uid):
+					moved = moved or pos.y>float(prior[unit.uid].y)+0.001
+				prior[unit.uid]=pos
+				if tick%120==0 or tick==719:
+					sample.append([unit.uid,unit.species,unit.formation_row,unit.formation_lane,pos.x,pos.y,unit.size_px,unit.enhanced])
+			if tick%120==0 or tick==719:
+				print("LEGION_FORMATION_TRACE ",JSON.stringify({"fixture":"isolated_schedule_packet","seed":501,"stage":stage_id,"event_at":start,"form":form,"tick":tick+1,"requested":d.requested,"admitted":d.admitted,"entered":swarm.entered,"groups":d.groups,"units":sample}))
+		check(safe and moved and d.requested>0 and swarm.entered>0,"moving "+form+" real packet advances without overlap or boundary violation")
+		if form=="Z":
+			var first: Array[int] = []
+			var second: Array[int] = []
+			for unit: Unit in swarm.units.values():
+				if unit.species==45 and unit.formation_row==0:
+					first.append(unit.uid)
+				elif unit.species==45 and unit.formation_row==1:
+					second.append(unit.uid)
+			check(first.size()==16 and second.size()==16,"Z both real front rows actually admitted")
+			if first.size()==16 and second.size()==16:
+				var group_id: int = swarm.units[first[0]].group_id
+				for uid: int in first:
+					swarm.damage(uid,100000.0,"화염",true)
+				var g: Dictionary = d.groups[group_id]
+				check(g.state=="REFORM" and g.front.size()==16 and int(g.front_pending)==0,"Z first row lost, surviving second row remains front")
+				for uid: int in second:
+					swarm.damage(uid,100000.0,"화염",true)
+				check(g.state=="BROKEN" and g.front.is_empty() and int(g.remaining)==158,"Z both rows lost, group breaks below half loss")
+				print("LEGION_FORMATION_STATE ",JSON.stringify({"form":"Z","first_row_killed":16,"second_row_killed":16,"state":g.state,"remaining":g.remaining}))
+		swarm.finish()
+	# A capacity-limited isolated fixture exposes an incompletely admitted
+	# first row. The production cap is not changed.
+	var swarm := Enemies.new()
+	swarm.configure(source,BattlefieldDefinition.load_definition("spring"),1,501)
+	var d := swarm.director
+	d.cap=1
+	swarm.step(0.0,Runtime.DT)
+	var ids: Array = swarm.units.keys()
+	check(ids.size()==1 and d.requested==8,"partial front fixture admits one of eight")
+	if ids.size()==1:
+		var group_id: int = swarm.units[ids[0]].group_id
+		swarm.damage(int(ids[0]),100000.0,"화염",true)
+		var group: Dictionary = d.groups[group_id]
+		check(group.state=="REFORM" and int(group.front_pending)==7,"unadmitted front slots prevent premature collapse")
+		swarm.step(Runtime.DT,Runtime.DT)
+		check(group.front.size()==1 and int(group.front_pending)==6,"subsequent front admission tracked")
+	swarm.finish()
+
+func _s15_crossing_role_contract() -> void:
+	# Original S15 segment 3: 46 spiders, 13 support and 78 ranged.
+	# Actual scheduled packet, not fabricated troops.
+	var swarm := Enemies.new()
+	swarm.configure(source,BattlefieldDefinition.load_definition("winter"),15,501)
+	var d := swarm.director
+	d.schedule.drain_until(360.0-Runtime.DT)
+	d.request_until(360.0)
+	d.schedule.drain_until(900.0)
+	var previous: Dictionary = {}
+	var advanced := false
+	var roles_ok := true
+	for tick in range(720):
+		swarm.step(360.0+tick*Runtime.DT,Runtime.DT)
+		for unit: Unit in swarm.units.values():
+			roles_ok = roles_ok and ((unit.formation_lane!=0) if unit.species==48 else (unit.formation_lane==0))
+			if unit.species==48 and previous.has(unit.uid):
+				advanced = advanced or unit.position.y>float(previous[unit.uid].y)+0.001
+			previous[unit.uid]=unit.position
+	var left := 0
+	var right := 0
+	var holding := 0
+	for unit: Unit in swarm.units.values():
+		if unit.species==48:
+			left += 1 if unit.formation_lane==-1 else 0
+			right += 1 if unit.formation_lane==1 else 0
+		else:
+			holding += 1
+	check(d.requested==137 and roles_ok and advanced and left>0 and right>0,"S15 X actual spiders advance from both flanks; support/ranged stay holding")
+	print("LEGION_S15_X ",JSON.stringify({"seed":501,"ticks":720,"requested":d.requested,"entered":swarm.entered,"left_spiders":left,"right_spiders":right,"holding":holding}))
+	var crossed_left: Dictionary = {}
+	var crossed_right: Dictionary = {}
+	var completed := 0
+	var safe := true
+	var center := swarm.world_width*0.5
+	for tick in range(720,3600):
+		swarm.step(360.0+tick*Runtime.DT,Runtime.DT)
+		for unit: Unit in swarm.units.values():
+			safe = safe and swarm.grid.vacant(unit.bounds(),unit.uid) and unit.position.y<=swarm.max_y(unit)+0.001
+			if unit.formation_lane==-1 and unit.home_x<center and unit.position.x>center+unit.half():
+				crossed_left[unit.uid]=true
+			if unit.formation_lane==1 and unit.home_x>center and unit.position.x<center-unit.half():
+				crossed_right[unit.uid]=true
+	for unit: Unit in swarm.units.values():
+		completed+=1 if unit.crossing_complete else 0
+	print("LEGION_X_CROSS ",JSON.stringify({"left_crossed":crossed_left.size(),"right_crossed":crossed_right.size(),"completed":completed,"entered":swarm.entered,"safe":safe,"ticks":3600}))
+	check(safe and crossed_left.size()>0 and crossed_right.size()>0,"S15 X both actual flank waves traverse center with no overlap")
+	swarm.finish()
+
+func _measurement_contract() -> void:
+	var model := Model.new()
+	var runtime := _runtime(model)
+	var swarm := runtime.enemies
+	var d := swarm.director
+	d.diagnostic_enabled=true
+	runtime.enemies.director.ended=true
+	model.set_world_adapter(Callable())
+	var unit := _add_enemy(swarm,1,10001,Vector2(256,-16))
+	for i in range(60):
+		runtime.step()
+	var key := d.species_key(1,false)
+	var hp := unit.hp
+	swarm.damage(unit.uid,100000.0,"화염",true)
+	var counts := d.diagnostic_counts
+	check(float(counts.get(key+"/entered",0))==1.0 and float(counts.get(key+"/killed",0))==1.0 and absf(float(counts.get(key+"/damage_received",0))-hp)<0.001,"measurement species entry, kill, actual damage")
+	check(absf(float(counts.get(key+"/killed_admitted_seconds",0))-1.0)<0.001 and float(counts.get(key+"/killed_field_seconds",0))>0.0,"measurement survival from admission and entry")
+	var elite := Unit.new(10002,0,source.stats(1,1,32,true),32,true,Vector2(384,swarm.max_y(unit)),0.0)
+	swarm.units[elite.uid]=elite
+	swarm.grid.put(elite.uid,elite.bounds())
+	elite.cooldown=0.0
+	for i in range(30):
+		runtime.step()
+	var elite_key := d.species_key(1,true)
+	check(float(counts.get(elite_key+"/attacks",0))==1.0 and float(counts.get(elite_key+"/castle_hits",0))==1.0 and absf(float(counts.get(elite_key+"/castle_raw_damage",0))-elite.attack_damage)<0.001,"measurement enhanced attack and actual castle arrival attribution")
+	check(absf(float(counts.get("castle/hp_damage",0))-elite.attack_damage)<0.001,"measurement raw and net castle HP loss distinguished")
+	runtime._finish(true)
+	check(float(counts.get(elite_key+"/surviving_at_end",0))==1.0 and float(counts.get(elite_key+"/surviving_at_end_admitted_seconds",0))>0.0,"measurement living end population right censored")
+	print("LEGION_MEASUREMENT ",JSON.stringify(counts))
+
+func _ball_trajectory_contract() -> void:
+	# V5 §9.16: prove the confirmed shield reflection, not the
+	# undecided ordinary lower rebound. Isolate that candidate with LOWER_EXIT.
+	var model := Model.new()
+	model.activate("skill_tree")
+	model.credit_coins(100000)
+	var ready: bool = _reach(model,"wideShield") and model.equip_first("shield",int(model.snapshot().revision)).ok
+	check(ready,"trajectory wideShield fixture acquisition")
+	if not ready:
+		return
+	var runtime := Runtime.new()
+	if not runtime.configure(source,BattlefieldDefinition.load_definition("spring"),1,model,501,Runtime.LOWER_EXIT):
+		check(false,"trajectory shield fixture configuration")
+		return
+	runtime.start()
+	model.activate("battle")
+	var cast: Dictionary = model.cast(0,"shield",int(model.snapshot().revision))
+	check(cast.ok,"trajectory actual wideShield cast")
+	if not cast.ok:
+		model.set_world_adapter(Callable())
+		return
+	runtime.enemies.director.ended=true
+	var target := _add_enemy(runtime.enemies,9,10001,Vector2(512,200))
+	target.position.y=runtime.enemies.max_y(target)
+	runtime.enemies.grid.put(target.uid,target.bounds())
+	runtime.set_aim(Vector2(512,200))
+	var request := {"id":"","kind":"ball","source":"main","request_id":123456,"diameter":10.0,"damage":1.0,"base_damage":1.0,"speed":360.0,"lifetime":8.0,"pierce":0,"count":1,"effect":{}}
+	var accepted := runtime.accept(request)
+	check(accepted and runtime.balls.size()==1,"trajectory fixture actual launch acceptance")
+	if not accepted:
+		runtime.model.set_world_adapter(Callable())
+		return
+	var ball: Dictionary = runtime.balls[0]
+	var initial_hp := target.hp
+	var hit_ticks: Array[int] = []
+	var prior_hp := initial_hp
+	var bounded := true
+	for tick in range(23):
+		var before: Vector2 = ball.position
+		var before_v: Vector2 = ball.velocity
+		runtime._move_ball(ball,Runtime.DT)
+		var pos: Vector2 = ball.position
+		var vel: Vector2 = ball.velocity
+		if target.hp<prior_hp:
+			hit_ticks.append(tick+1)
+			bounded = bounded and before_v.y<0.0 and vel.y>0.0 and is_equal_approx(prior_hp-target.hp,1.0)
+		bounded = bounded and absf(pos.x-512.0)<0.001 and pos.y>=float(ball.radius)-0.001 and pos.y<=float(runtime.field.wall_top)-float(ball.radius)+0.001
+		print("LEGION_BALL_TRACE ",JSON.stringify({"fixture":"active_wide_shield_swept_motion","ordinary_policy":"isolated_exit_candidate","seed":501,"tick":tick+1,"before":[before.x,before.y],"after":[pos.x,pos.y],"velocity_before":[before_v.x,before_v.y],"velocity_after":[vel.x,vel.y],"target_hp":target.hp,"bottom_rebounds":ball.bottom_rebounds,"dead":ball.dead}))
+		prior_hp=target.hp
+		if ball.dead:
+			break
+	check(bounded and hit_ticks.size()==2 and hit_ticks[0]==5 and is_equal_approx(initial_hp-target.hp,2.0),"trajectory two actual enemy hits reflect and apply damage once each")
+	check(not ball.dead and int(ball.bottom_rebounds)==0,"trajectory confirmed shield return without ordinary rebound")
+	runtime.model.set_world_adapter(Callable())
+
+func _cannon_and_shield_span_contract() -> void:
+	# V5 §12.5: one main, then two and four auxiliary sources.
+	for count: int in [0,2,4]:
+		var model := Model.new()
+		model.activate("skill_tree")
+		model.credit_coins(100000)
+		var ready := true
+		if count>0:
+			ready = _reach(model,"aux")
+		if count==4:
+			ready = ready and _reach(model,"auxexpand")
+		check(ready,"cannon acquisition %d auxiliaries" % count)
+		if not ready:
+			continue
+		var runtime := _runtime(model)
+		var origins := runtime.cannon_origins()
+		var correct := origins.size()==count+1
+		for i in range(count):
+			correct = correct and origins[i+1]==runtime._origin(5.0,"aux_%d" % i)
+		check(correct,"cannon renderer origins match actual %d auxiliaries" % count)
+		model.tick(2.5)
+		var aux_balls := 0
+		var source_positions: Dictionary = {}
+		for ball: Dictionary in runtime.balls:
+			if is_equal_approx(float(ball.damage),float(model.value("attack"))*0.55):
+				aux_balls += 1
+				source_positions[ball.position]=true
+		check(aux_balls==count and source_positions.size()==count,"actual V5 independent auxiliary volley %d" % count)
+		model.set_world_adapter(Callable())
+	var model := Model.new()
+	model.activate("skill_tree")
+	model.credit_coins(100000)
+	var ready: bool = _reach(model,"wideShield") and model.equip_first("shield",int(model.snapshot().revision)).ok
+	check(ready,"reflection span fixture acquisition")
+	if not ready:
+		return
+	var runtime := _runtime(model)
+	check(runtime.shield_reflection_span()==Vector2.ZERO,"inactive shield has no reflection span")
+	var cast: Dictionary = model.cast(0,"shield",int(model.snapshot().revision))
+	var span := runtime.shield_reflection_span()
+	check(cast.ok and is_equal_approx(span.y-span.x,1024.0*0.16) and is_equal_approx((span.x+span.y)*0.5,512.0),"rank 1 shield actual span W times 0.16")
+	model.apply_castle_damage(100.0)
+	check(runtime.shield_reflection_span()==Vector2.ZERO,"depleted shield removes rendered reflection span")
+	model.set_world_adapter(Callable())
+
 func _hz_column_contract() -> void:
 	var stage: Dictionary=source.stage(16)
 	for segment: int in [2,4]:
@@ -392,6 +720,46 @@ func _spawn_reform_contract() -> void:
 	reform._advance(next,Runtime.DT,false,-1.0,[])
 	check(not next.reforming_lane and reform.grid.vacant(next.bounds(),next.uid) and reform.grid.vacant(blocker.bounds(),blocker.uid),"new obstacle releases invalid reform lane without overlap")
 
+func _reform_completion_contract() -> void:
+	# Controlled combat geometry: one of two original front shields dies.
+	# An adjacent support has a clear swept route to surviving shield cover.
+	var swarm := Enemies.new()
+	swarm.configure(source,BattlefieldDefinition.load_definition("winter"),16,501)
+	var d := swarm.director
+	d.ended=true
+	var lost := _add_enemy(swarm,45,10001,Vector2(480,300))
+	var cover := _add_enemy(swarm,45,10002,Vector2(548,300))
+	var support := _add_enemy(swarm,40,10003,Vector2(512,220))
+	var blocker := _add_enemy(swarm,3,10004,Vector2(620,252))
+	var rear := _add_enemy(swarm,3,10005,Vector2(700,180))
+	for unit: Unit in [lost,cover,support,blocker,rear]:
+		unit.group_id=99
+	d.groups[99]={"formation":"H","initial":5,"remaining":5,"pending":0,"state":"ADVANCE","front":[lost.uid,cover.uid],"front_lost":false,"front_pending":0}
+	swarm.damage(lost.uid,100000.0,"화염",true)
+	check(d.groups[99].state=="REFORM","reform actual partial front death starts state")
+	# All subsequent movement is the actual tick loop, no coordinate writes.
+	var assigned := false
+	var finished := false
+	var safe := true
+	var obstacles: Array[Rect2]=[Rect2(496,236,32,32)]
+	for tick in range(300):
+		swarm.step(tick*Runtime.DT,Runtime.DT,false,-1.0,obstacles)
+		assigned=assigned or (support.reforming_lane and absf(support.target_x-cover.position.x)<0.001)
+		for unit: Unit in swarm.units.values():
+			safe=safe and swarm.grid.vacant(unit.bounds(),unit.uid)
+		if assigned and d.groups[99].state in ["ADVANCE","ENGAGE"]:
+			finished=true
+			break
+	check(assigned and finished and safe and absf(support.position.x-cover.position.x)<0.01 and support.bounds().end.y<=cover.body().position.y,"reform completes actual cover lane and resumes with surviving shield ahead")
+	# Killing a non-front member must not restart a settled partial loss.
+	# Initial five, after two deaths three remain (>50%).
+	swarm.damage(rear.uid,100000.0,"화염",true)
+	check(d.groups[99].state in ["ADVANCE","ENGAGE"],"non-front death does not re-enter settled reform")
+	swarm.damage(cover.uid,100000.0,"화염",true)
+	check(d.groups[99].state=="BROKEN","reform still respects original collapse precedence")
+	print("LEGION_REFORM_COMPLETE ",JSON.stringify({"assigned":assigned,"finished":finished,"safe":safe,"support_x":support.position.x,"cover_x":cover.position.x,"state":d.groups[99].state}))
+	swarm.finish()
+
 func _movement_budget_contract() -> void:
 	var swarm:=Enemies.new()
 	swarm.configure(source,BattlefieldDefinition.load_definition("autumn"),9,501)
@@ -499,6 +867,95 @@ func _species() -> void:
 			else:
 				ok = ok and swarm.melee_damage.size() == 1 and is_equal_approx(swarm.melee_damage[0],float(unit.data.damage))
 		check(ok,"species %02d %s action" % [id,String(unit.data.name)])
+
+func _species_tick_contract() -> void:
+	# 49 independent, real catalogue instances using Runtime.step().
+	# No wave/time skip, no direct attack calls, no forced success.
+	# No player fire in this isolated enemy-behaviour fixture.
+	for id: int in range(1,50):
+		var stage_id: int = int(source.enemy(id).first_stage)
+		var model := Model.new()
+		var runtime := _runtime(model,stage_id)
+		var swarm := runtime.enemies
+		swarm.director.ended=true
+		model.set_world_adapter(Callable())
+		var x := float(runtime.field.world_size.x)*0.5
+		var unit := _add_enemy(swarm,id,10001,Vector2(x,-16.0))
+		var a: Dictionary = unit.action
+		var ally: Unit = null
+		var needs_ally := unit.attack_kind=="support"
+		if needs_ally:
+			ally = _add_enemy(swarm,3,10002,Vector2(x+48.0,-16.0))
+			ally.hp=ally.max_hp*0.5
+		if id in [24,26]:
+			unit.hp=unit.max_hp*0.5
+		var initial_hp: float = float(model.snapshot().hp)
+		var entered_tick := -1
+		var warning_tick := -1
+		var shot_tick := -1
+		var damage_tick := -1
+		var effect_tick := -1
+		var charge_pause := false
+		var charge_move := false
+		var rage_move := false
+		var lateral_move := false
+		var bounded := true
+		var expected_damage := unit.attack_damage*float(a.get("volley_scale",1.0))
+		var hit_hp := initial_hp
+		for tick in range(7200):
+			var before := unit.position
+			runtime.step()
+			bounded = bounded and unit.position.y<=swarm.max_y(unit)+0.001 and swarm.grid.vacant(unit.bounds(),unit.uid)
+			if unit.entered_field and entered_tick<0:
+				entered_tick=tick+1
+			if unit.attacking and warning_tick<0:
+				warning_tick=tick+1
+			if runtime.shots_fired>0 and shot_tick<0:
+				shot_tick=tick+1
+			if float(model.snapshot().hp)<initial_hp and damage_tick<0:
+				damage_tick=tick+1
+				hit_hp=float(model.snapshot().hp)
+			if id==26 and unit.hp>unit.max_hp*0.5 and effect_tick<0:
+				effect_tick=tick+1
+			if needs_ally and effect_tick<0:
+				if ally.hp>ally.max_hp*0.5 or ally.barrier>0.0 or ally.attack_bonus>0.0 or ally.speed_bonus>0.0 or ally.reduction>0.0:
+					effect_tick=tick+1
+			if unit.charge_period>0.0 and unit.position.y<swarm.max_y(unit)-1.0:
+				var phase := fposmod(unit.age+unit.phase,unit.charge_period)
+				charge_pause = charge_pause or (phase<unit.charge_warning and unit.position.is_equal_approx(before))
+				charge_move = charge_move or (phase>=unit.charge_warning and phase<unit.charge_warning+unit.charge_duration and unit.position.y-before.y>unit.movement_speed*Runtime.DT+0.0001)
+			if id==24 and unit.position.y<swarm.max_y(unit)-1.0:
+				rage_move = rage_move or absf(unit.position.y-before.y-unit.movement_speed*Runtime.DT*1.2)<0.001
+			lateral_move = lateral_move or absf(unit.position.x-x)>1.0
+			if needs_ally:
+				if effect_tick>0 and entered_tick>0:
+					break
+			elif damage_tick>0 and (id!=26 or effect_tick>0):
+				# Observe the whole initial ranged volley, not just its first shot.
+				if runtime.shots.is_empty():
+					break
+		var correct := bounded and entered_tick>0
+		if needs_ally:
+			correct = correct and effect_tick>0 and runtime.shots_fired==0 and warning_tick<0
+		else:
+			correct = correct and warning_tick>entered_tick and damage_tick>warning_tick
+			if unit.attack_kind=="ranged":
+				correct = correct and shot_tick>warning_tick and damage_tick>shot_tick and runtime.shots_fired==int(a.get("shots",1)) and absf(initial_hp-float(model.snapshot().hp)-expected_damage)<0.001
+				if a.has("warning"):
+					correct = correct and absf(float(shot_tick-warning_tick)*Runtime.DT-float(a.warning))<=Runtime.DT+0.001
+			else:
+				correct = correct and runtime.shots_fired==0 and absf(initial_hp-hit_hp-expected_damage)<0.001
+		if unit.charge_period>0.0:
+			correct = correct and charge_pause and charge_move
+		if unit.data.role=="회피":
+			correct = correct and lateral_move
+		if id==26:
+			correct = correct and effect_tick>0
+		if id==24:
+			correct = correct and rage_move
+		print("LEGION_SPECIES_TICK ",JSON.stringify({"id":id,"stage":stage_id,"seed":501,"kind":unit.attack_kind,"entered_tick":entered_tick,"warning_tick":warning_tick,"shot_tick":shot_tick,"damage_tick":damage_tick,"support_tick":effect_tick,"shots":runtime.shots_fired,"hp_damage":initial_hp-float(model.snapshot().hp),"charge_pause":charge_pause,"charge_move":charge_move,"rage_move":rage_move,"lateral":lateral_move,"pass":correct}))
+		check(correct,"species %02d actual tick approach and attack/support" % id)
+		swarm.finish()
 
 func _spawn() -> void:
 	var swarm := Enemies.new()
@@ -741,6 +1198,49 @@ func _z_two_front_contract() -> void:
 	check(valid and total==190,"Z candidate original packet roster and nonoverlap")
 	check(front_sizes==[16,16],"Z candidate two sixteen-unit shield rows")
 	check(flank_count==32 and flank_left>0 and flank_right>0,"Z candidate enhanced heavy melee on both flanks")
+
+func _z_product_flank_contract() -> void:
+	# Use the unchanged final-stage repeated roster and product defaults.
+	var swarm := Enemies.new()
+	swarm.configure(source,BattlefieldDefinition.load_definition("winter"),16,501)
+	var d := swarm.director
+	var troops: Array[Dictionary] = []
+	for troop: Dictionary in source.stage(16).segments[4].troops:
+		if not troop.once:
+			troops.append(troop)
+	d._reserve({"at":896,"formation":"Z"},troops,false)
+	var packet: Dictionary = d.pending[0]
+	var left := 0
+	var right := 0
+	var shield_count := 0
+	var defensive_rows: Array[int] = []
+	var seen := 0
+	var correct := true
+	while int(packet.remaining)>0:
+		d._next_row(packet)
+		var row: Array = packet.row
+		if row.is_empty():
+			correct = false
+			break
+		var row_defenders := 0
+		for slot: Dictionary in row:
+			var troop: Dictionary = slot.troop
+			if int(troop.enemy_id)==48 and bool(troop.enhanced):
+				correct = correct and d._row_band(troop,"Z")==1 and int(slot.lane)!=0
+				left += 1 if int(slot.lane)==-1 else 0
+				right += 1 if int(slot.lane)==1 else 0
+			if int(troop.enemy_id)==45:
+				correct = correct and d._row_band(troop,"Z")==0 and int(slot.lane)==0
+				shield_count += 1
+				row_defenders += 1
+		if row_defenders > 0:
+			defensive_rows.append(row_defenders)
+		seen += row.size()
+		packet.remaining = int(packet.remaining)-row.size()
+		packet.row = []
+	check(not d.z_two_front and not d.hz_columns and correct and seen==190,"Z product default roster and defensive/flank role separation")
+	check(left>0 and right>0 and left+right==32 and shield_count==32,"Z product enhanced 48 on both flanks; 45 remains defensive")
+	check(defensive_rows == [16,16],"Z product two real defensive rows")
 
 func _reach(model: Model, id: String, visiting: Array = []) -> bool:
 	if model.rank(id) > 0:

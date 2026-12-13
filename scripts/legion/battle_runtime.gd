@@ -91,8 +91,32 @@ func start() -> void:
 		return
 	started = true
 	model.set_world_adapter(accept)
+	if not model.combat_metric.is_connected(_trace_model_metric):
+		model.combat_metric.connect(_trace_model_metric)
 	model.start_battle(int(stage.duration))
 	_publish_status()
+
+# Used both at battle completion and when a live session is abandoned.
+# The old model cannot retain this world's adapter or metrics listener.
+func detach_model() -> void:
+	if model==null:
+		return
+	model.set_world_adapter(Callable())
+	if model.combat_metric.is_connected(_trace_model_metric):
+		model.combat_metric.disconnect(_trace_model_metric)
+
+func _trace_model_metric(key: String, amount: float) -> void:
+	if not enemies.director.diagnostic_enabled:
+		return
+	if key.begins_with("cast/"):
+		var parts := key.split("/")
+		if parts.size()>=3:
+			var metric := "cast_"+parts[2]
+			if parts.size()>3:
+				metric+="/"+parts[3]
+			enemies.director.trace_skill(parts[1],metric,amount)
+	else:
+		enemies.director.trace_add(key,amount)
 
 func set_aim(point: Vector2) -> void:
 	if not ended and field.front_field_rect().has_point(point):
@@ -108,22 +132,111 @@ func _origin(radius: float, source: String) -> Vector2:
 		x += (-1.0 if index % 2 == 0 else 1.0) * (80.0 + 48.0 * floorf(index / 2.0))
 	return Vector2(clampf(x, radius, float(field.world_size.x) - radius), float(field.wall_top) - 32.0)
 
+func cannon_origins() -> Array[Vector2]:
+	var result: Array[Vector2] = [_origin(5.0,"main")]
+	if model.rank("aux") > 0:
+		for i in range(int(model.value("aux") + model.value("auxexpand"))):
+			result.append(_origin(5.0,"aux_%d" % i))
+	return result
+
+# The renderer and collision use the same V5 reflection extent, not a
+# separate guessed visual width. Empty means no active reflection.
+func shield_reflection_span() -> Vector2:
+	if not _active("shield") or float(model.snapshot().shield_hp) <= 0.0:
+		return Vector2.ZERO
+	var half_width := float(field.world_size.x) * float(defense.shield.half_ratio)
+	if half_width <= 0.0:
+		return Vector2.ZERO
+	var center := float(field.world_size.x) * 0.5
+	return Vector2(center-half_width,center+half_width)
+
 func _new_ball(request: Dictionary, position: Vector2, velocity: Vector2, generation: int = 0) -> Dictionary:
 	_serial += 1
 	if enemies.director.diagnostic_enabled:
 		var trace_id := String(request.id) if not String(request.id).is_empty() else "basic"
-		enemies.director.trace_add("skill/%s/balls" % trace_id)
+		enemies.director.trace_skill(trace_id,"balls")
+		enemies.director.trace_skill(trace_id,"derived_balls" if generation>0 else "primary_balls")
 		enemies.director.trace_add("source/%s/balls" % String(request.get("source", "derived")))
-	return {"uid": _serial, "id": String(request.id), "position": position, "velocity": velocity, "radius": float(request.diameter) * 0.5, "damage": float(request.damage), "base_damage": float(request.base_damage), "life": float(request.lifetime), "pierce": int(request.pierce), "effect": request.effect.duplicate(true), "generation": generation, "split": false, "contacts": {}, "timer": 0.0, "dead": false, "bottom_rebounds": 0, "contact_return_ready": true}
+	return {"uid": _serial, "id": String(request.id), "position": position, "velocity": velocity, "radius": float(request.diameter) * 0.5, "damage": float(request.damage), "base_damage": float(request.base_damage), "life": float(request.lifetime), "pierce": int(request.pierce), "effect": request.effect.duplicate(true), "generation": generation, "split": false, "contacts": {}, "timer": 0.0, "dead": false, "bottom_rebounds": 0, "contact_return_ready": true,"event_index":0,"last_effect_event":0,"last_hit_event":0,"last_boundary_event":0}
+
+# Validate the concrete world request before any projectile or defense is
+# mutated. The V5 model still owns purchase, cooldown and rank eligibility.
+func _positive_fields(data: Dictionary, keys: Array) -> bool:
+	for key: String in keys:
+		if not Catalog.positive(data.get(key)):
+			return false
+	return true
+
+func _valid_world_request(request: Dictionary) -> bool:
+	if not started or ended or not request.get("request_id") is int or int(request.request_id)<=0 or accepted.has(request.request_id):
+		return false
+	if not request.get("id") is String or not request.get("source") is String or not request.get("kind") is String or not request.get("effect") is Dictionary:
+		return false
+	var id: String = request.id
+	var effect: Dictionary = request.effect
+	if request.kind=="defense":
+		if request.source!="castle" or not Catalog.positive(request.get("value")):
+			return false
+		match id:
+			"shield":
+				return Catalog.positive(effect.get("duration")) and (effect.get("reflection_half_ratio") is float or effect.get("reflection_half_ratio") is int) and is_finite(float(effect.reflection_half_ratio)) and float(effect.reflection_half_ratio)>=0.0 and float(effect.reflection_half_ratio)<=0.4
+			"frontstop","blockade":
+				return true
+			"wallUnlock":
+				return float(request.value)<=1.0 and _positive_fields(effect,["duration","growth_time"])
+			_: return false
+	if request.kind!="ball":
+		return false
+	if not _positive_fields(request,["damage","base_damage","diameter","speed","lifetime"]) or not Catalog.whole(request.get("count"),1,4) or not Catalog.whole(request.get("pierce"),0,7):
+		return false
+	if request.source!="main":
+		if not request.source in ["aux_0","aux_1","aux_2","aux_3"] or not id.is_empty() or int(request.count)!=1:
+			return false
+	if not id.is_empty() and int(request.count)!=1:
+		return false
+	match id:
+		"","crit","size","pierce":
+			return true
+		"knock":
+			return _positive_fields(effect,["distance"])
+		"fire":
+			return _positive_fields(effect,["duration","tick","effective_tick_scale"])
+		"ice":
+			return _positive_fields(effect,["duration","slow"]) and float(effect.slow)<=0.8
+		"frag","firefrag":
+			if not _positive_fields(effect,["diameter","lifetime","damage_scale"]) or not Catalog.whole(effect.get("fragment_count"),1,8):
+				return false
+			if id=="frag":
+				return Catalog.whole(effect.get("pierce",0),0,3)
+			return _positive_fields(effect,["burn_duration","burn_tick","effective_tick_scale"])
+		"split":
+			return _positive_fields(effect,["damage_scale","lifetime_cap"]) and Catalog.whole(effect.get("child_count"),1,5) and Catalog.whole(effect.get("maximum_generation"),1,2)
+		"bomb":
+			return _positive_fields(effect,["radius","damage_scale"])
+		"chainbomb":
+			return _positive_fields(effect,["radius","damage_scale","interval"])
+		"field":
+			return _positive_fields(effect,["radius","duration","tick","effective_tick_scale"])
+		"frost":
+			return _positive_fields(effect,["radius","duration","tick","refresh_duration","slow"]) and float(effect.slow)<=0.7
+		"icicle":
+			return _positive_fields(effect,["diameter","lifetime","damage_scale","speed"]) and Catalog.whole(effect.get("icicle_count"),1,10) and Catalog.whole(effect.get("pierce"),0,1)
+		_: return false
 
 func accept(request: Dictionary) -> bool:
-	if ended or not request.has("request_id") or accepted.has(request.request_id):
+	var id := String(request.get("id","")) if request.get("id") is String else "invalid"
+	var ok := _accept_world_request(request)
+	if enemies.director.diagnostic_enabled:
+		enemies.director.trace_skill(id,"world_attempts")
+		if not ok:
+			enemies.director.trace_skill(id,"world_rejected")
+	return ok
+
+func _accept_world_request(request: Dictionary) -> bool:
+	if not _valid_world_request(request):
 		return false
 	var id: String = request.id
 	if request.kind == "ball":
-		for key: String in ["count", "damage", "base_damage", "diameter", "speed", "lifetime"]:
-			if not Catalog.positive(request.get(key)):
-				return false
 		var count := int(request.count)
 		var radius := float(request.diameter) * 0.5
 		var origin := _origin(radius, String(request.source))
@@ -172,7 +285,7 @@ func accept(request: Dictionary) -> bool:
 		return false
 	accepted[request.request_id] = true
 	if enemies.director.diagnostic_enabled:
-		enemies.director.trace_add("skill/%s/accepted" % (id if not id.is_empty() else "basic"))
+		enemies.director.trace_skill(id,"accepted")
 		enemies.director.trace_add("source/%s/accepted" % String(request.source))
 	return true
 
@@ -211,15 +324,21 @@ func _publish_status() -> void:
 		_status_kills = enemies.kills
 		model.set_combat_status(enemies.kills, seconds, false)
 
-func _damage_castle(amount: float) -> void:
+func _damage_castle(amount: float, source_key: String = "") -> void:
 	if ended:
 		return
-	var prior_hp := float(model.snapshot().hp) if enemies.director.diagnostic_enabled else 0.0
-	model.apply_castle_damage(amount)
-	if enemies.director.diagnostic_enabled:
-		enemies.director.trace_add("castle/raw_delivered", amount)
-		# Emergency recovery can occur within apply_castle_damage; this is net.
-		enemies.director.trace_add("castle/hp_net_decrease_on_hit", maxf(0.0, prior_hp - float(model.snapshot().hp)))
+	var diagnostic := enemies.director.diagnostic_enabled
+	var report: Dictionary={}
+	var result: Dictionary = model.apply_castle_damage(amount,report if diagnostic else null)
+	if diagnostic and result.ok:
+		var trace := enemies.director
+		for key: String in report:
+			trace.trace_add("castle/"+key,float(report[key]))
+		if not source_key.is_empty():
+			trace.trace_add(source_key+"/castle_hits")
+			trace.trace_add(source_key+"/castle_raw_damage",amount)
+			trace.trace_add(source_key+"/castle_hp_damage",float(report.get("hp_damage",0.0)))
+			trace.trace_add(source_key+"/castle_shield_absorbed",float(report.get("shield_absorbed",0.0)))
 	if float(model.snapshot().hp) <= 0.0:
 		_finish(false)
 
@@ -237,7 +356,7 @@ func _finish(success: bool) -> void:
 	areas.clear()
 	walls.clear()
 	defense.clear()
-	model.set_world_adapter(Callable())
+	detach_model()
 	var snap := model.snapshot()
 	model.set_combat_status(enemies.kills, 0 if success else maxi(0, int(stage.duration) - floori(elapsed())), bool(snap.battle_active))
 
@@ -254,13 +373,14 @@ func _damage(id: int, amount: float, skill: String, front: bool = false) -> void
 	var actual := enemies.damage(id, amount, _element(skill), front)
 	if target != null:
 		var trace := enemies.director
-		trace.trace_add("skill/%s/damage_events" % key)
-		trace.trace_add("skill/%s/nominal" % key, amount)
-		trace.trace_add("skill/%s/applied" % key, actual)
+		trace.trace_skill(key,"damage_events")
+		trace.trace_skill(key,"nominal",amount)
+		trace.trace_skill(key,"applied",actual)
 		trace.trace_add("target/%d/applied" % target.species, actual)
 		trace.trace_add("target/%d/row/%d/events" % [target.species, target.formation_row])
 		if not target.alive():
 			trace.trace_add("target/%d/kills" % target.species)
+			trace.trace_skill(key,"kills")
 	if actual > 0.0 and first_hit_time < 0.0:
 		first_hit_time = elapsed()
 	damage_by_skill[key] = float(damage_by_skill.get(key, 0.0)) + actual
@@ -292,12 +412,29 @@ func _burn(unit: Unit, damage: float, duration: float, interval: float, skill: S
 	unit.burn_damage = damage
 	unit.burn_source = skill
 
-func _hit(ball: Dictionary, unit: Unit, normal: Vector2, sub_time: float = 0.0) -> void:
+# The physical-event identity is (ball.uid, event_index), plus generation
+# for derived balls. All handlers for the same sweep contact receive the
+# same index. A replay of that event cannot apply damage or spawn effects.
+func _next_event(ball: Dictionary) -> int:
+	ball.event_index=int(ball.get("event_index",0))+1
+	return int(ball.event_index)
+
+func _claim_event(ball: Dictionary, event_id: int, field_name: String) -> bool:
+	if event_id<=int(ball.get(field_name,0)):
+		return false
+	ball[field_name]=event_id
+	return true
+
+func _hit(ball: Dictionary, unit: Unit, normal: Vector2, sub_time: float = 0.0, event_id: int = -1) -> void:
+	if event_id<0:
+		event_id=_next_event(ball)
+	if not _claim_event(ball,event_id,"last_hit_event"):
+		return
 	var id: String = ball.id
 	var effect: Dictionary = ball.effect
 	var target := unit.uid
 	if enemies.director.diagnostic_enabled:
-		enemies.director.trace_add("skill/%s/contacts" % (id if not id.is_empty() else "basic"))
+		enemies.director.trace_skill(id,"contacts")
 	_damage(target, float(ball.damage), id, normal.y > 0.5)
 	if not enemies.units.has(target):
 		return
@@ -331,7 +468,11 @@ func _children(ball: Dictionary, count: int, skill: String, velocity: Vector2, d
 		pos = pos.clamp(Vector2.ONE * radius,Vector2(float(field.world_size.x)-radius,float(field.wall_top)-radius))
 		_new_balls.append(_new_ball(request, pos, direction * speed, generation))
 
-func _collision_effect(ball: Dictionary, sub_time: float = 0.0) -> void:
+func _collision_effect(ball: Dictionary, sub_time: float = 0.0, event_id: int = -1, event_type: String = "collision") -> void:
+	if event_id<0:
+		event_id=_next_event(ball)
+	if not _claim_event(ball,event_id,"last_effect_event"):
+		return
 	var effect: Dictionary = ball.effect
 	var id: String = ball.id
 	var base := float(ball.damage)
@@ -343,8 +484,14 @@ func _collision_effect(ball: Dictionary, sub_time: float = 0.0) -> void:
 				ball.split = true
 				_children(ball, int(effect.child_count), id, ball.velocity, float(ball.radius) * 2.0, minf(float(ball.life), float(effect.lifetime_cap)), float(ball.damage) * float(effect.damage_scale), 0, effect, int(ball.generation) + 1)
 		"bomb":
+			enemies.director.trace_skill(id,"explosions")
 			_aoe(ball.position, float(effect.radius), base * float(effect.damage_scale), id)
+		"chainbomb":
+			if event_type=="time":
+				enemies.director.trace_skill(id,"explosions")
+				_aoe(ball.position,float(effect.radius),base*float(effect.damage_scale),id)
 		"field", "frost":
+			enemies.director.trace_skill(id,"areas_created")
 			areas.append({"id": id, "position": ball.position, "effect": effect, "damage": base * float(effect.get("effective_tick_scale", 0.0)), "until": elapsed()+sub_time+float(effect.duration), "next": elapsed()+sub_time+float(effect.tick)})
 		"icicle":
 			_children(ball, int(effect.icicle_count), "icicle_child", ball.velocity, float(effect.diameter), float(effect.lifetime), base * float(effect.damage_scale), int(effect.pierce), effect, int(ball.generation) + 1)
@@ -407,7 +554,8 @@ func _collision(ball: Dictionary, movement: Vector2, sub_time: float, step_time:
 		var bottom := float(field.wall_top) - r
 		var t := maxf(0.0, (bottom - p.y) / movement.y)
 		var x := p.x + movement.x * t
-		var reflect := _active("shield") and float(model.snapshot().shield_hp) > 0.0 and float(defense.shield.half_ratio) > 0.0 and absf(x - float(field.world_size.x) * 0.5) <= float(field.world_size.x) * float(defense.shield.half_ratio)
+		var span := shield_reflection_span()
+		var reflect := span.y > span.x and x >= span.x and x <= span.y
 		var lower_kind := "exit"
 		if reflect:
 			lower_kind = "wall"
@@ -440,20 +588,26 @@ func _collision(ball: Dictionary, movement: Vector2, sub_time: float, step_time:
 		_candidate(result, float(hit.t), hit.normal, "wall")
 	return result
 
-func _resolve_boundary(ball: Dictionary, hit: Dictionary, sub_time: float = 0.0) -> void:
+func _resolve_boundary(ball: Dictionary, hit: Dictionary, sub_time: float = 0.0, event_id: int = -1) -> void:
+	if event_id<0:
+		event_id=_next_event(ball)
+	if not _claim_event(ball,event_id,"last_boundary_event"):
+		return
 	if hit.kind == "exit":
 		if enemies.director.diagnostic_enabled:
-			enemies.director.trace_add("skill/%s/exits" % (String(ball.id) if not String(ball.id).is_empty() else "basic"))
+			enemies.director.trace_skill(String(ball.id),"exits")
 		ball.dead = true
 		return
 	# Shield reflection never consumes the ordinary rebound counter.
+	if enemies.director.diagnostic_enabled:
+		enemies.director.trace_skill(String(ball.id),"boundary_reflections")
 	if hit.kind == "bottom_rebound":
 		ball.bottom_rebounds = int(ball.get("bottom_rebounds", 0)) + 1
 		if lower_policy == LOWER_CONTACT_REBOUND:
 			ball.contact_return_ready = false
 		if enemies.director.diagnostic_enabled:
-			enemies.director.trace_add("skill/%s/bottom_rebounds" % (String(ball.id) if not String(ball.id).is_empty() else "basic"))
-	_collision_effect(ball,sub_time)
+			enemies.director.trace_skill(String(ball.id),"bottom_rebounds")
+	_collision_effect(ball,sub_time,event_id)
 	if bool(hit.get("corner",false)):
 		# Two orthogonal plane reflections; do not use a non-unit summed normal.
 		ball.velocity = -Vector2(ball.velocity)
@@ -500,7 +654,7 @@ func _move_chainbomb(ball: Dictionary, duration: float) -> void:
 			break
 		if event_due and _event_before_deadline(spent):
 			ball.timer = maxf(0.0,float(ball.timer)-interval)
-			_aoe(ball.position,float(effect.radius),float(ball.damage)*float(effect.damage_scale),ball.id)
+			_collision_effect(ball,spent,_next_event(ball),"time")
 		else:
 			break
 
@@ -527,32 +681,41 @@ func _move_ball_motion(ball: Dictionary, duration: float, sub_time: float) -> fl
 		if not _event_before_deadline(spent):
 			ball.dead=true
 			break
+		var event_id := _next_event(ball)
 		match String(hit.kind):
 			"exit":
-				_resolve_boundary(ball,hit,spent)
+				_resolve_boundary(ball,hit,spent,event_id)
 				break
 			"shot":
 				if not shots[int(hit.id)].dead:
 					shots[int(hit.id)].dead = true
 					interceptions += 1
+					if enemies.director.diagnostic_enabled:
+						var key := String(ball.id) if not String(ball.id).is_empty() else "basic"
+						enemies.director.trace_skill(key,"intercepted")
+						var shot_source := String(shots[int(hit.id)].get("source_key",""))
+						if not shot_source.is_empty():
+							enemies.director.trace_add(shot_source+"/shots_intercepted")
 				if hit.has("tied_boundary"):
-					_resolve_boundary(ball,hit.tied_boundary,spent)
+					_resolve_boundary(ball,hit.tied_boundary,spent,event_id)
 				# Dead shots are excluded from the next sweep; no nudge is needed.
 			"enemy":
 				var unit: Unit = enemies.units[int(hit.id)]
 				ball.contacts[unit.uid] = true
 				if lower_policy == LOWER_CONTACT_REBOUND:
 					ball.contact_return_ready = true
-				_hit(ball,unit,hit.normal,spent)
-				_collision_effect(ball,spent)
+				_hit(ball,unit,hit.normal,spent,event_id)
+				_collision_effect(ball,spent,event_id)
 				if int(ball.pierce) > 0:
 					ball.pierce = int(ball.pierce) - 1
 					ball.position += Vector2(ball.velocity).normalized() * EPS
 				else:
+					if enemies.director.diagnostic_enabled:
+						enemies.director.trace_skill(String(ball.id),"enemy_reflections")
 					ball.velocity = Vector2(ball.velocity).bounce(hit.normal)
 					ball.position += Vector2(hit.normal) * EPS
 			"wall", "bottom_rebound":
-				_resolve_boundary(ball,hit,spent)
+				_resolve_boundary(ball,hit,spent,event_id)
 		if not ball.dead and String(hit.kind)!="shot":
 			var guard_time:=minf(remaining,0.000001)
 			remaining-=guard_time
@@ -572,6 +735,7 @@ func _step_areas(cutoff: float = -1.0, exclusive: bool = false) -> void:
 			area.next=due+float(effect.tick)
 			var center: Vector2 = area.position
 			var radius := float(effect.radius)
+			enemies.director.trace_skill(String(area.id),"area_ticks")
 			if area.id == "field":
 				_aoe(center, radius, float(area.damage), area.id)
 			else:
@@ -630,9 +794,9 @@ func step() -> void:
 	if first_melee_time < 0.0 and not enemies.melee_damage.is_empty():
 		first_melee_time = time
 	for event: Dictionary in enemies.outgoing:
-		shots.append({"position": event.origin, "velocity": event.velocity, "damage": event.damage, "dead": false})
-	for amount: float in enemies.melee_damage:
-		_damage_castle(amount)
+		shots.append({"position": event.origin, "velocity": event.velocity, "damage": event.damage, "dead": false,"source_key":event.get("source_key","")})
+	for i in range(enemies.melee_damage.size()):
+		_damage_castle(enemies.melee_damage[i],enemies.melee_sources[i] if i<enemies.melee_sources.size() else "")
 		if ended:
 			return
 	for ball: Dictionary in balls:
@@ -653,7 +817,7 @@ func step() -> void:
 		if float(shot.position.y) >= float(field.wall_top):
 			var arrival := time + (float(field.wall_top) - prior.y) / float(shot.velocity.y)
 			if arrival < float(battle_time_limit_ticks())/HZ:
-				_damage_castle(float(shot.damage))
+				_damage_castle(float(shot.damage),String(shot.get("source_key","")))
 				if ended:
 					return
 		else:

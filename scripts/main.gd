@@ -478,7 +478,7 @@ func _activate_session_screen(target: String) -> void:
 
 func _release_battle() -> void:
 	if _session != null and _session.battle != null:
-		_session.ui_model().set_world_adapter(Callable())
+		_session.battle.detach_model()
 
 func _exit_tree() -> void:
 	_release_battle()

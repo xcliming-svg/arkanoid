@@ -65,3 +65,10 @@
 
 ## 후속 성능 세션 인계(2026-12-13 13:18)
 - 기능 개발 완료 전까지 성능 최적화를 보류한다. docs/ARKANOID_LEGION_SESSION_HANDOFF.md의 세션 B를 참조. 현재 제품 Grid/renderer는 기존 방식이며 dense-grid 실험은 미채택 유지. 기능 수정으로 성능/결정론 기준선이 변경될 수 있으므로 완료된 기능 소스에서 재측정하고, 이전 병목 데이터는 역사적 비교로만 사용한다. 우선 오라 provider 종류별 인덱싱/정확 max 조기 종료를 단독 검증하고 탄막/FX/churn/혼합 부하를 분리한다. 이번 문서 인계 작성은 추가 최적화나 검증 실행이 아니다.
+
+
+## 2026-12-14 — 구현 감사 이후 계측 상태
+- 최종 기능 검증 해시 DD0633DC6BE91BADB40C48CC18C99DEC5FF46A3E1DC3090F310B16CEB72641DD. 위 성능 수치는 과거 해시에서 측정된 것이며 신규 해시 성능 실측이 아니다. 구현 14/14 검사는 FPS 인수와 무관하다. 성능 튜닝/그리드 시험 플래그 제품 채택 없음.
+- 기존 500/750/1000/1500 headless/native runner 및 -Performance 경로 유지. `& .\tools\verify_legion.ps1 -Full -Export -Resume -Performance` 향후 실행. 기존 profile raw frame, P95/P99 및 grid/렌더 분해, 동시 개체 통계 보존. 현재 load-results.json은 빈 배열이므로 신규 부하 인수 PASS로 해석 금지.
+- verify_legion.ps1은 실행 전 build/legion/archive/<UTC>-<hash prefix>-<GUID>/prior-results에 기존 JSON을 복사하고, 각 재실행 전 로그·스탬프·시간·체크포인트를 분리 보존. run.json에 신규 signature/engine/옵션, next-attempt.json에 실행 인자 기록. 이전 성공/실패 원본은 삭제하지 않는다. 과거 스탬프 없는 파일의 정확한 source identity는 별도 기록에 의존.
+- 남은 계측 검증: 신규 해시 4부하 실측, Web 실제 부하, 메모리/CPU/GPU/동시 공·적탄/혼합 전투 및 churn 시험의 일관된 비교 schema. 기존 Native 측정 원본은 유지하였으나 이번 요청의 계측 기능 전수 정상 작동은 아직 확인하지 못했다. 성능 목표 완화 없음. 향후 동일 해시·seed·엔진·VSync·해상도·fixture·실행 인자끼리 비교. 현재 성능 측정 NOT_RUN.

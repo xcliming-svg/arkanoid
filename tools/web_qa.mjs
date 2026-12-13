@@ -89,6 +89,13 @@ async function click(x, y) {
   await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
   await sleep(350);
 }
+async function tap(x,y) {
+  await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:0,radiusX:3,radiusY:3}]});
+  await sleep(70);
+  await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await sleep(350);
+}
+async function tapRect(r) { await tap(Math.round(r[0]+r[2]*0.5),Math.round(r[1]+r[3]*0.5)); }
 function loadGeometry() {
   if (!geometryPath) throw Error('Set ARKANOID_UI_GEOMETRY to the current passing native assertions.json');
   const report = JSON.parse(readFileSync(geometryPath, 'utf8'));
@@ -99,7 +106,7 @@ function loadGeometry() {
     if (!Array.isArray(r) || r.length !== 4 || !r.every(Number.isFinite) || r[0] < 0 || r[1] < 0 || r[2] <= 0 || r[3] <= 0 || r[0] + r[2] > 1024 || r[1] + r[3] > 576) throw Error('Invalid native UI geometry: '+k);
   }
   if (JSON.stringify(g.small_viewport) !== '[853,480]') throw Error('Current native report lacks small viewport measurement');
-  for (const k of ['small_battle_buy','small_battle_coin','small_battle_tree','small_tree_attack','small_tree_done','small_tree_detail']) {
+  for (const k of ['small_battle_buy','small_battle_coin','small_battle_tree','small_tree_attack','small_tree_done','small_tree_detail','small_tree_detail_close']) {
     const r = g[k];
     if (!Array.isArray(r) || r.length !== 4 || !r.every(Number.isFinite) || r[0] < 0 || r[1] < 0 || r[2] <= 0 || r[3] <= 0 || r[0] + r[2] > 1024 || r[1] + r[3] > 576) throw Error('Invalid small native geometry: '+k);
   }
@@ -331,31 +338,35 @@ try {
   await capture('web_functional_purchase');
   check((await region(geometry.battle_coin)) !== coinBeforePurchase, 'purchase changes rendered coin region');
   check(JSON.stringify(await progress()) === JSON.stringify(before), 'Web functional commands preserve v1 checkpoint');
-  // Repeat actual product interaction under the responsive small-screen profile.
-  await cdp('Emulation.setDeviceMetricsOverride',{width:853,height:480,deviceScaleFactor:1,mobile:false});
+  // Actual Chromium touch input in mobile emulation, not mouse clicks
+  // at a smaller desktop viewport. Still not a physical mobile device.
+  await cdp('Emulation.setDeviceMetricsOverride',{width:853,height:480,deviceScaleFactor:1,mobile:true});
+  await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  check(await evaluate("navigator.maxTouchPoints >= 1"),'mobile touch emulation active');
   const smallArmed = await capture('web_small_battle_equipped');
   const mapSmall = await canvasMapper();
   check(smallArmed.readUInt32BE(16) === 853 && smallArmed.readUInt32BE(20) === 480, 'small equipped Battle PNG size');
   const smallCoin = mapSmall(geometry.small_battle_coin);
   const beforeSmallPurchase = await region(smallCoin);
-  await clickRect(mapSmall(geometry.small_battle_buy));
+  await tapRect(mapSmall(geometry.small_battle_buy));
   const smallPurchased = await capture('web_small_battle_purchase');
   const afterSmallPurchase = await region(smallCoin);
   check(afterSmallPurchase !== beforeSmallPurchase, 'small viewport actual purchase changes coin region');
-  await clickRect(mapSmall(geometry.small_battle_buy));
+  await tapRect(mapSmall(geometry.small_battle_buy));
   check((await region(smallCoin)) === afterSmallPurchase, 'small viewport maximum purchase preserves coin region');
-  await clickRect(mapSmall(geometry.small_battle_tree));
+  await tapRect(mapSmall(geometry.small_battle_tree));
   const smallTree = await capture('web_small_tree');
   check(!smallTree.equals(smallPurchased), 'small viewport actual Battle to Tree');
   const detailRegion = mapSmall(geometry.small_tree_detail);
   const beforeSmallDetail = await region(detailRegion);
-  await clickRect(mapSmall(geometry.small_tree_attack));
+  await tapRect(mapSmall(geometry.small_tree_attack));
   await capture('web_small_tree_detail');
   check((await region(detailRegion)) !== beforeSmallDetail, 'small viewport actual node opens detail');
-  await key('Escape');
-  await clickRect(mapSmall(geometry.small_tree_done));
+  await tapRect(mapSmall(geometry.small_tree_detail_close));
+  await tapRect(mapSmall(geometry.small_tree_done));
   const smallReturned = await capture('web_small_return');
   check((await region(smallCoin)) === afterSmallPurchase && !smallReturned.equals(smallTree), 'small viewport Tree to Battle preserves purchased coin region');
+  await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});
   await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:576,deviceScaleFactor:1,mobile:false});
   await capture('web_standard_restored');
   check(JSON.stringify(await progress()) === JSON.stringify(before), 'small viewport interactions preserve v1 checkpoint');

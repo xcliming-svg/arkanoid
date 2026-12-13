@@ -15,6 +15,10 @@ const BattleScreen = preload("res://scripts/ui/battle_screen.gd")
 const TreeScreen = preload("res://scripts/ui/skill_tree_screen.gd")
 const LayoutMap = preload("res://assets/ui/data/skill_map.gd")
 const GraphEdges = preload("res://scripts/ui/components/phase6_graph_edges.gd")
+const LegionCatalog = preload("res://scripts/legion/legion_catalog.gd")
+const LegionRuntime = preload("res://scripts/legion/battle_runtime.gd")
+const Battlefield = preload("res://scripts/world/battlefield_definition.gd")
+const LegionUnit = preload("res://scripts/legion/enemy_state.gd")
 var _out: String = "res://build/ui_standard_l1"
 var gallery: GalleryScript
 var failed: int = 0
@@ -413,6 +417,8 @@ func _run() -> void:
 		check(art.size == Vector2.ONE * extent and extent in [40, 32, 24] and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "gallery artwork actual size " + key + " " + str(art.size))
 	check(sample_keys.size() == 117, "gallery 117 distinct samples")
 	await capture("skill_artwork_40_32_24")
+	await _legion_renderer_capture()
+	await _legion_species_capture()
 	root.remove_child(gallery)
 	gallery.queue_free()
 	await process_frame
@@ -432,6 +438,126 @@ func _run() -> void:
 	else:
 		printerr("ARKANOID_PHASE6_NATIVE_FAIL ", failed)
 	quit(0 if failed == 0 else 1)
+
+func _legion_renderer_capture() -> void:
+	# Isolated visual fixture: real renderer, real catalog and V5 model.
+	# No unlocked ranks or altered time are applied to the product session.
+	root.size = Vector2i(1024,576)
+	var catalog := LegionCatalog.new()
+	var loaded := catalog.load_data()
+	check(loaded,"Legion render fixture catalog")
+	if not loaded:
+		return
+	var model := Fixture.create(2)
+	gallery.model = model
+	gallery.show_page("battle")
+	await settle()
+	var battle := gallery.screen as BattleScreen
+	var runtime := LegionRuntime.new()
+	var configured := runtime.configure(catalog,Battlefield.load_definition("spring"),1,model,501)
+	check(configured,"Legion render fixture world")
+	if not configured:
+		return
+	runtime.start()
+	model.activate("battle")
+	battle.set_legion_runtime(runtime)
+	check(battle._legion==runtime and runtime.cannon_origins().size()==5,"Legion actual renderer connected to five cannon sources")
+	var cast: Dictionary = model.cast(3,"shield",int(model.snapshot().revision))
+	check(cast.ok,"Legion visual fixture actual shield cast")
+	for tick in range(180):
+		runtime.step()
+	var span := runtime.shield_reflection_span()
+	check(span.y>span.x and is_equal_approx(span.y-span.x,1024.0*0.16) and not runtime.balls.is_empty(),"Legion actual active shield, balls and five sources before screenshot")
+	await capture("legion_aux_shield_active")
+	root.size=Vector2i(853,480)
+	await settle()
+	var field_local := battle._view_rect.position+battle._view_rect.size*Vector2(0.25,0.3)
+	var expected: Variant = battle.field_point_at(field_local)
+	var before_aim := runtime.aim
+	var touch := InputEventScreenTouch.new()
+	touch.device=0
+	touch.index=0
+	touch.position=battle.get_global_transform_with_canvas()*field_local
+	touch.pressed=true
+	root.push_input(touch,true)
+	await process_frame
+	touch=touch.duplicate() as InputEventScreenTouch
+	touch.pressed=false
+	root.push_input(touch,true)
+	await settle()
+	check(expected is Vector2 and runtime.aim.is_equal_approx(expected) and runtime.aim!=before_aim,"Legion actual small viewport screen touch sets exact world aim")
+	var aimed := runtime.aim
+	touch=InputEventScreenTouch.new()
+	touch.device=0
+	touch.index=0
+	touch.position=battle._status.get_global_rect().get_center()
+	touch.pressed=true
+	root.push_input(touch,true)
+	await process_frame
+	touch=touch.duplicate() as InputEventScreenTouch
+	touch.pressed=false
+	root.push_input(touch,true)
+	await settle()
+	check(runtime.aim==aimed,"Legion HUD touch does not change world aim")
+	await capture("legion_touch_853x480")
+	root.size=Vector2i(1024,576)
+	await settle()
+	battle.set_legion_runtime(null)
+	model.set_world_adapter(Callable())
+	runtime.enemies.finish()
+
+func _legion_species_capture() -> void:
+	# Display-only specimen fixture, never a simulated campaign or a
+	# name-to-image approval. Actual product renderer and collision bodies.
+	root.size=Vector2i(1024,576)
+	var catalog := LegionCatalog.new()
+	if not catalog.load_data():
+		check(false,"49 species visual fixture catalog")
+		return
+	var model := Fixture.create(0)
+	gallery.model=model
+	gallery.show_page("battle")
+	await settle()
+	var battle := gallery.screen as BattleScreen
+	var runtime := LegionRuntime.new()
+	if not battle.apply_battlefield("winter") or not runtime.configure(catalog,Battlefield.load_definition("winter"),16,model,501):
+		check(false,"49 species visual fixture winter world")
+		return
+	runtime.start()
+	model.activate("battle")
+	runtime.enemies.director.ended=true
+	battle.set_legion_runtime(runtime)
+	await settle()
+	var specimens: Array[Dictionary]=[]
+	for variant in range(3):
+		runtime.enemies.units.clear()
+		runtime.enemies.grid.clear()
+		var size_px := 32 if variant==0 else 64
+		var enhanced := variant>0
+		var valid := true
+		for id in range(1,50):
+			var pos := Vector2(180+((id-1)%7)*280,112+floori(float(id-1)/7.0)*112)
+			var unit := LegionUnit.new(id,0,catalog.stats(id,16,size_px,enhanced),size_px,enhanced,pos,0.0)
+			if variant==2:
+				# Explicit render-state stimulus, not evidence of natural
+				# AI timing. Support species never display attack warnings.
+				unit.receive_damage(0.1,"화염",false)
+				unit.attacking=unit.attack_kind!="support"
+				unit.warning=0.25 if unit.attacking else 0.0
+			runtime.enemies.units[id]=unit
+			runtime.enemies.grid.put(id,unit.bounds())
+			valid=valid and runtime.enemies.grid.vacant(unit.bounds(),id) and battle._legion_renderer.atlas.sprite(unit.data)!=null
+			specimens.append({"variant":variant,"id":id,"name":unit.data.name,"row":unit.data.sprite_row,"col":unit.data.sprite_col,"size":size_px,"enhanced":enhanced,"x":pos.x,"y":pos.y,"shield":unit.shield,"barrier":unit.barrier,"warning":unit.warning,"hit_flash":unit.hit_flash})
+		check(valid and runtime.enemies.units.size()==49,"49 actual renderer species variant %d" % variant)
+		await capture("legion_species_variant_%d" % variant)
+	var report := FileAccess.open(_out.path_join("legion_species_specimens.json"),FileAccess.WRITE)
+	check(report!=null,"49 species visual fixture index written")
+	if report!=null:
+		report.store_string(JSON.stringify({"fixture":"local_visual_states_not_natural_gameplay","specimens":specimens},"\t"))
+		report.close()
+	battle.set_legion_runtime(null)
+	model.set_world_adapter(Callable())
+	runtime.enemies.finish()
 
 func _remaining_battle_cases() -> void:
 	var keys: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
@@ -730,6 +856,8 @@ func _hp_input_probe(battle: BattleScreen) -> void:
 
 func _battle_boundaries(battle: BattleScreen) -> void:
 	var model = battle.model
+	await settle()
+	print("PHASE6_CAST_FIXTURE focus=",root.has_focus()," slots=",model.snapshot().slots," mode=",model.snapshot().get("mode","")," first_rect=",battle._casts[0].get_global_rect())
 	var requests: Array[Dictionary] = []
 	model.set_world_adapter(func(request: Dictionary) -> bool:
 		requests.append(request)
@@ -744,6 +872,8 @@ func _battle_boundaries(battle: BattleScreen) -> void:
 		else:
 			await _key(keys[i])
 		var after: Dictionary = model.snapshot()
+		if not after.cooldowns.has(id):
+			print("PHASE6_CAST_DIAGNOSTIC slot=",i," id=",id," disabled=",battle._casts[i].disabled," focus=",root.has_focus()," reason=",model.cast_reason(i)," requests=",requests.size()," feedback=",battle._feedback.text)
 		check(after.cooldowns.has(id) and after.bonus == before.bonus and after.coins == before.coins, "V5 cast original index " + str(i + 1))
 		await _key(keys[i])
 		check(model.snapshot() == after, "V5 cooldown blocks repeat " + str(i + 1))
@@ -769,6 +899,17 @@ func _key(code: Key, echo: bool = false) -> void:
 	await settle()
 
 func _click(button: BaseButton) -> void:
+	# OS focus and deferred layout must be settled before sending the
+	# single input event. Do not retry a click that has already fired.
+	if not root.has_focus():
+		root.grab_focus()
+		var deadline := Time.get_ticks_msec()+2000
+		while not root.has_focus() and Time.get_ticks_msec()<deadline:
+			await process_frame
+		if not root.has_focus():
+			check(false,"native click window focus unavailable")
+			return
+	await settle()
 	if not is_instance_valid(button) or button.disabled or not button.is_visible_in_tree():
 		check(false, "click target unavailable")
 		return
@@ -1392,6 +1533,7 @@ func _integration() -> void:
 	check(tree._selected == "attack" and tree._details.visible, "V10 actual small product node detail")
 	check(Rect2(Vector2.ZERO, tree._view.size).encloses(tree._details.get_rect()), "V10 small product detail within graph")
 	web_geometry["small_tree_detail"] = _rect_data(tree._details)
+	web_geometry["small_tree_detail_close"] = _rect_data(tree._detail_close)
 	await capture("product_tree_detail_853x480")
 	await _key(KEY_ESCAPE)
 	await _click(tree._first_focus as Button)

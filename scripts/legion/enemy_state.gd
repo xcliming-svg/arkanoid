@@ -33,6 +33,10 @@ var target_x: float
 var reforming_lane := false
 var formation_lane: int = 0
 var formation_row: int = 0
+var formation_band: int = -1
+var formation_front_offset: float = 0.0
+var spawn_event_key: String = ""
+var crossing_complete := false
 var phase: float
 var hp: float
 var max_hp: float
@@ -59,6 +63,7 @@ var reduction: float = 0.0
 var last_front: bool = false
 # First overlap with the playfield, independent of physical admission.
 var entered_field: bool = false
+var entered_age: float = 0.0
 
 func _init(id: int, packet: int, definition: Dictionary, size: int, elite: bool, center: Vector2, offset: float) -> void:
 	uid = id

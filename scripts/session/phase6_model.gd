@@ -1,6 +1,8 @@
 extends RefCounted
 ## Session-local V5 growth and battle request model.
 signal changed
+# Read-only diagnostic events; never used to decide combat state.
+signal combat_metric(key: String, amount: float)
 const Definitions = preload("res://assets/ui/data/skill_definitions.gd")
 const THRESHOLDS: Array[int] = [0, 0, 5, 8, 11, 14]
 const DEFAULT_BATTLE_SECONDS: int = 900
@@ -321,15 +323,23 @@ func cast_reason(slot: int) -> StringName:
 		return &"P6_WORLD_PENDING"
 	return &""
 
+func _cast_result(id: String, result: Dictionary) -> Dictionary:
+	combat_metric.emit("cast/"+id+"/attempts",1.0)
+	combat_metric.emit("cast/"+id+("/ok" if result.ok else "/rejected"),1.0)
+	if not result.ok:
+		combat_metric.emit("cast/"+id+"/reason/"+String(result.reason),1.0)
+	return result
+
 func cast(slot: int, expected_id: String, revision: int) -> Dictionary:
+	var metric_id := expected_id if _defs.has(expected_id) else "invalid"
 	if not _allowed("battle", revision) or slot < 0 or slot >= capacity() or _slots[slot] != expected_id:
-		return _result(false, &"P6_STALE")
+		return _cast_result(metric_id,_result(false, &"P6_STALE"))
 	var reason: StringName = cast_reason(slot)
 	if not reason.is_empty():
-		return _result(false, reason)
+		return _cast_result(metric_id,_result(false, reason))
 	var request: Dictionary = skill_request(expected_id)
 	if not _submit(request):
-		return _result(false, &"P6_WORLD_REJECTED")
+		return _cast_result(metric_id,_result(false, &"P6_WORLD_REJECTED"))
 	_cooldowns[expected_id] = Definitions.cooldown(_defs[expected_id], rank(expected_id), int(_bonus.get(expected_id, 0)))
 	if expected_id == "shield":
 		_shield_hp = float(request.value)
@@ -338,7 +348,7 @@ func cast(slot: int, expected_id: String, revision: int) -> Dictionary:
 		_defense_times[expected_id] = float(request.value)
 	elif expected_id == "wallUnlock":
 		_wall_requests[request.request_id] = {"remaining": float(request.effect.duration), "growth_remaining": float(request.effect.growth_time), "height_ratio": float(request.value)}
-	return _publish()
+	return _cast_result(metric_id,_publish())
 
 func _submit(request: Dictionary) -> bool:
 	if _requesting or not _world_request.is_valid():
@@ -441,6 +451,7 @@ func tick(delta: float) -> void:
 	if _shield_time > 0.0:
 		_shield_time = maxf(0.0, _shield_time - delta)
 		if _shield_time == 0.0:
+			combat_metric.emit("castle/shield_expired_unused",_shield_hp)
 			_shield_hp = 0.0
 			boundary = true
 	_emergency_cd = maxf(0.0, _emergency_cd - delta)
@@ -463,8 +474,11 @@ func tick(delta: float) -> void:
 		var prior: float = _hp
 		_hp = minf(_max_hp, _hp + value("repair"))
 		if _hp != prior:
+			combat_metric.emit("castle/auto_repair_recovered",_hp-prior)
 			boundary = true
+	var before_emergency := _hp
 	if _try_emergency():
+		combat_metric.emit("castle/emergency_recovered_on_tick",_hp-before_emergency)
 		boundary = true
 	_ui_tick += delta
 	if boundary or (timed_state and _ui_tick >= 0.1):
@@ -480,19 +494,29 @@ func _try_emergency() -> bool:
 	_emergency_cd = float(_defs.emergency.effect.cooldown)
 	return true
 
-func apply_castle_damage(amount: float) -> Dictionary:
+# Optional caller-owned report: authoritative values before end_battle
+# clears defenses. The existing return value and V1 save remain unchanged.
+func apply_castle_damage(amount: float, report: Variant = null) -> Dictionary:
 	if _requesting or _publishing or not _battle_active or _ended or not _interactive or _mode != "battle" or not is_finite(amount) or amount < 0.0:
 		return _result(false, &"P6_INVALID")
+	var prior := _hp
 	var damage: float = amount * (1.0 - value("def"))
 	var absorbed: float = minf(damage, _shield_hp)
 	_shield_hp -= absorbed
 	if _shield_hp <= 0.0:
 		_shield_time = 0.0
 	_hp = maxf(0.0, _hp - damage + absorbed)
+	var hp_damage := prior-_hp
+	var recovery := 0.0
+	if _hp>0.0:
+		var before_recovery := _hp
+		_try_emergency()
+		recovery=_hp-before_recovery
+	if report is Dictionary:
+		report.merge({"raw_delivered":amount,"defense_prevented":amount-damage,"shield_absorbed":absorbed,"hp_damage":hp_damage,"overkill":maxf(0.0,damage-absorbed-hp_damage),"emergency_recovered_on_hit":recovery,"hp_net_decrease_on_hit":maxf(0.0,prior-_hp)},true)
 	if _hp == 0.0:
 		end_battle()
 		return _result(true)
-	_try_emergency()
 	return _publish()
 
 ## World-owned status, independent of UI scene lifetime.

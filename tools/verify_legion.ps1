@@ -39,12 +39,23 @@ $Version = (& $Exe --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0 -or $Version -notmatch '^4\.7\.2\.stable') { throw "Godot version mismatch: $Version" }
 $Shell = (Get-Process -Id $PID).Path
 $Files = @(Get-ChildItem scripts,data,tests,tools,assets,scenes -File -Recurse | Where-Object { $_.Extension -in '.gd','.json','.tscn','.tres','.ps1','.po','.mjs','.cfg','.png','.ttf' })
-$Files += @(Get-Item project.godot,default_bus_layout.tres,export_presets.cfg,docs/ARKANOID_STAGE_LEGION_DESIGN_V2_1.md,docs/ARKANOID_STAGE_LEGION_DEVELOPMENT_SPEC_V2_1.md)
+$Files += @(Get-Item project.godot,default_bus_layout.tres,export_presets.cfg,docs/ARKANOID_STAGE_LEGION_DESIGN_V2_1.md,docs/ARKANOID_STAGE_LEGION_DEVELOPMENT_SPEC_V2_1.md,docs/SKILL_SYSTEM_V5_IMPLEMENTATION_PLAN.md,docs/SKILL_SYSTEM_V5_DEVELOPMENT_SPEC.md)
 if (Test-Path local/legion/spritesheet.png) { $Files += Get-Item local/legion/spritesheet.png }
 if (Test-Path local/legion/spritesheet.png.import) { $Files += Get-Item local/legion/spritesheet.png.import }
 $Identity = (($Files | Sort-Object FullName | ForEach-Object { "$($_.FullName.Substring($Project.Length)) $((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash)" }) -join "`n") + "`n$Version"
 $Hasher = [Security.Cryptography.SHA256]::Create()
 try { $Signature = [BitConverter]::ToString($Hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($Identity))).Replace('-','') } finally { $Hasher.Dispose() }
+
+# Preserve superseded evidence before any result file is overwritten. Keep the
+# active paths unchanged for -Resume and existing readers.
+$ArchiveDir = Join-Path $LogDir ('archive\' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') + '-' + $Signature.Substring(0,8) + '-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $ArchiveDir -Force | Out-Null
+@{new_signature=$Signature;engine=$Version;started_utc=[DateTime]::UtcNow.ToString('o');target=$DevTarget;full=[bool]$Full;export=[bool]$Export;resume=[bool]$Resume;acceptance=[bool]$Acceptance;performance=[bool]$Performance;diagnosis=[bool]$Diagnosis;historical_trials=[bool]$HistoricalTrials;budget_seconds=$BudgetSeconds} | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 (Join-Path $ArchiveDir 'run.json')
+$PriorResults = Join-Path $ArchiveDir 'prior-results'
+New-Item -ItemType Directory -Path $PriorResults -Force | Out-Null
+Get-ChildItem -LiteralPath $LogDir -File -Filter '*.json' | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination $PriorResults -ErrorAction Stop
+}
 
 function Quote-Arg([string]$Value) {
     if ($Value -match '[\s"]') { return '"' + $Value.Replace('"','\"') + '"' }
@@ -76,7 +87,7 @@ function Invoke-LegionCheck {
         # Keep the budget available for independent checks. A new run gets a fresh budget.
         if (-not $CanCheckpoint -and (Test-Path $DurationFile)) {
             $PriorSeconds = 0
-            if ([int]::TryParse((Get-Content $DurationFile -Raw).Trim(),[ref]$PriorSeconds) -and $PriorSeconds -lt $BudgetSeconds -and $Remaining -lt ($PriorSeconds + 2)) {
+            if ([int]::TryParse((Get-Content $DurationFile -Raw).Trim(),[ref]$PriorSeconds) -and $PriorSeconds -lt $BudgetSeconds -and $Remaining -lt $PriorSeconds) {
                 $Deferred.Add($Name)
                 Write-Host "LEGION_NOT_RUN $Name remaining=$Remaining prior=$PriorSeconds"
                 return $false
@@ -103,6 +114,16 @@ function Invoke-LegionCheck {
         }
         if ($SliceTicks -gt 0 -and -not $HasCheckpoint) { $ArgsList += "--slice-ticks=$SliceTicks" }
     }
+    # Archive the prior attempt, including failures without a success stamp.
+    # Each retry gets its own directory; checkpoint copies are not used for resume.
+    $AttemptArchive = Join-Path $ArchiveDir ($Name + '-' + [Guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $AttemptArchive -Force | Out-Null
+    foreach ($PriorPath in @($Log,$Stamp,$DurationFile,$BudgetStamp,($Log+'.stdout'),($Log+'.stderr'),$CheckpointPath)) {
+        if (Test-Path -LiteralPath $PriorPath -PathType Leaf) {
+            Copy-Item -LiteralPath $PriorPath -Destination $AttemptArchive -ErrorAction Stop
+        }
+    }
+    @{name=$Name;signature=$Signature;engine=$Version;program=$Program;arguments=$ArgsList;started_utc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $AttemptArchive 'next-attempt.json')
     # A new attempt supersedes an earlier deferred state (including parity retries).
     $null = $Deferred.Remove($Name)
     if (Test-Path $Stamp) { Remove-Item -LiteralPath $Stamp }
@@ -235,6 +256,10 @@ if (-not (Test-Path (Join-Path $AssetRoot 'LICENSE.txt'))) { $Failed.Add('asset-
 $Verify = @('-NoProfile','-File','tools/verify.ps1','-Godot',$Exe)
 $Imported = Invoke-LegionCheck -Name 'verify' -Program $Shell -ArgsList $Verify -Marker 'ARKANOID_VERIFY_OK' -Timeout 180
 if ($Imported) {
+    $Node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($Node) {
+        $null = Invoke-LegionCheck -Name 'design-source' -Program $Node.Source -ArgsList @('tools/verify_legion_design.mjs') -Marker 'ARKANOID_LEGION_DESIGN_SOURCE_OK' -Timeout 30
+    } else { $Deferred.Add('design-source: node unavailable') }
     foreach ($Check in @(
         @('foundation','res://tests/foundation_runner.gd','ARKANOID_FOUNDATION_OK'),
         @('battlefield','res://tests/battlefield_runner.gd','ARKANOID_BATTLEFIELD_OK'),
@@ -249,7 +274,7 @@ if ($Imported) {
     # Implementation-only is the default while balance is deferred by user.
     # This scope performs actual integration checks independent of win rates.
     if ($Full -and $DevTarget -eq 'Implementation' -and -not ($Diagnosis -or $Acceptance -or $HistoricalTrials -or $Performance)) {
-        $CoreNames = @('verify','foundation','battlefield','v5-model','legion-quick','legion-lifecycle')
+        $CoreNames = @('verify','design-source','foundation','battlefield','v5-model','legion-quick','legion-lifecycle')
         $CoreReady = $Failed.Count -eq 0 -and @($CoreNames | Where-Object { -not $Completed.Contains($_) }).Count -eq 0
         if ($CoreReady) {
             Invoke-PlatformChecks
@@ -281,7 +306,7 @@ if ($Imported) {
         $FullLaneRows = [Collections.Generic.List[object]]::new()
         $HZRows = [Collections.Generic.List[object]]::new()
         $GrowthRows = [Collections.Generic.List[object]]::new()
-        $CoreNames = @('verify','foundation','battlefield','v5-model','legion-quick','legion-lifecycle')
+        $CoreNames = @('verify','design-source','foundation','battlefield','v5-model','legion-quick','legion-lifecycle')
         $CoreReady = $Failed.Count -eq 0 -and @($CoreNames | Where-Object { -not $Completed.Contains($_) }).Count -eq 0
         if ($CoreReady -and $DevTarget -in @('Combat','All')) {
             # The earliest failing canonical case and resistant-melee case.
@@ -888,6 +913,19 @@ if ($Imported) {
             }
         }
         ConvertTo-Json -InputObject ($LoadResults.ToArray()) -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $LogDir 'load-results.json')
+        if ($Export) {
+            # Explicit performance scope only; separate local Web fixture PCK.
+            # The actual exported game and its pack-isolation contract are untouched.
+            $WebLoadOK = Invoke-LegionCheck -Name 'load-web' -Program $Shell -ArgsList @('-NoProfile','-File','tools/legion_web_load.ps1','-Godot',$Exe) -Marker 'ARKANOID_LEGION_WEB_LOAD_OK' -Timeout 1800
+            if ($WebLoadOK) {
+                $WebRows = @(Get-Content (Join-Path $LogDir 'load-web.log') -Encoding UTF8 | Where-Object { $_ -like 'LEGION_WEB_LOAD *' } | ForEach-Object { $_.Substring('LEGION_WEB_LOAD '.Length) | ConvertFrom-Json })
+                ConvertTo-Json -InputObject $WebRows -Depth 16 | Set-Content -Encoding UTF8 (Join-Path $LogDir 'load-web-results.json')
+                if ($WebRows.Count -ne 4 -or @($WebRows | Where-Object { -not $_.measurement_valid }).Count -gt 0) { $Failed.Add('web-load-measurement') }
+                foreach ($Row in $WebRows) {
+                    if (-not $Row.web_60fps_met) { $Failed.Add("performance-web-60fps-$($Row.requested_active)") }
+                }
+            }
+        } else { $Deferred.Add('Web load (-Export not selected)') }
     }
     if ($Full) {
         if ($HistoricalTrials) {
@@ -965,7 +1003,7 @@ if ($Imported) {
         Write-Host "LEGION_RECOMMENDED_CASES $($Recommended.Count) LOSS $($Losses.Count) FINAL_MISS $($FinalMiss.Count)"
         if ($Losses.Count -gt 0 -or $FinalMiss.Count -gt 0) { $Failed.Add('campaign-balance') }
         $Deferred.Add('manual balance/element-only and extra-upgrade acceptance require separate actual QA')
-        if ($Performance) { $Deferred.Add('Web load acceptance requires separate actual QA') }
+        # Web load is handled in the explicit -Full -Performance -Export scope above.
     } else { $Deferred.Add('campaign (-Full not selected)') }
 } else { $Deferred.Add('engine-dependent checks (import prerequisite failed or incomplete)') }
 $Summary = @{signature=$Signature;engine=$Version;completed=$Completed.ToArray();failed=$Failed.ToArray();not_run_or_incomplete=$Deferred.ToArray();performance_scope= $(if ($Performance) {'included'} else {'deferred-by-user; not a performance pass'});historical_trials_scope= $(if ($HistoricalTrials) {'included'} else {'not requested'})}

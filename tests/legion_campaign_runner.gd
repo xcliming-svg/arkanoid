@@ -363,11 +363,9 @@ func _run() -> void:
 						runtime.set_aim(SkillAim.choose(runtime,request,basic_aim))
 					else:
 						runtime.set_aim(basic_aim)
-				if diagnostic:
-					runtime.enemies.director.trace_add("skill/%s/cast_attempts" % id)
+				# The model now records actual cast outcomes for both UI and
+				# automated callers. Do not count the same attempt twice.
 				var cast := model.cast(slot,id,int(model.snapshot().revision))
-				if diagnostic:
-					runtime.enemies.director.trace_add("skill/%s/cast_%s" % [id, "ok" if cast.ok else "rejected"])
 				if cast.ok:
 					var cd := float(model.snapshot().cooldowns.get(id,0.0))
 					ready_at[id] = time + cd * (1.25 if policy == "P2" else 1.0)
@@ -425,9 +423,22 @@ func _run() -> void:
 	result["equipped_slots"] = model.snapshot().slots
 	result["admitted_not_entered"] = director.admitted-runtime.enemies.entered
 	result["enhanced_admitted_not_entered"] = director.admitted_enhanced-runtime.enemies.enhanced_entered
+	result["entry_accounting"]=runtime.enemies.entry_accounting()
 	result["bottom_policy"] = bottom_policy
 	result["ordinary_rebound_limit"] = -1 if bottom_policy in [Runtime.LOWER_LIFETIME_REBOUND, Runtime.LOWER_CONTACT_REBOUND] else runtime.ordinary_rebound_limit
 	result["t1_slot"] = String(options.get("--t1-slot","knock"))
+	if diagnostic:
+		var totals: Dictionary={}
+		for line: String in trace_history:
+			var window: Variant=JSON.parse_string(line)
+			if window is Dictionary:
+				for key: String in window.counts:
+					totals[key]=float(totals.get(key,0.0))+float(window.counts[key])
+		var events := director.event_report()
+		# Keep full source-event identity separate from the compact
+		# LEGION_CASE summary consumed by existing acceptance tools.
+		print("LEGION_EVENT_REPORT ",JSON.stringify({"stage":stage_id,"seed":seed_value,"events":events}))
+		print("LEGION_METRIC_TOTALS ",JSON.stringify({"stage":stage_id,"seed":seed_value,"metrics":totals}))
 	print("LEGION_CASE ",JSON.stringify(result))
 	print("ARKANOID_LEGION_CASE_OK")
 	quit(0)

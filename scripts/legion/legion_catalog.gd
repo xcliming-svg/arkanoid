@@ -10,6 +10,52 @@ const HP_SCALE := [1.0, 1.65, 2.5, 3.5, 5.0]
 const DAMAGE_SCALE := [1.0, 1.12, 1.25, 1.4, 1.55]
 const SPEED_SCALE := [1.0, 0.955, 0.91, 0.865, 0.82]
 
+# Structural action contract for the fixed §5.2 roster. Numeric equality to
+# the source table is checked independently by verify_legion_design.mjs.
+# Undecided charge timings remain existing candidate data, not new defaults.
+const RANGED_IDS := [11,16,19,22,38,41,44,47,49]
+const SUPPORT_IDS := [27,33,34,39,40,42,46]
+const ACTION_FIELDS := {
+	10:["charge_period","charge_warning","charge_duration","charge_multiplier"],
+	11:["range"],13:["charge_period","charge_warning","charge_duration","charge_multiplier"],
+	14:["shield_ratio"],16:["range"],19:["range"],20:["shield_ratio"],
+	21:["barrier_ratio"],22:["range","barrier_ratio"],
+	23:["charge_period","charge_warning","charge_duration","charge_multiplier"],
+	24:["rage_threshold","rage_speed"],26:["support_period","self_heal_ratio"],
+	27:["support_period","radius","target_limit","heal_ratio"],30:["shield_ratio"],
+	32:["barrier_ratio"],33:["radius","attack_bonus"],34:["radius","damage_reduction"],
+	36:["barrier_ratio"],38:["range"],
+	39:["support_period","radius","target_limit","grant_barrier"],
+	40:["support_period","radius","target_limit","heal_ratio"],
+	41:["range","shots","volley_scale"],42:["radius","speed_bonus"],
+	43:["charge_period","charge_warning","charge_duration","charge_multiplier"],
+	44:["range","warning"],45:["shield_ratio"],46:["radius","damage_reduction"],
+	47:["range","warning"],49:["range","warning"]
+}
+
+static func valid_action(id: int, raw: Variant) -> bool:
+	if not raw is Dictionary:
+		return false
+	var kind := "ranged" if id in RANGED_IDS else ("support" if id in SUPPORT_IDS else "melee")
+	var required: Array = ACTION_FIELDS.get(id,[])
+	if raw.get("attack_kind")!=kind or raw.size()!=required.size()+1:
+		return false
+	for key: String in required:
+		var value: Variant = raw.get(key)
+		if not positive(value):
+			return false
+		if key in ["shield_ratio","barrier_ratio","rage_threshold","self_heal_ratio","heal_ratio","grant_barrier","damage_reduction"] and float(value)>1.0:
+			return false
+		if key in ["shots","target_limit"] and float(value)!=floorf(float(value)):
+			return false
+	if kind=="ranged" and float(raw.range)<64.0:
+		return false
+	if raw.has("charge_period") and float(raw.charge_warning)+float(raw.charge_duration)>float(raw.charge_period):
+		return false
+	if raw.has("warning") and not positive(raw.warning):
+		return false
+	return true
+
 var enemies: Dictionary = {}
 var stages: Dictionary = {}
 var error: String = ""
@@ -60,13 +106,10 @@ func configure(raw_enemies: Variant, raw_stages: Variant) -> bool:
 		if cells.has(cell):
 			return _reject("duplicate sprite cell")
 		cells[cell] = true
-		if not e.get("action") is Dictionary or not e.action.get("attack_kind") in ["melee", "ranged", "support"]:
-			return _reject("enemy action %d" % id)
-		if e.action.attack_kind == "ranged" and (not positive(e.action.get("range")) or float(e.action.range) < 64.0):
-			return _reject("enemy range %d" % id)
-		for key: String in e.action:
-			if key != "attack_kind" and not positive(e.action[key]):
-				return _reject("enemy action value %d %s" % [id, key])
+		if not valid_action(id,e.get("action")):
+			return _reject("enemy action schema %d" % id)
+		if float(e.action.get("warning",0.0)) >= float(e.period):
+			return _reject("enemy warning exceeds attack period %d" % id)
 		var normalized: Dictionary = e.duplicate(true)
 		for key: String in ["id", "first_stage", "sprite_row", "sprite_col"]:
 			normalized[key] = int(normalized[key])
