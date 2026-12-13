@@ -4,7 +4,7 @@
 
 | ID | 원문 근거 | 현재 제품 적용 | 판정·결정 필요 사항 |
 |---|---|---|---|
-| U01 | Legion 개발 §7 L6-2; V5 §9.16/8.4; architecture 107행 | battle_runtime.gd: DEFAULT_LOWER_POLICY=LOWER_SINGLE_REBOUND; main._make_battle 기본 인자 사용 | 일반 1회 반사는 미확정 시험 후보가 제품 기본값에 적용된 상태. 광역 보호막 반사만 확정. 승인 필요 |
+| U01 | Legion 개발 §7 L6-2; V5 §9.16/8.4; architecture 107행 | battle_runtime.gd: DEFAULT_LOWER_POLICY=LOWER_EXIT; main._make_battle 기본 인자 사용 | 최신 사용자 지시: 일반 하단 반사 제거, 활성 광역 보호막 반사만 유지. 과거 후보는 진단용. |
 | U02 | V5 §12.2/12.5/22; Legion §7 L6-2 | battle_runtime._origin: main 중앙, wall_top-32; aux ±(80+48*floor(index/2)) | 구체 좌표/크기/조준 미확정 |
 | U03 | V5 §12.2/22; Legion §7 L6-2 | configure aim=(W/2,wall_top*.25); accept 최소 상향32, 다중 각도0.10rad, 최소 y성분-.15 | 초기 조준/부채꼴 상세 미확정 |
 | U04 | Legion 설계 §5.2; 개발 §6 L5 | enemy_field SHOT_SPEED=180, DEFAULT_WARNING=.35, MELEE_WARNING=.20, 다발탄 x간격40 | 44/47/49 명시 예고와 41 발수·총 피해는 확정. 기타 속도/경고/분산 상세는 시험값 |
@@ -13,10 +13,10 @@
 | U07 | Legion 설계 §5.2; 개발 §6 L5 | enemy_field._lateral: ID15 ±12,17 ±20,29 ±40,35 ±48, 주기별 함수 | 회피 종류는 확정; 구체 진폭/시간은 미확정 |
 | U08 | Legion 설계 §4.1/§7 S11·S15·S16 | X 36/48 포함 기동군, x=home_x−lane×W/2, 공통 최대 footprint+GAP 기준 서로 다른 깊이 트랙(2/4 pitch), X y 파상16 | 기존 cos 왕복은 제거. S15 이전 교차 46/46만 확인, 현재 혼합 크기/전체 ST 미실행. 구체 경로는 구현 선택 |
 | U09 | V5 §11/22; Legion 개발 §7 L6-5 | battle_runtime.accept: 가벽 폭16, 조준 x, stop_y 기준, 복수 walls 배열; 예약 전체 영역을 차단 | 폭/개수/실패/재시전/성장 중 진입은 미확정. 성장3초와 수명, 비겹침은 확정 |
-| U10 | V5 §9.18/22; Legion 개발 §7 L6-5 | blockade line=enemy_stop_y*.5 | 위치 미확정, 월드 정의에서 제공하는 계약 필요 |
+| U10 | V5 §9.18/22; Legion 개발 §7 L6-5 | BattlefieldDefinition.blockade_line_y()=enemy_stop_y*.5; 시전 시 이미 통과한 UID 제외 | 월드 정의 제공 계약 구현, 위치 수치는 기존 시험값 유지 및 미확정 |
 | U11 | Legion 설계 §5.2, 개발 §4 L3 | enemy_field.range_of sqrt(season), cap=world_size.y*.65 | 65%는 권장 상한, 높이 정의 명시 필요 |
 | U12 | Legion 설계 §5.1, 개발 §6 L5 | enemy_state.receive_damage: 저항 .7, 오라 (1-reduction), 방패/보호막 흡수 | 추가 경감18%, 총상한50%는 시험/검토값; 임의 도입 금지 |
-| U13 | Legion 개발 §3 L2 | enemies.json sprite_row/col 행 우선; 로컬 원본 49셀 | 이름-이미지 권위 매핑 미확정; 공개 배포 라이선스 차단 |
+| U13 | Legion 개발 §3 L2 | enemies.json sprite_row/col 행 우선; assets/legion/spritesheet.png 원본 49셀, 로컬 export 포함 경로 | 사용자 게임 사용 승인; 공식 이름-이미지 대응 미확정, 원본 Git 재배포 제외 및 공개 배포 미수행 |
 | U14 | Legion 설계 §5.2 | ID13/23/43에 ID10의 charge_period6/0.8/1.1/1.6 공통 설정 | 명시된 개별 값은 유지; 주기/지속 등 원문 없는 부분 후보 |
 | U15 | V5 개발 §4-5 | skill_definitions: castleHP stage2, blockade4, frontstop5 (첫 가격25/35/40) | 원문 상세 명세가 명시한 통합 시험 가격. 사용자 최종 승인과 구별 |
 | U16 | V5 §9.15 | battle_runtime._children: 고드름 간격14px, 상단96px | 연출 상세 구현 단계 결정 사항; 속도510/수명1.15/지름8/피해60%/관통1은 확정 |
@@ -31,7 +31,7 @@ S16 마지막 반복: 896초 요청, 900초 종료, 190마리(64px 강화 방패
 
 이번 개발에서 실제 겹치는 열만 후열 진격 제약에 사용하도록 수정하여 다른 측면의 방패가 전체 군단을 멈추지 않게 했다. 미배치 예약, 배치 후 화면 밖 만료, 입장 전 사망, 미도래, 강화 각각을 별도 계측하며, 이벤트별 종료 대기열 위치/관측된 차단 사유를 기록한다. 이 변경은 전량 입장 성공을 뜻하지 않는다.
 
-결정 사항: 고정 종료·요청 시각·수량·속도·cap과 기존 제품 admission policy는 그대로 유지한다. 위 목표를 달성하기 위한 동시 행/측면 예약 후보의 채택은 별도 비교 결과와 사용자 승인 필요. 일반 하단 반사 및 entry-drain도 변경하지 않는다. 이 대장의 문서 작성 완료와 B 항목의 승인 완료를 혼동하지 않는다.
+결정 사항: 고정 종료·요청 시각·수량·속도·cap과 기존 제품 admission policy는 그대로 유지한다. 위 목표를 달성하기 위한 동시 행/측면 예약 후보의 채택은 별도 비교 결과와 사용자 승인 필요. entry-drain은 변경하지 않는다. 일반 하단 반사는 최신 사용자 지시에 따라 제품 기본값에서 제거했다. 이 대장의 문서 작성 완료와 B 항목의 승인 완료를 혼동하지 않는다.
 
 ## Web 계측 개발 및 실행 상태
 
@@ -40,3 +40,10 @@ S16 마지막 반복: 896초 요청, 900초 종료, 190마리(64px 강화 방패
 독립 실행은 Godot 경로를 전달하는 `tools/legion_web_load.ps1 -Godot <실제 Godot 콘솔 경로>`. 기존 통합 명령에선 명시적 `-Full -Export -Performance`일 때만 연결된다. 각 실행은 build/legion/web-load-<GUID>/results에 원시 JSON/콘솔을 보존한다. 공개 PCK의 테스트/로컬 아트 제외는 변경하지 않았다.
 
 **이번 변경 이후 실행 0회.** 엔진 구문 검사, Native/Web 빌드, 화면 및 실제 계측 미실행. 성능 수치 및 60 FPS 달성은 미확인이다.
+
+## 2026-12-14 최신 사용자 결정 (이전 미확정 판단보다 우선)
+
+- U01: 일반 하단 반사 제거 유지.
+- U02~U17: 현재 적용값 유지(keep) 사용자 승인. U13은 기존 행 우선 49셀 매핑을 제품 기준으로 승인. 공식 제작사 이름 인증 또는 밸런스 검증을 의미하지 않음. 경제·저장 신규 재설계 없음.
+- U18: reschedule 승인. S16 전체 요청 시각을 앞당겼다. `ARKANOID_LEGION_APPROVED_SCHEDULE_V2_1.md`의 5개 구간이 최신 기준이며, 900초 종료, 기존 cap·strict-row, 수량·진형·강화·일회성 구분 유지. 일반 일회 900명은 150초, 강화 일회 26명은 600초, 마지막 190명은 743초. 요청 이후 종료까지 157초. 위의 896초/240틱 계산 및 실패는 변경 전 이력이다. 실제 입장률은 아직 미검증이며 가짜 성공 집계 없음.
+- 실행 금지에 따라 게임·Godot·Web export·전투/부하 시험 0회. 공개 Git 원본 에셋 제외 및 commit/push/deploy 금지 유지.

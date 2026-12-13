@@ -154,3 +154,7 @@ tests/legion_runner.gd를 단일 진입점으로 만들고 필요 시 테스트 
 3. 전체 모드에서 장기 검증과 부하 측정을 수행한다. 네이티브 창에서는 tests/native_ui_runner.gd와 실제 플레이 경로를 확인한다. 기존 tools/ui/final_acceptance.ps1의 -V5 경로도 대조한다. Web은 -Export로 로컬 빌드 후 PCK·기동, node tools/web_qa.mjs와 브라우저 콘솔·입력·렌더링을 확인한다. 실제 몬스터 표시와 대체 도형 표시의 결과를 구분한다.
 4. git diff --check, 상태·스테이징·미추적 파일, 호출자와 씬 연결, UID·import, 로컬 에셋 제외 및 Web 산출물을 검토한다. README와 docs/architecture.md에 실제 연결과 재실행 방법을 반영한다. 커밋·푸시·공개 배포는 수행하지 않는다.
 5. 한국어로 L1~L8별 구현·연결·검사 결과와 실제 명령·로그 위치·남은 위험을 보고한다. PASS / FAIL / NOT_RUN(사유) / N/A를 구분한다. 장기 실행이 중단되면 실제 완료 건수와 남은 건수 및 **하나의 재개 명령**을 남긴다. 사람의 난이도·피로도 평가, 실기기 검증 등 미실행 항목을 분리한다. 원문 §10.2를 충족하기 전에는 출시 밸런스 검증 완료라고 쓰지 않는다.
+
+## 2026-12-14 승인 변경 적용
+
+`ARKANOID_LEGION_APPROVED_SCHEDULE_V2_1.md`는 사용자 keep/reschedule/keep 결정에 따른 최신 S16 시간표 명세이다. 구간 종료 end와 별개인 선택 필드 request_end(배타)를 허용한다. 미지정 시 end와 동일하며, start < request_end <= end, 양의 정수 interval, repeat=ceil((request_end-start)/interval). 기존 카탈로그와 스케줄러에서 검증 및 소비한다. S16 150초 일반 일회 900명, 600초 강화 일회 26명, 마지막 743초 요청, 900초 종료. 다른 스테이지 시간표, 전체 시점/수량/계수/승패 및 실제 입장 회계 유지. 이전 시간표와 변경서의 독립 정적 대조 수행, 실제 게임 실행 금지.

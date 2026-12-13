@@ -370,7 +370,12 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:576,deviceScaleFactor:1,mobile:false});
   await capture('web_standard_restored');
   check(JSON.stringify(await progress()) === JSON.stringify(before), 'small viewport interactions preserve v1 checkpoint');
-  check(logs.some(line => line.includes('ARKANOID_LEGION_ART_FALLBACK web-public')), 'public Web uses intentional licensed-art fallback');
+  const requireArt = existsSync(join(project, 'assets', 'legion', 'spritesheet.png'));
+  if (requireArt) {
+    check(logs.some(line => line.includes('ARKANOID_LEGION_ART_READY res://assets/legion/spritesheet.png')) && !logs.some(line => line.includes('ARKANOID_LEGION_ART_FALLBACK')), 'export with original atlas loads real monster art');
+  } else {
+    check(logs.some(line => line.includes('ARKANOID_LEGION_ART_FALLBACK')), 'asset-free checkout uses explicit fallback');
+  }
   check(!errors.length, 'browser console and runtime errors absent');
 } catch (e) {
   failures++;

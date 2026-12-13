@@ -41,10 +41,10 @@ func _run() -> void:
 	var drain_profile := String(options.get("--drain-profile","0"))=="1"
 	var segment_only:=int(options.get("--segment","0"))
 	if segment_only!=0 and (stage_id!=16 or not segment_only in [3,5] or last_only or drain_profile or tail_interval!=0):
-		_fail("segment fixture requires original S16 H or Z window")
+		_fail("segment fixture requires approved S16 H or Z window")
 		return
 	if drain_profile and not last_only and (stage_id!=16 or tail_interval!=0 or formation_policy!="z-two-front" or policy!="strict-row"):
-		_fail("full drain fixture requires original S16 timing, Z two-front and strict row")
+		_fail("full drain fixture requires approved S16 timing, Z two-front and strict row")
 		return
 	var swarm := Enemies.new()
 	swarm.configure(catalog,BattlefieldDefinition.load_definition(stage.season),stage_id,seed_value)
@@ -57,7 +57,7 @@ func _run() -> void:
 	d.hz_columns = formation_policy=="hz-columns"
 	# Independent schedule candidate: preserve the 12 existing Z events,
 	# all keys and troop quantities. Only the fixture changes event times.
-	# The original catalog, gameplay schedule and 900-second deadline stay intact.
+	# The approved catalog, gameplay schedule and 900-second deadline stay intact.
 	if tail_interval > 0:
 		var tail: Dictionary = stage.segments[4]
 		var events: Array[Dictionary] = d.schedule.get("_events")
@@ -66,7 +66,7 @@ func _run() -> void:
 		for event: Dictionary in events:
 			if int(event.segment)==4:
 				if int(event.repeat_index)!=changed or int(event.at)!=int(tail.start)+changed*int(tail.interval):
-					_fail("unexpected original tail event")
+					_fail("unexpected approved tail event")
 					return
 				event.at = int(tail.start)+changed*tail_interval
 				changed += 1
@@ -74,7 +74,7 @@ func _run() -> void:
 				_fail("tail candidate chronology")
 				return
 			previous=int(event.at)
-		if changed!=12 or previous!=874 or events.size()!=82:
+		if changed!=12 or previous!=int(tail.start)+(int(tail.repeat)-1)*tail_interval or events.size()!=82:
 			_fail("tail candidate event count/deadline")
 			return
 	d.diagnostic_enabled = true
@@ -91,7 +91,7 @@ func _run() -> void:
 	var expected := int(stage.expected_count)
 	var expected_enhanced := int(stage.expected_enhanced)
 	if segment_only>0:
-		# Isolated original segment: no prior backlog, no moved event times.
+		# Isolated approved segment: no prior backlog, no moved event times.
 		next_segment=segment_only-1
 		var window: Dictionary=stage.segments[next_segment]
 		start_tick=int(window.start)*Runtime.HZ

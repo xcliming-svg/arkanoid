@@ -123,20 +123,30 @@ func _schedule() -> void:
 	check(not Catalog.new().configure(Catalog._read("enemies"), wrong), "reject timing gap")
 	var winter := Schedule.new()
 	winter.configure(source.stage(16))
-	winter.drain_until(180.0 - Runtime.DT)
-	var mass := winter.drain_until(180.0)
+	winter.drain_until(150.0 - Runtime.DT)
+	var mass := winter.drain_until(150.0)
 	var once_count := 0
 	for troop: Dictionary in mass[0].troops:
 		if troop.once and not troop.enhanced:
 			once_count += int(troop.count)
-	check(once_count == 900, "S16 180s one-off mass")
-	winter.drain_until(720.0 - Runtime.DT)
-	var final := winter.drain_until(720.0)
+	check(once_count == 900, "S16 approved 150s one-off mass")
+	winter.drain_until(600.0 - Runtime.DT)
+	var final := winter.drain_until(600.0)
 	var one_off := 0
 	for troop: Dictionary in final[0].troops:
 		if troop.once and troop.enhanced:
 			one_off += int(troop.count)
-	check(one_off == 26, "S16 720s one-off elites")
+	check(one_off == 26, "S16 approved 600s one-off elites")
+	winter.drain_until(743.0 - Runtime.DT)
+	var last := winter.drain_until(743.0)
+	var last_count := 0
+	if last.size() == 1:
+		for troop: Dictionary in last[0].troops:
+			last_count += int(troop.count)
+	check(last.size() == 1 and last_count == 190 and winter.drain_until(900.0).is_empty(), "S16 approved 743s final packet and combat-only tail")
+	var wrong_cutoff: Array = Catalog._read("stages")
+	wrong_cutoff[15].segments[4].request_end = 901
+	check(not Catalog.new().configure(Catalog._read("enemies"), wrong_cutoff), "reject request cutoff past segment")
 
 func _invalid_action_contract() -> void:
 	var stages: Array = Catalog._read("stages")
@@ -256,7 +266,7 @@ func _art() -> void:
 		return
 	raw_sheet.convert(Image.FORMAT_RGBA8)
 	image.convert(Image.FORMAT_RGBA8)
-	var local_raw := Image.load_from_file(ProjectSettings.globalize_path("res://local/legion/spritesheet.png"))
+	var local_raw := Image.load_from_file(ProjectSettings.globalize_path(Atlas.PATH))
 	check(local_raw != null and local_raw.get_size() == raw_sheet.get_size(), "local source sheet dimensions")
 	if local_raw != null:
 		local_raw.convert(Image.FORMAT_RGBA8)
@@ -364,7 +374,7 @@ func _formation_contract() -> void:
 func _moving_formation_contract() -> void:
 	# Isolated first/repeated real schedule packets. Later events are consumed
 	# without admission ONLY in this fixture; never a campaign/entry acceptance.
-	var cases := {"M":[1,0],"W":[1,144],"V":[2,96],"L":[3,120],"R":[3,180],"H":[8,240],"G":[6,288],"X":[5,144],"Z":[16,736]}
+	var cases := {"M":[1,0],"W":[1,144],"V":[2,96],"L":[3,120],"R":[3,180],"H":[8,240],"G":[6,288],"X":[5,144],"Z":[16,613]}
 	for form: String in cases:
 		var stage_id: int = cases[form][0]
 		var start: int = cases[form][1]
@@ -1158,7 +1168,7 @@ func _z_two_front_contract() -> void:
 	for troop: Dictionary in source.stage(16).segments[4].troops:
 		if not troop.once:
 			troops.append(troop)
-	d._reserve({"at":896,"formation":"Z"},troops,false)
+	d._reserve({"at":743,"formation":"Z"},troops,false)
 	var packet: Dictionary=d.pending[0]
 	var total:=0
 	var front_sizes: Array[int]=[]
@@ -1208,7 +1218,7 @@ func _z_product_flank_contract() -> void:
 	for troop: Dictionary in source.stage(16).segments[4].troops:
 		if not troop.once:
 			troops.append(troop)
-	d._reserve({"at":896,"formation":"Z"},troops,false)
+	d._reserve({"at":743,"formation":"Z"},troops,false)
 	var packet: Dictionary = d.pending[0]
 	var left := 0
 	var right := 0
@@ -1729,7 +1739,7 @@ func _corner_event_contract() -> void:
 	runtime._new_balls.clear()
 	ball = runtime._new_ball(request,Vector2(6,474),Vector2(-120,120))
 	runtime._move_ball(ball,Runtime.DT)
-	check(runtime._new_balls.size()==4 and ball.bottom_rebounds==1 and ball.velocity.x>0.0 and ball.velocity.y<0.0,"ordinary bottom corner reflects once with one effect")
+	check(ball.dead and runtime._new_balls.is_empty() and ball.bottom_rebounds==0,"ordinary bottom corner exits without reflection effect")
 	runtime._new_balls.clear()
 	ball = runtime._new_ball(request,Vector2(6,474),Vector2(-120,120))
 	ball.bottom_rebounds=1
@@ -1761,13 +1771,18 @@ func _lower_boundary_contract() -> void:
 	var request := {"id": "", "diameter": 10.0, "damage": 10.0, "base_damage": 10.0, "lifetime": 8.0, "pierce": 0, "effect": {}}
 	var ball := runtime._new_ball(request, pos, Vector2(0,180))
 	var preview := runtime._collision(ball, Vector2(0,3), 0.0, Runtime.DT)
-	check(preview.kind == "bottom_rebound" and int(ball.bottom_rebounds) == 0, "lower boundary preview does not spend rebound")
+	check(preview.kind == "exit" and int(ball.bottom_rebounds) == 0, "product lower boundary has no ordinary reflection")
 	runtime._move_ball(ball, Runtime.DT)
-	check(not ball.dead and int(ball.bottom_rebounds) == 1 and float(ball.velocity.y) < 0.0, "normal lower contact reflects once")
-	ball.position = pos
-	ball.velocity = Vector2(0,180)
-	runtime._move_ball(ball, Runtime.DT)
-	check(bool(ball.dead), "second ordinary lower contact exits")
+	check(ball.dead and int(ball.bottom_rebounds) == 0, "normal lower contact exits immediately")
+	var single := Runtime.new()
+	check(single.configure(source,BattlefieldDefinition.load_definition("spring"),1,Model.new(),501,Runtime.LOWER_SINGLE_REBOUND),"historical single-rebound fixture is explicit")
+	var historical := single._new_ball(request,pos,Vector2(0,180))
+	single._move_ball(historical,Runtime.DT)
+	check(not historical.dead and historical.bottom_rebounds==1,"historical single-rebound candidate reflects once")
+	historical.position=pos
+	historical.velocity=Vector2(0,180)
+	single._move_ball(historical,Runtime.DT)
+	check(historical.dead,"historical candidate exits at second contact")
 	var cast: Dictionary = model.cast(0, "shield", int(model.snapshot().revision))
 	check(bool(cast.ok), "wide shield actual cast")
 	var spent := runtime._new_ball(request, pos, Vector2(0,180))
@@ -1963,7 +1978,7 @@ func _attack_stop_and_interception_contract() -> void:
 	ball = runtime._new_ball(request,Vector2(512,474),Vector2(0,60))
 	runtime.shots.append({"position":Vector2(512,463),"velocity":Vector2(0,180),"damage":10.0,"dead":false})
 	runtime._move_ball(ball,Runtime.DT)
-	check(runtime.shots[0].dead and runtime.interceptions == 2 and not ball.dead and ball.velocity.y < 0.0 and ball.bottom_rebounds == 1 and ball.position.y <= 475.0,"simultaneous interception and lower rebound resolve within bounds")
+	check(runtime.shots[0].dead and runtime.interceptions == 2 and ball.dead and ball.bottom_rebounds == 0,"fresh ball intercepts and exits without ordinary rebound")
 	runtime.shots.clear()
 	ball = runtime._new_ball(request,Vector2(1018,200),Vector2(60,0))
 	runtime.shots.append({"position":Vector2(1008,200),"velocity":Vector2(120,0),"damage":10.0,"dead":false})

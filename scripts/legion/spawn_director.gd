@@ -115,16 +115,28 @@ func _role_priority(t: Dictionary, formation: String = "R") -> int:
 		# wraith (S11) and abyss spider (S15/S16) in crossing forces.
 		# The catalog role and all base values remain unchanged.
 		return 0 if e.role in ["돌격", "회피"] or int(e.id) in [36,48] else 1
+	# S15 §7.4 places the ranged barrier lord (22) alongside the
+	# stone-skin front, ahead of the soul reaper. Its range is unchanged.
+	if formation == "R" and int(stage.id) == 15 and int(e.id) == 22:
+		return 0
 	if e.role in ["방패", "보호막"] and e.action.attack_kind != "ranged":
 		return 0
 	if e.action.attack_kind == "support":
 		return 3
 	if e.action.attack_kind == "ranged":
 		return 2
-	# R/H/Z distinguish heavy infantry from the ordinary melee middle row.
-	# H uses its actual melee roster for the two wings. Heavy melee
-	# still precedes ranged/support; explicit shields keep the center.
-	if formation in ["R", "Z"] and e.role == "일반" and float(e.hp) >= 45.0:
+	# §5.2 names tanks/heavy infantry separately from ordinary high-damage
+	# melee. HP alone is not a role: e.g. S10 places ID09 in the middle.
+	var heavy: bool = int(e.id) in [4,6,8,12,25,28,31,37,48]
+	if formation in ["R", "Z"] and heavy:
+		return 0
+	# §7.3 L packets without shields: the named heavy front precedes
+	# S10 bats and S12 ranged rear, without creating extra units.
+	if formation == "L" and ((int(stage.id) == 10 and int(e.id) == 31) or (int(stage.id) == 12 and int(e.id) in [37,28])):
+		return 0
+	# H keeps its specified heavy/defensive front and ordinary melee wings.
+	# S08 green devourer, S10 underground devourer, S12/S16 armored demon.
+	if formation == "H" and int(e.id) in [25,31,37]:
 		return 0
 	return 1
 
@@ -304,7 +316,7 @@ func _next_row(packet: Dictionary) -> void:
 			row[i].x=float(row[i].x)+slack*float(i)/float(row.size()-1)
 		used=available
 	var start := (width - used) * (0.5 + float(packet.bias) * 0.25)
-	if formation == "W" or formation == "V" or (formation == "H" and band == 3) or (formation == "X" and band == 1) or (hz_columns and formation=="Z" and band==0):
+	if formation == "W" or formation == "V" or (formation == "H" and band in [0, 3]) or (formation == "X" and band == 1) or (hz_columns and formation=="Z" and band==0):
 		start = (width - used) * 0.5
 	var left_count := ceili(float(row.size()) * 0.5)
 	if flanks and row.size()>1:

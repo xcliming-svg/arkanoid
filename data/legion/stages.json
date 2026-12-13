@@ -2562,9 +2562,10 @@
     "segments": [
       {
         "start": 0,
-        "end": 180,
+        "end": 150,
         "formation": "R",
-        "interval": 10,
+        "interval": 8,
+        "request_end": 144,
         "repeat": 18,
         "expected_count": 2880,
         "troops": [
@@ -2599,10 +2600,11 @@
         ]
       },
       {
-        "start": 180,
-        "end": 360,
+        "start": 150,
+        "end": 300,
         "formation": "X",
-        "interval": 9,
+        "interval": 7,
+        "request_end": 290,
         "repeat": 20,
         "expected_count": 3860,
         "troops": [
@@ -2644,10 +2646,11 @@
         ]
       },
       {
-        "start": 360,
-        "end": 540,
+        "start": 300,
+        "end": 450,
         "formation": "H",
-        "interval": 10,
+        "interval": 8,
+        "request_end": 444,
         "repeat": 18,
         "expected_count": 2700,
         "troops": [
@@ -2696,10 +2699,11 @@
         ]
       },
       {
-        "start": 540,
-        "end": 720,
+        "start": 450,
+        "end": 600,
         "formation": "G",
-        "interval": 13,
+        "interval": 10,
+        "request_end": 590,
         "repeat": 14,
         "expected_count": 1888,
         "troops": [
@@ -2741,10 +2745,11 @@
         ]
       },
       {
-        "start": 720,
+        "start": 600,
         "end": 900,
         "formation": "Z",
-        "interval": 16,
+        "interval": 13,
+        "request_end": 756,
         "repeat": 12,
         "expected_count": 2306,
         "troops": [

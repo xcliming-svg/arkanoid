@@ -6,6 +6,9 @@
 /build/
 /dist/
 /local/
+# Original monster artwork is available to local game exports, not raw public Git.
+/assets/legion/spritesheet.png
+/assets/legion/spritesheet.png.import
 /demo/
 /reference/
 *.tmp

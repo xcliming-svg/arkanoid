@@ -252,3 +252,53 @@
 - tools/verify_legion_design.mjs: V5 원본 §4.2 및 §8.2~8.4 직접 파싱, 실제 skill_definitions.gd/skill_map.gd의 ID/type/AND/OR/좌표 39행, 기본/성장/최대/추가/CD 39행 비교; 관계 53개. 기존 V2.1 181행 유지. 최종 design-source.log: enemy49 stage16 segment80 tier36 v5Node39 v5Numeric39 v5Edges53 errors[] (원본 표 259행, 관계 별도). 계산 공식·최종 효과·화면은 별도 테스트. verify_legion.ps1 signature에 V5 원본 두 문서 추가; 변경 시 -Resume 기존 PASS 재사용 방지.
 - 실행 이력: Godot 4.7.2.stable.official.ed1daf0bf, 기존 명령 -Full -Export -Resume -BudgetSeconds 100 실제 4회. AD17DEFA 15.740초: 신규 테스트 ready 타입 추론 오류 2건, core 6/14 실패1, 수정 후 9BD3259D 89.042초: quick563, Native2210, 13/14. 최종 D16E9F1C0A3EDA96355E0500741EAEC42CEF2A56E13F2B5BE1F372AA9B67105C 89.520초 + 재개1.611초: design-source PASS, Legion563/563, lifecycle94, Foundation91, Battlefield1557, V5 model1510, Native V5 2216/2216, Native Foundation30, Web export/PCK isolation 및 strict/staged checkpoint parity PASS. 구현 13/14 실패0; Web QA NOT_RUN: 이전 Web 실측97초 + 2초 여유에 대비해 100초 명령의 초기 소요 후 부족. 이전 Web 로그 stamp DD0633DC는 현 해시가 아니다. 더 긴 예산 명령은 별도 승인 필요. 실패/이전 결과 archive 보존. 기존 정식/성능 기준 변경 없음.
 - 미완: 원문 전체 조항의 완전 전수 감사, X 완전 교차/H/V/M/W/G 및 군단 동적 전술, 49종 개별 행동/이름-외형 매핑, 공개 Web 라이선스, 최신 Web QA/모바일, S16 전량 입장, 스킬 전체 실제 효과, 상세 계측. 기존 32개 부분 감사 분모를 임의 변경하거나 자동 검사를 기획 완료율로 환산하지 않는다. 밸런스/성능 튜닝/커밋/푸시/공개 배포 없음.
+
+## 2026-12-14 — 개발 재감사 및 실제 수정 (게임 실행 금지)
+
+- 군단 시작 전 ca5c4bb → 664541d → 3a8903d 두 커밋 비교: 68파일, +14374/-42. 전체 커밋 패치 및 파일 통계 docs/legion-*.diff, ARKANOID_LEGION_COMMIT_DIFF_V2_1.md.
+- 원본 설계/데이터/스킬 표 정적 대조 오류 0: 49 병종·행동, 16 ST, 80구간, 36 성장행, 39 스킬 정의·수치, 53 관계, 950시점·91533명·강화3361명·9420초. STATIC_AUDIT_V2_1.json 참조.
+- 제품 일반 하단 반사 제거(DEFAULT_LOWER_POLICY=LOWER_EXIT), 광역 보호막 반사 유지; 원본 PNG와 LICENSE 복사, 원본 PNG 바이트 동일. 제품 아틀라스 경로 및 로컬 Web 포함 연결, 원본 Git 제외, 이름-셀 매핑 미확정. S08/10/12/16 H 및 S10/12 L, S10/15 R 전열/중열, 중장 역할 기준 수정. 기존 차단선 좌표 월드 정의 이동 및 이미 통과한 적 UID 고정 제외. ID13/23 예고와 19/22/44 탄 표시 수정. 기존 진단/QA의 제품 기본값 및 에셋 포함 기대 수정.
+- 개발 감사 134개 전수 분류: N=111, M=90, Z=21(16 반영, 5 잔여/부분 해결), 별도 실행·인수21, 범위 보류2. 상세 ARKANOID_LEGION_DEVELOPMENT_AUDIT_V2_1.md. 전체 인수 PASS 아님. S16 전량 실제 입장 목표 미해결; 원본 시각/속도/수량/종료 변경 없음. 이전 Native 실패 및 Web 미실행 이력 보존. 게임·엔진·import/export·자동전투·밸런스·성능 실행 0회. 커밋/푸시/배포 없음.
+
+## 2026-12-14 — 사용자 정책 승인 및 S16 재시간표 구현
+
+사용자 결정 keep/reschedule/keep. L2-03 및 L6-28 승인 완료. L4-25/26: S16 구간 시작 0/150/300/450/600, 간격 8/7/8/10/13, 반복 18/20/18/14/12 유지; request_end 144/290/444/590/756. 마지막 743초 요청, 900초 종료까지 157초. 900명 일반 일회 150초, 26명 강화 일회 600초. 다른 15 ST 및 전 수량·병종·강화·스킬 수치 보존. 새 승인 변경서, stages.json, Catalog, Schedule, 기존 quick/entry fixture 및 PowerShell 기대값, 독립 원문 대조 코드 반영. 정적 원본+승인 변경서 대조 0오류, 전개 합계 950 요청/91533명/3361 강화/9420초, 중복 키/경계 오류 0. 실제 전량 입장 2개와 Web 출력 1개 미검증. 기존 개발 분모111 중 110 코드/결정 반영(실행 인수율 아님), 기존 검증 21 및 밸런스/성능 2 별도. 엔진·게임·export·실행 테스트 0회, commit/push/deploy 없음. 이전 로그 및 원본 표 보존.
+
+## 2026-12-14 — 승인된 기능 전용 통합 실행 및 수정 루프
+
+명령: `& .\tools\verify_legion.ps1 -Full -Export -Resume -DevTarget Implementation -BudgetSeconds 105`. Godot 4.7.2.stable.official.ed1daf0bf. 최종 source 4B6B28F7E676837D8AE6A36413E3EBEF29CC7147AE26E4E3E764CC02BA6E5D7B. build/legion/summary.json: implementation_checks_pass=true, 14/14 그룹 통과, failed/missing/not_run 목록 없음. 승인된 동일 명령의 재개 사용으로 완료.
+
+초기 legion-quick 638개 중 3 실패: 원본과 import 픽셀 불일치(process/fix_alpha_border=true → false, 원본 PNG 그대로), Z 이동/두 전열 입장 실패는 이전 스폰 736초 fixture가 개정 시간표에서 0개 요청을 가져온 오류(두 번째 반복 613초로 변경). 수정 후 640/640 PASS. Native 작은 화면 touch는 제품 Main/ScreenHost와 달리 QA Gallery의 부모 Control이 입력을 소비한 문제(mouse_filter IGNORE 일치) 수정 후 실제 touch aim·HUD 제외 PASS. 이전 Native 구매/중복 클릭/복원 실패는 최신 실행에서 재현되지 않음. 마지막 source에서 foundation 91/91, battlefield 1557/1557, V5 model 1510/1510, legion 640/640, lifecycle 94/94, native V5 2226/2226, native foundation 30/30, Web QA 66/66, import/boot, data, Web export, pack-isolation, strict/staged checkpoint parity 모두 PASS. Web 원본 atlas 로딩 및 브라우저 오류 없음.
+
+범위 구분: 정식 738전, 밸런스·성능 실측, S16 마지막/전체 실제 입장(L4-25/26), S01~15 자연 캠페인 전체 입장, 모든 성장·크기·스킬 조합 및 전체 육안 관찰은 이번 implementation-only 그룹 통과와 별개. summary entry_acceptance_scope=deferred, acceptance/performance=not executed. 공개 배포·커밋·푸시 없음. 체크리스트는 개별 근거가 충분한 항목만 P로 변경; 나머지 부분 범위 유지.
+
+# V2.1 자연 전투 검증 — 2026-12-14
+
+- 실행: `& .\tools\verify_legion.ps1 -NaturalCombat -Resume -BudgetSeconds 105`
+- Godot 4.7.2.stable.official.ed1daf0bf, source E9678810F0D966FC947F1A5A3C3C6BAE6C8E284396857C6755BFD506B773A783
+- S01~S16 독립 실제 런타임 16전, 권장 성장 T0~T7, P0, seed501, legacy aim, 일반 하단 반사 없음(legacy), strict-row, fixed-time, 추가 업그레이드 없음, 혼합 속성. 정상 패배 또는 제한 시간 승리까지 진행. 강제 승리·무적·강제 입장 없음. 사용자 승인 범위의 자동 검증이며 GUI 전체 연속 캠페인 플레이가 아니다.
+- 최초 실행의 PowerShell JSON 배열 래핑 오류 수정 후 실행. 체크포인트 및 동일 서명 완료 결과 재사용으로 16/16 완료. 실행 오류 0, 종료/이벤트 수량 회계 오류 0. 승리 1, 패배 15. 승률 일반화 또는 밸런스 수치 조정 금지.
+- 전체 예정 91533명 = 실제 요청 7310명 + 패배로 미도래 84223명. 요청 = 입장 5928명 + 미입장 1382명(종료 시 대기 미입장 1364, 화면 밖 종료 18). 강화 요청 126명, 실제 입장 36명.
+- S16 55.1초 패배, 요청1120/입장385/미입장735/미도래12514. 743초 마지막 190명은 미도래(요청0/입장0/미도래190), 새 시간표 전량 입장 목표 검증 불가. L4-25/26/27 전체 입장 인수 미완. L3-16 독립 자동전투는 증거 확보, 실제 GUI 연속 캠페인 관찰은 미수행.
+- 정식 738전, 밸런스 튜닝, 성능 부하 시험, 커밋/푸시/배포 없음.
+
+| ST | T | 승패 | 실제 초 | 종료HP | 요청 | 입장 | 미입장 | 미도래 | 처치 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| S01 | T0 | 승 | 180.0 | 100 | 214 | 214 | 0 | 0 | 205 |
+| S02 | T0 | 패 | 79.5 | 0 | 120 | 114 | 6 | 362 | 58 |
+| S03 | T1 | 패 | 56.6 | 0 | 50 | 50 | 0 | 586 | 15 |
+| S04 | T1 | 패 | 30.9 | 0 | 84 | 84 | 0 | 1123 | 17 |
+| S05 | T2 | 패 | 54.2 | 0 | 276 | 276 | 0 | 1744 | 168 |
+| S06 | T2 | 패 | 33.5 | 0 | 216 | 206 | 10 | 2542 | 25 |
+| S07 | T2 | 패 | 37.0 | 0 | 208 | 207 | 1 | 3214 | 18 |
+| S08 | T3 | 패 | 42.5 | 0 | 290 | 283 | 7 | 4242 | 36 |
+| S09 | T3 | 패 | 51.9 | 0 | 432 | 391 | 41 | 5194 | 52 |
+| S10 | T4 | 패 | 62.4 | 0 | 546 | 546 | 0 | 6516 | 120 |
+| S11 | T4 | 패 | 38.6 | 0 | 415 | 377 | 38 | 8257 | 190 |
+| S12 | T4 | 패 | 40.6 | 0 | 485 | 485 | 0 | 9258 | 61 |
+| S13 | T5 | 패 | 58.9 | 0 | 1024 | 653 | 371 | 11423 | 196 |
+| S14 | T5 | 패 | 60.5 | 0 | 984 | 984 | 0 | 8008 | 198 |
+| S15 | T6 | 패 | 43.0 | 0 | 846 | 673 | 173 | 9240 | 175 |
+| S16 | T7 | 패 | 55.0 | 0 | 1120 | 385 | 735 | 12514 | 82 |
+
+증거: `build/legion/natural-summary.json`, `build/legion/natural-Sxx-P0-501.log`, `build/legion/natural-E9678810F0D966FC947F1A5A3C3C6BAE6C8E284396857C6755BFD506B773A783/`의 이벤트별 JSON.

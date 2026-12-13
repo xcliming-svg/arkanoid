@@ -12,6 +12,20 @@ const errors=[], seenEnemy=new Set(),seenStage=new Set(),seenSegment=new Set(),s
 const check=(a,b,label)=>{if(JSON.stringify(a)!==JSON.stringify(b))errors.push({label,actual:a,expected:b});};
 const mark=(set,k)=>{if(set.has(k))errors.push({duplicate:k});set.add(k);};
 const sec=t=>{const [m,s]=t.split(':').map(Number);return m*60+s;};
+// User-approved S16 schedule amendment is an independent specification.
+const amendment=read('docs/ARKANOID_LEGION_APPROVED_SCHEDULE_V2_1.md');
+const amended=new Map();
+for(const line of amendment.split(/\r?\n/)){
+ const m=line.match(/^\| ([1-5]) \| ([A-Z]) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/);
+ if(!m)continue;
+ const [start,end,interval,requestEnd,repeat,last]=m.slice(3).map(Number);
+ mark(new Set(amended.keys()),+m[1]);
+ check(start+(repeat-1)*interval,last,'approved last request '+m[1]);
+ check(Math.ceil((requestEnd-start)/interval),repeat,'approved repeat '+m[1]);
+ check(requestEnd<=end,true,'approved cutoff '+m[1]);
+ amended.set(+m[1],{formation:m[2],start,end,interval,requestEnd,repeat,last});
+}
+check(amended.size,5,'approved S16 timing rows');
 const actionSeen=new Set();
 // §5.2 explicitly stated action fields, parsed from each source row.
 // Three charge variants reuse undecided period/duration values in the
@@ -70,7 +84,11 @@ for(const line of lines){
   const x=stages[stage-1].segments[+t[0]-1];mark(seenSegment,stage+'/'+t[0]);
   const troops=t[4].split('·').map(v=>{const m=v.trim().match(/^(\d+)@(\d+)([!*~]?)×(\d+)$/);if(!m)throw Error('Unparsed source troop: '+v);return [+m[1],+m[2],['!','~'].includes(m[3]),['!','*'].includes(m[3]),+m[4]];});
   const iv=t[3].match(/(\d+)초\s*\/\s*(\d+)회/);
-  check([x.start,x.end,x.formation,x.interval,x.repeat,x.expected_count,x.troops.map(a=>[a.enemy_id,a.size_px,a.once,a.enhanced,a.count])],[...t[1].split('–').map(sec),t[2][0],+iv[1],+iv[2],+t[5].replaceAll(',',''),troops],'segment '+stage+'/'+t[0]);
+  const approved=stage===16?amended.get(+t[0]):null;
+  const timing=approved?[approved.start,approved.end,approved.formation,approved.interval,approved.repeat]:[...t[1].split('–').map(sec),t[2][0],+iv[1],+iv[2]];
+  check(x.request_end??null,approved?.requestEnd??null,'request cutoff '+stage+'/'+t[0]);
+  if(approved)check([approved.formation,approved.repeat],[t[2][0],+iv[2]],'amendment preserves formation/repeat '+t[0]);
+  check([x.start,x.end,x.formation,x.interval,x.repeat,x.expected_count,x.troops.map(a=>[a.enemy_id,a.size_px,a.once,a.enhanced,a.count])],[...timing,+t[5].replaceAll(',',''),troops],'segment '+stage+'/'+t[0]);
  }
 }
 check([enemies.length,stages.length,stages.reduce((n,s)=>n+s.segments.length,0),Object.keys(tiers).length],[49,16,80,36],'JSON coverage');

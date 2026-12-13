@@ -1,23 +1,23 @@
 extends RefCounted
-## Local artwork only. No preload dependency on the excluded licensed file.
-const PATH := "res://local/legion/spritesheet.png"
+## Product artwork (original sheet copied unchanged). Retain the legacy local
+## path only for older development workspaces; the packaged path is preferred.
+const PATH := "res://assets/legion/spritesheet.png"
+const LEGACY_PATH := "res://local/legion/spritesheet.png"
 var texture: Texture2D
 var _regions: Dictionary = {}
 
 func load_local() -> bool:
-	if not ResourceLoader.exists(PATH, "Texture2D"):
-		if OS.has_feature("web"):
-			# The public Web preset deliberately excludes the licensed raw art.
-			print("ARKANOID_LEGION_ART_FALLBACK web-public")
-		else:
-			push_warning("Legion monster atlas missing; local art unavailable")
+	var path := PATH if ResourceLoader.exists(PATH, "Texture2D") else LEGACY_PATH
+	if not ResourceLoader.exists(path, "Texture2D"):
+		push_warning("ARKANOID_LEGION_ART_FALLBACK: monster atlas missing")
 		return false
-	var candidate := ResourceLoader.load(PATH, "Texture2D") as Texture2D
+	var candidate := ResourceLoader.load(path, "Texture2D") as Texture2D
 	if candidate == null or candidate.get_size() != Vector2(224, 224):
 		push_warning("Legion monster atlas dimensions invalid")
 		return false
 	texture = candidate
 	_regions.clear()
+	print("ARKANOID_LEGION_ART_READY " + path)
 	return true
 
 func region(enemy: Dictionary) -> Rect2:

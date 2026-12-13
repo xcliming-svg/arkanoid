@@ -21,6 +21,18 @@ func _initialize() -> void:
 		"res://tools", "res://docs", "res://build", "res://local", "res://local/legion/spritesheet.png", "res://demo"
 	]
 	var failed: bool = false
+	# An asset-bearing local export must include the product atlas. A clean
+	# public checkout can still build without redistributing the raw source.
+	var monster_path := "res://assets/legion/spritesheet.png"
+	var has_monster_art := ResourceLoader.exists(monster_path, "Texture2D")
+	if has_monster_art:
+		var monster_texture := ResourceLoader.load(monster_path, "Texture2D") as Texture2D
+		if monster_texture == null or monster_texture.get_size() != Vector2(224, 224) or not FileAccess.file_exists("res://assets/legion/LICENSE.txt"):
+			print("PACK_MONSTER_ART_INVALID")
+			failed = true
+	elif OS.get_environment("ARKANOID_REQUIRE_LEGION_ART") == "1":
+		print("PACK_MONSTER_ART_MISSING")
+		failed = true
 	for data_path: String in ["res://data/legion/enemies.json","res://data/legion/stages.json"]:
 		if not FileAccess.file_exists(data_path):
 			print("PACK_LEGION_DATA_MISSING " + data_path)

@@ -4,6 +4,7 @@ param(
     [switch]$Diagnosis,
     [ValidateSet('Implementation','Contracts','Combat','Entry','All')][string]$DevTarget = 'Implementation',
     [switch]$Acceptance,
+    [switch]$NaturalCombat,
     [switch]$Export,
     # Functional acceptance is prioritized by user request. Performance and
     # historical diagnostic experiments remain explicit opt-in scopes.
@@ -39,9 +40,10 @@ $Version = (& $Exe --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0 -or $Version -notmatch '^4\.7\.2\.stable') { throw "Godot version mismatch: $Version" }
 $Shell = (Get-Process -Id $PID).Path
 $Files = @(Get-ChildItem scripts,data,tests,tools,assets,scenes -File -Recurse | Where-Object { $_.Extension -in '.gd','.json','.tscn','.tres','.ps1','.po','.mjs','.cfg','.png','.ttf' })
-$Files += @(Get-Item project.godot,default_bus_layout.tres,export_presets.cfg,docs/ARKANOID_STAGE_LEGION_DESIGN_V2_1.md,docs/ARKANOID_STAGE_LEGION_DEVELOPMENT_SPEC_V2_1.md,docs/SKILL_SYSTEM_V5_IMPLEMENTATION_PLAN.md,docs/SKILL_SYSTEM_V5_DEVELOPMENT_SPEC.md)
+$Files += @(Get-Item project.godot,default_bus_layout.tres,export_presets.cfg,docs/ARKANOID_STAGE_LEGION_DESIGN_V2_1.md,docs/ARKANOID_LEGION_APPROVED_SCHEDULE_V2_1.md,docs/ARKANOID_STAGE_LEGION_DEVELOPMENT_SPEC_V2_1.md,docs/SKILL_SYSTEM_V5_IMPLEMENTATION_PLAN.md,docs/SKILL_SYSTEM_V5_DEVELOPMENT_SPEC.md)
 if (Test-Path local/legion/spritesheet.png) { $Files += Get-Item local/legion/spritesheet.png }
 if (Test-Path local/legion/spritesheet.png.import) { $Files += Get-Item local/legion/spritesheet.png.import }
+if (Test-Path assets/legion/spritesheet.png.import) { $Files += Get-Item assets/legion/spritesheet.png.import }
 $Identity = (($Files | Sort-Object FullName | ForEach-Object { "$($_.FullName.Substring($Project.Length)) $((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash)" }) -join "`n") + "`n$Version"
 $Hasher = [Security.Cryptography.SHA256]::Create()
 try { $Signature = [BitConverter]::ToString($Hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($Identity))).Replace('-','') } finally { $Hasher.Dispose() }
@@ -196,6 +198,7 @@ function Invoke-PlatformChecks {
         $env:ARKANOID_UI_QA_LOOP = 'v5'
         $env:ARKANOID_UI_GEOMETRY = Join-Path $Project 'build\v5_acceptance\assertions.json'
         $env:ARKANOID_UI_WEB_BUILD = 'web_v5'
+        $env:ARKANOID_REQUIRE_LEGION_ART = if (Test-Path assets/legion/spritesheet.png) { '1' } else { '0' }
         $Native = Invoke-LegionCheck -Name 'native-v5' -Program $Exe -ArgsList @('--path','.','--script','res://tests/ui/phase6_native_runner.gd') -Marker 'ARKANOID_PHASE6_NATIVE_OK' -Timeout 300
         $null = Invoke-LegionCheck -Name 'native-foundation' -Program $Exe -ArgsList @('--path','.','--script','res://tests/native_ui_runner.gd') -Marker 'ARKANOID_NATIVE_UI_OK' -Timeout 300
         $Exported = Invoke-LegionCheck -Name 'web-export' -Program $Shell -ArgsList ($Verify + @('-Export','-WebBuild','web_v5')) -Marker 'ARKANOID_VERIFY_OK' -Timeout 300
@@ -246,11 +249,69 @@ function Invoke-CheckpointParity {
     }
 }
 
+
+# Independent natural battles: exactly one P0 case per stage and one seed.
+# Resume only matching source/engine signatures; do not run core, balance,
+# historical, platform or load suites in this scope.
+if ($NaturalCombat) {
+    if (-not $Resume -or $BudgetSeconds -lt 15 -or $BudgetSeconds -gt 110 -or $Full -or $Export -or $Acceptance -or $Diagnosis -or $HistoricalTrials -or $Performance) {
+        throw 'NaturalCombat requires -Resume and -BudgetSeconds 15..110; do not combine with other scopes.'
+    }
+    $Stages = Get-Content data/legion/stages.json -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($Stages.Count -ne 16) { throw 'Expected 16 stages' }
+    $Rows = [Collections.Generic.List[object]]::new()
+    $Pending = [Collections.Generic.List[int]]::new()
+    $RunErrors = [Collections.Generic.List[string]]::new()
+    $NaturalDir = Join-Path $LogDir ('natural-' + $Signature)
+    New-Item -ItemType Directory -Force $NaturalDir | Out-Null
+    function Sum-NaturalProperty($Items,[string]$Key) {
+        return [int](($Items | Measure-Object -Property $Key -Sum).Sum)
+    }
+    foreach ($Stage in $Stages) {
+        $Name = "natural-S{0:D2}-P0-501" -f [int]$Stage.id
+        $ArgsList = @('--headless','--path','.','--script','res://tests/legion_campaign_runner.gd','--',("--stage="+$Stage.id),'--seed=501','--policy=P0','--aim=legacy','--bottom=legacy','--admission=strict-row','--formation=legacy','--completion=fixed-time','--upgrades=none','--element=mixed','--diagnostic=1')
+        $OK = Invoke-LegionCheck -Name $Name -Program $Exe -ArgsList $ArgsList -Marker 'ARKANOID_LEGION_CASE_OK' -Timeout 100
+        if (-not $OK) {
+            $Pending.Add([int]$Stage.id)
+            if ($Failed.Contains($Name)) { $RunErrors.Add($Name) }
+            continue
+        }
+        $Log = Join-Path $LogDir ($Name+'.log')
+        $Lines = @(Get-Content -LiteralPath $Log -Encoding UTF8)
+        $CaseLine = $Lines | Where-Object { $_ -like 'LEGION_CASE *' } | Select-Object -Last 1
+        $EventLine = $Lines | Where-Object { $_ -like 'LEGION_EVENT_REPORT *' } | Select-Object -Last 1
+        if (-not $CaseLine -or -not $EventLine) { $RunErrors.Add($Name); $Pending.Add([int]$Stage.id); continue }
+        $Row = $CaseLine.Substring(12) | ConvertFrom-Json
+        $Events = @(($EventLine.Substring('LEGION_EVENT_REPORT '.Length) | ConvertFrom-Json).events)
+        if ($Row.stage -ne $Stage.id -or $Row.tier -ne $Stage.tier -or $Row.seed -ne 501 -or $Row.policy -ne 'P0' -or $Row.aim_policy -ne 'legacy' -or $Row.bottom_policy -ne 'legacy' -or $Row.admission_policy -ne 'strict-row' -or $Row.formation_policy -ne 'legacy' -or $Row.completion_policy -ne 'fixed-time' -or $Row.upgrade_policy -ne 'none' -or $Row.element_policy -ne 'mixed') {
+            $RunErrors.Add($Name); $Pending.Add([int]$Stage.id); continue
+        }
+        $Balanced = $Events.Count -gt 0 -and @($Events | Where-Object { -not $_.balanced }).Count -eq 0 -and $Row.entry_accounting.balanced -and (Sum-NaturalProperty $Events 'planned') -eq $Stage.expected_count -and (Sum-NaturalProperty $Events 'requested') -eq $Row.requested -and (Sum-NaturalProperty $Events 'entered') -eq $Row.entered -and (Sum-NaturalProperty $Events 'missed') -eq $Row.not_entered -and ($Row.requested+$Row.not_due) -eq $Stage.expected_count
+        $EndValid = if ($Row.won) { $Row.ticks -eq ([int]$Stage.duration*60) -and $Row.hp_end -gt 0 } else { $Row.hp_end -le 0 -and $Row.ticks -le ([int]$Stage.duration*60) }
+        $Row | Add-Member -NotePropertyName event_accounting_pass -NotePropertyValue ([bool]$Balanced)
+        $Row | Add-Member -NotePropertyName natural_end_pass -NotePropertyValue ([bool]$EndValid)
+        if ($Stage.id -eq 16) {
+            $Last = @($Events | Where-Object { $_.at -eq 743 })
+            $Row | Add-Member -NotePropertyName last_packet -NotePropertyValue @{planned=(Sum-NaturalProperty $Last 'planned');requested=(Sum-NaturalProperty $Last 'requested');entered=(Sum-NaturalProperty $Last 'entered');missed=(Sum-NaturalProperty $Last 'missed');not_due=(Sum-NaturalProperty $Last 'not_due')}
+        }
+        ConvertTo-Json -InputObject $Events -Depth 20 | Set-Content -LiteralPath (Join-Path $NaturalDir ($Name+'.events.json')) -Encoding UTF8
+        $Rows.Add($Row)
+        Write-Host "NATURAL_CASE S$($Row.stage) won=$($Row.won) requested=$($Row.requested) entered=$($Row.entered) missed=$($Row.not_entered) not_due=$($Row.not_due) accounting=$Balanced natural_end=$EndValid"
+    }
+    $Summary = @{scope='16 independent natural runtime battles; P0 seed501 recommended tier; no tuning or load test';signature=$Signature;engine=$Version;completed=$Rows.Count;pending=$Pending.ToArray();execution_errors=$RunErrors.ToArray();wins=@($Rows | Where-Object {$_.won}).Count;losses=@($Rows | Where-Object {-not $_.won}).Count;entry_miss_cases=@($Rows | Where-Object {$_.not_entered -gt 0}).Count;accounting_failures=@($Rows | Where-Object {-not $_.event_accounting_pass -or -not $_.natural_end_pass}).Count;results=$Rows.ToArray();event_dir=$NaturalDir}
+    $Summary | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 (Join-Path $NaturalDir 'summary.json')
+    $Summary | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 (Join-Path $LogDir 'natural-summary.json')
+    Write-Host "NATURAL_SUMMARY $($Rows.Count)/16 wins=$($Summary.wins) losses=$($Summary.losses) errors=$($RunErrors.Count) accounting_failures=$($Summary.accounting_failures)"
+    # A natural defeat is a valid observed result, not a script failure.
+    # No whole-campaign, win-rate or full-entry acceptance claim here.
+    exit 0
+}
+
 Write-Host "LEGION_ENGINE $Version SOURCE $Signature"
 & git diff --check
 if ($LASTEXITCODE -ne 0) { $Failed.Add('git-diff') }
-& git check-ignore -- local/legion/spritesheet.png
-if ($LASTEXITCODE -ne 0 -or @(git ls-files -- local demo).Count -gt 0) { $Failed.Add('asset-git-isolation') }
+& git check-ignore -- assets/legion/spritesheet.png
+if ($LASTEXITCODE -ne 0 -or @(git ls-files -- local demo assets/legion/spritesheet.png).Count -gt 0) { $Failed.Add('asset-git-isolation') }
 if (-not (Test-Path (Join-Path $AssetRoot 'LICENSE.txt'))) { $Failed.Add('asset-license') }
 & git status --short
 $Verify = @('-NoProfile','-File','tools/verify.ps1','-Godot',$Exe)
@@ -313,13 +374,13 @@ if ($Imported) {
             # Both terminate quickly on the known failing product rules.
             foreach ($Stage in @(3,9)) {
                 $Name = "dev-S$('{0:D2}' -f $Stage)-501-P0"
-                $ArgsList = @('--headless','--path','.','--script','res://tests/legion_campaign_runner.gd','--',("--stage="+$Stage),'--seed=501','--policy=P0','--aim=legacy','--bottom=single-rebound','--admission=strict-row','--diagnostic=1')
+                $ArgsList = @('--headless','--path','.','--script','res://tests/legion_campaign_runner.gd','--',("--stage="+$Stage),'--seed=501','--policy=P0','--aim=legacy','--bottom=legacy','--admission=strict-row','--diagnostic=1')
                 $OK = Invoke-LegionCheck -Name $Name -Program $Exe -ArgsList $ArgsList -Marker 'ARKANOID_LEGION_CASE_OK' -Timeout 180
                 if ($OK) {
                     $Line = Get-Content (Join-Path $LogDir ($Name+'.log')) -Encoding UTF8 | Where-Object { $_ -like 'LEGION_CASE *' } | Select-Object -Last 1
                     if (-not $Line) { $Failed.Add("dev-missing-$Name"); continue }
                     $Row = $Line.Substring(12) | ConvertFrom-Json
-                    if ($Row.stage -ne $Stage -or $Row.seed -ne 501 -or $Row.policy -ne 'P0' -or $Row.aim_policy -ne 'legacy' -or $Row.bottom_policy -ne 'single-rebound' -or $Row.admission_policy -ne 'strict-row' -or $Row.completion_policy -ne 'fixed-time' -or $Row.formation_policy -ne 'legacy' -or $Row.upgrade_policy -ne 'none' -or $Row.element_policy -ne 'mixed') { $Failed.Add("dev-identity-$Name"); continue }
+                    if ($Row.stage -ne $Stage -or $Row.seed -ne 501 -or $Row.policy -ne 'P0' -or $Row.aim_policy -ne 'legacy' -or $Row.bottom_policy -ne 'legacy' -or $Row.admission_policy -ne 'strict-row' -or $Row.completion_policy -ne 'fixed-time' -or $Row.formation_policy -ne 'legacy' -or $Row.upgrade_policy -ne 'none' -or $Row.element_policy -ne 'mixed') { $Failed.Add("dev-identity-$Name"); continue }
                     $DevRows.Add($Row)
                 }
             }
@@ -334,14 +395,14 @@ if ($Imported) {
                     $Line = Get-Content (Join-Path $LogDir ($Name+'.log')) -Encoding UTF8 | Where-Object { $_ -like 'LEGION_ENTRY_PROBE *' } | Select-Object -Last 1
                     if (-not $Line) { $Failed.Add("dev-missing-$Name"); continue }
                     $Row = $Line.Substring(19) | ConvertFrom-Json
-                    if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne 'strict-row' -or $Row.formation_policy -ne $Formation -or -not $Row.last_only -or $Row.ticks -ne 240 -or $Row.entered -gt $Row.admitted -or $Row.not_entered -ne ($Row.requested-$Row.entered)) { $Failed.Add("dev-identity-$Name"); continue }
+                    if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne 'strict-row' -or $Row.formation_policy -ne $Formation -or -not $Row.last_only -or $Row.ticks -ne 9420 -or $Row.entered -gt $Row.admitted -or $Row.not_entered -ne ($Row.requested-$Row.entered)) { $Failed.Add("dev-identity-$Name"); continue }
                     $DevEntryRows.Add($Row)
                 }
             }
         }
         # Actual drain combat from the prior signature remains archived.
         # Do not restart it on every source edit; compare lane admission using
-        # the same isolated original 896..900s packet before long campaigns.
+        # the same isolated approved 743..900s packet before long campaigns.
         if ($CoreReady -and $DevTarget -in @('Entry','All')) {
             $Name = 'dev-S16-last-z-two-front-lane-row'
             $ArgsList = @('--headless','--path','.','--script','res://tests/legion_entry_probe_runner.gd','--','--stage=16','--seed=501','--admission=lane-row','--formation=z-two-front','--last-packet=1')
@@ -351,7 +412,7 @@ if ($Imported) {
                 if (-not $Line) { $Failed.Add("dev-missing-$Name") }
                 else {
                     $Row = $Line.Substring(19) | ConvertFrom-Json
-                    if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne 'lane-row' -or $Row.formation_policy -ne 'z-two-front' -or -not $Row.last_only -or $Row.ticks -ne 240 -or $Row.requested -ne 190 -or $Row.enhanced_requested -ne 64 -or $Row.entered -gt $Row.admitted -or $Row.not_entered -ne ($Row.requested-$Row.entered) -or $Row.enhanced_not_entered -ne ($Row.enhanced_requested-$Row.enhanced_entered) -or $Row.peak_in_world -gt 1600) { $Failed.Add("dev-identity-$Name") }
+                    if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne 'lane-row' -or $Row.formation_policy -ne 'z-two-front' -or -not $Row.last_only -or $Row.ticks -ne 9420 -or $Row.requested -ne 190 -or $Row.enhanced_requested -ne 64 -or $Row.entered -gt $Row.admitted -or $Row.not_entered -ne ($Row.requested-$Row.entered) -or $Row.enhanced_not_entered -ne ($Row.enhanced_requested-$Row.enhanced_entered) -or $Row.peak_in_world -gt 1600) { $Failed.Add("dev-identity-$Name") }
                     else { $LaneRows.Add($Row) }
                 }
             }
@@ -391,8 +452,9 @@ if ($Imported) {
                         $Row = $Line.Substring(19) | ConvertFrom-Json
                         $Expected = if ($Segment -eq 3) { 2700 } else { 2306 }
                         $Enhanced = if ($Segment -eq 3) { 504 } else { 794 }
-                        $StartTick = if ($Segment -eq 3) { 21600 } else { 43200 }
-                        if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne 'lane-row' -or $Row.formation_policy -ne $Formation -or $Row.last_only -or $Row.segment_only -ne $Segment -or $Row.start_tick -ne $StartTick -or $Row.ticks -ne 10800 -or $Row.requested -ne $Expected -or $Row.enhanced_requested -ne $Enhanced -or $Row.entered -gt $Row.admitted -or $Row.not_entered -ne ($Row.requested-$Row.entered) -or $Row.enhanced_not_entered -ne ($Row.enhanced_requested-$Row.enhanced_entered) -or $Row.peak_in_world -gt 1600) { $Failed.Add("dev-identity-$Name"); continue }
+                        $StartTick = if ($Segment -eq 3) { 18000 } else { 36000 }
+                        $WindowTicks = if ($Segment -eq 3) { 9000 } else { 18000 }
+                        if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne 'lane-row' -or $Row.formation_policy -ne $Formation -or $Row.last_only -or $Row.segment_only -ne $Segment -or $Row.start_tick -ne $StartTick -or $Row.ticks -ne $WindowTicks -or $Row.requested -ne $Expected -or $Row.enhanced_requested -ne $Enhanced -or $Row.entered -gt $Row.admitted -or $Row.not_entered -ne ($Row.requested-$Row.entered) -or $Row.enhanced_not_entered -ne ($Row.enhanced_requested-$Row.enhanced_entered) -or $Row.peak_in_world -gt 1600) { $Failed.Add("dev-identity-$Name"); continue }
                         $HZRows.Add($Row)
                     }
                 }
@@ -437,7 +499,7 @@ if ($Imported) {
                     $Last = $Window -eq 'last'
                     $Expected = if ($Last) { 190 } else { 2306 }
                     $Enhanced = if ($Last) { 64 } else { 794 }
-                    $Ticks = if ($Last) { 240 } else { 10800 }
+                    $Ticks = if ($Last) { 9420 } else { 18000 }
                     $Segment = if ($Last) { 0 } else { 5 }
                     if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne 'z-stream' -or $Row.formation_policy -ne 'hz-columns' -or $Row.last_only -ne $Last -or $Row.segment_only -ne $Segment -or $Row.ticks -ne $Ticks -or $Row.requested -ne $Expected -or $Row.enhanced_requested -ne $Enhanced -or $Row.entered -gt $Row.admitted -or $Row.not_entered -ne ($Row.requested-$Row.entered) -or $Row.enhanced_not_entered -ne ($Row.enhanced_requested-$Row.enhanced_entered) -or $Row.peak_in_world -gt 1600) { $Failed.Add("dev-identity-$Name"); continue }
                     $ZStreamRows.Add($Row)
@@ -452,13 +514,13 @@ if ($Imported) {
         if ($CoreReady -and $DevTarget -eq 'Combat') {
             foreach ($Arm in @(@{name='max-upgrades';upgrades='max';element='mixed'},@{name='fire-active';upgrades='none';element='fire'})) {
                 $Name = "dev-S09-501-P0-$($Arm.name)"
-                $ArgsList = @('--headless','--path','.','--script','res://tests/legion_campaign_runner.gd','--','--stage=9','--seed=501','--policy=P0','--aim=legacy','--bottom=single-rebound','--admission=strict-row',("--upgrades="+$Arm.upgrades),("--element="+$Arm.element),'--diagnostic=1')
+                $ArgsList = @('--headless','--path','.','--script','res://tests/legion_campaign_runner.gd','--','--stage=9','--seed=501','--policy=P0','--aim=legacy','--bottom=legacy','--admission=strict-row',("--upgrades="+$Arm.upgrades),("--element="+$Arm.element),'--diagnostic=1')
                 $OK = Invoke-LegionCheck -Name $Name -Program $Exe -ArgsList $ArgsList -Marker 'ARKANOID_LEGION_CASE_OK' -Timeout 180
                 if ($OK) {
                     $Line = Get-Content (Join-Path $LogDir ($Name+'.log')) -Encoding UTF8 | Where-Object { $_ -like 'LEGION_CASE *' } | Select-Object -Last 1
                     if (-not $Line) { $Failed.Add("dev-missing-$Name"); continue }
                     $Row = $Line.Substring(12) | ConvertFrom-Json
-                    if ($Row.stage -ne 9 -or $Row.seed -ne 501 -or $Row.policy -ne 'P0' -or $Row.aim_policy -ne 'legacy' -or $Row.bottom_policy -ne 'single-rebound' -or $Row.admission_policy -ne 'strict-row' -or $Row.formation_policy -ne 'legacy' -or $Row.completion_policy -ne 'fixed-time' -or $Row.upgrade_policy -ne $Arm.upgrades -or $Row.element_policy -ne $Arm.element -or ($Arm.upgrades -eq 'max' -and $Row.upgrade_coins_spent -le 0) -or ($Arm.upgrades -eq 'none' -and $Row.upgrade_coins_spent -ne 0) -or ($Arm.element -eq 'fire' -and @($Row.equipped_slots | Where-Object { $_ -and $_ -notin @('fire','firefrag','field') }).Count -gt 0)) { $Failed.Add("dev-identity-$Name"); continue }
+                    if ($Row.stage -ne 9 -or $Row.seed -ne 501 -or $Row.policy -ne 'P0' -or $Row.aim_policy -ne 'legacy' -or $Row.bottom_policy -ne 'legacy' -or $Row.admission_policy -ne 'strict-row' -or $Row.formation_policy -ne 'legacy' -or $Row.completion_policy -ne 'fixed-time' -or $Row.upgrade_policy -ne $Arm.upgrades -or $Row.element_policy -ne $Arm.element -or ($Arm.upgrades -eq 'max' -and $Row.upgrade_coins_spent -le 0) -or ($Arm.upgrades -eq 'none' -and $Row.upgrade_coins_spent -ne 0) -or ($Arm.element -eq 'fire' -and @($Row.equipped_slots | Where-Object { $_ -and $_ -notin @('fire','firefrag','field') }).Count -gt 0)) { $Failed.Add("dev-identity-$Name"); continue }
                     $GrowthRows.Add($Row)
                 }
             }
@@ -509,10 +571,10 @@ if ($Imported) {
     # canonical representative, not repeated historical experiments.
     if ($Full) {
         $FocusCases = [Collections.Generic.List[object]]::new()
-        # S03: 2x2 test isolates player-input policy and ordinary lower rebound.
+        # S03: canonical no-rebound and explicit historical comparison policies.
         foreach ($Aim in @('legacy','lead')) {
-            foreach ($Bottom in @('single-rebound','lifetime-rebound')) {
-                $FocusCases.Add(@{stage=3;seed=501;policy='P0';aim=$Aim;bottom=$Bottom;loadout='';admission='strict-row';gate=($Aim -eq 'legacy' -and $Bottom -eq 'single-rebound');name="focus-S03-501-P0-$Aim-$Bottom"})
+            foreach ($Bottom in @('legacy','single-rebound','lifetime-rebound')) {
+                $FocusCases.Add(@{stage=3;seed=501;policy='P0';aim=$Aim;bottom=$Bottom;loadout='';admission='strict-row';gate=($Aim -eq 'legacy' -and $Bottom -eq 'legacy');name="focus-S03-501-P0-$Aim-$Bottom"})
             }
         }
         # The contact-rearm trial failed both representative battles and is
@@ -532,7 +594,7 @@ if ($Imported) {
             foreach ($Stage in @(3,9,13,16)) {
                 foreach ($Policy in @('P0','P1')) {
                     if ($Seed -eq 501 -and $Stage -eq 3 -and $Policy -eq 'P0') { continue }
-                    $FocusCases.Add(@{stage=$Stage;seed=$Seed;policy=$Policy;aim='legacy';bottom='single-rebound';loadout='';admission='strict-row';gate=$true;name=("focus-canonical-S{0:D2}-{1}-{2}" -f $Stage,$Seed,$Policy)})
+                    $FocusCases.Add(@{stage=$Stage;seed=$Seed;policy=$Policy;aim='legacy';bottom='legacy';loadout='';admission='strict-row';gate=$true;name=("focus-canonical-S{0:D2}-{1}-{2}" -f $Stage,$Seed,$Policy)})
                 }
             }
         }
@@ -561,7 +623,7 @@ if ($Imported) {
                     $Line = Get-Content (Join-Path $LogDir ($Name+'.log')) -Encoding UTF8 | Where-Object { $_ -like 'LEGION_ENTRY_PROBE *' } | Select-Object -Last 1
                     if (-not $Line) { $Failed.Add("entry-probe-missing-$Name"); continue }
                     $Row = $Line.Substring(19) | ConvertFrom-Json
-                    if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne $Admission -or -not $Row.last_only -or $Row.ticks -ne 240 -or $Row.entered -gt $Row.admitted -or $Row.not_entered -ne ($Row.requested-$Row.entered)) { $Failed.Add("entry-probe-identity-$Name"); continue }
+                    if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne $Admission -or -not $Row.last_only -or $Row.ticks -ne 9420 -or $Row.entered -gt $Row.admitted -or $Row.not_entered -ne ($Row.requested-$Row.entered)) { $Failed.Add("entry-probe-identity-$Name"); continue }
                     $EntryRows.Add($Row)
                 }
             }
@@ -583,7 +645,7 @@ if ($Imported) {
                         $Line = Get-Content (Join-Path $LogDir ($Name+'.log')) -Encoding UTF8 | Where-Object { $_ -like 'LEGION_ENTRY_DRAIN *' } | Select-Object -Last 1
                         if (-not $Line) { $Failed.Add("entry-drain-missing-$Name"); continue }
                         $Row = $Line.Substring(19) | ConvertFrom-Json
-                        if ($Row.stage -ne 16 -or $Row.seed -ne $Seed -or $Row.admission -ne $Admission -or $Row.deadline_ticks -ne 240) { $Failed.Add("entry-drain-identity-$Name"); continue }
+                        if ($Row.stage -ne 16 -or $Row.seed -ne $Seed -or $Row.admission -ne $Admission -or $Row.deadline_ticks -ne 9420) { $Failed.Add("entry-drain-identity-$Name"); continue }
                         $DrainRows.Add($Row)
                     }
                 }
@@ -602,7 +664,7 @@ if ($Imported) {
                         $Line = Get-Content (Join-Path $LogDir ($Name+'.log')) -Encoding UTF8 | Where-Object { $_ -like 'LEGION_ENTRY_PROBE *' } | Select-Object -Last 1
                         if (-not $Line) { $Failed.Add("z-probe-missing-$Name"); continue }
                         $Row = $Line.Substring(19) | ConvertFrom-Json
-                        $ExpectedTicks = if ($LastOnly) { 240 } else { 54000 }
+                        $ExpectedTicks = if ($LastOnly) { 9420 } else { 54000 }
                         if ($Row.stage -ne 16 -or $Row.seed -ne 501 -or $Row.admission -ne 'strict-row' -or $Row.formation_policy -ne $Formation -or $Row.last_only -ne $LastOnly -or $Row.ticks -ne $ExpectedTicks) { $Failed.Add("z-probe-identity-$Name"); continue }
                         $ZRows.Add($Row)
                     }
@@ -988,7 +1050,7 @@ if ($Imported) {
             if (-not $Line) { continue }
             try { $Row = $Line.Substring(12) | ConvertFrom-Json } catch { $Failed.Add("invalid-case-json-$Name"); continue }
             $ExpectedTier = if ($Case.tier -lt 0) { $TierByStage[$Case.stage-1] } else { $Case.tier }
-            if ($Row.stage -ne $Case.stage -or $Row.seed -ne $Case.seed -or $Row.policy -ne $Case.policy -or $Row.tier -ne $ExpectedTier -or $Row.aim_policy -ne 'legacy' -or $Row.bottom_policy -ne 'single-rebound' -or $Row.admission_policy -ne 'strict-row' -or $Row.completion_policy -ne 'fixed-time' -or $Row.formation_policy -ne 'legacy' -or $Row.upgrade_policy -ne 'none' -or $Row.element_policy -ne 'mixed') { $Failed.Add("case-identity-$Name"); continue }
+            if ($Row.stage -ne $Case.stage -or $Row.seed -ne $Case.seed -or $Row.policy -ne $Case.policy -or $Row.tier -ne $ExpectedTier -or $Row.aim_policy -ne 'legacy' -or $Row.bottom_policy -ne 'legacy' -or $Row.admission_policy -ne 'strict-row' -or $Row.completion_policy -ne 'fixed-time' -or $Row.formation_policy -ne 'legacy' -or $Row.upgrade_policy -ne 'none' -or $Row.element_policy -ne 'mixed') { $Failed.Add("case-identity-$Name"); continue }
             $Results.Add($Row)
             $CampaignDone++
             if (-not $Completed.Contains($Name)) { $Completed.Add($Name) }

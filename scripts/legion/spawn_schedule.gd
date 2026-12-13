@@ -12,7 +12,9 @@ func configure(stage: Dictionary) -> void:
 	for g: Dictionary in stage.segments:
 		var k := 0
 		var at := int(g.start)
-		while at < int(g.end):
+		# Request cutoff may precede the HUD/combat segment end.
+		var request_end := int(g.get("request_end", g.end))
+		while at < request_end:
 			var troops: Array[Dictionary] = []
 			var item_index := 0
 			for t: Dictionary in g.troops:

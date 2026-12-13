@@ -9,8 +9,8 @@ const HZ := 60
 const DT := 1.0 / HZ
 const SHOT_RADIUS := 4.0
 const EPS := 0.01
-# V2.1 does not specify the normal lower-boundary rule. Use the measured
-# single-rebound candidate for further acceptance, not a final balance value.
+# Normal lower-boundary contact removes the ball. Only an active V5 shield
+# reflects it in the product; other policies are explicit diagnostic fixtures.
 const LOWER_EXIT := "legacy"
 const LOWER_SINGLE_REBOUND := "single-rebound"
 const LOWER_LIMITED_REBOUND := "limited-rebound"
@@ -18,7 +18,7 @@ const LOWER_LIFETIME_REBOUND := "lifetime-rebound"
 # Independent candidate: one free return, rearmed only by a direct enemy contact.
 # Wide shield can still return a spent ball without rearming or spending it.
 const LOWER_CONTACT_REBOUND := "contact-rebound"
-const DEFAULT_LOWER_POLICY := LOWER_SINGLE_REBOUND
+const DEFAULT_LOWER_POLICY := LOWER_EXIT
 # Independent S16 completion candidate. Never selected by the product default.
 # The nominal schedule ends at 900s; combat continues only while real entry
 # is incomplete, up to the explicit diagnostic safety cap.
@@ -267,7 +267,14 @@ func _accept_world_request(request: Dictionary) -> bool:
 			"frontstop":
 				defense[id] = {"until": elapsed() + float(request.value)}
 			"blockade":
-				defense[id] = {"until": elapsed() + float(request.value), "line": field.enemy_stop_y() * 0.5}
+				var line := field.blockade_line_y()
+				# Already-passed enemies are exempt for this cast, even if
+				# later knockback moves them above the line again.
+				var passed: Dictionary = {}
+				for unit: Unit in enemies.units.values():
+					if unit.bounds().end.y > line:
+						passed[unit.uid] = true
+				defense[id] = {"until": elapsed() + float(request.value), "line": line, "passed": passed}
 			"wallUnlock":
 				# Trial placement: 16px wide vertical wall terminating at enemy stop line.
 				var height := float(field.wall_top) * float(request.value)
@@ -787,14 +794,15 @@ func step() -> void:
 	enemies.prepare_tick(time)
 	model.tick(DT)
 	var line := float(defense.blockade.line) if _active("blockade") else -1.0
-	enemies.step(time, DT, _active("frontstop"), line, _reserved_wall_rects(),true,true)
+	var passed: Dictionary = defense.blockade.get("passed", {}) if line >= 0.0 else {}
+	enemies.step(time, DT, _active("frontstop"), line, _reserved_wall_rects(),true,true,passed)
 	_collect_periodic_damage()
 	# Cumulative telemetry must survive cleanup on the fatal tick.
 	shots_fired += enemies.outgoing.size()
 	if first_melee_time < 0.0 and not enemies.melee_damage.is_empty():
 		first_melee_time = time
 	for event: Dictionary in enemies.outgoing:
-		shots.append({"position": event.origin, "velocity": event.velocity, "damage": event.damage, "dead": false,"source_key":event.get("source_key","")})
+		shots.append({"position": event.origin, "velocity": event.velocity, "damage": event.damage, "dead": false,"source_key":event.get("source_key",""), "species":event.get("species",0)})
 	for i in range(enemies.melee_damage.size()):
 		_damage_castle(enemies.melee_damage[i],enemies.melee_sources[i] if i<enemies.melee_sources.size() else "")
 		if ended:

@@ -30,8 +30,15 @@ func _draw() -> void:
 			tint = Color(2.0, 1.8, 1.8)
 		if unit.attacking:
 			draw_arc(unit.position, unit.half() + 4.0, 0.0, TAU, 16, Color(1.0, 0.35, 0.1), 2.0)
-		if unit.data.action.has("charge_period") and fposmod(unit.age + unit.phase, float(unit.data.action.charge_period)) < float(unit.data.action.charge_warning):
-			draw_arc(unit.position, unit.half() + 3.0, 0.0, TAU, 16, Color(1.0, 0.7, 0.2), 2.0)
+		if unit.charge_period > 0.0 and fposmod(unit.age + unit.phase, unit.charge_period) < unit.charge_warning:
+			var warning_color := Color(1.0, 0.7, 0.2)
+			if unit.species == 23: # §5.2 red warning
+				warning_color = Color(1.0, 0.1, 0.1)
+			elif unit.species == 13: # §5.2 glow before charge
+				warning_color = Color(1.0, 1.0, 0.9)
+				if unit.hit_flash <= 0.0:
+					tint = Color(1.5, 1.5, 1.5)
+			draw_arc(unit.position, unit.half() + 3.0, 0.0, TAU, 16, warning_color, 2.0)
 		var tex := atlas.sprite(unit.data)
 		if tex != null:
 			draw_texture_rect(tex, unit.body(), false, tint)
@@ -59,7 +66,12 @@ func _draw() -> void:
 		draw_circle(area.position, float(area.effect.radius), c)
 	for shot: Dictionary in runtime.shots:
 		if not shot.dead:
-			draw_circle(shot.position, Runtime.SHOT_RADIUS, Color(1.0, 0.25, 0.4))
+			var shot_color := Color(1.0, 0.25, 0.4)
+			match int(shot.get("species",0)):
+				19: shot_color = Color(0.65, 0.45, 1.0) # crystal
+				22: shot_color = Color(0.4, 0.85, 1.0) # ice
+				44: shot_color = Color(1.0, 0.45, 0.1) # fire
+			draw_circle(shot.position, Runtime.SHOT_RADIUS, shot_color)
 	for ball: Dictionary in runtime.balls:
 		var c := Color.WHITE
 		match runtime._element(ball.id):

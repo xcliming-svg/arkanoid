@@ -554,7 +554,7 @@ func _attack(unit: Unit, delta: float) -> void:
 	for i: int in range(shots):
 		var target_x := clampf(origin.x + (float(i) - float(shots - 1) * 0.5) * 40.0, 4.0, float(field.world_size.x) - 4.0)
 		var velocity := (Vector2(target_x, field.wall_top) - origin).normalized() * SHOT_SPEED
-		outgoing.append({"origin": origin, "velocity": velocity, "damage": damage * float(a.get("volley_scale", 1.0)) / float(shots), "source": unit.uid,"source_key":key})
+		outgoing.append({"origin": origin, "velocity": velocity, "damage": damage * float(a.get("volley_scale", 1.0)) / float(shots), "source": unit.uid,"source_key":key,"species":unit.species})
 
 func prepare_tick(time: float) -> void:
 	var stamp := Time.get_ticks_usec() if profile_enabled else 0
@@ -568,7 +568,7 @@ func prepare_tick(time: float) -> void:
 	peak_in_world=maxi(peak_in_world,units.size())
 	_profile("admission",stamp)
 
-func step(time: float, delta: float, stop: bool = false, blockade_y: float = -1.0, obstacles: Array[Rect2] = [], prepared: bool = false, defer_support: bool = false) -> void:
+func step(time: float, delta: float, stop: bool = false, blockade_y: float = -1.0, obstacles: Array[Rect2] = [], prepared: bool = false, defer_support: bool = false, blockade_exempt: Dictionary = {}) -> void:
 	if not prepared:
 		prepare_tick(time)
 	var stamp := Time.get_ticks_usec() if profile_enabled else 0
@@ -590,7 +590,8 @@ func step(time: float, delta: float, stop: bool = false, blockade_y: float = -1.
 	var formation_refs := _formation_references(ordered)
 	stamp = _profile("front_sort", stamp)
 	for unit: Unit in ordered:
-		_advance(unit, delta, stop, blockade_y, obstacles,_formation_limit(unit,formation_refs))
+		var unit_line := -1.0 if blockade_exempt.has(unit.uid) else blockade_y
+		_advance(unit, delta, stop, unit_line, obstacles,_formation_limit(unit,formation_refs))
 	if not stop:
 		_settle_reform_groups()
 	stamp = _profile("movement", stamp)

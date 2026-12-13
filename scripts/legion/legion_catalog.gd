@@ -132,7 +132,12 @@ func configure(raw_enemies: Variant, raw_stages: Variant) -> bool:
 		for g: Variant in s.segments:
 			if not g is Dictionary or not whole(g.get("start"), cursor, cursor) or not whole(g.get("end"), cursor + 1, int(s.duration)) or not whole(g.get("interval"), 1, 900) or not g.get("formation") in FORMATIONS:
 				return _reject("segment timing %d" % id)
-			var repeat := ceili((float(g.end) - float(g.start)) / float(g.interval))
+			# The approved S16 schedule reserves a combat-only tail. Other stages
+			# retain the original [start, end) request window.
+			var request_end: Variant = g.get("request_end", g.end)
+			if not whole(request_end, int(g.start) + 1, int(g.end)):
+				return _reject("segment request end %d" % id)
+			var repeat := ceili((float(request_end) - float(g.start)) / float(g.interval))
 			if not whole(g.get("repeat"), repeat, repeat) or not g.get("troops") is Array or g.troops.is_empty():
 				return _reject("segment repeat %d" % id)
 			forms[g.formation] = true
@@ -158,6 +163,8 @@ func configure(raw_enemies: Variant, raw_stages: Variant) -> bool:
 		for g: Dictionary in normalized.segments:
 			for key: String in ["start", "end", "interval", "repeat", "expected_count"]:
 				g[key] = int(g[key])
+			if g.has("request_end"):
+				g.request_end = int(g.request_end)
 			for t: Dictionary in g.troops:
 				for key: String in ["enemy_id", "size_px", "count"]:
 					t[key] = int(t[key])
