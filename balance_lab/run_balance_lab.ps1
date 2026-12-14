@@ -238,9 +238,28 @@ function Validate-Result([string]$Path,$Case,$Stage,[string]$Engine,[string]$Std
         }
     }
 }
-function Record-Result($Case,$Evidence,[string]$Log,[string]$Provenance,[string]$RunId){
+function Record-Result($Case,$Evidence,[string]$Log,[string]$Provenance,[string]$RunId,$PostFingerprint=$null){
     $key=Case-Key $Case
     $record=[pscustomobject]@{schema=$Schema;signature=$FP.signature;guard=$FP.guard;engine=$FP.engine;case_key=$key;case=$Case;status='COMPLETED';provenance=$Provenance;run_id=$RunId;raw_log=$Log;raw_sha256=(Get-FileHash -LiteralPath $Log -Algorithm SHA256).Hash;utc=[DateTime]::UtcNow.ToString('o');evidence=$Evidence}
+    # New native records carry their own post-case integrity evidence. Old
+    # records are still accepted only when their whole-run verification exists.
+    if($Provenance -eq 'native-parallel'){
+        $post=if($null -ne $PostFingerprint){$PostFingerprint}else{Fingerprint $Project $FP.engine}
+        if($post.signature -ne $FP.signature -or $post.guard -ne $FP.guard){throw 'Source changed before case seal'}
+        $attempt=Split-Path -Parent $Log
+        $inputPath=Join-Path $attempt 'input.json'
+        $stderrPath=Join-Path $attempt 'stderr.log'
+        $manifestPath=Join-Path $RunRoot ('manifest-'+$RunId+'.json')
+        $input=Read-Json $inputPath
+        if($input.case_key -ne $key -or (Case-Key $input.case) -ne $key -or $input.guard -ne $FP.guard -or $input.signature -ne $FP.signature -or $input.parity){throw 'Attempt identity mismatch at seal'}
+        $record|Add-Member -NotePropertyName case_verification -NotePropertyValue ([pscustomobject]@{
+            status='VERIFIED';guard=$post.guard;signature=$post.signature;engine=$FP.engine;
+            manifest_sha256=(Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash;
+            input_sha256=(Get-FileHash -LiteralPath $inputPath -Algorithm SHA256).Hash;
+            stderr_sha256=(Get-FileHash -LiteralPath $stderrPath -Algorithm SHA256).Hash;
+            raw_sha256=$record.raw_sha256;utc=[DateTime]::UtcNow.ToString('o')
+        })
+    }
     # Raw log retains the exact time-window traces; avoid a third copy in JSON.
     $diskEvidence=[pscustomobject]@{result=$Evidence.result;metrics=$Evidence.metrics;events=$Evidence.events;derived=$Evidence.derived}
     $diskRecord=$record|Select-Object -Property * -ExcludeProperty evidence
@@ -281,15 +300,34 @@ function Import-Caches($Cases){
         try{
             $record=Read-Json $file.FullName
             if($record.schema -ne $Schema -or $record.signature -ne $FP.signature -or $record.guard -ne $FP.guard -or -not $wanted.ContainsKey([string]$record.case_key)){continue}
+            if($record.status -ne 'COMPLETED' -or $record.engine -ne $FP.engine -or (Case-Key $record.case) -ne $record.case_key -or $file.BaseName -ne $record.case_key){throw 'Record identity mismatch'}
+            $stderr=''
             if($record.provenance -eq 'native-parallel'){
+                if($record.run_id -notmatch '^[a-fA-F0-9]{32}$'){throw 'Invalid run id'}
                 $statePath=Join-Path $RunRoot ('state-'+$record.run_id+'.json')
-                if(-not (Test-Path -LiteralPath $statePath)){continue}
-                $state=Read-Json $statePath
-                if($state.status -ne 'VERIFIED' -or $state.guard -ne $FP.guard){continue}
+                $manifestPath=Join-Path $RunRoot ('manifest-'+$record.run_id+'.json')
+                if(-not (Test-Path -LiteralPath $statePath) -or -not (Test-Path -LiteralPath $manifestPath)){continue}
+                $state=Read-Json $statePath;$manifest=Read-Json $manifestPath
+                if($state.guard -ne $FP.guard -or $manifest.guard -ne $FP.guard -or $manifest.signature -ne $FP.signature -or $manifest.engine -ne $FP.engine){continue}
+                if(@($manifest.cases|Where-Object{(Case-Key $_) -eq $record.case_key}).Count -ne 1){throw 'Manifest case identity mismatch'}
+                $attempt=Split-Path -Parent $record.raw_log
+                if((Split-Path -Leaf $record.raw_log) -ne 'stdout.log'){throw 'Unexpected native log filename'}
+                if(-not ([IO.Path]::GetFullPath($attempt).StartsWith([IO.Path]::GetFullPath($AttemptDir)+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase))){throw 'Raw attempt outside guard'}
+                $inputPath=Join-Path $attempt 'input.json';$stderrPath=Join-Path $attempt 'stderr.log'
+                $input=Read-Json $inputPath
+                if($input.case_key -ne $record.case_key -or (Case-Key $input.case) -ne $record.case_key -or $input.guard -ne $FP.guard -or $input.signature -ne $FP.signature -or $input.parity){throw 'Cached attempt identity mismatch'}
+                $seal=Prop $record 'case_verification'
+                if($state.status -notin @('VERIFIED','RUNNING')){continue}
+                if($state.status -eq 'RUNNING' -and $null -eq $seal){continue}
+                if($null -ne $seal){
+                    if($seal.status -ne 'VERIFIED' -or $seal.guard -ne $FP.guard -or $seal.signature -ne $FP.signature -or $seal.engine -ne $FP.engine -or $seal.raw_sha256 -ne $record.raw_sha256){throw 'Case seal identity mismatch'}
+                    if((Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash -ne $seal.manifest_sha256 -or (Get-FileHash -LiteralPath $inputPath -Algorithm SHA256).Hash -ne $seal.input_sha256 -or (Get-FileHash -LiteralPath $stderrPath -Algorithm SHA256).Hash -ne $seal.stderr_sha256){throw 'Case seal evidence changed'}
+                }
+                $stderr=Get-Content -LiteralPath $stderrPath -Raw -Encoding UTF8
             }elseif($record.provenance -ne 'legacy-matching-stamp'){continue}
             if((Get-FileHash -LiteralPath $record.raw_log -Algorithm SHA256).Hash -ne $record.raw_sha256){throw 'Raw log changed'}
             $c=$wanted[$record.case_key]
-            $record.evidence=Validate-Result $record.raw_log $c $StageById[[int]$c.stage] $FP.engine
+            $record.evidence=Validate-Result $record.raw_log $c $StageById[[int]$c.stage] $FP.engine $stderr
             $map[$record.case_key]=$record
         }catch{Write-Warning ("Cache rejected: "+$file.Name+' '+$_.Exception.Message)}
     }
@@ -340,38 +378,112 @@ function Read-Progress([string]$Path){
     if(Test-Path -LiteralPath $Path){return Read-Json $Path}
     return [pscustomobject]@{slices=0;tick=-1}
 }
+# A batch shares one pool of engine slots across isolated candidate runners.
+# OS-exclusive handles release automatically on process exit.
+function Register-SharedRequest($Case){
+    if(-not $env:LEGION_SHARED_SLOT_DIR){return ''}
+    $key=Case-Key $Case
+    $path=Join-Path $env:LEGION_SHARED_SLOT_DIR ('request-'+$RunId+'-'+$key+'.json')
+    $owner=Get-Process -Id $PID
+    Write-Json $path ([ordered]@{guard=$FP.guard;case_key=$key;stage=[int]$Case.stage;seed=[int]$Case.seed;policy=$Case.policy;target_ticks=([int]$StageById[[int]$Case.stage].duration*60);pid=$PID;pid_start_ticks=$owner.StartTime.ToUniversalTime().Ticks;run_id=$RunId})
+    return $path
+}
+function Get-SharedSlot([string]$Request=''){
+    if(-not $env:LEGION_SHARED_SLOT_DIR){return $null}
+    $dir=$env:LEGION_SHARED_SLOT_DIR
+    $ceiling=[int]$env:LEGION_SHARED_WORKERS
+    if($ceiling -lt 1 -or $ceiling -gt 16){throw 'Invalid shared slot ceiling'}
+    $dispatch=$null;$chosen=$null
+    $free=New-Object 'Collections.Generic.List[object]'
+    try{
+        try{$dispatch=[IO.File]::Open((Join-Path $dir 'dispatch.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)}catch [IO.IOException]{return $null}
+        $limit=$ceiling
+        $limitPath=Join-Path $dir 'limit.txt'
+        if(Test-Path -LiteralPath $limitPath){$limit=[int](Get-Content -LiteralPath $limitPath -Raw);if($limit -lt 1 -or $limit -gt $ceiling){throw 'Invalid adaptive slot limit'}}
+        # Global priority across all registered candidate/case jobs. A stale
+        # requester cannot block the queue after its exact process instance exits.
+        if($Request){
+            $waiting=@(foreach($f in @(Get-ChildItem -LiteralPath $dir -File -Filter 'request-*.json')){
+                try{
+                    $r=Read-Json $f.FullName
+                    $owner=Get-Process -Id ([int]$r.pid) -ErrorAction SilentlyContinue
+                    if($null -eq $owner -or $owner.StartTime.ToUniversalTime().Ticks -ne [long]$r.pid_start_ticks){[IO.File]::Delete($f.FullName);continue}
+                    [pscustomobject]@{path=$f.FullName;stage=$r.stage;target_ticks=$r.target_ticks;seed=$r.seed;policy=$r.policy;case_key=$r.case_key}
+                }catch{Write-Verbose "Request not readable: $($f.Name) $($_.Exception.Message)"}
+            })
+            $first=@($waiting|Sort-Object @{Expression='target_ticks';Descending=$true},@{Expression='stage';Descending=$true},seed,policy,case_key,path|Select-Object -First 1)
+            if($first.Count -ne 1 -or $first[0].path -ne $Request){return $null}
+        }
+        # Count every physical slot, including high slots draining after a cap reduction.
+        for($i=0;$i -lt $ceiling;$i++){
+            try{$free.Add([IO.File]::Open((Join-Path $dir ("slot-$i.lock")),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None))}
+            catch [IO.IOException]{}
+        }
+        if(($ceiling-$free.Count) -ge $limit -or -not $free.Count){return $null}
+        if($Request){[IO.File]::Delete($Request)}
+        $chosen=$free[0];$free.RemoveAt(0)
+        return $chosen
+    }finally{
+        foreach($h in $free){$h.Dispose()}
+        if($null -ne $dispatch){$dispatch.Dispose()}
+    }
+}
 function Invoke-Queue($Cases,$Cache,[switch]$Parity){
     $clock=[Diagnostics.Stopwatch]::StartNew()
-    $queue=New-Object 'Collections.Generic.Queue[object]'
+    $queue=New-Object 'Collections.Generic.List[object]'
     $active=New-Object 'Collections.Generic.List[object]'
-    foreach($c in $Cases){
+    $scheduled=if($Parity){$Cases}else{@($Cases|Sort-Object @{Expression='stage';Descending=$true},seed,policy)}
+    foreach($c in $scheduled){
         $k=Case-Key $c
         if(-not $Parity -and ($Cache.ContainsKey($k) -or ((Test-Path -LiteralPath (Join-Path $FailureDir ($k+'.json'))) -and -not $RetryErrors))){continue}
-        $queue.Enqueue($c)
+        $queue.Add($c)
     }
-    $result=@{}
+    $requests=@{}
+    if($env:LEGION_SHARED_SLOT_DIR){foreach($c in $queue){$requests[(Case-Key $c)]=Register-SharedRequest $c}}
+    $result=@{};$pendingSlot=$null;$lastHeartbeat=[DateTime]::MinValue
     try{
         while($queue.Count -gt 0 -or $active.Count -gt 0){
             $left=if($BudgetSeconds -gt 0){$BudgetSeconds-$clock.Elapsed.TotalSeconds}else{[double]::PositiveInfinity}
             while($queue.Count -gt 0 -and $active.Count -lt $Workers -and $left -gt 20){
-                $c=$queue.Dequeue();$key=Case-Key $c
+                $c=if($Parity){$queue[0]}else{@($queue|Sort-Object @{Expression={([int]$StageById[[int]$_.stage].duration*60)};Descending=$true},@{Expression='stage';Descending=$true},seed,policy,@{Expression={Case-Key $_}}|Select-Object -First 1)[0]}
+                $key=Case-Key $c
+                if($env:LEGION_SHARED_SLOT_DIR){
+                    $pendingSlot=Get-SharedSlot $requests[$key]
+                    if($null -eq $pendingSlot){break}
+                }
+                $null=$queue.Remove($c)
                 $attempt=Join-Path $AttemptDir ($key.Substring(0,24)+'-'+[guid]::NewGuid().ToString('N'))
                 Ensure $attempt
                 $checkpoint=if($Parity){''}else{Get-Checkpoint $c}
                 $slice=if($BudgetSeconds -gt 0){[int][Math]::Min($SliceSeconds,[Math]::Max(5,[Math]::Floor($left-15)))}else{$SliceSeconds}
                 $progressPath=Join-Path $ProgressDir ($key+'.json')
                 $progress=if($Parity){[pscustomobject]@{slices=0;tick=-1}}else{Read-Progress $progressPath}
-                if($progress.slices -ge $MaxSlices){Save-Failure $c 'Maximum checkpoint slices reached; review progress' $attempt;continue}
+                if($progress.slices -ge $MaxSlices){
+                    if($null -ne $pendingSlot){$pendingSlot.Dispose();$pendingSlot=$null}
+                    Save-Failure $c 'Maximum checkpoint slices reached; review progress' $attempt;continue
+                }
                 $argsList=Get-Args $c $checkpoint $slice (Join-Path $attempt 'godot.log')
                 Write-Json (Join-Path $attempt 'input.json') ([pscustomobject]@{case=$c;case_key=$key;signature=$FP.signature;guard=$FP.guard;arguments=$argsList;parity=[bool]$Parity;utc=[DateTime]::UtcNow.ToString('o')})
                 try{
                     $proc=Start-Process -FilePath $Godot -ArgumentList $argsList -WorkingDirectory $Project -RedirectStandardOutput (Join-Path $attempt 'stdout.log') -RedirectStandardError (Join-Path $attempt 'stderr.log') -PassThru -NoNewWindow
                     $handle=$proc.Handle
-                    $active.Add([pscustomobject]@{case=$c;key=$key;process=$proc;handle=$handle;attempt=$attempt;checkpoint=$checkpoint;progress=$progress;progress_path=$progressPath;started=[DateTime]::UtcNow;timeout=($slice+60)})
-                }catch{Save-Failure $c $_.Exception.Message $attempt}
+                    $active.Add([pscustomobject]@{case=$c;key=$key;process=$proc;handle=$handle;attempt=$attempt;checkpoint=$checkpoint;progress=$progress;progress_path=$progressPath;started=[DateTime]::UtcNow;timeout=($slice+60);slot=$pendingSlot})
+                    $pendingSlot=$null
+                    Write-Host ("LEGION_ENGINE_STARTED "+(Legacy-Key $c)+" pid="+$proc.Id)
+                }catch{
+                    if($null -ne $pendingSlot){$pendingSlot.Dispose();$pendingSlot=$null}
+                    Save-Failure $c $_.Exception.Message $attempt
+                }
                 $left=if($BudgetSeconds -gt 0){$BudgetSeconds-$clock.Elapsed.TotalSeconds}else{[double]::PositiveInfinity}
             }
-            foreach($a in @($active.ToArray())){
+            # One fresh full fingerprint can seal all processes already exited at
+            # this poll. A process that exits later is sealed in the next poll.
+            $finished=@(foreach($a in $active.ToArray()){
+                $a.process.Refresh()
+                if($a.process.HasExited -or ([DateTime]::UtcNow-$a.started).TotalSeconds -gt $a.timeout){$a}
+            })
+            $postForFinished=$null
+            foreach($a in $finished){
                 $a.process.Refresh()
                 $timedOut=(-not $a.process.HasExited -and ([DateTime]::UtcNow-$a.started).TotalSeconds -gt $a.timeout)
                 if(-not $a.process.HasExited -and -not $timedOut){continue}
@@ -388,26 +500,49 @@ function Invoke-Queue($Cases,$Cache,[switch]$Parity){
                         if($tick -le $a.progress.tick -or -not (Test-Path -LiteralPath (Join-Path $Project ('build/legion/'+$a.checkpoint)))){throw 'Checkpoint absent or no tick progress'}
                         Write-Json $a.progress_path ([pscustomobject]@{tick=$tick;slices=([int]$a.progress.slices+1);checkpoint=$a.checkpoint;attempt=$a.attempt})
                         Write-Host ("CHECKPOINT "+(Legacy-Key $a.case)+" tick=$tick")
-                        $queue.Enqueue($a.case);continue
+                        $queue.Add($a.case)
+                        if($env:LEGION_SHARED_SLOT_DIR){$requests[$a.key]=Register-SharedRequest $a.case}
+                        continue
                     }
                     if($exitCode -ne 0){throw "Godot exit $exitCode"}
                     $e=Validate-Result $out $a.case $StageById[[int]$a.case.stage] $FP.engine $err
                     if($Parity){$result[$a.key]=$e}
                     else{
-                        $rec=Record-Result $a.case $e $out 'native-parallel' $RunId
+                        if($null -eq $postForFinished){$postForFinished=Fingerprint $Project $FP.engine}
+                        $rec=Record-Result $a.case $e $out 'native-parallel' $RunId $postForFinished
                         $Cache[$a.key]=$rec
                         $result[$a.key]=$rec
                     }
                     Write-Host ("COMPLETE "+(Legacy-Key $a.case)+" won=$($e.result.won) ticks=$($e.result.ticks)")
                 }catch{Save-Failure $a.case $_.Exception.Message $a.attempt}
-                finally{$a.process.Dispose()}
+                finally{$a.process.Dispose();if($null -ne $a.slot){$a.slot.Dispose()}}
+            }
+            if(([DateTime]::UtcNow-$lastHeartbeat).TotalSeconds -ge 10){
+                $lastHeartbeat=[DateTime]::UtcNow
+                $details=@(foreach($a in $active){
+                    $a.process.Refresh()
+                    $children=@(Get-CimInstance Win32_Process -Filter ("ParentProcessId="+$a.process.Id) -ErrorAction SilentlyContinue | Where-Object{$_.Name -match '^Godot'})
+                    $engine=$a.process
+                    if($children.Count -eq 1){$child=Get-Process -Id $children[0].ProcessId -ErrorAction SilentlyContinue;if($null -ne $child){$engine=$child}}
+                    $cpuSeconds=$null;$ws=$null;$private=$null
+                    try{$cpuSeconds=$engine.TotalProcessorTime.TotalSeconds;$ws=$engine.WorkingSet64;$private=$engine.PrivateMemorySize64}catch{}
+                    $tick=$a.progress.tick
+                    try{
+                        $latest=@(Get-Content -LiteralPath (Join-Path $a.attempt 'stdout.log') -Tail 8 -Encoding UTF8|Where-Object{$_.StartsWith('LEGION_TRACE ')}|Select-Object -Last 1)
+                        if($latest.Count){$trace=$latest[0].Substring(13)|ConvertFrom-Json;$tick=[Math]::Max($tick,[int]$trace.to_tick)}
+                    }catch{Write-Verbose 'Live trace line not yet complete'}
+                    [pscustomobject]@{stage=$a.case.stage;seed=$a.case.seed;policy=$a.case.policy;tick=$tick;checkpoint_tick=$a.progress.tick;target_tick=([int]$StageById[[int]$a.case.stage].duration*60);pid=$engine.Id;cpu_seconds=$cpuSeconds;working_set_bytes=$ws;private_bytes=$private;attempt=$a.attempt}
+                })
+                Write-Host ('LEGION_HEARTBEAT '+(Json ([ordered]@{utc=$lastHeartbeat.ToString('o');guard=$FP.guard;active=$active.Count;queued=$queue.Count;completed=$Cache.Count;new_completed=$result.Count;cases=$Cases.Count;engines=$details})))
             }
             if($active.Count -eq 0 -and ($queue.Count -eq 0 -or ($BudgetSeconds -gt 0 -and ($BudgetSeconds-$clock.Elapsed.TotalSeconds) -le 20))){break}
-            if($active.Count -gt 0){Start-Sleep -Milliseconds 200}
+            if($active.Count -gt 0 -or $queue.Count -gt 0){Start-Sleep -Milliseconds 200}
         }
     }finally{
         # On a controlled cancellation only processes owned by this invocation are stopped.
-        foreach($a in @($active.ToArray())){try{if(-not $a.process.HasExited){$a.process.Kill();$a.process.WaitForExit()}}finally{$a.process.Dispose()}}
+        if($null -ne $pendingSlot){$pendingSlot.Dispose()}
+        foreach($request in $requests.Values){if($request -and (Test-Path -LiteralPath $request)){[IO.File]::Delete($request)}}
+        foreach($a in @($active.ToArray())){try{if(-not $a.process.HasExited){$a.process.Kill();$a.process.WaitForExit()}}finally{$a.process.Dispose();if($null -ne $a.slot){$a.slot.Dispose()}}}
     }
     return $result
 }
@@ -506,7 +641,14 @@ function New-Candidate {
     if(-not $dest.StartsWith($candidateParent+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $dest)){throw 'Candidate must be a new subdirectory of lab/candidates'}
     $patch=Read-Json $PatchManifest
     if($patch.baseline_signature -ne $FP.signature -or $patch.baseline_guard -ne $FP.guard){throw 'Candidate baseline mismatch'}
-    $stageCopy=(Json $StageRows)|ConvertFrom-Json;$enemyCopy=(Json $EnemyRows)|ConvertFrom-Json
+    # Windows PowerShell 5.1 wraps ConvertFrom-Json arrays in a PSObject.
+    # Copy rows into fresh CLR arrays before serialization (never value/Count wrappers).
+    $stageList=New-Object 'Collections.Generic.List[object]'
+    foreach($row in ((Json $StageRows)|ConvertFrom-Json)){$stageList.Add($row)}
+    $enemyList=New-Object 'Collections.Generic.List[object]'
+    foreach($row in ((Json $EnemyRows)|ConvertFrom-Json)){$enemyList.Add($row)}
+    $stageCopy=$stageList.ToArray();$enemyCopy=$enemyList.ToArray()
+    if($stageCopy.Length -ne 16 -or $enemyCopy.Length -ne 49){throw 'Candidate catalog copy count mismatch'}
     $skillPath='assets/ui/data/skill_definitions.gd'
     $skillCopy=[IO.File]::ReadAllText((Join-Path $Project $skillPath))
     $changedTables=@{};$seen=@{}
@@ -554,8 +696,20 @@ function New-Candidate {
         Copy-Item -LiteralPath (Join-Path $Project $f) -Destination $dest
     }
     Ensure (Join-Path $dest 'build/legion')
-    if($changedTables.ContainsKey('stages')){Write-Json (Join-Path $dest 'data/legion/stages.json') $stageCopy}
-    if($changedTables.ContainsKey('enemies')){Write-Json (Join-Path $dest 'data/legion/enemies.json') $enemyCopy}
+    foreach($tableName in @('stages','enemies')){
+        if(-not $changedTables.ContainsKey($tableName)){continue}
+        $rows=if($tableName -eq 'stages'){$stageCopy}else{$enemyCopy}
+        $fresh=New-Object 'Collections.Generic.List[object]'
+        foreach($row in $rows){$fresh.Add($row)}
+        $expected=if($tableName -eq 'stages'){16}else{49}
+        $json=Json ($fresh.ToArray())
+        if(-not $json.TrimStart().StartsWith('[')){throw "Candidate catalog must be a JSON array: $tableName"}
+        $parsed=@($json|ConvertFrom-Json|ForEach-Object{$_})
+        if($fresh.Count -ne $expected -or $parsed.Count -ne $expected){throw "Candidate catalog serialization count mismatch: $tableName"}
+        $original=if($tableName -eq 'stages'){$StageRows}else{$EnemyRows}
+        if(($parsed.id -join ',') -cne ($original.id -join ',')){throw "Candidate catalog ID/order mismatch: $tableName"}
+        Write-Atomic (Join-Path $dest ("data/legion/"+$tableName+".json")) $json
+    }
     if($changedTables.ContainsKey('skills')){Write-Atomic (Join-Path $dest $skillPath) $skillCopy}
     Write-Json (Join-Path $dest 'build/legion/candidate_manifest.json') $patch
     Write-Host "CANDIDATE_CREATED=$dest (isolated; requires separate Godot import and approved execution)"
@@ -594,13 +748,55 @@ function Self-Test {
         Write-Json $probe ([pscustomobject]@{value=2})
         if((Read-Json $probe).value -ne 2){throw 'Atomic replacement self-test'}
     }finally{if(Test-Path -LiteralPath $probe){[IO.File]::Delete($probe)}}
+    $oldSlots=$env:LEGION_SHARED_SLOT_DIR;$oldCap=$env:LEGION_SHARED_WORKERS
+    $slotTest=Join-Path $ScriptDir ('selftest-slots-'+[guid]::NewGuid().ToString('N'))
+    [IO.Directory]::CreateDirectory($slotTest)|Out-Null
+    $env:LEGION_SHARED_SLOT_DIR=$slotTest;$env:LEGION_SHARED_WORKERS='2'
+    $slotA=$null;$slotB=$null;$slotC=$null
+    try{
+        $slotA=Get-SharedSlot;$slotB=Get-SharedSlot;$slotC=Get-SharedSlot
+        if($null -eq $slotA -or $null -eq $slotB -or $null -ne $slotC){throw 'Global engine slot exhaustion self-test'}
+        $slotA.Dispose();$slotA=$null
+        $slotC=Get-SharedSlot
+        if($null -eq $slotC){throw 'Global engine slot release self-test'}
+        $slotB.Dispose();$slotB=$null;$slotC.Dispose();$slotC=$null
+        $FP=[pscustomobject]@{guard='selftest'};$RunId='selftest'
+        $StageById=@{2=[pscustomobject]@{duration=240};16=[pscustomobject]@{duration=900}}
+        $short=Register-SharedRequest (New-Case 2 501 P0 0)
+        $long=Register-SharedRequest (New-Case 16 501 P0 7)
+        $slotA=Get-SharedSlot $short
+        if($null -ne $slotA){throw 'Global longest-case priority self-test'}
+        $slotB=Get-SharedSlot $long;$slotC=Get-SharedSlot $short
+        if($null -eq $slotB -or $null -eq $slotC){throw 'Global request dispatch self-test'}
+        Write-Json (Join-Path $slotTest 'limit.txt') 1
+        $waiting=Register-SharedRequest (New-Case 2 502 P0 0)
+        $slotA=Get-SharedSlot $waiting
+        if($null -ne $slotA){throw 'Adaptive cap reduction self-test'}
+        $slotB.Dispose();$slotB=$null
+        $slotA=Get-SharedSlot $waiting
+        if($null -ne $slotA){throw 'High slot drain self-test'}
+        $slotC.Dispose();$slotC=$null
+        $slotA=Get-SharedSlot $waiting
+        if($null -eq $slotA){throw 'Adaptive cap release self-test'}
+        Write-Host 'LEGION_GLOBAL_QUEUE_CAP_SELFTEST_OK'
+        Write-Host 'LEGION_SHARED_SLOT_SELFTEST_OK'
+    }finally{
+        foreach($slot in @($slotA,$slotB,$slotC)){if($null -ne $slot){$slot.Dispose()}}
+        $env:LEGION_SHARED_SLOT_DIR=$oldSlots;$env:LEGION_SHARED_WORKERS=$oldCap
+        [IO.Directory]::Delete($slotTest,$true)
+    }
     Write-Host 'BALANCE_LAB_SELFTEST_OK'
 }
 if($Mode -eq 'SelfTest'){Self-Test;return}
 if(-not (Test-Path -LiteralPath $Godot)){throw "Godot not found: $Godot"}
 $version=(& $Godot --version|Out-String).Trim()
 if($LASTEXITCODE -ne 0 -or $version -ne '4.7.2.stable.official.ed1daf0bf'){throw "Unexpected engine: $version"}
-if($Workers -eq 0){$Workers=[Math]::Min(4,[Math]::Max(1,[Math]::Floor([Environment]::ProcessorCount/2)))}
+if($Workers -eq 0){
+    $cpu=[Environment]::ProcessorCount
+    $os=Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+    $freeMiB=[Math]::Floor([double]$os.FreePhysicalMemory/1024.0)
+    $Workers=[int][Math]::Min(16,[Math]::Min([Math]::Max(1,$cpu-1),[Math]::Max(1,[Math]::Floor(($freeMiB-768)/512))))
+}
 $StageRows=@(Read-Json (Join-Path $Project 'data/legion/stages.json'))
 $EnemyRows=@(Read-Json (Join-Path $Project 'data/legion/enemies.json'))
 $TierRanks=Read-Json (Join-Path $Project 'tests/legion_tiers.json')

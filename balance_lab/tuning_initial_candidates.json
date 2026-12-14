@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "guard": "68D77518F71A3B24A46BB4A6A36C66AD62DE63317759AD336825712AA62CCDF1",
+  "signature": "E9678810F0D966FC947F1A5A3C3C6BAE6C8E284396857C6755BFD506B773A783",
+  "status": "EXPERIMENTAL_NOT_VALIDATED",
+  "candidates": [
+    {
+      "name": "attack-15",
+      "hypothesis": "Basic and attack-derived damage sensitivity",
+      "change": {
+        "table": "skills",
+        "id": "attack",
+        "field": "base",
+        "before": 10,
+        "after": 15
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "attack-20",
+      "hypothesis": "Coarse common damage sensitivity",
+      "change": {
+        "table": "skills",
+        "id": "attack",
+        "field": "base",
+        "before": 10,
+        "after": 20
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "attack-growth-2",
+      "hypothesis": "Growth differentiation rather than flat damage",
+      "change": {
+        "table": "skills",
+        "id": "attack",
+        "field": "growth",
+        "before": 1,
+        "after": 2
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "rate-65",
+      "hypothesis": "Basic cadence sensitivity",
+      "change": {
+        "table": "skills",
+        "id": "rate",
+        "field": "base",
+        "before": 0.85,
+        "after": 0.65
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "life-12",
+      "hypothesis": "Natural ball lifetime sensitivity; no lower rebound",
+      "change": {
+        "table": "skills",
+        "id": "life",
+        "field": "base",
+        "before": 8,
+        "after": 12
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "speed-450",
+      "hypothesis": "Projectile flight and collision efficiency",
+      "change": {
+        "table": "skills",
+        "id": "speed",
+        "field": "base",
+        "before": 360,
+        "after": 450
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "count-2",
+      "hypothesis": "Additional natural basic ball per launch",
+      "change": {
+        "table": "skills",
+        "id": "count",
+        "field": "base",
+        "before": 1,
+        "after": 2
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "castle-150",
+      "hypothesis": "Survivability sensitivity, separate from admission",
+      "change": {
+        "table": "skills",
+        "id": "castleHP",
+        "field": "base",
+        "before": 100,
+        "after": 150
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "castle-growth-40",
+      "hypothesis": "Higher-tier survivability separation",
+      "change": {
+        "table": "skills",
+        "id": "castleHP",
+        "field": "growth",
+        "before": 20,
+        "after": 40
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "repair-growth-24",
+      "hypothesis": "Sustained recovery sensitivity",
+      "change": {
+        "table": "skills",
+        "id": "repair",
+        "field": "growth",
+        "before": 1.2,
+        "after": 2.4
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "bomb-scale-2",
+      "hypothesis": "AoE damage sensitivity",
+      "change": {
+        "table": "skills",
+        "id": "bomb",
+        "field": "effect.damage_scale",
+        "before": 1.25,
+        "after": 2
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "chainbomb-scale-12",
+      "hypothesis": "Low applied chainbomb damage observed in S16 lead",
+      "change": {
+        "table": "skills",
+        "id": "chainbomb",
+        "field": "effect.damage_scale",
+        "before": 0.72,
+        "after": 1.2
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "shield-36",
+      "hypothesis": "Shield absorption sensitivity",
+      "change": {
+        "table": "skills",
+        "id": "shield",
+        "field": "base",
+        "before": 24,
+        "after": 36
+      },
+      "stages": [
+        2,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    {
+      "name": "s09-hp-208",
+      "hypothesis": "Stage-specific HP sensitivity",
+      "change": {
+        "table": "stages",
+        "id": 9,
+        "field": "hp_scale",
+        "before": 2.6,
+        "after": 2.08
+      },
+      "stages": [
+        9
+      ]
+    },
+    {
+      "name": "s16-dmg-096",
+      "hypothesis": "Stage-specific damage sensitivity",
+      "change": {
+        "table": "stages",
+        "id": 16,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.96
+      },
+      "stages": [
+        16
+      ]
+    },
+    {
+      "name": "enemy49-period-7",
+      "hypothesis": "ID49 ranged pressure sensitivity without changing its role",
+      "change": {
+        "table": "enemies",
+        "id": 49,
+        "field": "period",
+        "before": 5.25,
+        "after": 7
+      },
+      "stages": [
+        16
+      ]
+    },
+    {
+      "name": "enemy45-speed-24",
+      "hypothesis": "ID45 strict-row clearance sensitivity, no admission rule change",
+      "change": {
+        "table": "enemies",
+        "id": 45,
+        "field": "speed",
+        "before": 19,
+        "after": 24
+      },
+      "stages": [
+        14,
+        16
+      ]
+    }
+  ]
+}
