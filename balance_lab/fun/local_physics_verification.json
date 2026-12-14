@@ -1,0 +1,9 @@
+{
+  "scope": "saved JS function rerun in V8, not Godot parity or Windows CLI",
+  "sourceBasedSelfTests": 8,
+  "trials": 4008,
+  "identicalResults": true,
+  "originalMs": 160903,
+  "optimizedMs": 10798,
+  "speedup": 14.901185404704576
+}

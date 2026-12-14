@@ -1,0 +1,12 @@
+{
+  "fast_screen_reproducible": true,
+  "stage_screen_reproducible": true,
+  "stage_count": 16,
+  "stage_duration_seconds": 9420,
+  "numeric_candidate_cases": 174,
+  "local_candidate_cases": 1200,
+  "model_runs": 3696,
+  "rerun_ms": 11698,
+  "original_source_catalog_unchanged": true,
+  "scope": "re-executed saved pure functions in V8; not Windows Node CLI, source hash verification or Godot"
+}

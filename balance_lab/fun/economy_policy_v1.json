@@ -1,0 +1,1315 @@
+{
+  "schema": 1,
+  "version": "ECONOMY-DRAFT-1",
+  "candidate": "crit3-knock1-bomb1.5-speed1.75-ice1",
+  "status": "MODEL_DESIGN_PASS_IMPLEMENTATION_NOT_RUN",
+  "initialCoins": 0,
+  "initialRanks": 0,
+  "ordinaryKillCoins": 1,
+  "enhancedKillCoins": 3,
+  "coinMultiplier": {
+    "base": 1,
+    "perOwnedRank": 0.1,
+    "rounding": "exact integer tenths with fractional remainder carried within session; for each kill tenths=baseReward*(10+coinRank)+previousRemainder; credit=floor(tenths/10); remainder=tenths%10"
+  },
+  "coinFountain": {
+    "chancePerRank": 0.06,
+    "extraCoins": 2,
+    "rule": "One seeded independent Bernoulli draw per confirmed killed enemy uid; +2 integer coins if success, after base coin multiplier. Do not re-roll on duplicate reward event."
+  },
+  "defeat": "retain earned coins, purchased permanent ranks and fractional remainder; clear temporary bonuses/cooldowns; retry same stage",
+  "victory": "retain earned coins and permanent ranks; advance one stage only; no extra clear bonus",
+  "newSession": "reset coins/ranks/remainder; cross-session save policy unchanged/not wired",
+  "settlement": "award only once per confirmed killed enemy in an attempt, never on missed, despawned, timeout-surviving enemy or repeated notification; runtime integration pending",
+  "refund": "preserve existing actual paid receipt and prerequisite protections; refund only recorded permanent purchase price",
+  "priceRule": "Explicit per-node permanent and temporary price arrays, indexed by current rank or bonus level; replaces old linear stage-based price",
+  "priceRows": [
+    {
+      "id": "attack",
+      "type": "P",
+      "category": "common",
+      "stage": 1,
+      "requires": [],
+      "owners": [],
+      "permanentPrices": [
+        8,
+        90,
+        500,
+        2900,
+        13300
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "crit",
+      "type": "A",
+      "category": "physical",
+      "stage": 2,
+      "requires": [
+        "attack"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        12,
+        230,
+        1000,
+        2100,
+        5000
+      ],
+      "temporaryPrices": [
+        4,
+        7
+      ]
+    },
+    {
+      "id": "size",
+      "type": "A",
+      "category": "common",
+      "stage": 2,
+      "requires": [
+        "attack"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        12,
+        230,
+        810,
+        1900,
+        4800
+      ],
+      "temporaryPrices": [
+        4,
+        7,
+        10
+      ]
+    },
+    {
+      "id": "rate",
+      "type": "P",
+      "category": "common",
+      "stage": 1,
+      "requires": [
+        "attack"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        10,
+        100,
+        560,
+        3400,
+        17900
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "def",
+      "type": "P",
+      "category": "defense",
+      "stage": 1,
+      "requires": [
+        "attack"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        15,
+        110,
+        530,
+        1900,
+        5300
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "coin",
+      "type": "P",
+      "category": "economy",
+      "stage": 1,
+      "requires": [
+        "attack"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        30,
+        190,
+        750,
+        2600,
+        8100
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "knock",
+      "type": "A",
+      "category": "physical",
+      "stage": 3,
+      "requires": [
+        "size"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        55,
+        500,
+        1900
+      ],
+      "temporaryPrices": [
+        19,
+        35
+      ]
+    },
+    {
+      "id": "frag",
+      "type": "A",
+      "category": "common",
+      "stage": 3,
+      "requires": [
+        "knock"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        70,
+        440,
+        1500
+      ],
+      "temporaryPrices": [
+        25,
+        40
+      ]
+    },
+    {
+      "id": "speed",
+      "type": "P",
+      "category": "common",
+      "stage": 2,
+      "requires": [
+        "rate"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        45,
+        190,
+        940,
+        4200,
+        17100
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "count",
+      "type": "P",
+      "category": "common",
+      "stage": 2,
+      "requires": [
+        "life"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        18,
+        230,
+        2300
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "shield",
+      "type": "A",
+      "category": "defense",
+      "stage": 2,
+      "requires": [
+        "castleHP"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        130,
+        690,
+        2000
+      ],
+      "temporaryPrices": [
+        45,
+        80
+      ]
+    },
+    {
+      "id": "castleHP",
+      "type": "P",
+      "category": "defense",
+      "stage": 2,
+      "requires": [
+        "def"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        30,
+        190,
+        750,
+        2800,
+        7300
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "repair",
+      "type": "P",
+      "category": "defense",
+      "stage": 2,
+      "requires": [
+        "castleHP"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        90,
+        310,
+        940,
+        2300,
+        4800
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "heart",
+      "type": "P",
+      "category": "economy",
+      "stage": 1,
+      "requires": [
+        "coin"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        50,
+        230,
+        880,
+        2800,
+        6900
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "fire",
+      "type": "A",
+      "category": "fire",
+      "stage": 3,
+      "requires": [
+        "crit"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        65
+      ],
+      "temporaryPrices": [
+        23,
+        40
+      ]
+    },
+    {
+      "id": "critd",
+      "type": "D",
+      "category": "physical",
+      "stage": 3,
+      "requires": [],
+      "owners": [
+        "crit"
+      ],
+      "permanentPrices": [
+        980,
+        3700,
+        8900
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "split",
+      "type": "A",
+      "category": "common",
+      "stage": 3,
+      "requires": [
+        "frag",
+        "life"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        560,
+        2000,
+        5600
+      ],
+      "temporaryPrices": [
+        200
+      ]
+    },
+    {
+      "id": "bomb",
+      "type": "A",
+      "category": "physical",
+      "stage": 3,
+      "requires": [
+        "frag",
+        "speed"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        200,
+        630,
+        2300,
+        4400,
+        8100
+      ],
+      "temporaryPrices": [
+        70,
+        120
+      ]
+    },
+    {
+      "id": "pierce",
+      "type": "A",
+      "category": "common",
+      "stage": 3,
+      "requires": [
+        "fragp"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        630,
+        2000,
+        5600
+      ],
+      "temporaryPrices": [
+        220,
+        380
+      ]
+    },
+    {
+      "id": "life",
+      "type": "P",
+      "category": "common",
+      "stage": 3,
+      "requires": [
+        "rate"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        12,
+        130,
+        810,
+        4200,
+        17900
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "ice",
+      "type": "A",
+      "category": "ice",
+      "stage": 3,
+      "requires": [
+        "speed"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        150
+      ],
+      "temporaryPrices": [
+        55,
+        90
+      ]
+    },
+    {
+      "id": "emergency",
+      "type": "P",
+      "category": "defense",
+      "stage": 3,
+      "requires": [
+        "repair"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        750,
+        2100,
+        5600
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "burn",
+      "type": "D",
+      "category": "fire",
+      "stage": 4,
+      "requires": [],
+      "owners": [
+        "fire",
+        "firefrag",
+        "field"
+      ],
+      "permanentPrices": [
+        890,
+        3600,
+        10600
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "resplit",
+      "type": "D",
+      "category": "common",
+      "stage": 4,
+      "requires": [],
+      "owners": [
+        "split"
+      ],
+      "permanentPrices": [
+        10600
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "fragp",
+      "type": "D",
+      "category": "common",
+      "stage": 4,
+      "requires": [],
+      "owners": [
+        "frag"
+      ],
+      "permanentPrices": [
+        1400,
+        4900,
+        11700
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "aux",
+      "type": "P",
+      "category": "aux",
+      "stage": 4,
+      "requires": [
+        "count"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        1300
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "frost",
+      "type": "A",
+      "category": "ice",
+      "stage": 5,
+      "requires": [
+        "ice",
+        "life"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        810,
+        2300,
+        5600
+      ],
+      "temporaryPrices": [
+        280,
+        490
+      ]
+    },
+    {
+      "id": "wideShield",
+      "type": "D",
+      "category": "defense",
+      "stage": 3,
+      "requires": [
+        "wall"
+      ],
+      "owners": [
+        "shield"
+      ],
+      "permanentPrices": [
+        2000,
+        4600,
+        10600,
+        18700,
+        29300
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "wallUnlock",
+      "type": "A",
+      "category": "wall",
+      "stage": 2,
+      "requires": [
+        "def"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        500
+      ],
+      "temporaryPrices": [
+        180,
+        300
+      ]
+    },
+    {
+      "id": "coinfountain",
+      "type": "P",
+      "category": "economy",
+      "stage": 5,
+      "requires": [
+        "heart"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        1300,
+        3300,
+        7500,
+        13800,
+        22500
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "firefrag",
+      "type": "A",
+      "category": "fire",
+      "stage": 4,
+      "requires": [
+        "fire",
+        "frag"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        1100,
+        2800,
+        6300
+      ],
+      "temporaryPrices": [
+        390,
+        660
+      ]
+    },
+    {
+      "id": "field",
+      "type": "A",
+      "category": "fire",
+      "stage": 5,
+      "requires": [
+        "firefrag",
+        "burn"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        1600,
+        3500,
+        6500,
+        9800,
+        14400
+      ],
+      "temporaryPrices": [
+        560,
+        960,
+        1400
+      ]
+    },
+    {
+      "id": "chainbomb",
+      "type": "A",
+      "category": "physical",
+      "stage": 4,
+      "requires": [
+        "bomb",
+        "split"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        1400,
+        2900,
+        5100,
+        8100,
+        12500
+      ],
+      "temporaryPrices": [
+        490,
+        840,
+        1200
+      ]
+    },
+    {
+      "id": "auxexpand",
+      "type": "D",
+      "category": "aux",
+      "stage": 5,
+      "requires": [
+        "speed"
+      ],
+      "owners": [
+        "aux"
+      ],
+      "permanentPrices": [
+        10600
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "slow",
+      "type": "D",
+      "category": "ice",
+      "stage": 4,
+      "requires": [
+        "life"
+      ],
+      "owners": [
+        "ice",
+        "frost"
+      ],
+      "permanentPrices": [
+        1100,
+        4200,
+        10400
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "icicle",
+      "type": "A",
+      "category": "ice",
+      "stage": 6,
+      "requires": [
+        "frost",
+        "slow"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        1900,
+        3600,
+        6400,
+        10000,
+        15000
+      ],
+      "temporaryPrices": [
+        670,
+        1100,
+        1600
+      ]
+    },
+    {
+      "id": "wall",
+      "type": "D",
+      "category": "wall",
+      "stage": 2,
+      "requires": [],
+      "owners": [
+        "wallUnlock"
+      ],
+      "permanentPrices": [
+        1400,
+        3300,
+        8900,
+        14600,
+        24400
+      ],
+      "temporaryPrices": []
+    },
+    {
+      "id": "blockade",
+      "type": "A",
+      "category": "defense",
+      "stage": 4,
+      "requires": [
+        "wall",
+        "emergency",
+        "shield"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        2000,
+        4400,
+        8100,
+        12500,
+        20000
+      ],
+      "temporaryPrices": [
+        700,
+        1200
+      ]
+    },
+    {
+      "id": "frontstop",
+      "type": "A",
+      "category": "defense",
+      "stage": 5,
+      "requires": [
+        "blockade"
+      ],
+      "owners": [],
+      "permanentPrices": [
+        2400,
+        4800,
+        9400,
+        15000,
+        25000
+      ],
+      "temporaryPrices": [
+        840,
+        1400
+      ]
+    }
+  ],
+  "plannedRosterReward": {
+    "ordinaryCount": 88172,
+    "enhancedCount": 3361,
+    "ordinaryShare": 0.9632810024799799,
+    "baseCoinsIfAllKilled": 98255,
+    "notExpectedIncome": true
+  },
+  "growthCurve": [
+    {
+      "tier": 0,
+      "nominalMainDps": 49.96923076923076,
+      "original": 26.917647058823533,
+      "multiplier": 1.8563743948359328
+    },
+    {
+      "tier": 1,
+      "nominalMainDps": 49.96923076923076,
+      "original": 26.917647058823533,
+      "multiplier": 1.8563743948359328
+    },
+    {
+      "tier": 2,
+      "nominalMainDps": 109.66153846153846,
+      "original": 45.741176470588236,
+      "multiplier": 2.3974358974358974
+    },
+    {
+      "tier": 3,
+      "nominalMainDps": 150.27692307692308,
+      "original": 51.388235294117656,
+      "multiplier": 2.924344885883347
+    },
+    {
+      "tier": 4,
+      "nominalMainDps": 262.40000000000003,
+      "original": 76.42352941176469,
+      "multiplier": 3.433497536945814
+    },
+    {
+      "tier": 5,
+      "nominalMainDps": 262.40000000000003,
+      "original": 76.42352941176469,
+      "multiplier": 3.433497536945814
+    },
+    {
+      "tier": 6,
+      "nominalMainDps": 332.3076923076923,
+      "original": 84.70588235294117,
+      "multiplier": 3.9230769230769234
+    },
+    {
+      "tier": 7,
+      "nominalMainDps": 332.3076923076923,
+      "original": 84.70588235294117,
+      "multiplier": 3.9230769230769234
+    }
+  ],
+  "rarePriceComparisons": [
+    {
+      "id": "attack",
+      "rank": 5,
+      "cost": 13300,
+      "type": "P",
+      "firstTier": 6,
+      "referenceStage": 15,
+      "referenceStagePlannedEnemies": 10086
+    },
+    {
+      "id": "rate",
+      "rank": 5,
+      "cost": 17900,
+      "type": "P",
+      "firstTier": 6,
+      "referenceStage": 15,
+      "referenceStagePlannedEnemies": 10086
+    },
+    {
+      "id": "speed",
+      "rank": 5,
+      "cost": 17100,
+      "type": "P",
+      "firstTier": 7,
+      "referenceStage": 16,
+      "referenceStagePlannedEnemies": 13634
+    },
+    {
+      "id": "life",
+      "rank": 5,
+      "cost": 17900,
+      "type": "P",
+      "firstTier": 7,
+      "referenceStage": 16,
+      "referenceStagePlannedEnemies": 13634
+    },
+    {
+      "id": "resplit",
+      "rank": 1,
+      "cost": 10600,
+      "type": "D",
+      "firstTier": 4,
+      "referenceStage": 10,
+      "referenceStagePlannedEnemies": 7062
+    },
+    {
+      "id": "auxexpand",
+      "rank": 1,
+      "cost": 10600,
+      "type": "D",
+      "firstTier": 4,
+      "referenceStage": 10,
+      "referenceStagePlannedEnemies": 7062
+    }
+  ],
+  "verification": {
+    "purchaseRows": 665,
+    "attemptRows": 166,
+    "priceNodes": 39,
+    "permanentPriceCells": 145,
+    "temporaryPriceCells": 39,
+    "campaignTrajectories": 9,
+    "all16WithinFive": true,
+    "maxAttempts": 5,
+    "retryExpensivePurchases": [
+      {
+        "campaign": 0,
+        "stage": 10,
+        "attempt": 2,
+        "id": "count",
+        "rank": 3,
+        "cost": 2300
+      },
+      {
+        "campaign": 0,
+        "stage": 10,
+        "attempt": 2,
+        "id": "speed",
+        "rank": 3,
+        "cost": 940
+      },
+      {
+        "campaign": 0,
+        "stage": 10,
+        "attempt": 4,
+        "id": "attack",
+        "rank": 4,
+        "cost": 2900
+      },
+      {
+        "campaign": 2,
+        "stage": 5,
+        "attempt": 2,
+        "id": "aux",
+        "rank": 1,
+        "cost": 1300
+      },
+      {
+        "campaign": 2,
+        "stage": 5,
+        "attempt": 2,
+        "id": "critd",
+        "rank": 1,
+        "cost": 980
+      },
+      {
+        "campaign": 2,
+        "stage": 10,
+        "attempt": 2,
+        "id": "speed",
+        "rank": 3,
+        "cost": 940
+      },
+      {
+        "campaign": 3,
+        "stage": 10,
+        "attempt": 2,
+        "id": "count",
+        "rank": 3,
+        "cost": 2300
+      },
+      {
+        "campaign": 3,
+        "stage": 10,
+        "attempt": 2,
+        "id": "life",
+        "rank": 3,
+        "cost": 810
+      },
+      {
+        "campaign": 3,
+        "stage": 10,
+        "attempt": 2,
+        "id": "speed",
+        "rank": 3,
+        "cost": 940
+      },
+      {
+        "campaign": 3,
+        "stage": 10,
+        "attempt": 4,
+        "id": "attack",
+        "rank": 4,
+        "cost": 2900
+      },
+      {
+        "campaign": 4,
+        "stage": 10,
+        "attempt": 2,
+        "id": "count",
+        "rank": 3,
+        "cost": 2300
+      },
+      {
+        "campaign": 4,
+        "stage": 10,
+        "attempt": 2,
+        "id": "life",
+        "rank": 3,
+        "cost": 810
+      },
+      {
+        "campaign": 4,
+        "stage": 10,
+        "attempt": 2,
+        "id": "speed",
+        "rank": 3,
+        "cost": 940
+      },
+      {
+        "campaign": 5,
+        "stage": 5,
+        "attempt": 2,
+        "id": "aux",
+        "rank": 1,
+        "cost": 1300
+      },
+      {
+        "campaign": 5,
+        "stage": 5,
+        "attempt": 2,
+        "id": "critd",
+        "rank": 1,
+        "cost": 980
+      },
+      {
+        "campaign": 5,
+        "stage": 10,
+        "attempt": 2,
+        "id": "count",
+        "rank": 3,
+        "cost": 2300
+      },
+      {
+        "campaign": 5,
+        "stage": 10,
+        "attempt": 2,
+        "id": "life",
+        "rank": 3,
+        "cost": 810
+      },
+      {
+        "campaign": 5,
+        "stage": 10,
+        "attempt": 2,
+        "id": "speed",
+        "rank": 3,
+        "cost": 940
+      },
+      {
+        "campaign": 5,
+        "stage": 10,
+        "attempt": 4,
+        "id": "attack",
+        "rank": 4,
+        "cost": 2900
+      },
+      {
+        "campaign": 6,
+        "stage": 10,
+        "attempt": 2,
+        "id": "count",
+        "rank": 3,
+        "cost": 2300
+      },
+      {
+        "campaign": 6,
+        "stage": 10,
+        "attempt": 2,
+        "id": "life",
+        "rank": 3,
+        "cost": 810
+      },
+      {
+        "campaign": 6,
+        "stage": 10,
+        "attempt": 2,
+        "id": "speed",
+        "rank": 3,
+        "cost": 940
+      },
+      {
+        "campaign": 6,
+        "stage": 10,
+        "attempt": 4,
+        "id": "attack",
+        "rank": 4,
+        "cost": 2900
+      },
+      {
+        "campaign": 7,
+        "stage": 10,
+        "attempt": 2,
+        "id": "count",
+        "rank": 3,
+        "cost": 2300
+      },
+      {
+        "campaign": 7,
+        "stage": 10,
+        "attempt": 2,
+        "id": "life",
+        "rank": 3,
+        "cost": 810
+      },
+      {
+        "campaign": 7,
+        "stage": 10,
+        "attempt": 2,
+        "id": "speed",
+        "rank": 3,
+        "cost": 940
+      },
+      {
+        "campaign": 8,
+        "stage": 5,
+        "attempt": 2,
+        "id": "aux",
+        "rank": 1,
+        "cost": 1300
+      },
+      {
+        "campaign": 8,
+        "stage": 5,
+        "attempt": 2,
+        "id": "critd",
+        "rank": 1,
+        "cost": 980
+      },
+      {
+        "campaign": 8,
+        "stage": 10,
+        "attempt": 2,
+        "id": "auxexpand",
+        "rank": 1,
+        "cost": 10600
+      },
+      {
+        "campaign": 8,
+        "stage": 10,
+        "attempt": 4,
+        "id": "life",
+        "rank": 3,
+        "cost": 810
+      },
+      {
+        "campaign": 8,
+        "stage": 10,
+        "attempt": 5,
+        "id": "count",
+        "rank": 3,
+        "cost": 2300
+      },
+      {
+        "campaign": 8,
+        "stage": 10,
+        "attempt": 5,
+        "id": "speed",
+        "rank": 3,
+        "cost": 940
+      }
+    ],
+    "conservativeIncomeModel": "One coin per modeled kill for all enemies; no enhanced extra or economy skill bonus granted in campaigns.",
+    "seedProbabilitiesMeasured": false,
+    "sourceEngineExecuted": false
+  },
+  "selectedSavingPolicies": [
+    {
+      "policy": {
+        "node": "resplit",
+        "start": 10,
+        "buffer": 4000
+      },
+      "cleared": 3,
+      "bought": 3,
+      "retryBuys": 0
+    },
+    {
+      "policy": {
+        "node": "auxexpand",
+        "start": 10,
+        "buffer": 2000
+      },
+      "cleared": 3,
+      "bought": 3,
+      "retryBuys": 1
+    }
+  ],
+  "decisions": [
+    "User explicitly changed initial coins to 0, most kills 1, purchase prices revised, expensive dependent and late attack/passive ranks. Enhanced 3, receipt/retention and no clear bonus are provisional design choices.",
+    "Expensive means price above a reference stage's planned enemy count at 1 coin each or actually funded by failed attempts in simulated path; savings can avoid literal retry. No forced failure or mandatory purchase.",
+    "Heart drop and persistent save integration are separate; no product code changed. Prior no-reward audit is current source evidence, not superseded as runtime fact."
+  ],
+  "economySkillVerification": {
+    "evidence": "economy_skill_result.json",
+    "modelRuns": 617,
+    "policies": 54,
+    "selectedPolicy": {
+      "name": "investment",
+      "start": 2,
+      "coinMax": 5,
+      "fountainMax": 3,
+      "reserve": 0,
+      "weight": 3,
+      "enhanced": false
+    },
+    "selectedCampaigns": [
+      {
+        "scenario": 0,
+        "won": 16,
+        "retries": 2,
+        "maxAttempts": 2,
+        "earned": 155676,
+        "coins": 22404,
+        "investment": 8220,
+        "bonusIncome": 58895,
+        "net": 50675,
+        "firstFountain": 5,
+        "breakEven": {
+          "stage": 4,
+          "attempt": 1
+        },
+        "finalRanks": {
+          "coin": 4,
+          "heart": 1,
+          "coinfountain": 2
+        }
+      },
+      {
+        "scenario": 1,
+        "won": 16,
+        "retries": 0,
+        "maxAttempts": 1,
+        "earned": 145639,
+        "coins": 22867,
+        "investment": 8220,
+        "bonusIncome": 54961,
+        "net": 46741,
+        "firstFountain": 6,
+        "breakEven": {
+          "stage": 4,
+          "attempt": 1
+        },
+        "finalRanks": {
+          "coin": 4,
+          "heart": 1,
+          "coinfountain": 2
+        }
+      },
+      {
+        "scenario": 2,
+        "won": 16,
+        "retries": 2,
+        "maxAttempts": 3,
+        "earned": 149618,
+        "coins": 24346,
+        "investment": 8220,
+        "bonusIncome": 56296,
+        "net": 48076,
+        "firstFountain": 5,
+        "breakEven": {
+          "stage": 4,
+          "attempt": 1
+        },
+        "finalRanks": {
+          "coin": 4,
+          "heart": 1,
+          "coinfountain": 2
+        }
+      }
+    ],
+    "baseCampaigns": [
+      {
+        "scenario": 0,
+        "won": 16,
+        "retries": 3,
+        "maxAttempts": 4,
+        "earned": 102177,
+        "coins": 13625,
+        "investment": 0,
+        "bonusIncome": 0,
+        "net": 0,
+        "firstFountain": null,
+        "breakEven": null,
+        "finalRanks": {
+          "coin": 0,
+          "heart": 0,
+          "coinfountain": 0
+        }
+      },
+      {
+        "scenario": 1,
+        "won": 16,
+        "retries": 0,
+        "maxAttempts": 1,
+        "earned": 90596,
+        "coins": 13844,
+        "investment": 0,
+        "bonusIncome": 0,
+        "net": 0,
+        "firstFountain": null,
+        "breakEven": null,
+        "finalRanks": {
+          "coin": 0,
+          "heart": 0,
+          "coinfountain": 0
+        }
+      },
+      {
+        "scenario": 2,
+        "won": 16,
+        "retries": 2,
+        "maxAttempts": 2,
+        "earned": 96340,
+        "coins": 13488,
+        "investment": 0,
+        "bonusIncome": 0,
+        "net": 0,
+        "firstFountain": null,
+        "breakEven": null,
+        "finalRanks": {
+          "coin": 0,
+          "heart": 0,
+          "coinfountain": 0
+        }
+      }
+    ],
+    "investmentRange": [
+      8220,
+      8220
+    ],
+    "incrementalSkillBonusRange": [
+      46741,
+      50675
+    ],
+    "allSelectedComplete": true,
+    "ledgerChecks": 283,
+    "purchaseChecks": 1244,
+    "ordinaryOnlyBase": true,
+    "enhancedSensitivity": "Proportional estimated enhanced kills; not measured.",
+    "heartDrop": "Prerequisite cost only; HP recovery not simulated.",
+    "actualEngine": "NOT_RUN",
+    "balanceConcern": "Economy skill ROI is strong: substantial positive net coin generation; preserve expensive nodes but recheck first-clear and retry targets with economy investment enabled."
+  }
+}

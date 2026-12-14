@@ -1,0 +1,2386 @@
+{
+  "schema": 1,
+  "candidate": "crit3-knock1-bomb1.5-speed1.75-ice1",
+  "scope": "FIXTURE_TIER_OUTCOME_TABLE_NOT_CAMPAIGN",
+  "runs": 154,
+  "rows": [
+    {
+      "id": 1,
+      "tier": 0,
+      "expected": 214,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 214,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 214,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "tier": 0,
+      "expected": 482,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 482,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 482,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 482,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "tier": 1,
+      "expected": 636,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 460,
+              "progress": 1,
+              "entry": 1,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 460,
+              "progress": 1,
+              "entry": 1,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 459,
+              "progress": 0.9966666666666667,
+              "entry": 1,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 482,
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.4408617316730326,
+              "won": true
+            },
+            {
+              "kills": 482,
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.4408617316730326,
+              "won": true
+            },
+            {
+              "kills": 482,
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.4285586088983404,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "tier": 1,
+      "expected": 1207,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 592,
+              "progress": 0.7472222222222222,
+              "entry": 0.6180613090306545,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 599,
+              "progress": 0.7555555555555555,
+              "entry": 0.6130903065451533,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 1066,
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.22804576937785104,
+              "won": true
+            },
+            {
+              "kills": 1031,
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.6076309154308219,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "tier": 2,
+      "expected": 2020,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 61,
+              "progress": 0.1361111111111111,
+              "entry": 0.16782178217821783,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 54,
+              "progress": 0.1111111111111111,
+              "entry": 0.14752475247524752,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 47,
+              "progress": 0.13333333333333333,
+              "entry": 0.1594059405940594,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 102,
+              "progress": 0.1638888888888889,
+              "entry": 0.19603960396039605,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 86,
+              "progress": 0.13055555555555556,
+              "entry": 0.1702970297029703,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 64,
+              "progress": 0.15555555555555556,
+              "entry": 0.1702970297029703,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 2020,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 2020,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 2020,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "tier": 2,
+      "expected": 2758,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 56,
+              "progress": 0.11875,
+              "entry": 0.11747643219724438,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 58,
+              "progress": 0.12291666666666666,
+              "entry": 0.11276287164612038,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 82,
+              "progress": 0.14166666666666666,
+              "entry": 0.13234227701232779,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 87,
+              "progress": 0.14583333333333334,
+              "entry": 0.126178390137781,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 2732,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 2734,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "tier": 2,
+      "expected": 3422,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 65,
+              "progress": 0.1259259259259259,
+              "entry": 0.10637054354178843,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 71,
+              "progress": 0.13148148148148148,
+              "entry": 0.09701928696668614,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 97,
+              "progress": 0.14814814814814814,
+              "entry": 0.11718293395675043,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 105,
+              "progress": 0.1574074074074074,
+              "entry": 0.11133839859731151,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 3411,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 3419,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "tier": 3,
+      "expected": 4532,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 36,
+              "progress": 0.09,
+              "entry": 0.08075904677846425,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 39,
+              "progress": 0.09333333333333334,
+              "entry": 0.07524271844660194,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 59,
+              "progress": 0.10333333333333333,
+              "entry": 0.08958517210944396,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 62,
+              "progress": 0.11,
+              "entry": 0.07678729037952339,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 4149,
+              "progress": 0.9533333333333334,
+              "entry": 0.9761694616063548,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 4532,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "rows": [
+            {
+              "kills": 4532,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 4532,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "tier": 3,
+      "expected": 5626,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 36,
+              "progress": 0.09,
+              "entry": 0.067543547813722,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 33,
+              "progress": 0.075,
+              "entry": 0.05545680767863491,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 36,
+              "progress": 0.09,
+              "entry": 0.067543547813722,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 92,
+              "progress": 0.11166666666666666,
+              "entry": 0.08034127266263776,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 84,
+              "progress": 0.09166666666666666,
+              "entry": 0.06825453252755066,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 92,
+              "progress": 0.11166666666666666,
+              "entry": 0.08034127266263776,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 5599,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 5599,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 4870,
+              "progress": 0.9883333333333333,
+              "entry": 0.9374333451830785,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "rows": [
+            {
+              "kills": 5626,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 5626,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 5622,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "tier": 4,
+      "expected": 7062,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 25,
+              "progress": 0.06944444444444445,
+              "entry": 0.0648541489662985,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 25,
+              "progress": 0.07083333333333333,
+              "entry": 0.059190031152647975,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 53,
+              "progress": 0.08055555555555556,
+              "entry": 0.0702350608892665,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 52,
+              "progress": 0.08194444444444444,
+              "entry": 0.06627017841971113,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 707,
+              "progress": 0.1875,
+              "entry": 0.15859529878221468,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 1539,
+              "progress": 0.3333333333333333,
+              "entry": 0.27017841971113,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "rows": [
+            {
+              "kills": 2876,
+              "progress": 0.5375,
+              "entry": 0.46502407250070804,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 3269,
+              "progress": 0.6027777777777777,
+              "entry": 0.5092041914471821,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 4,
+          "rows": [
+            {
+              "kills": 7050,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 7062,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "tier": 4,
+      "expected": 8672,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 40,
+              "progress": 0.05384615384615385,
+              "entry": 0.05362084870848709,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 40,
+              "progress": 0.05512820512820513,
+              "entry": 0.047855166051660514,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 101,
+              "progress": 0.0641025641025641,
+              "entry": 0.062038745387453874,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 102,
+              "progress": 0.06538461538461539,
+              "entry": 0.05592712177121771,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 1875,
+              "progress": 0.3038461538461538,
+              "entry": 0.2659132841328413,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 2030,
+              "progress": 0.33076923076923076,
+              "entry": 0.2731780442804428,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "rows": [
+            {
+              "kills": 3506,
+              "progress": 0.45256410256410257,
+              "entry": 0.4463791512915129,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 8672,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 4,
+          "rows": [
+            {
+              "kills": 8672,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 8672,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "tier": 4,
+      "expected": 9743,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 35,
+              "progress": 0.05333333333333334,
+              "entry": 0.049779328748845324,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 32,
+              "progress": 0.05444444444444444,
+              "entry": 0.04608436826439495,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 66,
+              "progress": 0.06222222222222222,
+              "entry": 0.05604023401416402,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 62,
+              "progress": 0.06222222222222222,
+              "entry": 0.05388484039823463,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 591,
+              "progress": 0.11777777777777777,
+              "entry": 0.10581956276300934,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 889,
+              "progress": 0.14888888888888888,
+              "entry": 0.13353176639638714,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "rows": [
+            {
+              "kills": 9743,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 9743,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 4,
+          "rows": [
+            {
+              "kills": 9743,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 9743,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "tier": 5,
+      "expected": 12447,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 45,
+              "progress": 0.05277777777777778,
+              "entry": 0.056158110388045315,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 43,
+              "progress": 0.04583333333333333,
+              "entry": 0.05358720976942235,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 36,
+              "progress": 0.04861111111111111,
+              "entry": 0.043705310516590344,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 90,
+              "progress": 0.059722222222222225,
+              "entry": 0.0638708122439142,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 77,
+              "progress": 0.05138888888888889,
+              "entry": 0.056158110388045315,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 54,
+              "progress": 0.05277777777777778,
+              "entry": 0.045874507913553464,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 3536,
+              "progress": 0.30277777777777776,
+              "entry": 0.331806861091026,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 3448,
+              "progress": 0.2902777777777778,
+              "entry": 0.321844621193862,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 3307,
+              "progress": 0.30694444444444446,
+              "entry": 0.2983048124045955,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "rows": [
+            {
+              "kills": 5671,
+              "progress": 0.44166666666666665,
+              "entry": 0.5086366192656865,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 5549,
+              "progress": 0.42777777777777776,
+              "entry": 0.4981923355025307,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 5602,
+              "progress": 0.4722222222222222,
+              "entry": 0.4909616775126536,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 4,
+          "rows": [
+            {
+              "kills": 12447,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 12447,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 12447,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 5,
+          "rows": [
+            {
+              "kills": 12447,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 12447,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 12447,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "tier": 5,
+      "expected": 8992,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 78,
+              "progress": 0.0630952380952381,
+              "entry": 0.0898576512455516,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 73,
+              "progress": 0.0630952380952381,
+              "entry": 0.08207295373665481,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 119,
+              "progress": 0.07023809523809524,
+              "entry": 0.10175711743772242,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 121,
+              "progress": 0.07142857142857142,
+              "entry": 0.0898576512455516,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 8992,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 8992,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "rows": [
+            {
+              "kills": 8992,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 8992,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 4,
+          "rows": [
+            {
+              "kills": 8992,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 8992,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 5,
+          "rows": [
+            {
+              "kills": 8992,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 8992,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "tier": 6,
+      "expected": 10086,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 27,
+              "progress": 0.043333333333333335,
+              "entry": 0.06989886972040452,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 29,
+              "progress": 0.04777777777777778,
+              "entry": 0.05591909577632362,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 42,
+              "progress": 0.04777777777777778,
+              "entry": 0.07376561570493753,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 50,
+              "progress": 0.05444444444444444,
+              "entry": 0.062462819750148724,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 550,
+              "progress": 0.07333333333333333,
+              "entry": 0.12105889351576443,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 1373,
+              "progress": 0.14555555555555555,
+              "entry": 0.18441403926234384,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "rows": [
+            {
+              "kills": 1124,
+              "progress": 0.10777777777777778,
+              "entry": 0.17430101130279596,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 10086,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 4,
+          "rows": [
+            {
+              "kills": 10086,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 10086,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 5,
+          "rows": [
+            {
+              "kills": 10086,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 10086,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 6,
+          "rows": [
+            {
+              "kills": 10086,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 10086,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "tier": 7,
+      "expected": 13634,
+      "profiles": [
+        {
+          "tier": 0,
+          "rows": [
+            {
+              "kills": 52,
+              "progress": 0.04777777777777778,
+              "entry": 0.04312747542907437,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 51,
+              "progress": 0.042222222222222223,
+              "entry": 0.037846560070412205,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 36,
+              "progress": 0.04777777777777778,
+              "entry": 0.04114713216957606,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 1,
+          "rows": [
+            {
+              "kills": 79,
+              "progress": 0.05444444444444444,
+              "entry": 0.04525451078186886,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 76,
+              "progress": 0.04666666666666667,
+              "entry": 0.04312747542907437,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 60,
+              "progress": 0.05333333333333334,
+              "entry": 0.04525451078186886,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "rows": [
+            {
+              "kills": 651,
+              "progress": 0.09666666666666666,
+              "entry": 0.08214757224585595,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 593,
+              "progress": 0.08,
+              "entry": 0.07305266246149332,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 542,
+              "progress": 0.08888888888888889,
+              "entry": 0.07305266246149332,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "rows": [
+            {
+              "kills": 1630,
+              "progress": 0.17888888888888888,
+              "entry": 0.15255977702801818,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 1428,
+              "progress": 0.14555555555555555,
+              "entry": 0.1391374504914185,
+              "hp": 0,
+              "won": false
+            },
+            {
+              "kills": 1137,
+              "progress": 0.14555555555555555,
+              "entry": 0.11735367463693706,
+              "hp": 0,
+              "won": false
+            }
+          ]
+        },
+        {
+          "tier": 4,
+          "rows": [
+            {
+              "kills": 13469,
+              "progress": 1,
+              "entry": 0.9904650139357488,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 13469,
+              "progress": 1,
+              "entry": 0.9904650139357488,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 13444,
+              "progress": 1,
+              "entry": 0.9872377878832331,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 5,
+          "rows": [
+            {
+              "kills": 13503,
+              "progress": 1,
+              "entry": 0.9969194660407804,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 13503,
+              "progress": 1,
+              "entry": 0.9969194660407804,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 13464,
+              "progress": 1,
+              "entry": 0.9904650139357488,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 6,
+          "rows": [
+            {
+              "kills": 13592,
+              "progress": 1,
+              "entry": 0.9979463106938536,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 13592,
+              "progress": 1,
+              "entry": 0.9979463106938536,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 13556,
+              "progress": 1,
+              "entry": 0.9969194660407804,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        },
+        {
+          "tier": 7,
+          "rows": [
+            {
+              "kills": 13634,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 13634,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            },
+            {
+              "kills": 13634,
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "defs": [
+    {
+      "id": "attack",
+      "stage": 1,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [],
+      "owners": [],
+      "tier": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        4,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "crit",
+      "stage": 2,
+      "type": "A",
+      "max": 5,
+      "extra": 2,
+      "req": [
+        "attack"
+      ],
+      "owners": [],
+      "tier": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "size",
+      "stage": 2,
+      "type": "A",
+      "max": 5,
+      "extra": 3,
+      "req": [
+        "attack"
+      ],
+      "owners": [],
+      "tier": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "rate",
+      "stage": 1,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "attack"
+      ],
+      "owners": [],
+      "tier": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        4,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "def",
+      "stage": 1,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "attack"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "coin",
+      "stage": 1,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "attack"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "knock",
+      "stage": 3,
+      "type": "A",
+      "max": 3,
+      "extra": 2,
+      "req": [
+        "size"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        1,
+        1,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "frag",
+      "stage": 3,
+      "type": "A",
+      "max": 3,
+      "extra": 2,
+      "req": [
+        "knock"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "speed",
+      "stage": 2,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "rate"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "count",
+      "stage": 2,
+      "type": "P",
+      "max": 3,
+      "extra": 0,
+      "req": [
+        "life"
+      ],
+      "owners": [],
+      "tier": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "shield",
+      "stage": 2,
+      "type": "A",
+      "max": 3,
+      "extra": 2,
+      "req": [
+        "castleHP"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "castleHP",
+      "stage": 2,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "def"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "repair",
+      "stage": 2,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "castleHP"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "id": "heart",
+      "stage": 1,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "coin"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "fire",
+      "stage": 3,
+      "type": "A",
+      "max": 1,
+      "extra": 2,
+      "req": [
+        "crit"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "critd",
+      "stage": 3,
+      "type": "D",
+      "max": 3,
+      "extra": 0,
+      "req": [],
+      "owners": [
+        "crit"
+      ],
+      "tier": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "split",
+      "stage": 3,
+      "type": "A",
+      "max": 3,
+      "extra": 1,
+      "req": [
+        "frag",
+        "life"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "bomb",
+      "stage": 3,
+      "type": "A",
+      "max": 5,
+      "extra": 2,
+      "req": [
+        "frag",
+        "speed"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "pierce",
+      "stage": 3,
+      "type": "A",
+      "max": 3,
+      "extra": 2,
+      "req": [
+        "fragp"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "life",
+      "stage": 3,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "rate"
+      ],
+      "owners": [],
+      "tier": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "ice",
+      "stage": 3,
+      "type": "A",
+      "max": 1,
+      "extra": 2,
+      "req": [
+        "speed"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "emergency",
+      "stage": 3,
+      "type": "P",
+      "max": 3,
+      "extra": 0,
+      "req": [
+        "repair"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "burn",
+      "stage": 4,
+      "type": "D",
+      "max": 3,
+      "extra": 0,
+      "req": [],
+      "owners": [
+        "fire",
+        "firefrag",
+        "field"
+      ],
+      "tier": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "resplit",
+      "stage": 4,
+      "type": "D",
+      "max": 1,
+      "extra": 0,
+      "req": [],
+      "owners": [
+        "split"
+      ],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fragp",
+      "stage": 4,
+      "type": "D",
+      "max": 3,
+      "extra": 0,
+      "req": [],
+      "owners": [
+        "frag"
+      ],
+      "tier": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "aux",
+      "stage": 4,
+      "type": "P",
+      "max": 1,
+      "extra": 0,
+      "req": [
+        "count"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "frost",
+      "stage": 5,
+      "type": "A",
+      "max": 3,
+      "extra": 2,
+      "req": [
+        "ice",
+        "life"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "wideShield",
+      "stage": 3,
+      "type": "D",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "wall"
+      ],
+      "owners": [
+        "shield"
+      ],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    {
+      "id": "wallUnlock",
+      "stage": 2,
+      "type": "A",
+      "max": 1,
+      "extra": 2,
+      "req": [
+        "def"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "coinfountain",
+      "stage": 5,
+      "type": "P",
+      "max": 5,
+      "extra": 0,
+      "req": [
+        "heart"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "firefrag",
+      "stage": 4,
+      "type": "A",
+      "max": 3,
+      "extra": 2,
+      "req": [
+        "fire",
+        "frag"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "field",
+      "stage": 5,
+      "type": "A",
+      "max": 5,
+      "extra": 3,
+      "req": [
+        "firefrag",
+        "burn"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "id": "chainbomb",
+      "stage": 4,
+      "type": "A",
+      "max": 5,
+      "extra": 3,
+      "req": [
+        "bomb",
+        "split"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "id": "auxexpand",
+      "stage": 5,
+      "type": "D",
+      "max": 1,
+      "extra": 0,
+      "req": [
+        "speed"
+      ],
+      "owners": [
+        "aux"
+      ],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "slow",
+      "stage": 4,
+      "type": "D",
+      "max": 3,
+      "extra": 0,
+      "req": [
+        "life"
+      ],
+      "owners": [
+        "ice",
+        "frost"
+      ],
+      "tier": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "icicle",
+      "stage": 6,
+      "type": "A",
+      "max": 5,
+      "extra": 3,
+      "req": [
+        "frost",
+        "slow"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "id": "wall",
+      "stage": 2,
+      "type": "D",
+      "max": 5,
+      "extra": 0,
+      "req": [],
+      "owners": [
+        "wallUnlock"
+      ],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    {
+      "id": "blockade",
+      "stage": 4,
+      "type": "A",
+      "max": 5,
+      "extra": 2,
+      "req": [
+        "wall",
+        "emergency",
+        "shield"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    {
+      "id": "frontstop",
+      "stage": 5,
+      "type": "A",
+      "max": 5,
+      "extra": 2,
+      "req": [
+        "blockade"
+      ],
+      "owners": [],
+      "tier": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    }
+  ],
+  "fields": {
+    "spring": {
+      "width": 1024,
+      "height": 576,
+      "wall": 480
+    },
+    "summer": {
+      "width": 1280,
+      "height": 720,
+      "wall": 608
+    },
+    "autumn": {
+      "width": 1536,
+      "height": 866,
+      "wall": 736
+    },
+    "winter": {
+      "width": 2048,
+      "height": 1158,
+      "wall": 992
+    }
+  },
+  "limitations": [
+    "P0 fixture tier and calibration alternatives, not random seed probabilities. No earned purchasing path yet.",
+    "Kills are rounded approximate cohort model kills; no actual game execution."
+  ]
+}

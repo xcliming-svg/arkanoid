@@ -1,0 +1,1749 @@
+{
+  "schema": 1,
+  "kind": "INTEGRATED_EXPERIMENTAL_DRAFT",
+  "acceptance": false,
+  "globalCandidates": 18,
+  "stageTests": 1152,
+  "modelRuns": 2774,
+  "integratedReplayStages": 16,
+  "baselineSignature": "E9678810F0D966FC947F1A5A3C3C6BAE6C8E284396857C6755BFD506B773A783",
+  "baselineGuard": "68D77518F71A3B24A46BB4A6A36C66AD62DE63317759AD336825712AA62CCDF1",
+  "selected": {
+    "id": "g4-r0.16-v1.25-late1",
+    "earlyMultiplier": 1.4195804195804191,
+    "lateMultiplier": 3,
+    "fullStages": 1,
+    "minProgress": 0.06777777777777778,
+    "minEntry": 0.06599609976393309,
+    "score": 0.3203669326639586,
+    "numeric_changes": [
+      {
+        "table": "skills",
+        "id": "bomb",
+        "field": "base",
+        "before": 40,
+        "after": 50
+      },
+      {
+        "table": "skills",
+        "id": "bomb",
+        "field": "effect.damage_scale",
+        "before": 1.25,
+        "after": 3
+      },
+      {
+        "table": "skills",
+        "id": "bomb",
+        "field": "growth",
+        "before": 6,
+        "after": 8
+      },
+      {
+        "table": "skills",
+        "id": "castleHP",
+        "field": "growth",
+        "before": 20,
+        "after": 45
+      },
+      {
+        "table": "skills",
+        "id": "chainbomb",
+        "field": "effect.damage_scale",
+        "before": 0.72,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "skills",
+        "id": "chainbomb",
+        "field": "effect.radius",
+        "before": 28,
+        "after": 42
+      },
+      {
+        "table": "skills",
+        "id": "def",
+        "field": "growth",
+        "before": 0.06,
+        "after": 0.08
+      },
+      {
+        "table": "skills",
+        "id": "field",
+        "field": "base",
+        "before": 44,
+        "after": 55
+      },
+      {
+        "table": "skills",
+        "id": "field",
+        "field": "effect.damage_scale",
+        "before": 0.38,
+        "after": 0.8700000000000001
+      },
+      {
+        "table": "skills",
+        "id": "field",
+        "field": "growth",
+        "before": 6,
+        "after": 8
+      },
+      {
+        "table": "skills",
+        "id": "icicle",
+        "field": "effect.damage_scale",
+        "before": 0.6,
+        "after": 1.3
+      },
+      {
+        "table": "skills",
+        "id": "repair",
+        "field": "growth",
+        "before": 1.2,
+        "after": 2.4
+      },
+      {
+        "table": "skills",
+        "id": "shield",
+        "field": "base",
+        "before": 24,
+        "after": 42
+      },
+      {
+        "table": "skills",
+        "id": "shield",
+        "field": "cd",
+        "before": 12,
+        "after": 9
+      },
+      {
+        "table": "skills",
+        "id": "attack",
+        "field": "growth",
+        "before": 1,
+        "after": 4
+      },
+      {
+        "table": "skills",
+        "id": "rate",
+        "field": "growth",
+        "before": 0.04,
+        "after": 0.16
+      },
+      {
+        "table": "skills",
+        "id": "speed",
+        "field": "base",
+        "before": 360,
+        "after": 270
+      },
+      {
+        "table": "skills",
+        "id": "life",
+        "field": "base",
+        "before": 8,
+        "after": 12
+      },
+      {
+        "table": "skills",
+        "id": "life",
+        "field": "growth",
+        "before": 0.5,
+        "after": 0.75
+      },
+      {
+        "table": "skills",
+        "id": "split",
+        "field": "effect.damage_scale",
+        "before": 0.64,
+        "after": 0.8
+      },
+      {
+        "table": "enemies",
+        "id": 1,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 2,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 3,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 4,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 5,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 6,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 7,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 8,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 9,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 10,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 11,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 12,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 13,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 14,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 15,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 16,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 17,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 18,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 19,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 20,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 21,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 22,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 23,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 24,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 25,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 26,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 27,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 28,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 29,
+        "field": "speed",
+        "before": 46,
+        "after": 57.5
+      },
+      {
+        "table": "enemies",
+        "id": 30,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 31,
+        "field": "speed",
+        "before": 13,
+        "after": 16.25
+      },
+      {
+        "table": "enemies",
+        "id": 32,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 33,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 34,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 35,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 36,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 37,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 38,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 39,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 40,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 41,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 42,
+        "field": "speed",
+        "before": 26,
+        "after": 32.5
+      },
+      {
+        "table": "enemies",
+        "id": 43,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 44,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 45,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 46,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 47,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "enemies",
+        "id": 48,
+        "field": "speed",
+        "before": 35,
+        "after": 43.75
+      },
+      {
+        "table": "enemies",
+        "id": 49,
+        "field": "speed",
+        "before": 19,
+        "after": 23.75
+      },
+      {
+        "table": "stages",
+        "id": 1,
+        "field": "damage_scale",
+        "before": 1,
+        "after": 1.25
+      },
+      {
+        "table": "stages",
+        "id": 2,
+        "field": "hp_scale",
+        "before": 1.55,
+        "after": 0.8525000000000001
+      },
+      {
+        "table": "stages",
+        "id": 2,
+        "field": "damage_scale",
+        "before": 1,
+        "after": 0.55
+      },
+      {
+        "table": "stages",
+        "id": 3,
+        "field": "hp_scale",
+        "before": 2.45,
+        "after": 1.3475000000000001
+      },
+      {
+        "table": "stages",
+        "id": 3,
+        "field": "damage_scale",
+        "before": 1.15,
+        "after": 0.6325
+      },
+      {
+        "table": "stages",
+        "id": 4,
+        "field": "hp_scale",
+        "before": 1.65,
+        "after": 0.9075
+      },
+      {
+        "table": "stages",
+        "id": 4,
+        "field": "damage_scale",
+        "before": 1.15,
+        "after": 0.6325
+      },
+      {
+        "table": "stages",
+        "id": 5,
+        "field": "hp_scale",
+        "before": 2.5,
+        "after": 1.375
+      },
+      {
+        "table": "stages",
+        "id": 5,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 6,
+        "field": "hp_scale",
+        "before": 2.8,
+        "after": 1.54
+      },
+      {
+        "table": "stages",
+        "id": 6,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 7,
+        "field": "hp_scale",
+        "before": 3.25,
+        "after": 1.7875
+      },
+      {
+        "table": "stages",
+        "id": 7,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 8,
+        "field": "hp_scale",
+        "before": 3,
+        "after": 1.6500000000000001
+      },
+      {
+        "table": "stages",
+        "id": 8,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 9,
+        "field": "hp_scale",
+        "before": 2.6,
+        "after": 1.4300000000000002
+      },
+      {
+        "table": "stages",
+        "id": 9,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 10,
+        "field": "hp_scale",
+        "before": 4.6,
+        "after": 2.53
+      },
+      {
+        "table": "stages",
+        "id": 10,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 11,
+        "field": "hp_scale",
+        "before": 3.7,
+        "after": 2.035
+      },
+      {
+        "table": "stages",
+        "id": 11,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 12,
+        "field": "hp_scale",
+        "before": 2.7,
+        "after": 1.4850000000000003
+      },
+      {
+        "table": "stages",
+        "id": 12,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 13,
+        "field": "hp_scale",
+        "before": 2.35,
+        "after": 1.2925000000000002
+      },
+      {
+        "table": "stages",
+        "id": 13,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 14,
+        "field": "hp_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 14,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 15,
+        "field": "hp_scale",
+        "before": 2,
+        "after": 1.1
+      },
+      {
+        "table": "stages",
+        "id": 15,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 16,
+        "field": "hp_scale",
+        "before": 1.75,
+        "after": 0.9625000000000001
+      },
+      {
+        "table": "stages",
+        "id": 16,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      }
+    ],
+    "schedule_changes": [
+      {
+        "stage": 1,
+        "segment": 0,
+        "interval_before": 12,
+        "interval_after": 9,
+        "request_end_before": 36,
+        "request_end_after": 19,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 1,
+        "segment": 1,
+        "interval_before": 10,
+        "interval_after": 8,
+        "request_end_before": 72,
+        "request_end_after": 61,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 1,
+        "segment": 2,
+        "interval_before": 12,
+        "interval_after": 9,
+        "request_end_before": 108,
+        "request_end_after": 91,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 1,
+        "segment": 3,
+        "interval_before": 15,
+        "interval_after": 12,
+        "request_end_before": 144,
+        "request_end_after": 133,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 1,
+        "segment": 4,
+        "interval_before": 12,
+        "interval_after": 9,
+        "request_end_before": 180,
+        "request_end_after": 163,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 4,
+        "segment": 0,
+        "interval_before": 12,
+        "interval_after": 7,
+        "request_end_before": 72,
+        "request_end_after": 36,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 4,
+        "segment": 1,
+        "interval_before": 12,
+        "interval_after": 7,
+        "request_end_before": 144,
+        "request_end_after": 108,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 4,
+        "segment": 2,
+        "interval_before": 10,
+        "interval_after": 6,
+        "request_end_before": 216,
+        "request_end_after": 187,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 4,
+        "segment": 3,
+        "interval_before": 15,
+        "interval_after": 9,
+        "request_end_before": 288,
+        "request_end_after": 253,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 4,
+        "segment": 4,
+        "interval_before": 12,
+        "interval_after": 7,
+        "request_end_before": 360,
+        "request_end_after": 324,
+        "request_end_was_present": false
+      }
+    ],
+    "stages": [
+      {
+        "stage": 1,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 1,
+        "damage_factor": 1.25,
+        "timing_factor": 0.8,
+        "hp_scale": 1.05,
+        "damage_scale": 1.25,
+        "schedule_changes": [
+          {
+            "segment": 0,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 36,
+            "request_end_after": 19,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 1,
+            "interval_before": 10,
+            "interval_after": 8,
+            "request_end_before": 72,
+            "request_end_after": 61,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 2,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 108,
+            "request_end_after": 91,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 3,
+            "interval_before": 15,
+            "interval_after": 12,
+            "request_end_before": 144,
+            "request_end_after": 133,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 4,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 180,
+            "request_end_after": 163,
+            "request_end_was_present": false
+          }
+        ],
+        "progress": 1,
+        "entry": 1,
+        "hpMean": 0.5786088851571821,
+        "full": true,
+        "score": 0.9977685644868579,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.5786088851571821,
+            "won": true,
+            "peak": 42.182773970674305,
+            "last": 24,
+            "admitted": 214,
+            "requested": 214
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.5786088851571821,
+            "won": true,
+            "peak": 42.182773970674305,
+            "last": 24,
+            "admitted": 214,
+            "requested": 214
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 0.8525000000000001,
+        "damage_scale": 0.55,
+        "schedule_changes": [],
+        "progress": 0.875,
+        "entry": 0.7759336099585062,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.8219417544737716,
+        "results": [
+          {
+            "progress": 0.875,
+            "entry": 0.7759336099585062,
+            "hp": 0,
+            "won": false,
+            "peak": 77.63973079487192,
+            "last": 0,
+            "admitted": 374,
+            "requested": 374
+          },
+          {
+            "progress": 0.875,
+            "entry": 0.7759336099585062,
+            "hp": 0,
+            "won": false,
+            "peak": 77.63973079487192,
+            "last": 0,
+            "admitted": 374,
+            "requested": 374
+          },
+          {
+            "progress": 0.875,
+            "entry": 0.7759336099585062,
+            "hp": 0,
+            "won": false,
+            "peak": 70.07586365058656,
+            "last": 0,
+            "admitted": 374,
+            "requested": 374
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.3475000000000001,
+        "damage_scale": 0.6325,
+        "schedule_changes": [],
+        "progress": 0.24,
+        "entry": 0.11635220125786164,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.23938012055848154,
+        "results": [
+          {
+            "progress": 0.24,
+            "entry": 0.11635220125786164,
+            "hp": 0,
+            "won": false,
+            "peak": 53.287578014148515,
+            "last": 0,
+            "admitted": 74,
+            "requested": 74
+          },
+          {
+            "progress": 0.24,
+            "entry": 0.11635220125786164,
+            "hp": 0,
+            "won": false,
+            "peak": 53.287578014148515,
+            "last": 0,
+            "admitted": 74,
+            "requested": 74
+          },
+          {
+            "progress": 0.24,
+            "entry": 0.11635220125786164,
+            "hp": 0,
+            "won": false,
+            "peak": 53.44453393337609,
+            "last": 0,
+            "admitted": 74,
+            "requested": 74
+          }
+        ]
+      },
+      {
+        "stage": 4,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 0.6,
+        "hp_scale": 0.9075,
+        "damage_scale": 0.6325,
+        "schedule_changes": [
+          {
+            "segment": 0,
+            "interval_before": 12,
+            "interval_after": 7,
+            "request_end_before": 72,
+            "request_end_after": 36,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 1,
+            "interval_before": 12,
+            "interval_after": 7,
+            "request_end_before": 144,
+            "request_end_after": 108,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 2,
+            "interval_before": 10,
+            "interval_after": 6,
+            "request_end_before": 216,
+            "request_end_after": 187,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 3,
+            "interval_before": 15,
+            "interval_after": 9,
+            "request_end_before": 288,
+            "request_end_after": 253,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 4,
+            "interval_before": 12,
+            "interval_after": 7,
+            "request_end_before": 360,
+            "request_end_after": 324,
+            "request_end_was_present": false
+          }
+        ],
+        "progress": 0.08611111111111111,
+        "entry": 0.10936205468102735,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.16443042648007616,
+        "results": [
+          {
+            "progress": 0.08611111111111111,
+            "entry": 0.10936205468102735,
+            "hp": 0,
+            "won": false,
+            "peak": 113.11224922536545,
+            "last": 0,
+            "admitted": 132,
+            "requested": 140
+          },
+          {
+            "progress": 0.08888888888888889,
+            "entry": 0.10936205468102735,
+            "hp": 0,
+            "won": false,
+            "peak": 111.47282639409741,
+            "last": 0,
+            "admitted": 132,
+            "requested": 140
+          }
+        ]
+      },
+      {
+        "stage": 5,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.375,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.5305555555555556,
+        "entry": 0.5207920792079208,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.5521280656360081,
+        "results": [
+          {
+            "progress": 0.5472222222222223,
+            "entry": 0.5386138613861386,
+            "hp": 0,
+            "won": false,
+            "peak": 160.3720161657868,
+            "last": 0,
+            "admitted": 1088,
+            "requested": 1152
+          },
+          {
+            "progress": 0.5388888888888889,
+            "entry": 0.5351485148514852,
+            "hp": 0,
+            "won": false,
+            "peak": 158.17536858902184,
+            "last": 0,
+            "admitted": 1081,
+            "requested": 1088
+          },
+          {
+            "progress": 0.5305555555555556,
+            "entry": 0.5207920792079208,
+            "hp": 0,
+            "won": false,
+            "peak": 168.18667858501823,
+            "last": 0,
+            "admitted": 1052,
+            "requested": 1088
+          }
+        ]
+      },
+      {
+        "stage": 6,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.54,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.09375,
+        "entry": 0.09789702683103699,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.16526279206641045,
+        "results": [
+          {
+            "progress": 0.09375,
+            "entry": 0.09789702683103699,
+            "hp": 0,
+            "won": false,
+            "peak": 195.35841797577893,
+            "last": 0,
+            "admitted": 270,
+            "requested": 270
+          },
+          {
+            "progress": 0.1,
+            "entry": 0.09789702683103699,
+            "hp": 0,
+            "won": false,
+            "peak": 176.12324791946318,
+            "last": 0,
+            "admitted": 270,
+            "requested": 270
+          }
+        ]
+      },
+      {
+        "stage": 7,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.7875,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.10555555555555556,
+        "entry": 0.08182349503214495,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.163342202756909,
+        "results": [
+          {
+            "progress": 0.10555555555555556,
+            "entry": 0.08679135008766803,
+            "hp": 0,
+            "won": false,
+            "peak": 204.26069836915886,
+            "last": 0,
+            "admitted": 297,
+            "requested": 312
+          },
+          {
+            "progress": 0.11296296296296296,
+            "entry": 0.08182349503214495,
+            "hp": 0,
+            "won": false,
+            "peak": 168.16315932831853,
+            "last": 0,
+            "admitted": 280,
+            "requested": 364
+          }
+        ]
+      },
+      {
+        "stage": 8,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.6500000000000001,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.1,
+        "entry": 0.07678729037952339,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.15857591066322932,
+        "results": [
+          {
+            "progress": 0.1,
+            "entry": 0.07678729037952339,
+            "hp": 0,
+            "won": false,
+            "peak": 245.48504418131037,
+            "last": 0,
+            "admitted": 348,
+            "requested": 348
+          },
+          {
+            "progress": 0.10666666666666667,
+            "entry": 0.07678729037952339,
+            "hp": 0,
+            "won": false,
+            "peak": 227.90989236165365,
+            "last": 0,
+            "admitted": 348,
+            "requested": 406
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.4300000000000002,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.09,
+        "entry": 0.06825453252755066,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.15023616962984157,
+        "results": [
+          {
+            "progress": 0.09833333333333333,
+            "entry": 0.07536437966583719,
+            "hp": 0,
+            "won": false,
+            "peak": 238.7517920703884,
+            "last": 0,
+            "admitted": 424,
+            "requested": 432
+          },
+          {
+            "progress": 0.09,
+            "entry": 0.06825453252755066,
+            "hp": 0,
+            "won": false,
+            "peak": 203.01372934520128,
+            "last": 0,
+            "admitted": 384,
+            "requested": 432
+          },
+          {
+            "progress": 0.09,
+            "entry": 0.06825453252755066,
+            "hp": 0,
+            "won": false,
+            "peak": 229.68662438950946,
+            "last": 0,
+            "admitted": 384,
+            "requested": 432
+          }
+        ]
+      },
+      {
+        "stage": 10,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 2.53,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.09583333333333334,
+        "entry": 0.08836023789294817,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.16190873704427047,
+        "results": [
+          {
+            "progress": 0.09583333333333334,
+            "entry": 0.08836023789294817,
+            "hp": 0,
+            "won": false,
+            "peak": 345.65283211236647,
+            "last": 0,
+            "admitted": 624,
+            "requested": 624
+          },
+          {
+            "progress": 0.10416666666666667,
+            "entry": 0.09232512036250354,
+            "hp": 0,
+            "won": false,
+            "peak": 327.31811531397716,
+            "last": 0,
+            "admitted": 652,
+            "requested": 702
+          }
+        ]
+      },
+      {
+        "stage": 11,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 2.035,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.27564102564102566,
+        "entry": 0.22232472324723246,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.30310621699216,
+        "results": [
+          {
+            "progress": 0.27564102564102566,
+            "entry": 0.22232472324723246,
+            "hp": 0,
+            "won": false,
+            "peak": 293.3664652521254,
+            "last": 0,
+            "admitted": 1928,
+            "requested": 1935
+          },
+          {
+            "progress": 0.2846153846153846,
+            "entry": 0.2231319188191882,
+            "hp": 0,
+            "won": false,
+            "peak": 258.50756133886046,
+            "last": 0,
+            "admitted": 1935,
+            "requested": 1998
+          }
+        ]
+      },
+      {
+        "stage": 12,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.4850000000000003,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.06777777777777778,
+        "entry": 0.06599609976393309,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.13921987488621368,
+        "results": [
+          {
+            "progress": 0.06777777777777778,
+            "entry": 0.06599609976393309,
+            "hp": 0,
+            "won": false,
+            "peak": 391.1477789323378,
+            "last": 0,
+            "admitted": 643,
+            "requested": 679
+          },
+          {
+            "progress": 0.07555555555555556,
+            "entry": 0.06599609976393309,
+            "hp": 0,
+            "won": false,
+            "peak": 339.31595917688367,
+            "last": 0,
+            "admitted": 643,
+            "requested": 776
+          }
+        ]
+      },
+      {
+        "stage": 13,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.2925000000000002,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.3333333333333333,
+        "entry": 0.30465172330682094,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.36611490548051323,
+        "results": [
+          {
+            "progress": 0.3375,
+            "entry": 0.30826705230175944,
+            "hp": 0,
+            "won": false,
+            "peak": 496.97398879183464,
+            "last": 0,
+            "admitted": 3837,
+            "requested": 3916
+          },
+          {
+            "progress": 0.3333333333333333,
+            "entry": 0.30465172330682094,
+            "hp": 0,
+            "won": false,
+            "peak": 464.6771347890266,
+            "last": 0,
+            "admitted": 3792,
+            "requested": 3792
+          },
+          {
+            "progress": 0.4583333333333333,
+            "entry": 0.33453844299831287,
+            "hp": 0,
+            "won": false,
+            "peak": 322.97838167454904,
+            "last": 0,
+            "admitted": 4164,
+            "requested": 5586
+          }
+        ]
+      },
+      {
+        "stage": 14,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 0.66,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.16071428571428573,
+        "entry": 0.22664590747330962,
+        "hpMean": 0.5,
+        "full": false,
+        "score": 0.2683337169268617,
+        "results": [
+          {
+            "progress": 0.16071428571428573,
+            "entry": 0.22664590747330962,
+            "hp": 0,
+            "won": false,
+            "peak": 646.9234030289103,
+            "last": 0,
+            "admitted": 2038,
+            "requested": 2091
+          },
+          {
+            "progress": 1,
+            "entry": 0.8979092526690391,
+            "hp": 1,
+            "won": true,
+            "peak": 405.4255870437265,
+            "last": 0,
+            "admitted": 8074,
+            "requested": 8992
+          }
+        ]
+      },
+      {
+        "stage": 15,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.1,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.10666666666666667,
+        "entry": 0.15645449137418205,
+        "hpMean": 0.5,
+        "full": false,
+        "score": 0.21242615111082572,
+        "results": [
+          {
+            "progress": 0.10666666666666667,
+            "entry": 0.15645449137418205,
+            "hp": 0,
+            "won": false,
+            "peak": 542.8245746696282,
+            "last": 0,
+            "admitted": 1578,
+            "requested": 1692
+          },
+          {
+            "progress": 1,
+            "entry": 0.8393813206424747,
+            "hp": 1,
+            "won": true,
+            "peak": 107.90668922320384,
+            "last": 0,
+            "admitted": 8466,
+            "requested": 10086
+          }
+        ]
+      },
+      {
+        "stage": 16,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 0.9625000000000001,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.21,
+        "entry": 0.16260818541880592,
+        "hpMean": 0.6666666666666666,
+        "full": false,
+        "score": 0.26169531343090646,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 0.7670529558456799,
+            "hp": 1,
+            "won": true,
+            "peak": 292.3223659766177,
+            "last": 0,
+            "admitted": 10458,
+            "requested": 13634
+          },
+          {
+            "progress": 1,
+            "entry": 0.7670529558456799,
+            "hp": 1,
+            "won": true,
+            "peak": 292.3223659766177,
+            "last": 0,
+            "admitted": 10458,
+            "requested": 13634
+          },
+          {
+            "progress": 0.21,
+            "entry": 0.16260818541880592,
+            "hp": 0,
+            "won": false,
+            "peak": 428.1422734692439,
+            "last": 0,
+            "admitted": 2217,
+            "requested": 4668
+          }
+        ]
+      }
+    ]
+  },
+  "alternatives": [
+    {
+      "id": "g4-r0.16-v1.25-late1",
+      "fullStages": 1,
+      "score": 0.3203669326639586,
+      "earlyMultiplier": 1.4195804195804191,
+      "lateMultiplier": 3
+    },
+    {
+      "id": "g4-r0.16-v1.5-late1",
+      "fullStages": 1,
+      "score": 0.2740735623775367,
+      "earlyMultiplier": 1.4195804195804191,
+      "lateMultiplier": 3
+    },
+    {
+      "id": "g3-r0.12-v1.25-late1",
+      "fullStages": 1,
+      "score": 0.25015661206052187,
+      "earlyMultiplier": 1.2727272727272727,
+      "lateMultiplier": 2.2222222222222223
+    }
+  ],
+  "localEvidence": {
+    "speed": 0.75,
+    "life": 1.5,
+    "attack": 1,
+    "groups": [
+      {
+        "season": "spring",
+        "fixture": "sparse",
+        "reflectedDamageShare": 0.8181818181818182,
+        "productiveReflectionRate": 0.3888888888888889,
+        "uniqueTargetsPerRoot": 0.6111111111111112,
+        "meanDamage": 13.444444444444445,
+        "meanBallSeconds": 10.310779606973135,
+        "meanEffectiveBallSeconds": 5.886751321826763,
+        "hitRate": 0.6666666666666666,
+        "aimSpread": 33,
+        "meanContacts": 1.2222222222222223
+      },
+      {
+        "season": "spring",
+        "fixture": "staggered",
+        "reflectedDamageShare": 0.7163323782234957,
+        "productiveReflectionRate": 0.5,
+        "uniqueTargetsPerRoot": 1.5555555555555556,
+        "meanDamage": 38.77777777777778,
+        "meanBallSeconds": 9.77041419486069,
+        "meanEffectiveBallSeconds": 8.022973519553194,
+        "hitRate": 1,
+        "aimSpread": 55,
+        "meanContacts": 3.5555555555555554
+      },
+      {
+        "season": "spring",
+        "fixture": "dense",
+        "reflectedDamageShare": 0.6555772994129159,
+        "productiveReflectionRate": 0.5,
+        "uniqueTargetsPerRoot": 2.2777777777777777,
+        "meanDamage": 56.77777777777778,
+        "meanBallSeconds": 7.124118944823353,
+        "meanEffectiveBallSeconds": 6.74793264955632,
+        "hitRate": 1,
+        "aimSpread": 77,
+        "meanContacts": 5.222222222222222
+      },
+      {
+        "season": "summer",
+        "fixture": "sparse",
+        "reflectedDamageShare": 0.6190476190476191,
+        "productiveReflectionRate": 0.4074074074074074,
+        "uniqueTargetsPerRoot": 0.7037037037037037,
+        "meanDamage": 28,
+        "meanBallSeconds": 15.2644984750416,
+        "meanEffectiveBallSeconds": 11.20077409302156,
+        "hitRate": 0.8888888888888888,
+        "aimSpread": 48,
+        "meanContacts": 2.3333333333333335
+      },
+      {
+        "season": "summer",
+        "fixture": "staggered",
+        "reflectedDamageShare": 0.74,
+        "productiveReflectionRate": 0.48148148148148145,
+        "uniqueTargetsPerRoot": 1.4444444444444444,
+        "meanDamage": 66.66666666666667,
+        "meanBallSeconds": 15.195103560867722,
+        "meanEffectiveBallSeconds": 13.845420210307529,
+        "hitRate": 1,
+        "aimSpread": 192,
+        "meanContacts": 5.555555555555555
+      },
+      {
+        "season": "summer",
+        "fixture": "dense",
+        "reflectedDamageShare": 0.7195121951219512,
+        "productiveReflectionRate": 0.48148148148148145,
+        "uniqueTargetsPerRoot": 2.5555555555555554,
+        "meanDamage": 109.33333333333333,
+        "meanBallSeconds": 12.163998553860996,
+        "meanEffectiveBallSeconds": 11.734475368087924,
+        "hitRate": 1,
+        "aimSpread": 192,
+        "meanContacts": 9.11111111111111
+      },
+      {
+        "season": "autumn",
+        "fixture": "sparse",
+        "reflectedDamageShare": 0.6842105263157895,
+        "productiveReflectionRate": 0.4722222222222222,
+        "uniqueTargetsPerRoot": 0.9722222222222222,
+        "meanDamage": 59.111111111111114,
+        "meanBallSeconds": 26.017593589515243,
+        "meanEffectiveBallSeconds": 21.039275849571563,
+        "hitRate": 1,
+        "aimSpread": 56,
+        "meanContacts": 4.222222222222222
+      },
+      {
+        "season": "autumn",
+        "fixture": "staggered",
+        "reflectedDamageShare": 0.7692307692307693,
+        "productiveReflectionRate": 0.5277777777777778,
+        "uniqueTargetsPerRoot": 1.7777777777777777,
+        "meanDamage": 121.33333333333333,
+        "meanBallSeconds": 25.023061621379423,
+        "meanEffectiveBallSeconds": 22.75110130955808,
+        "hitRate": 1,
+        "aimSpread": 308,
+        "meanContacts": 8.666666666666666
+      },
+      {
+        "season": "autumn",
+        "fixture": "dense",
+        "reflectedDamageShare": 0.7753623188405797,
+        "productiveReflectionRate": 0.6111111111111112,
+        "uniqueTargetsPerRoot": 3.0555555555555554,
+        "meanDamage": 214.66666666666666,
+        "meanBallSeconds": 20.711248708898008,
+        "meanEffectiveBallSeconds": 19.71655223648435,
+        "hitRate": 1,
+        "aimSpread": 266,
+        "meanContacts": 15.333333333333334
+      },
+      {
+        "season": "winter",
+        "fixture": "sparse",
+        "reflectedDamageShare": 0.7916666666666666,
+        "productiveReflectionRate": 0.5,
+        "uniqueTargetsPerRoot": 1.0555555555555556,
+        "meanDamage": 80,
+        "meanBallSeconds": 32.57303322832661,
+        "meanEffectiveBallSeconds": 25.78371532719793,
+        "hitRate": 1,
+        "aimSpread": 225,
+        "meanContacts": 5.333333333333333
+      },
+      {
+        "season": "winter",
+        "fixture": "staggered",
+        "reflectedDamageShare": 0.7945205479452054,
+        "productiveReflectionRate": 0.5277777777777778,
+        "uniqueTargetsPerRoot": 1.8055555555555556,
+        "meanDamage": 121.66666666666667,
+        "meanBallSeconds": 31.133703082541345,
+        "meanEffectiveBallSeconds": 27.594382724099805,
+        "hitRate": 1,
+        "aimSpread": 285,
+        "meanContacts": 8.11111111111111
+      },
+      {
+        "season": "winter",
+        "fixture": "dense",
+        "reflectedDamageShare": 0.82,
+        "productiveReflectionRate": 0.6666666666666666,
+        "uniqueTargetsPerRoot": 3.0833333333333335,
+        "meanDamage": 250,
+        "meanBallSeconds": 29.061395559430757,
+        "meanEffectiveBallSeconds": 27.83411239606141,
+        "hitRate": 1,
+        "aimSpread": 345,
+        "meanContacts": 16.666666666666668
+      }
+    ],
+    "meanReflectedDamageShare": 0.7419701782489009,
+    "meanProductiveRate": 0.5054012345679012,
+    "meanUniqueTargetsPerRoot": 1.7415123456790125,
+    "meanDamage": 96.64814814814815,
+    "meanHitRate": 0.9629629629629629,
+    "meanEffectiveBallSeconds": 16.846455583777203
+  },
+  "limitations": [
+    "Preliminary common parameter grid; stage tuning independently then integrated replay. No campaign simulation.",
+    "Provisional early<=2x nominal DPS and late/early amplification>=1.25 are search constraints, not user-approved final targets.",
+    "Historical model fit six stages only; other ten extrapolated. Admission is not engine entry.",
+    "Local static physics evidence for speed/life, not all integrated modifications; no measured AFI/ABI. No actual game run."
+  ],
+  "elapsedMs": 3392
+}

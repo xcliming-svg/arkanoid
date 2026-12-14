@@ -1,0 +1,3958 @@
+{
+  "schema": 1,
+  "kind": "FAST_STAGE_LOCAL_EXPLORATION",
+  "acceptance": false,
+  "parent": "fast-17",
+  "parent_numeric_changes": [
+    {
+      "table": "enemies",
+      "id": 28,
+      "field": "speed",
+      "before": 19,
+      "after": 33.25
+    },
+    {
+      "table": "enemies",
+      "id": 29,
+      "field": "hp",
+      "before": 17,
+      "after": 10.2
+    },
+    {
+      "table": "enemies",
+      "id": 29,
+      "field": "period",
+      "before": 2.8,
+      "after": 3.92
+    },
+    {
+      "table": "enemies",
+      "id": 29,
+      "field": "speed",
+      "before": 46,
+      "after": 80.5
+    },
+    {
+      "table": "enemies",
+      "id": 35,
+      "field": "hp",
+      "before": 28,
+      "after": 16.8
+    },
+    {
+      "table": "enemies",
+      "id": 35,
+      "field": "speed",
+      "before": 35,
+      "after": 61.25
+    },
+    {
+      "table": "enemies",
+      "id": 37,
+      "field": "speed",
+      "before": 19,
+      "after": 33.25
+    },
+    {
+      "table": "enemies",
+      "id": 38,
+      "field": "speed",
+      "before": 26,
+      "after": 45.5
+    },
+    {
+      "table": "enemies",
+      "id": 40,
+      "field": "speed",
+      "before": 19,
+      "after": 33.25
+    },
+    {
+      "table": "enemies",
+      "id": 41,
+      "field": "damage",
+      "before": 3,
+      "after": 1.8
+    },
+    {
+      "table": "enemies",
+      "id": 41,
+      "field": "hp",
+      "before": 45,
+      "after": 27
+    },
+    {
+      "table": "enemies",
+      "id": 41,
+      "field": "period",
+      "before": 3.5,
+      "after": 5.25
+    },
+    {
+      "table": "enemies",
+      "id": 41,
+      "field": "speed",
+      "before": 19,
+      "after": 33.25
+    },
+    {
+      "table": "enemies",
+      "id": 42,
+      "field": "speed",
+      "before": 26,
+      "after": 45.5
+    },
+    {
+      "table": "enemies",
+      "id": 43,
+      "field": "speed",
+      "before": 35,
+      "after": 61.25
+    },
+    {
+      "table": "enemies",
+      "id": 44,
+      "field": "hp",
+      "before": 45,
+      "after": 27
+    },
+    {
+      "table": "enemies",
+      "id": 44,
+      "field": "period",
+      "before": 5.25,
+      "after": 8.4
+    },
+    {
+      "table": "enemies",
+      "id": 44,
+      "field": "speed",
+      "before": 19,
+      "after": 33.25
+    },
+    {
+      "table": "enemies",
+      "id": 45,
+      "field": "hp",
+      "before": 68,
+      "after": 40.8
+    },
+    {
+      "table": "enemies",
+      "id": 45,
+      "field": "speed",
+      "before": 19,
+      "after": 33.25
+    },
+    {
+      "table": "enemies",
+      "id": 46,
+      "field": "speed",
+      "before": 19,
+      "after": 33.25
+    },
+    {
+      "table": "enemies",
+      "id": 47,
+      "field": "hp",
+      "before": 28,
+      "after": 16.8
+    },
+    {
+      "table": "enemies",
+      "id": 47,
+      "field": "period",
+      "before": 5.25,
+      "after": 7.35
+    },
+    {
+      "table": "enemies",
+      "id": 47,
+      "field": "speed",
+      "before": 19,
+      "after": 33.25
+    },
+    {
+      "table": "enemies",
+      "id": 48,
+      "field": "damage",
+      "before": 3,
+      "after": 2.4
+    },
+    {
+      "table": "enemies",
+      "id": 48,
+      "field": "hp",
+      "before": 68,
+      "after": 40.8
+    },
+    {
+      "table": "enemies",
+      "id": 48,
+      "field": "period",
+      "before": 2.8,
+      "after": 3.92
+    },
+    {
+      "table": "enemies",
+      "id": 48,
+      "field": "speed",
+      "before": 35,
+      "after": 61.25
+    },
+    {
+      "table": "enemies",
+      "id": 49,
+      "field": "hp",
+      "before": 68,
+      "after": 40.8
+    },
+    {
+      "table": "enemies",
+      "id": 49,
+      "field": "period",
+      "before": 5.25,
+      "after": 8.4
+    },
+    {
+      "table": "enemies",
+      "id": 49,
+      "field": "speed",
+      "before": 19,
+      "after": 33.25
+    },
+    {
+      "table": "skills",
+      "id": "attack",
+      "field": "base",
+      "before": 10,
+      "after": 40
+    },
+    {
+      "table": "skills",
+      "id": "attack",
+      "field": "growth",
+      "before": 1,
+      "after": 3
+    },
+    {
+      "table": "skills",
+      "id": "bomb",
+      "field": "base",
+      "before": 40,
+      "after": 50
+    },
+    {
+      "table": "skills",
+      "id": "bomb",
+      "field": "effect.damage_scale",
+      "before": 1.25,
+      "after": 3
+    },
+    {
+      "table": "skills",
+      "id": "bomb",
+      "field": "growth",
+      "before": 6,
+      "after": 8
+    },
+    {
+      "table": "skills",
+      "id": "castleHP",
+      "field": "growth",
+      "before": 20,
+      "after": 45
+    },
+    {
+      "table": "skills",
+      "id": "chainbomb",
+      "field": "effect.damage_scale",
+      "before": 0.72,
+      "after": 1.7999999999999998
+    },
+    {
+      "table": "skills",
+      "id": "chainbomb",
+      "field": "effect.radius",
+      "before": 28,
+      "after": 42
+    },
+    {
+      "table": "skills",
+      "id": "def",
+      "field": "growth",
+      "before": 0.06,
+      "after": 0.08
+    },
+    {
+      "table": "skills",
+      "id": "field",
+      "field": "base",
+      "before": 44,
+      "after": 55
+    },
+    {
+      "table": "skills",
+      "id": "field",
+      "field": "effect.damage_scale",
+      "before": 0.38,
+      "after": 0.8700000000000001
+    },
+    {
+      "table": "skills",
+      "id": "field",
+      "field": "growth",
+      "before": 6,
+      "after": 8
+    },
+    {
+      "table": "skills",
+      "id": "icicle",
+      "field": "effect.damage_scale",
+      "before": 0.6,
+      "after": 1.3
+    },
+    {
+      "table": "skills",
+      "id": "rate",
+      "field": "base",
+      "before": 0.85,
+      "after": 0.45
+    },
+    {
+      "table": "skills",
+      "id": "repair",
+      "field": "growth",
+      "before": 1.2,
+      "after": 2.4
+    },
+    {
+      "table": "skills",
+      "id": "shield",
+      "field": "base",
+      "before": 24,
+      "after": 42
+    },
+    {
+      "table": "skills",
+      "id": "shield",
+      "field": "cd",
+      "before": 12,
+      "after": 9
+    },
+    {
+      "table": "skills",
+      "id": "split",
+      "field": "effect.damage_scale",
+      "before": 0.64,
+      "after": 1.1
+    },
+    {
+      "table": "stages",
+      "id": 13,
+      "field": "damage_scale",
+      "before": 1.2,
+      "after": 0.72
+    },
+    {
+      "table": "stages",
+      "id": 13,
+      "field": "hp_scale",
+      "before": 2.35,
+      "after": 1.3
+    },
+    {
+      "table": "stages",
+      "id": 16,
+      "field": "damage_scale",
+      "before": 1.2,
+      "after": 0.84
+    },
+    {
+      "table": "stages",
+      "id": 16,
+      "field": "hp_scale",
+      "before": 1.75,
+      "after": 1.05
+    },
+    {
+      "table": "stages",
+      "id": 3,
+      "field": "damage_scale",
+      "before": 1.15,
+      "after": 1.0638
+    },
+    {
+      "table": "stages",
+      "id": 3,
+      "field": "hp_scale",
+      "before": 2.45,
+      "after": 2.205
+    },
+    {
+      "table": "stages",
+      "id": 9,
+      "field": "damage_scale",
+      "before": 1.2,
+      "after": 1.11
+    },
+    {
+      "table": "stages",
+      "id": 9,
+      "field": "hp_scale",
+      "before": 2.6,
+      "after": 2.34
+    }
+  ],
+  "stageCandidates": 1200,
+  "modelRuns": 2550,
+  "stages": [
+    {
+      "stage": 1,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 75,
+      "best": {
+        "hp_factor": 1,
+        "damage_factor": 1,
+        "timing_factor": 1,
+        "hp_scale": 1.05,
+        "damage_scale": 1,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 24,
+            "last": 24
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 24,
+            "last": 24
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 1,
+        "allWin": true,
+        "full": true,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0
+      },
+      "top": [
+        {
+          "hp_factor": 1,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 1.05,
+          "damage_scale": 1,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 24,
+              "last": 24
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 24,
+              "last": 24
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0
+        },
+        {
+          "hp_factor": 0.85,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 0.8925,
+          "damage_scale": 1,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 24,
+              "last": 24
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 24,
+              "last": 24
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.16251892949777494
+        },
+        {
+          "hp_factor": 1,
+          "damage_factor": 0.85,
+          "timing_factor": 1,
+          "hp_scale": 1.05,
+          "damage_scale": 0.85,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 24,
+              "last": 24
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 24,
+              "last": 24
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.16251892949777494
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 75,
+      "best": {
+        "hp_factor": 1.25,
+        "damage_factor": 1.25,
+        "timing_factor": 0.65,
+        "hp_scale": 1.9375,
+        "damage_scale": 1.25,
+        "schedule_changes": [
+          {
+            "stage": 2,
+            "segment": 0,
+            "interval_before": 12,
+            "interval_after": 7,
+            "request_end_before": 48,
+            "request_end_after": 22
+          },
+          {
+            "stage": 2,
+            "segment": 1,
+            "interval_before": 10,
+            "interval_after": 6,
+            "request_end_before": 96,
+            "request_end_after": 73
+          },
+          {
+            "stage": 2,
+            "segment": 2,
+            "interval_before": 12,
+            "interval_after": 7,
+            "request_end_before": 144,
+            "request_end_after": 118
+          },
+          {
+            "stage": 2,
+            "segment": 3,
+            "interval_before": 16,
+            "interval_after": 10,
+            "request_end_before": 192,
+            "request_end_after": 165
+          },
+          {
+            "stage": 2,
+            "segment": 4,
+            "interval_before": 10,
+            "interval_after": 6,
+            "request_end_before": 240,
+            "request_end_after": 217
+          }
+        ],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.8677707212668341,
+            "won": true,
+            "peak": 65.30661772845943,
+            "last": 36
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.8790000837377632,
+            "won": true,
+            "peak": 61.96755659745822,
+            "last": 36
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 1,
+        "allWin": true,
+        "full": true,
+        "meanHP": 0.8733854025022987,
+        "hpPenalty": 0.12338540250229868,
+        "distance": 0.8770700187208738
+      },
+      "top": [
+        {
+          "hp_factor": 1.25,
+          "damage_factor": 1.25,
+          "timing_factor": 0.65,
+          "hp_scale": 1.9375,
+          "damage_scale": 1.25,
+          "schedule_changes": [
+            {
+              "stage": 2,
+              "segment": 0,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 48,
+              "request_end_after": 22
+            },
+            {
+              "stage": 2,
+              "segment": 1,
+              "interval_before": 10,
+              "interval_after": 6,
+              "request_end_before": 96,
+              "request_end_after": 73
+            },
+            {
+              "stage": 2,
+              "segment": 2,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 144,
+              "request_end_after": 118
+            },
+            {
+              "stage": 2,
+              "segment": 3,
+              "interval_before": 16,
+              "interval_after": 10,
+              "request_end_before": 192,
+              "request_end_after": 165
+            },
+            {
+              "stage": 2,
+              "segment": 4,
+              "interval_before": 10,
+              "interval_after": 6,
+              "request_end_before": 240,
+              "request_end_after": 217
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.8677707212668341,
+              "won": true,
+              "peak": 65.30661772845943,
+              "last": 36
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.8790000837377632,
+              "won": true,
+              "peak": 61.96755659745822,
+              "last": 36
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 0.8733854025022987,
+          "hpPenalty": 0.12338540250229868,
+          "distance": 0.8770700187208738
+        },
+        {
+          "hp_factor": 1.25,
+          "damage_factor": 1,
+          "timing_factor": 0.65,
+          "hp_scale": 1.9375,
+          "damage_scale": 1,
+          "schedule_changes": [
+            {
+              "stage": 2,
+              "segment": 0,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 48,
+              "request_end_after": 22
+            },
+            {
+              "stage": 2,
+              "segment": 1,
+              "interval_before": 10,
+              "interval_after": 6,
+              "request_end_before": 96,
+              "request_end_after": 73
+            },
+            {
+              "stage": 2,
+              "segment": 2,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 144,
+              "request_end_after": 118
+            },
+            {
+              "stage": 2,
+              "segment": 3,
+              "interval_before": 16,
+              "interval_after": 10,
+              "request_end_before": 192,
+              "request_end_after": 165
+            },
+            {
+              "stage": 2,
+              "segment": 4,
+              "interval_before": 10,
+              "interval_after": 6,
+              "request_end_before": 240,
+              "request_end_after": 217
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.894216577013467,
+              "won": true,
+              "peak": 65.30661772845943,
+              "last": 36
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.9032000669902106,
+              "won": true,
+              "peak": 61.96755659745822,
+              "last": 36
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 0.8987083220018388,
+          "hpPenalty": 0.1487083220018388,
+          "distance": 0.653926467406664
+        },
+        {
+          "hp_factor": 1.25,
+          "damage_factor": 0.85,
+          "timing_factor": 0.65,
+          "hp_scale": 1.9375,
+          "damage_scale": 0.85,
+          "schedule_changes": [
+            {
+              "stage": 2,
+              "segment": 0,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 48,
+              "request_end_after": 22
+            },
+            {
+              "stage": 2,
+              "segment": 1,
+              "interval_before": 10,
+              "interval_after": 6,
+              "request_end_before": 96,
+              "request_end_after": 73
+            },
+            {
+              "stage": 2,
+              "segment": 2,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 144,
+              "request_end_after": 118
+            },
+            {
+              "stage": 2,
+              "segment": 3,
+              "interval_before": 16,
+              "interval_after": 10,
+              "request_end_before": 192,
+              "request_end_after": 165
+            },
+            {
+              "stage": 2,
+              "segment": 4,
+              "interval_before": 10,
+              "interval_after": 6,
+              "request_end_before": 240,
+              "request_end_after": 217
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.9100840904614471,
+              "won": true,
+              "peak": 65.30661772845943,
+              "last": 36
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.9177200569416789,
+              "won": true,
+              "peak": 61.96755659745822,
+              "last": 36
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 0.9139020737015631,
+          "hpPenalty": 0.16390207370156307,
+          "distance": 0.816445396904439
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 40,
+      "best": {
+        "hp_factor": 0.85,
+        "damage_factor": 1,
+        "timing_factor": 0.8,
+        "hp_scale": 2.0825,
+        "damage_scale": 1.15,
+        "schedule_changes": [
+          {
+            "stage": 3,
+            "segment": 0,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 60,
+            "request_end_after": 37
+          },
+          {
+            "stage": 3,
+            "segment": 1,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 120,
+            "request_end_after": 97
+          },
+          {
+            "stage": 3,
+            "segment": 2,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 180,
+            "request_end_after": 157
+          },
+          {
+            "stage": 3,
+            "segment": 3,
+            "interval_before": 15,
+            "interval_after": 12,
+            "request_end_before": 240,
+            "request_end_after": 217
+          },
+          {
+            "stage": 3,
+            "segment": 4,
+            "interval_before": 10,
+            "interval_after": 8,
+            "request_end_before": 300,
+            "request_end_after": 281
+          }
+        ],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.44398653851872366,
+            "won": true,
+            "peak": 88.88928058636048,
+            "last": 44
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 72.79302515333511,
+            "last": 44
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 1,
+        "allWin": true,
+        "full": true,
+        "meanHP": 0.7219932692593618,
+        "hpPenalty": 0,
+        "distance": 0.3856624808119846
+      },
+      "top": [
+        {
+          "hp_factor": 0.85,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 2.0825,
+          "damage_scale": 1.15,
+          "schedule_changes": [
+            {
+              "stage": 3,
+              "segment": 0,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 60,
+              "request_end_after": 37
+            },
+            {
+              "stage": 3,
+              "segment": 1,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 120,
+              "request_end_after": 97
+            },
+            {
+              "stage": 3,
+              "segment": 2,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 180,
+              "request_end_after": 157
+            },
+            {
+              "stage": 3,
+              "segment": 3,
+              "interval_before": 15,
+              "interval_after": 12,
+              "request_end_before": 240,
+              "request_end_after": 217
+            },
+            {
+              "stage": 3,
+              "segment": 4,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 300,
+              "request_end_after": 281
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.44398653851872366,
+              "won": true,
+              "peak": 88.88928058636048,
+              "last": 44
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 72.79302515333511,
+              "last": 44
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 0.7219932692593618,
+          "hpPenalty": 0,
+          "distance": 0.3856624808119846
+        },
+        {
+          "hp_factor": 0.85,
+          "damage_factor": 1.25,
+          "timing_factor": 0.8,
+          "hp_scale": 2.0825,
+          "damage_scale": 1.4375,
+          "schedule_changes": [
+            {
+              "stage": 3,
+              "segment": 0,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 60,
+              "request_end_after": 37
+            },
+            {
+              "stage": 3,
+              "segment": 1,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 120,
+              "request_end_after": 97
+            },
+            {
+              "stage": 3,
+              "segment": 2,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 180,
+              "request_end_after": 157
+            },
+            {
+              "stage": 3,
+              "segment": 3,
+              "interval_before": 15,
+              "interval_after": 12,
+              "request_end_before": 240,
+              "request_end_after": 217
+            },
+            {
+              "stage": 3,
+              "segment": 4,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 300,
+              "request_end_after": 281
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.3049831731484045,
+              "won": true,
+              "peak": 88.88928058636048,
+              "last": 44
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 72.79302515333511,
+              "last": 44
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 0.6524915865742023,
+          "hpPenalty": 0,
+          "distance": 0.6088060321261944
+        },
+        {
+          "hp_factor": 0.85,
+          "damage_factor": 0.85,
+          "timing_factor": 0.8,
+          "hp_scale": 2.0825,
+          "damage_scale": 0.9774999999999999,
+          "schedule_changes": [
+            {
+              "stage": 3,
+              "segment": 0,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 60,
+              "request_end_after": 37
+            },
+            {
+              "stage": 3,
+              "segment": 1,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 120,
+              "request_end_after": 97
+            },
+            {
+              "stage": 3,
+              "segment": 2,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 180,
+              "request_end_after": 157
+            },
+            {
+              "stage": 3,
+              "segment": 3,
+              "interval_before": 15,
+              "interval_after": 12,
+              "request_end_before": 240,
+              "request_end_after": 217
+            },
+            {
+              "stage": 3,
+              "segment": 4,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 300,
+              "request_end_after": 281
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.527388557740915,
+              "won": true,
+              "peak": 88.88928058636048,
+              "last": 44
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 72.79302515333511,
+              "last": 44
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 0.7636942788704575,
+          "hpPenalty": 0.013694278870457488,
+          "distance": 0.5481814103097595
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 1,
+        "timing_factor": 0.8,
+        "hp_scale": 0.9075,
+        "damage_scale": 1.15,
+        "schedule_changes": [
+          {
+            "stage": 4,
+            "segment": 0,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 72,
+            "request_end_after": 46
+          },
+          {
+            "stage": 4,
+            "segment": 1,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 144,
+            "request_end_after": 118
+          },
+          {
+            "stage": 4,
+            "segment": 2,
+            "interval_before": 10,
+            "interval_after": 8,
+            "request_end_before": 216,
+            "request_end_after": 201
+          },
+          {
+            "stage": 4,
+            "segment": 3,
+            "interval_before": 15,
+            "interval_after": 12,
+            "request_end_before": 288,
+            "request_end_after": 265
+          },
+          {
+            "stage": 4,
+            "segment": 4,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 360,
+            "request_end_after": 334
+          }
+        ],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 48.92830991745723,
+            "last": 46
+          },
+          {
+            "progress": 1,
+            "entry": 0.9420049710024855,
+            "hp": 1,
+            "won": true,
+            "peak": 52.8360075915839,
+            "last": 0
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 0.9420049710024855,
+        "allWin": true,
+        "full": false,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.8209805520698301
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 0.9075,
+          "damage_scale": 1.15,
+          "schedule_changes": [
+            {
+              "stage": 4,
+              "segment": 0,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 72,
+              "request_end_after": 46
+            },
+            {
+              "stage": 4,
+              "segment": 1,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 144,
+              "request_end_after": 118
+            },
+            {
+              "stage": 4,
+              "segment": 2,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 216,
+              "request_end_after": 201
+            },
+            {
+              "stage": 4,
+              "segment": 3,
+              "interval_before": 15,
+              "interval_after": 12,
+              "request_end_before": 288,
+              "request_end_after": 265
+            },
+            {
+              "stage": 4,
+              "segment": 4,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 360,
+              "request_end_after": 334
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 48.92830991745723,
+              "last": 46
+            },
+            {
+              "progress": 1,
+              "entry": 0.9420049710024855,
+              "hp": 1,
+              "won": true,
+              "peak": 52.8360075915839,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9420049710024855,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.8209805520698301
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.85,
+          "timing_factor": 0.8,
+          "hp_scale": 0.9075,
+          "damage_scale": 0.9774999999999999,
+          "schedule_changes": [
+            {
+              "stage": 4,
+              "segment": 0,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 72,
+              "request_end_after": 46
+            },
+            {
+              "stage": 4,
+              "segment": 1,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 144,
+              "request_end_after": 118
+            },
+            {
+              "stage": 4,
+              "segment": 2,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 216,
+              "request_end_after": 201
+            },
+            {
+              "stage": 4,
+              "segment": 3,
+              "interval_before": 15,
+              "interval_after": 12,
+              "request_end_before": 288,
+              "request_end_after": 265
+            },
+            {
+              "stage": 4,
+              "segment": 4,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 360,
+              "request_end_after": 334
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 48.92830991745723,
+              "last": 46
+            },
+            {
+              "progress": 1,
+              "entry": 0.9420049710024855,
+              "hp": 1,
+              "won": true,
+              "peak": 52.8360075915839,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9420049710024855,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.983499481567605
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.65,
+          "hp_scale": 0.9075,
+          "damage_scale": 1.15,
+          "schedule_changes": [
+            {
+              "stage": 4,
+              "segment": 0,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 72,
+              "request_end_after": 36
+            },
+            {
+              "stage": 4,
+              "segment": 1,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 144,
+              "request_end_after": 108
+            },
+            {
+              "stage": 4,
+              "segment": 2,
+              "interval_before": 10,
+              "interval_after": 6,
+              "request_end_before": 216,
+              "request_end_after": 187
+            },
+            {
+              "stage": 4,
+              "segment": 3,
+              "interval_before": 15,
+              "interval_after": 9,
+              "request_end_before": 288,
+              "request_end_after": 253
+            },
+            {
+              "stage": 4,
+              "segment": 4,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 360,
+              "request_end_after": 324
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 79.88433084268337,
+              "last": 46
+            },
+            {
+              "progress": 1,
+              "entry": 0.9420049710024855,
+              "hp": 1,
+              "won": true,
+              "peak": 52.8360075915839,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9420049710024855,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 1.0286199168480747
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 46,
+      "best": {
+        "hp_factor": 1.25,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 3.125,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.2346576305836604,
+            "won": true,
+            "peak": 191.3174237994033,
+            "last": 70
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 148.53070424793052,
+            "last": 70
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 1,
+        "allWin": true,
+        "full": true,
+        "meanHP": 0.6173288152918301,
+        "hpPenalty": 0,
+        "distance": 0.8209805520698301
+      },
+      "top": [
+        {
+          "hp_factor": 1.25,
+          "damage_factor": 0.55,
+          "timing_factor": 1,
+          "hp_scale": 3.125,
+          "damage_scale": 0.66,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 0.2346576305836604,
+              "won": true,
+              "peak": 191.3174237994033,
+              "last": 70
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 148.53070424793052,
+              "last": 70
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 0.6173288152918301,
+          "hpPenalty": 0,
+          "distance": 0.8209805520698301
+        },
+        {
+          "hp_factor": 1,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 2.5,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 76.75717421588158,
+              "last": 70
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 65.75353412219152,
+              "last": 70
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0
+        },
+        {
+          "hp_factor": 0.85,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 2.125,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 70,
+              "last": 70
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 56,
+              "last": 70
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.16251892949777494
+        }
+      ]
+    },
+    {
+      "stage": 6,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 1,
+        "timing_factor": 1,
+        "hp_scale": 1.54,
+        "damage_scale": 1.2,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 59.27868584826388,
+            "last": 68
+          },
+          {
+            "progress": 1,
+            "entry": 0.9506889050036258,
+            "hp": 1,
+            "won": true,
+            "peak": 47.3548685177041,
+            "last": 0
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 0.9506889050036258,
+        "allWin": true,
+        "full": false,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.5978370007556204
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 1.54,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 59.27868584826388,
+              "last": 68
+            },
+            {
+              "progress": 1,
+              "entry": 0.9506889050036258,
+              "hp": 1,
+              "won": true,
+              "peak": 47.3548685177041,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9506889050036258,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.5978370007556204
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.85,
+          "timing_factor": 1,
+          "hp_scale": 1.54,
+          "damage_scale": 1.02,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 59.27868584826388,
+              "last": 68
+            },
+            {
+              "progress": 1,
+              "entry": 0.9506889050036258,
+              "hp": 1,
+              "won": true,
+              "peak": 47.3548685177041,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9506889050036258,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.7603559302533953
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 1.54,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 6,
+              "segment": 0,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 96,
+              "request_end_after": 73
+            },
+            {
+              "stage": 6,
+              "segment": 1,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 192,
+              "request_end_after": 169
+            },
+            {
+              "stage": 6,
+              "segment": 2,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 288,
+              "request_end_after": 263
+            },
+            {
+              "stage": 6,
+              "segment": 3,
+              "interval_before": 14,
+              "interval_after": 11,
+              "request_end_before": 384,
+              "request_end_after": 355
+            },
+            {
+              "stage": 6,
+              "segment": 4,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 480,
+              "request_end_after": 455
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 93.48751367991193,
+              "last": 68
+            },
+            {
+              "progress": 1,
+              "entry": 0.9506889050036258,
+              "hp": 1,
+              "won": true,
+              "peak": 47.3548685177041,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9506889050036258,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.8209805520698301
+        }
+      ]
+    },
+    {
+      "stage": 7,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.7875,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 0.9333333333333333,
+            "entry": 0.8947983635300993,
+            "hp": 0,
+            "won": false,
+            "peak": 252.7740444162944,
+            "last": 0
+          },
+          {
+            "progress": 1,
+            "entry": 0.9105786090005844,
+            "hp": 1,
+            "won": true,
+            "peak": 99.8311381936623,
+            "last": 0
+          }
+        ],
+        "minProgress": 0.9333333333333333,
+        "minEntry": 0.8947983635300993,
+        "allWin": false,
+        "full": false,
+        "meanHP": 0.5,
+        "hpPenalty": 0,
+        "distance": 1.1956740015112408
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.55,
+          "timing_factor": 1,
+          "hp_scale": 1.7875,
+          "damage_scale": 0.66,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 0.9333333333333333,
+              "entry": 0.8947983635300993,
+              "hp": 0,
+              "won": false,
+              "peak": 252.7740444162944,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9105786090005844,
+              "hp": 1,
+              "won": true,
+              "peak": 99.8311381936623,
+              "last": 0
+            }
+          ],
+          "minProgress": 0.9333333333333333,
+          "minEntry": 0.8947983635300993,
+          "allWin": false,
+          "full": false,
+          "meanHP": 0.5,
+          "hpPenalty": 0,
+          "distance": 1.1956740015112408
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.7,
+          "timing_factor": 1,
+          "hp_scale": 1.7875,
+          "damage_scale": 0.84,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 0.9296296296296296,
+              "entry": 0.8866160140268848,
+              "hp": 0,
+              "won": false,
+              "peak": 231.38916283344,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9105786090005844,
+              "hp": 1,
+              "won": true,
+              "peak": 99.8311381936623,
+              "last": 0
+            }
+          ],
+          "minProgress": 0.9296296296296296,
+          "minEntry": 0.8866160140268848,
+          "allWin": false,
+          "full": false,
+          "meanHP": 0.5,
+          "hpPenalty": 0,
+          "distance": 0.9545119446943529
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 1.7875,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 0.9277777777777778,
+              "entry": 0.8866160140268848,
+              "hp": 0,
+              "won": false,
+              "peak": 231.38916283344,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9105786090005844,
+              "hp": 1,
+              "won": true,
+              "peak": 99.8311381936623,
+              "last": 0
+            }
+          ],
+          "minProgress": 0.9277777777777778,
+          "minEntry": 0.8866160140268848,
+          "allWin": false,
+          "full": false,
+          "meanHP": 0.5,
+          "hpPenalty": 0,
+          "distance": 0.5978370007556204
+        }
+      ]
+    },
+    {
+      "stage": 8,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 1,
+        "timing_factor": 1,
+        "hp_scale": 1.6500000000000001,
+        "damage_scale": 1.2,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 0.9320388349514563,
+            "hp": 1,
+            "won": true,
+            "peak": 170.41370739631816,
+            "last": 0
+          },
+          {
+            "progress": 1,
+            "entry": 0.7113857016769638,
+            "hp": 1,
+            "won": true,
+            "peak": 59.983402437230154,
+            "last": 0
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 0.7113857016769638,
+        "allWin": true,
+        "full": false,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.5978370007556204
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 1.6500000000000001,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9320388349514563,
+              "hp": 1,
+              "won": true,
+              "peak": 170.41370739631816,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.7113857016769638,
+              "hp": 1,
+              "won": true,
+              "peak": 59.983402437230154,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.7113857016769638,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.5978370007556204
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.85,
+          "timing_factor": 1,
+          "hp_scale": 1.6500000000000001,
+          "damage_scale": 1.02,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9320388349514563,
+              "hp": 1,
+              "won": true,
+              "peak": 170.41370739631816,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.7113857016769638,
+              "hp": 1,
+              "won": true,
+              "peak": 59.983402437230154,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.7113857016769638,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.7603559302533953
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 1.6500000000000001,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 8,
+              "segment": 0,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 120,
+              "request_end_after": 89
+            },
+            {
+              "stage": 8,
+              "segment": 1,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 240,
+              "request_end_after": 209
+            },
+            {
+              "stage": 8,
+              "segment": 2,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 360,
+              "request_end_after": 332
+            },
+            {
+              "stage": 8,
+              "segment": 3,
+              "interval_before": 14,
+              "interval_after": 11,
+              "request_end_before": 480,
+              "request_end_after": 449
+            },
+            {
+              "stage": 8,
+              "segment": 4,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 600,
+              "request_end_after": 572
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9338040600176523,
+              "hp": 1,
+              "won": true,
+              "peak": 169.55896660272617,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.7113857016769638,
+              "hp": 1,
+              "won": true,
+              "peak": 64.9776924383532,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.7113857016769638,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.8209805520698301
+        }
+      ]
+    },
+    {
+      "stage": 9,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 0.8,
+        "hp_scale": 1.4300000000000002,
+        "damage_scale": 0.66,
+        "schedule_changes": [
+          {
+            "stage": 9,
+            "segment": 0,
+            "interval_before": 10,
+            "interval_after": 8,
+            "request_end_before": 120,
+            "request_end_after": 89
+          },
+          {
+            "stage": 9,
+            "segment": 1,
+            "interval_before": 9,
+            "interval_after": 7,
+            "request_end_before": 240,
+            "request_end_after": 212
+          },
+          {
+            "stage": 9,
+            "segment": 2,
+            "interval_before": 9,
+            "interval_after": 7,
+            "request_end_before": 360,
+            "request_end_after": 332
+          },
+          {
+            "stage": 9,
+            "segment": 3,
+            "interval_before": 14,
+            "interval_after": 11,
+            "request_end_before": 480,
+            "request_end_after": 449
+          },
+          {
+            "stage": 9,
+            "segment": 4,
+            "interval_before": 8,
+            "interval_after": 6,
+            "request_end_before": 600,
+            "request_end_after": 565
+          }
+        ],
+        "runs": [
+          {
+            "progress": 0.9,
+            "entry": 0.8805545680767863,
+            "hp": 0,
+            "won": false,
+            "peak": 406.6943855656611,
+            "last": 0
+          },
+          {
+            "progress": 1,
+            "entry": 0.9402772840383932,
+            "hp": 1,
+            "won": true,
+            "peak": 193.15542629261643,
+            "last": 0
+          }
+        ],
+        "minProgress": 0.9,
+        "minEntry": 0.8805545680767863,
+        "allWin": false,
+        "full": false,
+        "meanHP": 0.5,
+        "hpPenalty": 0,
+        "distance": 1.4188175528254505
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.55,
+          "timing_factor": 0.8,
+          "hp_scale": 1.4300000000000002,
+          "damage_scale": 0.66,
+          "schedule_changes": [
+            {
+              "stage": 9,
+              "segment": 0,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 120,
+              "request_end_after": 89
+            },
+            {
+              "stage": 9,
+              "segment": 1,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 240,
+              "request_end_after": 212
+            },
+            {
+              "stage": 9,
+              "segment": 2,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 360,
+              "request_end_after": 332
+            },
+            {
+              "stage": 9,
+              "segment": 3,
+              "interval_before": 14,
+              "interval_after": 11,
+              "request_end_before": 480,
+              "request_end_after": 449
+            },
+            {
+              "stage": 9,
+              "segment": 4,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 600,
+              "request_end_after": 565
+            }
+          ],
+          "runs": [
+            {
+              "progress": 0.9,
+              "entry": 0.8805545680767863,
+              "hp": 0,
+              "won": false,
+              "peak": 406.6943855656611,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9402772840383932,
+              "hp": 1,
+              "won": true,
+              "peak": 193.15542629261643,
+              "last": 0
+            }
+          ],
+          "minProgress": 0.9,
+          "minEntry": 0.8805545680767863,
+          "allWin": false,
+          "full": false,
+          "meanHP": 0.5,
+          "hpPenalty": 0,
+          "distance": 1.4188175528254505
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.7,
+          "timing_factor": 0.8,
+          "hp_scale": 1.4300000000000002,
+          "damage_scale": 0.84,
+          "schedule_changes": [
+            {
+              "stage": 9,
+              "segment": 0,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 120,
+              "request_end_after": 89
+            },
+            {
+              "stage": 9,
+              "segment": 1,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 240,
+              "request_end_after": 212
+            },
+            {
+              "stage": 9,
+              "segment": 2,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 360,
+              "request_end_after": 332
+            },
+            {
+              "stage": 9,
+              "segment": 3,
+              "interval_before": 14,
+              "interval_after": 11,
+              "request_end_before": 480,
+              "request_end_after": 449
+            },
+            {
+              "stage": 9,
+              "segment": 4,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 600,
+              "request_end_after": 565
+            }
+          ],
+          "runs": [
+            {
+              "progress": 0.8983333333333333,
+              "entry": 0.8777106292214717,
+              "hp": 0,
+              "won": false,
+              "peak": 397.4905384960753,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9402772840383932,
+              "hp": 1,
+              "won": true,
+              "peak": 193.15542629261643,
+              "last": 0
+            }
+          ],
+          "minProgress": 0.8983333333333333,
+          "minEntry": 0.8777106292214717,
+          "allWin": false,
+          "full": false,
+          "meanHP": 0.5,
+          "hpPenalty": 0,
+          "distance": 1.1776554960085626
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 1.4300000000000002,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 9,
+              "segment": 0,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 120,
+              "request_end_after": 89
+            },
+            {
+              "stage": 9,
+              "segment": 1,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 240,
+              "request_end_after": 212
+            },
+            {
+              "stage": 9,
+              "segment": 2,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 360,
+              "request_end_after": 332
+            },
+            {
+              "stage": 9,
+              "segment": 3,
+              "interval_before": 14,
+              "interval_after": 11,
+              "request_end_before": 480,
+              "request_end_after": 449
+            },
+            {
+              "stage": 9,
+              "segment": 4,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 600,
+              "request_end_after": 565
+            }
+          ],
+          "runs": [
+            {
+              "progress": 0.8966666666666666,
+              "entry": 0.8777106292214717,
+              "hp": 0,
+              "won": false,
+              "peak": 397.4905384960753,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9402772840383932,
+              "hp": 1,
+              "won": true,
+              "peak": 193.15542629261643,
+              "last": 0
+            }
+          ],
+          "minProgress": 0.8966666666666666,
+          "minEntry": 0.8777106292214717,
+          "allWin": false,
+          "full": false,
+          "meanHP": 0.5,
+          "hpPenalty": 0,
+          "distance": 0.8209805520698301
+        }
+      ]
+    },
+    {
+      "stage": 10,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 1,
+        "timing_factor": 1,
+        "hp_scale": 2.53,
+        "damage_scale": 1.2,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 0.9359954687057491,
+            "hp": 1,
+            "won": true,
+            "peak": 267.87616132688913,
+            "last": 0
+          },
+          {
+            "progress": 1,
+            "entry": 0.7640894930614557,
+            "hp": 1,
+            "won": true,
+            "peak": 75.35591929171781,
+            "last": 0
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 0.7640894930614557,
+        "allWin": true,
+        "full": false,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.5978370007556204
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 2.53,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9359954687057491,
+              "hp": 1,
+              "won": true,
+              "peak": 267.87616132688913,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.7640894930614557,
+              "hp": 1,
+              "won": true,
+              "peak": 75.35591929171781,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.7640894930614557,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.5978370007556204
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.85,
+          "timing_factor": 1,
+          "hp_scale": 2.53,
+          "damage_scale": 1.02,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9359954687057491,
+              "hp": 1,
+              "won": true,
+              "peak": 267.87616132688913,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.7640894930614557,
+              "hp": 1,
+              "won": true,
+              "peak": 75.35591929171781,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.7640894930614557,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.7603559302533953
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 2.53,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 10,
+              "segment": 0,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 144,
+              "request_end_after": 106
+            },
+            {
+              "stage": 10,
+              "segment": 1,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 288,
+              "request_end_after": 250
+            },
+            {
+              "stage": 10,
+              "segment": 2,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 432,
+              "request_end_after": 391
+            },
+            {
+              "stage": 10,
+              "segment": 3,
+              "interval_before": 13,
+              "interval_after": 10,
+              "request_end_before": 576,
+              "request_end_after": 543
+            },
+            {
+              "stage": 10,
+              "segment": 4,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 720,
+              "request_end_after": 679
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9359954687057491,
+              "hp": 1,
+              "won": true,
+              "peak": 268.3429454392643,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.7640894930614557,
+              "hp": 1,
+              "won": true,
+              "peak": 92.48831972464157,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.7640894930614557,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.8209805520698301
+        }
+      ]
+    },
+    {
+      "stage": 11,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 1,
+        "timing_factor": 0.8,
+        "hp_scale": 2.035,
+        "damage_scale": 1.2,
+        "schedule_changes": [
+          {
+            "stage": 11,
+            "segment": 0,
+            "interval_before": 9,
+            "interval_after": 7,
+            "request_end_before": 156,
+            "request_end_after": 120
+          },
+          {
+            "stage": 11,
+            "segment": 1,
+            "interval_before": 9,
+            "interval_after": 7,
+            "request_end_before": 312,
+            "request_end_after": 276
+          },
+          {
+            "stage": 11,
+            "segment": 2,
+            "interval_before": 8,
+            "interval_after": 6,
+            "request_end_before": 468,
+            "request_end_after": 427
+          },
+          {
+            "stage": 11,
+            "segment": 3,
+            "interval_before": 13,
+            "interval_after": 10,
+            "request_end_before": 624,
+            "request_end_after": 579
+          },
+          {
+            "stage": 11,
+            "segment": 4,
+            "interval_before": 8,
+            "interval_after": 6,
+            "request_end_before": 780,
+            "request_end_after": 739
+          }
+        ],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 0.9370387453874539,
+            "hp": 1,
+            "won": true,
+            "peak": 124.305043672442,
+            "last": 0
+          },
+          {
+            "progress": 1,
+            "entry": 0.7848247232472325,
+            "hp": 1,
+            "won": true,
+            "peak": 83,
+            "last": 0
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 0.7848247232472325,
+        "allWin": true,
+        "full": false,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.8209805520698301
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 2.035,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 11,
+              "segment": 0,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 156,
+              "request_end_after": 120
+            },
+            {
+              "stage": 11,
+              "segment": 1,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 312,
+              "request_end_after": 276
+            },
+            {
+              "stage": 11,
+              "segment": 2,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 468,
+              "request_end_after": 427
+            },
+            {
+              "stage": 11,
+              "segment": 3,
+              "interval_before": 13,
+              "interval_after": 10,
+              "request_end_before": 624,
+              "request_end_after": 579
+            },
+            {
+              "stage": 11,
+              "segment": 4,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 780,
+              "request_end_after": 739
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9370387453874539,
+              "hp": 1,
+              "won": true,
+              "peak": 124.305043672442,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.7848247232472325,
+              "hp": 1,
+              "won": true,
+              "peak": 83,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.7848247232472325,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.8209805520698301
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.85,
+          "timing_factor": 0.8,
+          "hp_scale": 2.035,
+          "damage_scale": 1.02,
+          "schedule_changes": [
+            {
+              "stage": 11,
+              "segment": 0,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 156,
+              "request_end_after": 120
+            },
+            {
+              "stage": 11,
+              "segment": 1,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 312,
+              "request_end_after": 276
+            },
+            {
+              "stage": 11,
+              "segment": 2,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 468,
+              "request_end_after": 427
+            },
+            {
+              "stage": 11,
+              "segment": 3,
+              "interval_before": 13,
+              "interval_after": 10,
+              "request_end_before": 624,
+              "request_end_after": 579
+            },
+            {
+              "stage": 11,
+              "segment": 4,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 780,
+              "request_end_after": 739
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9370387453874539,
+              "hp": 1,
+              "won": true,
+              "peak": 124.305043672442,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.7848247232472325,
+              "hp": 1,
+              "won": true,
+              "peak": 83,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.7848247232472325,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.983499481567605
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.65,
+          "hp_scale": 2.035,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 11,
+              "segment": 0,
+              "interval_before": 9,
+              "interval_after": 5,
+              "request_end_before": 156,
+              "request_end_after": 86
+            },
+            {
+              "stage": 11,
+              "segment": 1,
+              "interval_before": 9,
+              "interval_after": 5,
+              "request_end_before": 312,
+              "request_end_after": 242
+            },
+            {
+              "stage": 11,
+              "segment": 2,
+              "interval_before": 8,
+              "interval_after": 5,
+              "request_end_before": 468,
+              "request_end_after": 408
+            },
+            {
+              "stage": 11,
+              "segment": 3,
+              "interval_before": 13,
+              "interval_after": 8,
+              "request_end_before": 624,
+              "request_end_after": 557
+            },
+            {
+              "stage": 11,
+              "segment": 4,
+              "interval_before": 8,
+              "interval_after": 5,
+              "request_end_before": 780,
+              "request_end_after": 720
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9370387453874539,
+              "hp": 1,
+              "won": true,
+              "peak": 182.68866627186037,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.7848247232472325,
+              "hp": 1,
+              "won": true,
+              "peak": 83,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.7848247232472325,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 1.0286199168480747
+        }
+      ]
+    },
+    {
+      "stage": 12,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 1,
+        "timing_factor": 1,
+        "hp_scale": 1.4850000000000003,
+        "damage_scale": 1.2,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 150.77496505458038,
+            "last": 121
+          },
+          {
+            "progress": 1,
+            "entry": 0.8735502411988094,
+            "hp": 1,
+            "won": true,
+            "peak": 87.97841820282196,
+            "last": 0
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 0.8735502411988094,
+        "allWin": true,
+        "full": false,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.5978370007556204
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 1.4850000000000003,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 150.77496505458038,
+              "last": 121
+            },
+            {
+              "progress": 1,
+              "entry": 0.8735502411988094,
+              "hp": 1,
+              "won": true,
+              "peak": 87.97841820282196,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.8735502411988094,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.5978370007556204
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.85,
+          "timing_factor": 1,
+          "hp_scale": 1.4850000000000003,
+          "damage_scale": 1.02,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 150.77496505458038,
+              "last": 121
+            },
+            {
+              "progress": 1,
+              "entry": 0.8735502411988094,
+              "hp": 1,
+              "won": true,
+              "peak": 87.97841820282196,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.8735502411988094,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.7603559302533953
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1.25,
+          "timing_factor": 1,
+          "hp_scale": 1.4850000000000003,
+          "damage_scale": 1.5,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 150.77496505458038,
+              "last": 121
+            },
+            {
+              "progress": 1,
+              "entry": 0.8735502411988094,
+              "hp": 1,
+              "won": true,
+              "peak": 87.97841820282196,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.8735502411988094,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.8209805520698301
+        }
+      ]
+    },
+    {
+      "stage": 13,
+      "calibration": "HISTORICAL_FIT",
+      "evaluated": 75,
+      "fullCount": 10,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 1,
+        "timing_factor": 0.8,
+        "hp_scale": 1.2925000000000002,
+        "damage_scale": 1.2,
+        "schedule_changes": [
+          {
+            "stage": 13,
+            "segment": 0,
+            "interval_before": 8,
+            "interval_after": 6,
+            "request_end_before": 144,
+            "request_end_after": 103
+          },
+          {
+            "stage": 13,
+            "segment": 1,
+            "interval_before": 8,
+            "interval_after": 6,
+            "request_end_before": 288,
+            "request_end_after": 247
+          },
+          {
+            "stage": 13,
+            "segment": 2,
+            "interval_before": 7,
+            "interval_after": 5,
+            "request_end_before": 432,
+            "request_end_after": 389
+          },
+          {
+            "stage": 13,
+            "segment": 3,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 576,
+            "request_end_after": 532
+          },
+          {
+            "stage": 13,
+            "segment": 4,
+            "interval_before": 7,
+            "interval_after": 5,
+            "request_end_before": 720,
+            "request_end_after": 677
+          }
+        ],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 350.2165184239356,
+            "last": 128
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 350.2165184239356,
+            "last": 128
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 377.09164259716204,
+            "last": 128
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 1,
+        "allWin": true,
+        "full": true,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.8209805520698301
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 1.2925000000000002,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 13,
+              "segment": 0,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 144,
+              "request_end_after": 103
+            },
+            {
+              "stage": 13,
+              "segment": 1,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 288,
+              "request_end_after": 247
+            },
+            {
+              "stage": 13,
+              "segment": 2,
+              "interval_before": 7,
+              "interval_after": 5,
+              "request_end_before": 432,
+              "request_end_after": 389
+            },
+            {
+              "stage": 13,
+              "segment": 3,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 576,
+              "request_end_after": 532
+            },
+            {
+              "stage": 13,
+              "segment": 4,
+              "interval_before": 7,
+              "interval_after": 5,
+              "request_end_before": 720,
+              "request_end_after": 677
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 350.2165184239356,
+              "last": 128
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 350.2165184239356,
+              "last": 128
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 377.09164259716204,
+              "last": 128
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.8209805520698301
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.85,
+          "timing_factor": 0.8,
+          "hp_scale": 1.2925000000000002,
+          "damage_scale": 1.02,
+          "schedule_changes": [
+            {
+              "stage": 13,
+              "segment": 0,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 144,
+              "request_end_after": 103
+            },
+            {
+              "stage": 13,
+              "segment": 1,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 288,
+              "request_end_after": 247
+            },
+            {
+              "stage": 13,
+              "segment": 2,
+              "interval_before": 7,
+              "interval_after": 5,
+              "request_end_before": 432,
+              "request_end_after": 389
+            },
+            {
+              "stage": 13,
+              "segment": 3,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 576,
+              "request_end_after": 532
+            },
+            {
+              "stage": 13,
+              "segment": 4,
+              "interval_before": 7,
+              "interval_after": 5,
+              "request_end_before": 720,
+              "request_end_after": 677
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 350.2165184239356,
+              "last": 128
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 350.2165184239356,
+              "last": 128
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 377.09164259716204,
+              "last": 128
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.983499481567605
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.65,
+          "hp_scale": 1.2925000000000002,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 13,
+              "segment": 0,
+              "interval_before": 8,
+              "interval_after": 5,
+              "request_end_before": 144,
+              "request_end_after": 86
+            },
+            {
+              "stage": 13,
+              "segment": 1,
+              "interval_before": 8,
+              "interval_after": 5,
+              "request_end_before": 288,
+              "request_end_after": 230
+            },
+            {
+              "stage": 13,
+              "segment": 2,
+              "interval_before": 7,
+              "interval_after": 4,
+              "request_end_before": 432,
+              "request_end_after": 369
+            },
+            {
+              "stage": 13,
+              "segment": 3,
+              "interval_before": 12,
+              "interval_after": 7,
+              "request_end_before": 576,
+              "request_end_after": 510
+            },
+            {
+              "stage": 13,
+              "segment": 4,
+              "interval_before": 7,
+              "interval_after": 4,
+              "request_end_before": 720,
+              "request_end_after": 657
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 349.75509050219705,
+              "last": 128
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 349.75509050219705,
+              "last": 128
+            },
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 375.96554282334637,
+              "last": 128
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 1,
+          "allWin": true,
+          "full": true,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 1.0286199168480747
+        }
+      ]
+    },
+    {
+      "stage": 14,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 1,
+        "timing_factor": 1,
+        "hp_scale": 0.66,
+        "damage_scale": 1.2,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 152.65400613881383,
+            "last": 102
+          },
+          {
+            "progress": 1,
+            "entry": 0.9497330960854092,
+            "hp": 1,
+            "won": true,
+            "peak": 107,
+            "last": 0
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 0.9497330960854092,
+        "allWin": true,
+        "full": false,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.5978370007556204
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 0.66,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 152.65400613881383,
+              "last": 102
+            },
+            {
+              "progress": 1,
+              "entry": 0.9497330960854092,
+              "hp": 1,
+              "won": true,
+              "peak": 107,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9497330960854092,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.5978370007556204
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.85,
+          "timing_factor": 1,
+          "hp_scale": 0.66,
+          "damage_scale": 1.02,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 152.65400613881383,
+              "last": 102
+            },
+            {
+              "progress": 1,
+              "entry": 0.9497330960854092,
+              "hp": 1,
+              "won": true,
+              "peak": 107,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9497330960854092,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.7603559302533953
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 0.66,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 14,
+              "segment": 0,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 168,
+              "request_end_after": 121
+            },
+            {
+              "stage": 14,
+              "segment": 1,
+              "interval_before": 11,
+              "interval_after": 8,
+              "request_end_before": 336,
+              "request_end_after": 289
+            },
+            {
+              "stage": 14,
+              "segment": 2,
+              "interval_before": 13,
+              "interval_after": 10,
+              "request_end_before": 504,
+              "request_end_after": 457
+            },
+            {
+              "stage": 14,
+              "segment": 3,
+              "interval_before": 11,
+              "interval_after": 8,
+              "request_end_before": 672,
+              "request_end_after": 625
+            },
+            {
+              "stage": 14,
+              "segment": 4,
+              "interval_before": 14,
+              "interval_after": 11,
+              "request_end_before": 840,
+              "request_end_after": 794
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 133,
+              "last": 102
+            },
+            {
+              "progress": 1,
+              "entry": 0.9497330960854092,
+              "hp": 1,
+              "won": true,
+              "peak": 107,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9497330960854092,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.8209805520698301
+        }
+      ]
+    },
+    {
+      "stage": 15,
+      "calibration": "UNVALIDATED_EXTRAPOLATION",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.7,
+        "damage_factor": 1,
+        "timing_factor": 1,
+        "hp_scale": 1.4,
+        "damage_scale": 1.2,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 0.9978187586753916,
+            "hp": 1,
+            "won": true,
+            "peak": 106.77326134314121,
+            "last": 76
+          },
+          {
+            "progress": 1,
+            "entry": 0.8528653579218719,
+            "hp": 1,
+            "won": true,
+            "peak": 75,
+            "last": 0
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 0.8528653579218719,
+        "allWin": true,
+        "full": false,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.35667494393873245
+      },
+      "top": [
+        {
+          "hp_factor": 0.7,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 1.4,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9978187586753916,
+              "hp": 1,
+              "won": true,
+              "peak": 106.77326134314121,
+              "last": 76
+            },
+            {
+              "progress": 1,
+              "entry": 0.8528653579218719,
+              "hp": 1,
+              "won": true,
+              "peak": 75,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.8528653579218719,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.35667494393873245
+        },
+        {
+          "hp_factor": 0.7,
+          "damage_factor": 0.85,
+          "timing_factor": 1,
+          "hp_scale": 1.4,
+          "damage_scale": 1.02,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9978187586753916,
+              "hp": 1,
+              "won": true,
+              "peak": 106.77326134314121,
+              "last": 76
+            },
+            {
+              "progress": 1,
+              "entry": 0.8528653579218719,
+              "hp": 1,
+              "won": true,
+              "peak": 75,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.8528653579218719,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.5191938734365074
+        },
+        {
+          "hp_factor": 0.7,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 1.4,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 15,
+              "segment": 0,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 180,
+              "request_end_after": 133
+            },
+            {
+              "stage": 15,
+              "segment": 1,
+              "interval_before": 12,
+              "interval_after": 9,
+              "request_end_before": 360,
+              "request_end_after": 307
+            },
+            {
+              "stage": 15,
+              "segment": 2,
+              "interval_before": 9,
+              "interval_after": 7,
+              "request_end_before": 540,
+              "request_end_after": 494
+            },
+            {
+              "stage": 15,
+              "segment": 3,
+              "interval_before": 15,
+              "interval_after": 12,
+              "request_end_before": 720,
+              "request_end_after": 673
+            },
+            {
+              "stage": 15,
+              "segment": 4,
+              "interval_before": 16,
+              "interval_after": 12,
+              "request_end_before": 900,
+              "request_end_after": 853
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 1,
+              "hp": 1,
+              "won": true,
+              "peak": 111.00894995236781,
+              "last": 98
+            },
+            {
+              "progress": 1,
+              "entry": 0.8528653579218719,
+              "hp": 1,
+              "won": true,
+              "peak": 75,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.8528653579218719,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.5798184952529422
+        }
+      ]
+    },
+    {
+      "stage": 16,
+      "calibration": "HISTORICAL_FIT",
+      "evaluated": 75,
+      "fullCount": 0,
+      "best": {
+        "hp_factor": 0.55,
+        "damage_factor": 1,
+        "timing_factor": 1,
+        "hp_scale": 0.9625000000000001,
+        "damage_scale": 1.2,
+        "schedule_changes": [],
+        "runs": [
+          {
+            "progress": 1,
+            "entry": 0.9829837171776441,
+            "hp": 1,
+            "won": true,
+            "peak": 161.1935456109943,
+            "last": 0
+          },
+          {
+            "progress": 1,
+            "entry": 0.9829837171776441,
+            "hp": 1,
+            "won": true,
+            "peak": 161.1935456109943,
+            "last": 0
+          },
+          {
+            "progress": 1,
+            "entry": 0.9690479683145079,
+            "hp": 1,
+            "won": true,
+            "peak": 205.4145827238956,
+            "last": 0
+          }
+        ],
+        "minProgress": 1,
+        "minEntry": 0.9690479683145079,
+        "allWin": true,
+        "full": false,
+        "meanHP": 1,
+        "hpPenalty": 0.25,
+        "distance": 0.5978370007556204
+      },
+      "top": [
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 1,
+          "hp_scale": 0.9625000000000001,
+          "damage_scale": 1.2,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9829837171776441,
+              "hp": 1,
+              "won": true,
+              "peak": 161.1935456109943,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9829837171776441,
+              "hp": 1,
+              "won": true,
+              "peak": 161.1935456109943,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9690479683145079,
+              "hp": 1,
+              "won": true,
+              "peak": 205.4145827238956,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9690479683145079,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.5978370007556204
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 0.85,
+          "timing_factor": 1,
+          "hp_scale": 0.9625000000000001,
+          "damage_scale": 1.02,
+          "schedule_changes": [],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9829837171776441,
+              "hp": 1,
+              "won": true,
+              "peak": 161.1935456109943,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9829837171776441,
+              "hp": 1,
+              "won": true,
+              "peak": 161.1935456109943,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9690479683145079,
+              "hp": 1,
+              "won": true,
+              "peak": 205.4145827238956,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9690479683145079,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.7603559302533953
+        },
+        {
+          "hp_factor": 0.55,
+          "damage_factor": 1,
+          "timing_factor": 0.8,
+          "hp_scale": 0.9625000000000001,
+          "damage_scale": 1.2,
+          "schedule_changes": [
+            {
+              "stage": 16,
+              "segment": 0,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 144,
+              "request_end_after": 103
+            },
+            {
+              "stage": 16,
+              "segment": 1,
+              "interval_before": 7,
+              "interval_after": 5,
+              "request_end_before": 290,
+              "request_end_after": 246
+            },
+            {
+              "stage": 16,
+              "segment": 2,
+              "interval_before": 8,
+              "interval_after": 6,
+              "request_end_before": 444,
+              "request_end_after": 403
+            },
+            {
+              "stage": 16,
+              "segment": 3,
+              "interval_before": 10,
+              "interval_after": 8,
+              "request_end_before": 590,
+              "request_end_after": 555
+            },
+            {
+              "stage": 16,
+              "segment": 4,
+              "interval_before": 13,
+              "interval_after": 10,
+              "request_end_before": 756,
+              "request_end_after": 711
+            }
+          ],
+          "runs": [
+            {
+              "progress": 1,
+              "entry": 0.9829837171776441,
+              "hp": 1,
+              "won": true,
+              "peak": 161.1935456109943,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9829837171776441,
+              "hp": 1,
+              "won": true,
+              "peak": 161.1935456109943,
+              "last": 0
+            },
+            {
+              "progress": 1,
+              "entry": 0.9690479683145079,
+              "hp": 1,
+              "won": true,
+              "peak": 205.4145827238956,
+              "last": 0
+            }
+          ],
+          "minProgress": 1,
+          "minEntry": 0.9690479683145079,
+          "allWin": true,
+          "full": false,
+          "meanHP": 1,
+          "hpPenalty": 0.25,
+          "distance": 0.8209805520698301
+        }
+      ]
+    }
+  ],
+  "fullStages": 5,
+  "calibratedFullStages": 1,
+  "AFI": null,
+  "ABI": null,
+  "notes": [
+    "All stages share the parent's skill and enemy numeric changes; individual stage HP/damage/timing sweeps are independent and NOT combined or verified as a campaign.",
+    "Historical coefficients, not re-trained. Outside S13/S16 unvalidated extrapolation.",
+    "HP penalty .25.. .75 is an experimental ranking tie-break only, not a validated tension or fun target.",
+    "No actual collision, economics, retries, player agency or product execution."
+  ],
+  "elapsedMs": 6379,
+  "baseline_signature": "E9678810F0D966FC947F1A5A3C3C6BAE6C8E284396857C6755BFD506B773A783",
+  "baseline_guard": "68D77518F71A3B24A46BB4A6A36C66AD62DE63317759AD336825712AA62CCDF1"
+}

@@ -1,0 +1,1688 @@
+{
+  "schema": 1,
+  "kind": "BOUNDED_BALLISTIC_PARAMETER_SCREEN",
+  "candidate": "crit3-knock1-bomb1.5-speed1.75-ice1",
+  "acceptance": false,
+  "scenarioRuns": 32,
+  "baselineReplay": true,
+  "rows": [
+    {
+      "id": "unchanged",
+      "parameters": {
+        "id": "unchanged",
+        "life": 1,
+        "cd": false,
+        "speed": 0.06,
+        "lifeGrowth": 0.75,
+        "damage": false
+      },
+      "changes": [],
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.281496062992126,
+          "productiveReflectionRate": 0.17204301075268819,
+          "uniqueTargetsPerRoot": 0.9285714285714286,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 21.158854166666668,
+          "effectiveContactsPerSecond": 4,
+          "spatialCoverage": 0.765625,
+          "reflectionPathEntropy": 0.4600965303894148,
+          "enemyOccupancy": 0.02216820987654323,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": true,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.6449084484420172,
+          "productiveReflectionRate": 0.3626943005181347,
+          "uniqueTargetsPerRoot": 1.068062827225131,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 32.86142330653021,
+          "effectiveContactsPerSecond": 10.444444444444445,
+          "spatialCoverage": 0.859375,
+          "reflectionPathEntropy": 0.6047580096393703,
+          "enemyOccupancy": 0.027253289473683984,
+          "relativeDensity": 1.553081421502474,
+          "densityDurationShare": 0.700925925925926,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": true,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.6601802176212787,
+          "productiveReflectionRate": 0.3473053892215569,
+          "uniqueTargetsPerRoot": 1.062295081967213,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 40.6393234408548,
+          "effectiveContactsPerSecond": 15.944444444444445,
+          "spatialCoverage": 0.984375,
+          "reflectionPathEntropy": 0.716963051935361,
+          "enemyOccupancy": 0.027495974235104415,
+          "relativeDensity": 1.9206769478508607,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.7543519386992674,
+          "productiveReflectionRate": 0.3682008368200837,
+          "uniqueTargetsPerRoot": 1.298780487804878,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 52.21668822221288,
+          "effectiveContactsPerSecond": 22.5,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8239186663573631,
+          "enemyOccupancy": 0.01927165005227001,
+          "relativeDensity": 2.467841018748276,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ],
+      "score": {
+        "loss": 4.558880493701958,
+        "passes": 2,
+        "n": 15
+      },
+      "tests": 10
+    },
+    {
+      "id": "child-lifetime",
+      "parameters": {
+        "id": "child-lifetime",
+        "life": 4,
+        "cd": false,
+        "speed": 0.06,
+        "lifeGrowth": 0.75,
+        "damage": false
+      },
+      "changes": [
+        {
+          "table": "skills",
+          "id": "frag",
+          "field": "effect.lifetime",
+          "before": 1.05,
+          "after": 4.2,
+          "original": 1.05
+        },
+        {
+          "table": "skills",
+          "id": "firefrag",
+          "field": "effect.lifetime",
+          "before": 1.05,
+          "after": 4.2,
+          "original": 1.05
+        },
+        {
+          "table": "skills",
+          "id": "icicle",
+          "field": "effect.lifetime",
+          "before": 1.15,
+          "after": 4.6,
+          "original": 1.15
+        }
+      ],
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.281496062992126,
+          "productiveReflectionRate": 0.17204301075268819,
+          "uniqueTargetsPerRoot": 0.9285714285714286,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 21.158854166666668,
+          "effectiveContactsPerSecond": 4,
+          "spatialCoverage": 0.765625,
+          "reflectionPathEntropy": 0.4600965303894148,
+          "enemyOccupancy": 0.02216820987654323,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": true,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.6412669565781786,
+          "productiveReflectionRate": 0.375,
+          "uniqueTargetsPerRoot": 1.1047120418848169,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 34.35339379264132,
+          "effectiveContactsPerSecond": 10.166666666666666,
+          "spatialCoverage": 0.984375,
+          "reflectionPathEntropy": 0.6166880768162017,
+          "enemyOccupancy": 0.027445175438596266,
+          "relativeDensity": 1.6235942420152942,
+          "densityDurationShare": 0.8657407407407407,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.6788199616465239,
+          "productiveReflectionRate": 0.36023054755043227,
+          "uniqueTargetsPerRoot": 1.1114754098360655,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 41.56893834079778,
+          "effectiveContactsPerSecond": 16.555555555555557,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.7324123526627795,
+          "enemyOccupancy": 0.026526435856145808,
+          "relativeDensity": 1.9646119781989348,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.8130226132480187,
+          "productiveReflectionRate": 0.36318407960199006,
+          "uniqueTargetsPerRoot": 1.4054878048780488,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 56.720036332325265,
+          "effectiveContactsPerSecond": 25.22222222222222,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8135828831610401,
+          "enemyOccupancy": 0.017536122311827912,
+          "relativeDensity": 2.6806761786600495,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ],
+      "score": {
+        "loss": 4.510232980580809,
+        "passes": 2,
+        "n": 15
+      },
+      "tests": 10
+    },
+    {
+      "id": "child-lifetime-cadence",
+      "parameters": {
+        "id": "child-lifetime-cadence",
+        "life": 4,
+        "cd": true,
+        "speed": 0.06,
+        "lifeGrowth": 0.75,
+        "damage": false
+      },
+      "changes": [
+        {
+          "table": "skills",
+          "id": "frag",
+          "field": "effect.lifetime",
+          "before": 1.05,
+          "after": 4.2,
+          "original": 1.05
+        },
+        {
+          "table": "skills",
+          "id": "firefrag",
+          "field": "effect.lifetime",
+          "before": 1.05,
+          "after": 4.2,
+          "original": 1.05
+        },
+        {
+          "table": "skills",
+          "id": "icicle",
+          "field": "effect.lifetime",
+          "before": 1.15,
+          "after": 4.6,
+          "original": 1.15
+        },
+        {
+          "table": "skills",
+          "id": "frag",
+          "field": "cd",
+          "before": 3.5999999999999996,
+          "after": 3,
+          "original": 6
+        },
+        {
+          "table": "skills",
+          "id": "split",
+          "field": "cd",
+          "before": 4.8,
+          "after": 3,
+          "original": 8
+        },
+        {
+          "table": "skills",
+          "id": "firefrag",
+          "field": "cd",
+          "before": 7,
+          "after": 3,
+          "original": 7
+        },
+        {
+          "table": "skills",
+          "id": "icicle",
+          "field": "cd",
+          "before": 5.3999999999999995,
+          "after": 3,
+          "original": 9
+        },
+        {
+          "table": "skills",
+          "id": "pierce",
+          "field": "cd",
+          "before": 3.5999999999999996,
+          "after": 3,
+          "original": 6
+        }
+      ],
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.281496062992126,
+          "productiveReflectionRate": 0.17204301075268819,
+          "uniqueTargetsPerRoot": 0.9285714285714286,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 21.158854166666668,
+          "effectiveContactsPerSecond": 4,
+          "spatialCoverage": 0.765625,
+          "reflectionPathEntropy": 0.4600965303894148,
+          "enemyOccupancy": 0.02216820987654323,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": true,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.7039689792289261,
+          "productiveReflectionRate": 0.3598130841121495,
+          "uniqueTargetsPerRoot": 1.3177083333333333,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 37.68355758101852,
+          "effectiveContactsPerSecond": 13.833333333333334,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.7609159063490455,
+          "enemyOccupancy": 0.024407894736842,
+          "relativeDensity": 1.7809829059829059,
+          "densityDurationShare": 0.9481481481481482,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.680315771321918,
+          "productiveReflectionRate": 0.33093525179856115,
+          "uniqueTargetsPerRoot": 1.197452229299363,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 46.14329888368895,
+          "effectiveContactsPerSecond": 18.38888888888889,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.7630808592303797,
+          "enemyOccupancy": 0.025473027375200963,
+          "relativeDensity": 2.18080329493373,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.8315749541914793,
+          "productiveReflectionRate": 0.3058510638297872,
+          "uniqueTargetsPerRoot": 1.3735294117647059,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 59.27273876778114,
+          "effectiveContactsPerSecond": 25.27777777777778,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8504896295669386,
+          "enemyOccupancy": 0.01732902572431293,
+          "relativeDensity": 2.80132082299421,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ],
+      "score": {
+        "loss": 4.653475245028113,
+        "passes": 2,
+        "n": 15
+      },
+      "tests": 10
+    },
+    {
+      "id": "late-motion",
+      "parameters": {
+        "id": "late-motion",
+        "life": 4,
+        "cd": true,
+        "speed": 0.24,
+        "lifeGrowth": 2,
+        "damage": false
+      },
+      "changes": [
+        {
+          "table": "skills",
+          "id": "frag",
+          "field": "effect.lifetime",
+          "before": 1.05,
+          "after": 4.2,
+          "original": 1.05
+        },
+        {
+          "table": "skills",
+          "id": "firefrag",
+          "field": "effect.lifetime",
+          "before": 1.05,
+          "after": 4.2,
+          "original": 1.05
+        },
+        {
+          "table": "skills",
+          "id": "icicle",
+          "field": "effect.lifetime",
+          "before": 1.15,
+          "after": 4.6,
+          "original": 1.15
+        },
+        {
+          "table": "skills",
+          "id": "frag",
+          "field": "cd",
+          "before": 3.5999999999999996,
+          "after": 3,
+          "original": 6
+        },
+        {
+          "table": "skills",
+          "id": "split",
+          "field": "cd",
+          "before": 4.8,
+          "after": 3,
+          "original": 8
+        },
+        {
+          "table": "skills",
+          "id": "firefrag",
+          "field": "cd",
+          "before": 7,
+          "after": 3,
+          "original": 7
+        },
+        {
+          "table": "skills",
+          "id": "icicle",
+          "field": "cd",
+          "before": 5.3999999999999995,
+          "after": 3,
+          "original": 9
+        },
+        {
+          "table": "skills",
+          "id": "pierce",
+          "field": "cd",
+          "before": 3.5999999999999996,
+          "after": 3,
+          "original": 6
+        },
+        {
+          "table": "skills",
+          "id": "speed",
+          "field": "growth",
+          "before": 0.06,
+          "after": 0.24,
+          "original": 0.06
+        },
+        {
+          "table": "skills",
+          "id": "life",
+          "field": "growth",
+          "before": 0.75,
+          "after": 2,
+          "original": 0.5
+        }
+      ],
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.281496062992126,
+          "productiveReflectionRate": 0.17204301075268819,
+          "uniqueTargetsPerRoot": 0.9285714285714286,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 21.158854166666668,
+          "effectiveContactsPerSecond": 4,
+          "spatialCoverage": 0.765625,
+          "reflectionPathEntropy": 0.4600965303894148,
+          "enemyOccupancy": 0.02216820987654323,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": true,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.7071139001499416,
+          "productiveReflectionRate": 0.4253393665158371,
+          "uniqueTargetsPerRoot": 1.1770833333333333,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 29.76088495979532,
+          "effectiveContactsPerSecond": 11.38888888888889,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.6633369438867635,
+          "enemyOccupancy": 0.025907346491227935,
+          "relativeDensity": 1.406545209176788,
+          "densityDurationShare": 0.3907407407407407,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": true,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.7941596121251764,
+          "productiveReflectionRate": 0.3537832310838446,
+          "uniqueTargetsPerRoot": 1.3152866242038217,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 38.54093280327429,
+          "effectiveContactsPerSecond": 20.666666666666668,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8049990907473065,
+          "enemyOccupancy": 0.024513553408480642,
+          "relativeDensity": 1.821503778025517,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.8313477458296984,
+          "productiveReflectionRate": 0.3693901035673188,
+          "uniqueTargetsPerRoot": 1.8088235294117647,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 58.06224462948962,
+          "effectiveContactsPerSecond": 31.38888888888889,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8675585243844616,
+          "enemyOccupancy": 0.012408294130824291,
+          "relativeDensity": 2.7441110077198783,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ],
+      "score": {
+        "loss": 4.669484953395756,
+        "passes": 2,
+        "n": 15
+      },
+      "tests": 10
+    },
+    {
+      "id": "late-motion-lower-impact",
+      "parameters": {
+        "id": "late-motion-lower-impact",
+        "life": 4,
+        "cd": true,
+        "speed": 0.24,
+        "lifeGrowth": 2,
+        "damage": true
+      },
+      "changes": [
+        {
+          "table": "skills",
+          "id": "frag",
+          "field": "effect.lifetime",
+          "before": 1.05,
+          "after": 4.2,
+          "original": 1.05
+        },
+        {
+          "table": "skills",
+          "id": "firefrag",
+          "field": "effect.lifetime",
+          "before": 1.05,
+          "after": 4.2,
+          "original": 1.05
+        },
+        {
+          "table": "skills",
+          "id": "icicle",
+          "field": "effect.lifetime",
+          "before": 1.15,
+          "after": 4.6,
+          "original": 1.15
+        },
+        {
+          "table": "skills",
+          "id": "frag",
+          "field": "cd",
+          "before": 3.5999999999999996,
+          "after": 3,
+          "original": 6
+        },
+        {
+          "table": "skills",
+          "id": "split",
+          "field": "cd",
+          "before": 4.8,
+          "after": 3,
+          "original": 8
+        },
+        {
+          "table": "skills",
+          "id": "firefrag",
+          "field": "cd",
+          "before": 7,
+          "after": 3,
+          "original": 7
+        },
+        {
+          "table": "skills",
+          "id": "icicle",
+          "field": "cd",
+          "before": 5.3999999999999995,
+          "after": 3,
+          "original": 9
+        },
+        {
+          "table": "skills",
+          "id": "pierce",
+          "field": "cd",
+          "before": 3.5999999999999996,
+          "after": 3,
+          "original": 6
+        },
+        {
+          "table": "skills",
+          "id": "speed",
+          "field": "growth",
+          "before": 0.06,
+          "after": 0.24,
+          "original": 0.06
+        },
+        {
+          "table": "skills",
+          "id": "life",
+          "field": "growth",
+          "before": 0.75,
+          "after": 2,
+          "original": 0.5
+        },
+        {
+          "table": "skills",
+          "id": "frag",
+          "field": "effect.damage_scale",
+          "before": 1.28,
+          "after": 0.32,
+          "original": 0.32
+        },
+        {
+          "table": "skills",
+          "id": "split",
+          "field": "effect.damage_scale",
+          "before": 1.6,
+          "after": 0.64,
+          "original": 0.64
+        },
+        {
+          "table": "skills",
+          "id": "icicle",
+          "field": "effect.damage_scale",
+          "before": 2.4,
+          "after": 0.6,
+          "original": 0.6
+        }
+      ],
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.281496062992126,
+          "productiveReflectionRate": 0.17204301075268819,
+          "uniqueTargetsPerRoot": 0.9285714285714286,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 21.158854166666668,
+          "effectiveContactsPerSecond": 4,
+          "spatialCoverage": 0.765625,
+          "reflectionPathEntropy": 0.4600965303894148,
+          "enemyOccupancy": 0.02216820987654323,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": true,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.70200843669332,
+          "productiveReflectionRate": 0.4147465437788018,
+          "uniqueTargetsPerRoot": 1.203125,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 29.287356846978554,
+          "effectiveContactsPerSecond": 11.666666666666666,
+          "spatialCoverage": 0.96875,
+          "reflectionPathEntropy": 0.6588739623624872,
+          "enemyOccupancy": 0.027601425438596252,
+          "relativeDensity": 1.3841655420602788,
+          "densityDurationShare": 0.20833333333333334,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": true,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.7533554536331685,
+          "productiveReflectionRate": 0.4170403587443946,
+          "uniqueTargetsPerRoot": 1.3789808917197452,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 40.321534382548315,
+          "effectiveContactsPerSecond": 23.444444444444443,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.7964952390818109,
+          "enemyOccupancy": 0.027049785292538576,
+          "relativeDensity": 1.9056577480490526,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.783974782104995,
+          "productiveReflectionRate": 0.37487636003956476,
+          "uniqueTargetsPerRoot": 1.9470588235294117,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 67.897053744773,
+          "effectiveContactsPerSecond": 39.55555555555556,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8700743535140177,
+          "enemyOccupancy": 0.0157364237977897,
+          "relativeDensity": 3.208919216983733,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ],
+      "score": {
+        "loss": 4.213590614208319,
+        "passes": 2,
+        "n": 15
+      },
+      "tests": 10
+    }
+  ],
+  "best": {
+    "id": "late-motion-lower-impact",
+    "changes": [
+      {
+        "table": "skills",
+        "id": "frag",
+        "field": "effect.lifetime",
+        "before": 1.05,
+        "after": 4.2,
+        "original": 1.05
+      },
+      {
+        "table": "skills",
+        "id": "firefrag",
+        "field": "effect.lifetime",
+        "before": 1.05,
+        "after": 4.2,
+        "original": 1.05
+      },
+      {
+        "table": "skills",
+        "id": "icicle",
+        "field": "effect.lifetime",
+        "before": 1.15,
+        "after": 4.6,
+        "original": 1.15
+      },
+      {
+        "table": "skills",
+        "id": "frag",
+        "field": "cd",
+        "before": 3.5999999999999996,
+        "after": 3,
+        "original": 6
+      },
+      {
+        "table": "skills",
+        "id": "split",
+        "field": "cd",
+        "before": 4.8,
+        "after": 3,
+        "original": 8
+      },
+      {
+        "table": "skills",
+        "id": "firefrag",
+        "field": "cd",
+        "before": 7,
+        "after": 3,
+        "original": 7
+      },
+      {
+        "table": "skills",
+        "id": "icicle",
+        "field": "cd",
+        "before": 5.3999999999999995,
+        "after": 3,
+        "original": 9
+      },
+      {
+        "table": "skills",
+        "id": "pierce",
+        "field": "cd",
+        "before": 3.5999999999999996,
+        "after": 3,
+        "original": 6
+      },
+      {
+        "table": "skills",
+        "id": "speed",
+        "field": "growth",
+        "before": 0.06,
+        "after": 0.24,
+        "original": 0.06
+      },
+      {
+        "table": "skills",
+        "id": "life",
+        "field": "growth",
+        "before": 0.75,
+        "after": 2,
+        "original": 0.5
+      },
+      {
+        "table": "skills",
+        "id": "frag",
+        "field": "effect.damage_scale",
+        "before": 1.28,
+        "after": 0.32,
+        "original": 0.32
+      },
+      {
+        "table": "skills",
+        "id": "split",
+        "field": "effect.damage_scale",
+        "before": 1.6,
+        "after": 0.64,
+        "original": 0.64
+      },
+      {
+        "table": "skills",
+        "id": "icicle",
+        "field": "effect.damage_scale",
+        "before": 2.4,
+        "after": 0.6,
+        "original": 0.6
+      }
+    ],
+    "screen": {
+      "loss": 4.213590614208319,
+      "passes": 2,
+      "n": 15
+    },
+    "validation": [
+      {
+        "season": "spring",
+        "reflectedDamageShare": 0.33964646464646464,
+        "productiveReflectionRate": 0.12857142857142856,
+        "uniqueTargetsPerRoot": 0.9251700680272109,
+        "activeAimGain": null,
+        "reflectionAimGain": null,
+        "meanDensity": 18.52216053401492,
+        "effectiveContactsPerSecond": 4.203703703703703,
+        "spatialCoverage": 0.8333333333333334,
+        "reflectionPathEntropy": 0.5158826474147132,
+        "enemyOccupancy": 0.02627507716049392,
+        "relativeDensity": 1,
+        "densityDurationShare": null,
+        "targets": {
+          "reflectedDamageShare": [
+            0.25,
+            0.5
+          ],
+          "productiveReflectionRate": [
+            0.35,
+            0.6
+          ],
+          "uniqueTargetsPerRoot": [
+            1.5,
+            3
+          ],
+          "relativeDensity": [
+            1,
+            1
+          ],
+          "densityDurationShare": [
+            0.4,
+            0.65
+          ],
+          "activeAimGain": [
+            0.25,
+            0.5
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": true,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": true,
+          "densityDurationShare": null,
+          "activeAimGain": null
+        }
+      },
+      {
+        "season": "summer",
+        "reflectedDamageShare": 0.6370202269363593,
+        "productiveReflectionRate": 0.3470319634703196,
+        "uniqueTargetsPerRoot": 1.3107638888888888,
+        "activeAimGain": null,
+        "reflectionAimGain": null,
+        "meanDensity": 26.131295940951915,
+        "effectiveContactsPerSecond": 12.925925925925926,
+        "spatialCoverage": 0.9895833333333334,
+        "reflectionPathEntropy": 0.7099130587441397,
+        "enemyOccupancy": 0.03263066520467817,
+        "relativeDensity": 1.4108125179545465,
+        "densityDurationShare": 0.48858024691358026,
+        "targets": {
+          "reflectedDamageShare": [
+            0.3,
+            0.55
+          ],
+          "productiveReflectionRate": [
+            0.4,
+            0.65
+          ],
+          "uniqueTargetsPerRoot": [
+            2,
+            5
+          ],
+          "relativeDensity": [
+            1.5,
+            3
+          ],
+          "densityDurationShare": [
+            0.5,
+            0.75
+          ],
+          "activeAimGain": [
+            0.2,
+            0.4
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": false,
+          "densityDurationShare": false,
+          "activeAimGain": null
+        }
+      },
+      {
+        "season": "autumn",
+        "reflectedDamageShare": 0.6975597795884189,
+        "productiveReflectionRate": 0.38258575197889183,
+        "uniqueTargetsPerRoot": 1.5870488322717622,
+        "activeAimGain": null,
+        "reflectionAimGain": null,
+        "meanDensity": 45.332991387938364,
+        "effectiveContactsPerSecond": 29.48148148148148,
+        "spatialCoverage": 1,
+        "reflectionPathEntropy": 0.837964571555781,
+        "enemyOccupancy": 0.03164586688137372,
+        "relativeDensity": 2.4475001879336293,
+        "densityDurationShare": 0.22561728395061728,
+        "targets": {
+          "reflectedDamageShare": [
+            0.35,
+            0.65
+          ],
+          "productiveReflectionRate": [
+            0.45,
+            0.75
+          ],
+          "uniqueTargetsPerRoot": [
+            3,
+            8
+          ],
+          "relativeDensity": [
+            3,
+            6
+          ],
+          "densityDurationShare": [
+            0.6,
+            0.85
+          ],
+          "activeAimGain": [
+            0.15,
+            0.35
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": false,
+          "densityDurationShare": false,
+          "activeAimGain": null
+        }
+      },
+      {
+        "season": "winter",
+        "reflectedDamageShare": 0.8184193683781888,
+        "productiveReflectionRate": 0.4208566108007449,
+        "uniqueTargetsPerRoot": 2.0911764705882354,
+        "activeAimGain": null,
+        "reflectionAimGain": null,
+        "meanDensity": 59.62428036366549,
+        "effectiveContactsPerSecond": 42.40740740740741,
+        "spatialCoverage": 1,
+        "reflectionPathEntropy": 0.8713760086533341,
+        "enemyOccupancy": 0.02073202129380722,
+        "relativeDensity": 3.219078047302787,
+        "densityDurationShare": 0,
+        "targets": {
+          "reflectedDamageShare": [
+            0.35,
+            0.65
+          ],
+          "productiveReflectionRate": [
+            0.5,
+            0.8
+          ],
+          "uniqueTargetsPerRoot": [
+            4,
+            12
+          ],
+          "relativeDensity": [
+            6,
+            12
+          ],
+          "densityDurationShare": [
+            0.65,
+            0.9
+          ],
+          "activeAimGain": [
+            0.1,
+            0.25
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": false,
+          "densityDurationShare": false,
+          "activeAimGain": null
+        }
+      }
+    ],
+    "validationScore": {
+      "loss": 3.946803110315235,
+      "passes": 1,
+      "n": 15
+    }
+  },
+  "limitations": [
+    "No values promoted. Uses existing candidate contract limits for all changed numerical fields; actual integrated model, economy and F01/F02 rechecks needed before changing shared settings.",
+    "Direct-only in this sensitivity screen. Static 24-second replenished targets, not actual advancing armies. Three layouts for selected candidate; aim and spring duration target not measured here."
+  ],
+  "elapsedMs": 19429
+}

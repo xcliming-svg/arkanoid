@@ -1,0 +1,2020 @@
+{
+  "schema": 1,
+  "kind": "INTEGRATED_EXPERIMENTAL_DRAFT",
+  "acceptance": false,
+  "globalCandidates": 64,
+  "stageTests": 2752,
+  "modelRuns": 6574,
+  "integratedReplayStages": 16,
+  "baselineSignature": "E9678810F0D966FC947F1A5A3C3C6BAE6C8E284396857C6755BFD506B773A783",
+  "baselineGuard": "68D77518F71A3B24A46BB4A6A36C66AD62DE63317759AD336825712AA62CCDF1",
+  "selected": {
+    "id": "g4-r0.16-v1-hp0.6-d0.6-rate0.65",
+    "earlyMultiplier": 1.8563743948359328,
+    "lateMultiplier": 3.9230769230769234,
+    "fullStages": 3,
+    "minProgress": 0.26666666666666666,
+    "minEntry": 0.20344218887908208,
+    "score": 0.7778907303946829,
+    "numeric_changes": [
+      {
+        "table": "skills",
+        "id": "bomb",
+        "field": "base",
+        "before": 40,
+        "after": 50
+      },
+      {
+        "table": "skills",
+        "id": "bomb",
+        "field": "effect.damage_scale",
+        "before": 1.25,
+        "after": 3
+      },
+      {
+        "table": "skills",
+        "id": "bomb",
+        "field": "growth",
+        "before": 6,
+        "after": 8
+      },
+      {
+        "table": "skills",
+        "id": "castleHP",
+        "field": "growth",
+        "before": 20,
+        "after": 45
+      },
+      {
+        "table": "skills",
+        "id": "chainbomb",
+        "field": "effect.damage_scale",
+        "before": 0.72,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "skills",
+        "id": "chainbomb",
+        "field": "effect.radius",
+        "before": 28,
+        "after": 42
+      },
+      {
+        "table": "skills",
+        "id": "def",
+        "field": "growth",
+        "before": 0.06,
+        "after": 0.08
+      },
+      {
+        "table": "skills",
+        "id": "field",
+        "field": "base",
+        "before": 44,
+        "after": 55
+      },
+      {
+        "table": "skills",
+        "id": "field",
+        "field": "effect.damage_scale",
+        "before": 0.38,
+        "after": 0.8700000000000001
+      },
+      {
+        "table": "skills",
+        "id": "field",
+        "field": "growth",
+        "before": 6,
+        "after": 8
+      },
+      {
+        "table": "skills",
+        "id": "icicle",
+        "field": "effect.damage_scale",
+        "before": 0.6,
+        "after": 1.3
+      },
+      {
+        "table": "skills",
+        "id": "repair",
+        "field": "growth",
+        "before": 1.2,
+        "after": 2.4
+      },
+      {
+        "table": "skills",
+        "id": "shield",
+        "field": "base",
+        "before": 24,
+        "after": 42
+      },
+      {
+        "table": "skills",
+        "id": "shield",
+        "field": "cd",
+        "before": 12,
+        "after": 9
+      },
+      {
+        "table": "skills",
+        "id": "rate",
+        "field": "base",
+        "before": 0.85,
+        "after": 0.65
+      },
+      {
+        "table": "skills",
+        "id": "attack",
+        "field": "growth",
+        "before": 1,
+        "after": 4
+      },
+      {
+        "table": "skills",
+        "id": "rate",
+        "field": "growth",
+        "before": 0.04,
+        "after": 0.16
+      },
+      {
+        "table": "skills",
+        "id": "speed",
+        "field": "base",
+        "before": 360,
+        "after": 270
+      },
+      {
+        "table": "skills",
+        "id": "life",
+        "field": "base",
+        "before": 8,
+        "after": 12
+      },
+      {
+        "table": "skills",
+        "id": "life",
+        "field": "growth",
+        "before": 0.5,
+        "after": 0.75
+      },
+      {
+        "table": "skills",
+        "id": "split",
+        "field": "effect.damage_scale",
+        "before": 0.64,
+        "after": 0.8
+      },
+      {
+        "table": "enemies",
+        "id": 1,
+        "field": "hp",
+        "before": 9,
+        "after": 5.3999999999999995
+      },
+      {
+        "table": "enemies",
+        "id": 1,
+        "field": "damage",
+        "before": 0.8,
+        "after": 0.48
+      },
+      {
+        "table": "enemies",
+        "id": 2,
+        "field": "hp",
+        "before": 17,
+        "after": 10.2
+      },
+      {
+        "table": "enemies",
+        "id": 2,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 3,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 3,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 4,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 4,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 5,
+        "field": "hp",
+        "before": 17,
+        "after": 10.2
+      },
+      {
+        "table": "enemies",
+        "id": 5,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 6,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 6,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 7,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 7,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 8,
+        "field": "hp",
+        "before": 68,
+        "after": 40.8
+      },
+      {
+        "table": "enemies",
+        "id": 8,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 9,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 9,
+        "field": "damage",
+        "before": 4.5,
+        "after": 2.6999999999999997
+      },
+      {
+        "table": "enemies",
+        "id": 10,
+        "field": "hp",
+        "before": 17,
+        "after": 10.2
+      },
+      {
+        "table": "enemies",
+        "id": 10,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 11,
+        "field": "hp",
+        "before": 17,
+        "after": 10.2
+      },
+      {
+        "table": "enemies",
+        "id": 11,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 12,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 12,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 13,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 13,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 14,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 14,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 15,
+        "field": "hp",
+        "before": 17,
+        "after": 10.2
+      },
+      {
+        "table": "enemies",
+        "id": 15,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 16,
+        "field": "hp",
+        "before": 17,
+        "after": 10.2
+      },
+      {
+        "table": "enemies",
+        "id": 16,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 17,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 17,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 18,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 18,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 19,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 19,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 20,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 20,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 21,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 21,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 22,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 22,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 23,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 23,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 24,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 24,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 25,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 25,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 26,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 26,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 27,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 27,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 28,
+        "field": "hp",
+        "before": 68,
+        "after": 40.8
+      },
+      {
+        "table": "enemies",
+        "id": 28,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 29,
+        "field": "hp",
+        "before": 17,
+        "after": 10.2
+      },
+      {
+        "table": "enemies",
+        "id": 29,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 30,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 30,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 31,
+        "field": "hp",
+        "before": 68,
+        "after": 40.8
+      },
+      {
+        "table": "enemies",
+        "id": 31,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 32,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 32,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 33,
+        "field": "hp",
+        "before": 17,
+        "after": 10.2
+      },
+      {
+        "table": "enemies",
+        "id": 33,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 34,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 34,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 35,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 35,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 36,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 36,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 37,
+        "field": "hp",
+        "before": 68,
+        "after": 40.8
+      },
+      {
+        "table": "enemies",
+        "id": 37,
+        "field": "damage",
+        "before": 4.5,
+        "after": 2.6999999999999997
+      },
+      {
+        "table": "enemies",
+        "id": 38,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 38,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 39,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 39,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 40,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 40,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 41,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 41,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 42,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 42,
+        "field": "damage",
+        "before": 1.3,
+        "after": 0.78
+      },
+      {
+        "table": "enemies",
+        "id": 43,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 43,
+        "field": "damage",
+        "before": 4.5,
+        "after": 2.6999999999999997
+      },
+      {
+        "table": "enemies",
+        "id": 44,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 44,
+        "field": "damage",
+        "before": 4.5,
+        "after": 2.6999999999999997
+      },
+      {
+        "table": "enemies",
+        "id": 45,
+        "field": "hp",
+        "before": 68,
+        "after": 40.8
+      },
+      {
+        "table": "enemies",
+        "id": 45,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 46,
+        "field": "hp",
+        "before": 45,
+        "after": 27
+      },
+      {
+        "table": "enemies",
+        "id": 46,
+        "field": "damage",
+        "before": 2,
+        "after": 1.2
+      },
+      {
+        "table": "enemies",
+        "id": 47,
+        "field": "hp",
+        "before": 28,
+        "after": 16.8
+      },
+      {
+        "table": "enemies",
+        "id": 47,
+        "field": "damage",
+        "before": 4.5,
+        "after": 2.6999999999999997
+      },
+      {
+        "table": "enemies",
+        "id": 48,
+        "field": "hp",
+        "before": 68,
+        "after": 40.8
+      },
+      {
+        "table": "enemies",
+        "id": 48,
+        "field": "damage",
+        "before": 3,
+        "after": 1.7999999999999998
+      },
+      {
+        "table": "enemies",
+        "id": 49,
+        "field": "hp",
+        "before": 68,
+        "after": 40.8
+      },
+      {
+        "table": "enemies",
+        "id": 49,
+        "field": "damage",
+        "before": 4.5,
+        "after": 2.6999999999999997
+      },
+      {
+        "table": "stages",
+        "id": 1,
+        "field": "damage_scale",
+        "before": 1,
+        "after": 0.8
+      },
+      {
+        "table": "stages",
+        "id": 2,
+        "field": "hp_scale",
+        "before": 1.55,
+        "after": 1.085
+      },
+      {
+        "table": "stages",
+        "id": 2,
+        "field": "damage_scale",
+        "before": 1,
+        "after": 1.25
+      },
+      {
+        "table": "stages",
+        "id": 3,
+        "field": "hp_scale",
+        "before": 2.45,
+        "after": 1.3475000000000001
+      },
+      {
+        "table": "stages",
+        "id": 3,
+        "field": "damage_scale",
+        "before": 1.15,
+        "after": 0.6325
+      },
+      {
+        "table": "stages",
+        "id": 4,
+        "field": "hp_scale",
+        "before": 1.65,
+        "after": 0.9075
+      },
+      {
+        "table": "stages",
+        "id": 4,
+        "field": "damage_scale",
+        "before": 1.15,
+        "after": 0.6325
+      },
+      {
+        "table": "stages",
+        "id": 5,
+        "field": "hp_scale",
+        "before": 2.5,
+        "after": 1.75
+      },
+      {
+        "table": "stages",
+        "id": 5,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 1.5
+      },
+      {
+        "table": "stages",
+        "id": 6,
+        "field": "hp_scale",
+        "before": 2.8,
+        "after": 1.54
+      },
+      {
+        "table": "stages",
+        "id": 6,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 7,
+        "field": "hp_scale",
+        "before": 3.25,
+        "after": 1.7875
+      },
+      {
+        "table": "stages",
+        "id": 7,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 8,
+        "field": "hp_scale",
+        "before": 3,
+        "after": 1.6500000000000001
+      },
+      {
+        "table": "stages",
+        "id": 8,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 9,
+        "field": "hp_scale",
+        "before": 2.6,
+        "after": 1.4300000000000002
+      },
+      {
+        "table": "stages",
+        "id": 9,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.96
+      },
+      {
+        "table": "stages",
+        "id": 10,
+        "field": "hp_scale",
+        "before": 4.6,
+        "after": 2.53
+      },
+      {
+        "table": "stages",
+        "id": 10,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.66
+      },
+      {
+        "table": "stages",
+        "id": 11,
+        "field": "hp_scale",
+        "before": 3.7,
+        "after": 2.035
+      },
+      {
+        "table": "stages",
+        "id": 11,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.96
+      },
+      {
+        "table": "stages",
+        "id": 12,
+        "field": "hp_scale",
+        "before": 2.7,
+        "after": 1.4850000000000003
+      },
+      {
+        "table": "stages",
+        "id": 12,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.96
+      },
+      {
+        "table": "stages",
+        "id": 13,
+        "field": "hp_scale",
+        "before": 2.35,
+        "after": 1.2925000000000002
+      },
+      {
+        "table": "stages",
+        "id": 13,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.96
+      },
+      {
+        "table": "stages",
+        "id": 14,
+        "field": "hp_scale",
+        "before": 1.2,
+        "after": 0.84
+      },
+      {
+        "table": "stages",
+        "id": 14,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.96
+      },
+      {
+        "table": "stages",
+        "id": 15,
+        "field": "hp_scale",
+        "before": 2,
+        "after": 1.4
+      },
+      {
+        "table": "stages",
+        "id": 15,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.96
+      },
+      {
+        "table": "stages",
+        "id": 16,
+        "field": "hp_scale",
+        "before": 1.75,
+        "after": 0.9625000000000001
+      },
+      {
+        "table": "stages",
+        "id": 16,
+        "field": "damage_scale",
+        "before": 1.2,
+        "after": 0.96
+      }
+    ],
+    "schedule_changes": [
+      {
+        "stage": 2,
+        "segment": 0,
+        "interval_before": 12,
+        "interval_after": 9,
+        "request_end_before": 48,
+        "request_end_after": 28,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 2,
+        "segment": 1,
+        "interval_before": 10,
+        "interval_after": 8,
+        "request_end_before": 96,
+        "request_end_after": 81,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 2,
+        "segment": 2,
+        "interval_before": 12,
+        "interval_after": 9,
+        "request_end_before": 144,
+        "request_end_after": 124,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 2,
+        "segment": 3,
+        "interval_before": 16,
+        "interval_after": 12,
+        "request_end_before": 192,
+        "request_end_after": 169,
+        "request_end_was_present": false
+      },
+      {
+        "stage": 2,
+        "segment": 4,
+        "interval_before": 10,
+        "interval_after": 8,
+        "request_end_before": 240,
+        "request_end_after": 225,
+        "request_end_was_present": false
+      }
+    ],
+    "stages": [
+      {
+        "stage": 1,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 1,
+        "damage_factor": 0.8,
+        "timing_factor": 1,
+        "hp_scale": 1.05,
+        "damage_scale": 0.8,
+        "schedule_changes": [],
+        "progress": 1,
+        "entry": 1,
+        "hpMean": 1,
+        "full": true,
+        "score": 0.9838842822434289,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 24,
+            "last": 24,
+            "admitted": 214,
+            "requested": 214
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 24,
+            "last": 24,
+            "admitted": 214,
+            "requested": 214
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.7,
+        "damage_factor": 1.25,
+        "timing_factor": 0.8,
+        "hp_scale": 1.085,
+        "damage_scale": 1.25,
+        "schedule_changes": [
+          {
+            "segment": 0,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 48,
+            "request_end_after": 28,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 1,
+            "interval_before": 10,
+            "interval_after": 8,
+            "request_end_before": 96,
+            "request_end_after": 81,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 2,
+            "interval_before": 12,
+            "interval_after": 9,
+            "request_end_before": 144,
+            "request_end_after": 124,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 3,
+            "interval_before": 16,
+            "interval_after": 12,
+            "request_end_before": 192,
+            "request_end_after": 169,
+            "request_end_was_present": false
+          },
+          {
+            "segment": 4,
+            "interval_before": 10,
+            "interval_after": 8,
+            "request_end_before": 240,
+            "request_end_after": 225,
+            "request_end_was_present": false
+          }
+        ],
+        "progress": 1,
+        "entry": 1,
+        "hpMean": 0.7712367296643419,
+        "full": true,
+        "score": 0.9959851897671642,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.8568821926059736,
+            "won": true,
+            "peak": 60.67193463898767,
+            "last": 36,
+            "admitted": 482,
+            "requested": 482
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.8568821926059736,
+            "won": true,
+            "peak": 60.67193463898767,
+            "last": 36,
+            "admitted": 482,
+            "requested": 482
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.5999458037810784,
+            "won": true,
+            "peak": 59.56511353221599,
+            "last": 36,
+            "admitted": 482,
+            "requested": 482
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.3475000000000001,
+        "damage_scale": 0.6325,
+        "schedule_changes": [],
+        "progress": 0.9833333333333333,
+        "entry": 0.9811320754716981,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.9630310639547079,
+        "results": [
+          {
+            "progress": 0.9933333333333333,
+            "entry": 0.9811320754716981,
+            "hp": 0,
+            "won": false,
+            "peak": 131.0927136914281,
+            "last": 32,
+            "admitted": 624,
+            "requested": 636
+          },
+          {
+            "progress": 0.9933333333333333,
+            "entry": 0.9811320754716981,
+            "hp": 0,
+            "won": false,
+            "peak": 131.0927136914281,
+            "last": 32,
+            "admitted": 624,
+            "requested": 636
+          },
+          {
+            "progress": 0.9833333333333333,
+            "entry": 0.9811320754716981,
+            "hp": 0,
+            "won": false,
+            "peak": 140.3582669885658,
+            "last": 32,
+            "admitted": 624,
+            "requested": 636
+          }
+        ]
+      },
+      {
+        "stage": 4,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 0.9075,
+        "damage_scale": 0.6325,
+        "schedule_changes": [],
+        "progress": 0.575,
+        "entry": 0.5352112676056338,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.5786167004149789,
+        "results": [
+          {
+            "progress": 0.575,
+            "entry": 0.5352112676056338,
+            "hp": 0,
+            "won": false,
+            "peak": 144.45723986629437,
+            "last": 0,
+            "admitted": 646,
+            "requested": 662
+          },
+          {
+            "progress": 0.5833333333333334,
+            "entry": 0.5352112676056338,
+            "hp": 0,
+            "won": false,
+            "peak": 133.87297378398262,
+            "last": 0,
+            "admitted": 646,
+            "requested": 662
+          }
+        ]
+      },
+      {
+        "stage": 5,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.7,
+        "damage_factor": 1.25,
+        "timing_factor": 1,
+        "hp_scale": 1.75,
+        "damage_scale": 1.5,
+        "schedule_changes": [],
+        "progress": 1,
+        "entry": 1,
+        "hpMean": 0.9325342086178314,
+        "full": true,
+        "score": 0.9888474866619521,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 106.34084179864853,
+            "last": 70,
+            "admitted": 2020,
+            "requested": 2020
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 106.34084179864853,
+            "last": 70,
+            "admitted": 2020,
+            "requested": 2020
+          },
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.7976026258534943,
+            "won": true,
+            "peak": 167.08265249686582,
+            "last": 70,
+            "admitted": 2020,
+            "requested": 2020
+          }
+        ]
+      },
+      {
+        "stage": 6,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.54,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.6395833333333333,
+        "entry": 0.6265409717186367,
+        "hpMean": 0.5,
+        "full": false,
+        "score": 0.6637775672658303,
+        "results": [
+          {
+            "progress": 0.6395833333333333,
+            "entry": 0.6265409717186367,
+            "hp": 0,
+            "won": false,
+            "peak": 177.63706407761424,
+            "last": 0,
+            "admitted": 1728,
+            "requested": 1748
+          },
+          {
+            "progress": 1,
+            "entry": 0.934010152284264,
+            "hp": 1,
+            "won": true,
+            "peak": 79.08446738704745,
+            "last": 0,
+            "admitted": 2576,
+            "requested": 2758
+          }
+        ]
+      },
+      {
+        "stage": 7,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.7875,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.2814814814814815,
+        "entry": 0.23436586791350086,
+        "hpMean": 0,
+        "full": false,
+        "score": 0.3111529372201859,
+        "results": [
+          {
+            "progress": 0.2814814814814815,
+            "entry": 0.23436586791350086,
+            "hp": 0,
+            "won": false,
+            "peak": 236.91076771311234,
+            "last": 0,
+            "admitted": 802,
+            "requested": 832
+          },
+          {
+            "progress": 0.34629629629629627,
+            "entry": 0.2887200467562829,
+            "hp": 0,
+            "won": false,
+            "peak": 232.1096898116732,
+            "last": 0,
+            "admitted": 988,
+            "requested": 988
+          }
+        ]
+      },
+      {
+        "stage": 8,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 1.6500000000000001,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.26666666666666666,
+        "entry": 0.20344218887908208,
+        "hpMean": 0.5,
+        "full": false,
+        "score": 0.30557061498803073,
+        "results": [
+          {
+            "progress": 0.26666666666666666,
+            "entry": 0.20344218887908208,
+            "hp": 0,
+            "won": false,
+            "peak": 213.1771834252323,
+            "last": 0,
+            "admitted": 922,
+            "requested": 960
+          },
+          {
+            "progress": 1,
+            "entry": 0.6734333627537511,
+            "hp": 1,
+            "won": true,
+            "peak": 106.95043226803911,
+            "last": 0,
+            "admitted": 3052,
+            "requested": 4532
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.8,
+        "timing_factor": 1,
+        "hp_scale": 1.4300000000000002,
+        "damage_scale": 0.96,
+        "schedule_changes": [],
+        "progress": 1,
+        "entry": 0.746178457163171,
+        "hpMean": 1,
+        "full": false,
+        "score": 0.8666754029630778,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 0.7611091361535727,
+            "hp": 1,
+            "won": true,
+            "peak": 185.89548142203859,
+            "last": 0,
+            "admitted": 4282,
+            "requested": 5626
+          },
+          {
+            "progress": 1,
+            "entry": 0.7611091361535727,
+            "hp": 1,
+            "won": true,
+            "peak": 185.89548142203859,
+            "last": 0,
+            "admitted": 4282,
+            "requested": 5626
+          },
+          {
+            "progress": 1,
+            "entry": 0.746178457163171,
+            "hp": 1,
+            "won": true,
+            "peak": 179.51249793434806,
+            "last": 0,
+            "admitted": 4198,
+            "requested": 5626
+          }
+        ]
+      },
+      {
+        "stage": 10,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.55,
+        "timing_factor": 1,
+        "hp_scale": 2.53,
+        "damage_scale": 0.66,
+        "schedule_changes": [],
+        "progress": 0.5472222222222223,
+        "entry": 0.45879354290569246,
+        "hpMean": 0.5,
+        "full": false,
+        "score": 0.5467287243000054,
+        "results": [
+          {
+            "progress": 0.5472222222222223,
+            "entry": 0.45879354290569246,
+            "hp": 0,
+            "won": false,
+            "peak": 361.240428414444,
+            "last": 0,
+            "admitted": 3240,
+            "requested": 3760
+          },
+          {
+            "progress": 1,
+            "entry": 0.7361937128292269,
+            "hp": 1,
+            "won": true,
+            "peak": 102.97419173834908,
+            "last": 0,
+            "admitted": 5199,
+            "requested": 7062
+          }
+        ]
+      },
+      {
+        "stage": 11,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.8,
+        "timing_factor": 1,
+        "hp_scale": 2.035,
+        "damage_scale": 0.96,
+        "schedule_changes": [],
+        "progress": 1,
+        "entry": 0.7451568265682657,
+        "hpMean": 1,
+        "full": false,
+        "score": 0.8662156691953704,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 0.9178966789667896,
+            "hp": 1,
+            "won": true,
+            "peak": 176.9511278433904,
+            "last": 0,
+            "admitted": 7960,
+            "requested": 8672
+          },
+          {
+            "progress": 1,
+            "entry": 0.7451568265682657,
+            "hp": 1,
+            "won": true,
+            "peak": 74.92537482437825,
+            "last": 0,
+            "admitted": 6462,
+            "requested": 8672
+          }
+        ]
+      },
+      {
+        "stage": 12,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.55,
+        "damage_factor": 0.8,
+        "timing_factor": 1,
+        "hp_scale": 1.4850000000000003,
+        "damage_scale": 0.96,
+        "schedule_changes": [],
+        "progress": 1,
+        "entry": 0.8027301652468439,
+        "hpMean": 1,
+        "full": false,
+        "score": 0.8921236716007307,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 0.9966129528892538,
+            "hp": 1,
+            "won": true,
+            "peak": 236.62669808424337,
+            "last": 88,
+            "admitted": 9710,
+            "requested": 9743
+          },
+          {
+            "progress": 1,
+            "entry": 0.8027301652468439,
+            "hp": 1,
+            "won": true,
+            "peak": 134.83698820317582,
+            "last": 0,
+            "admitted": 7821,
+            "requested": 9743
+          }
+        ]
+      },
+      {
+        "stage": 13,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.8,
+        "timing_factor": 1,
+        "hp_scale": 1.2925000000000002,
+        "damage_scale": 0.96,
+        "schedule_changes": [],
+        "progress": 1,
+        "entry": 0.7237888647866956,
+        "hpMean": 1,
+        "full": false,
+        "score": 0.8566000863936639,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 0.9404675825500121,
+            "hp": 1,
+            "won": true,
+            "peak": 260.3292447934574,
+            "last": 0,
+            "admitted": 11706,
+            "requested": 12447
+          },
+          {
+            "progress": 1,
+            "entry": 0.9404675825500121,
+            "hp": 1,
+            "won": true,
+            "peak": 260.3292447934574,
+            "last": 0,
+            "admitted": 11706,
+            "requested": 12447
+          },
+          {
+            "progress": 1,
+            "entry": 0.7237888647866956,
+            "hp": 1,
+            "won": true,
+            "peak": 114,
+            "last": 0,
+            "admitted": 9009,
+            "requested": 12447
+          }
+        ]
+      },
+      {
+        "stage": 14,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.7,
+        "damage_factor": 0.8,
+        "timing_factor": 1,
+        "hp_scale": 0.84,
+        "damage_scale": 0.96,
+        "schedule_changes": [],
+        "progress": 1,
+        "entry": 0.8441948398576512,
+        "hpMean": 1,
+        "full": false,
+        "score": 0.9119885854596782,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true,
+            "peak": 141.39683533181164,
+            "last": 102,
+            "admitted": 8992,
+            "requested": 8992
+          },
+          {
+            "progress": 1,
+            "entry": 0.8441948398576512,
+            "hp": 1,
+            "won": true,
+            "peak": 124.4748831065001,
+            "last": 0,
+            "admitted": 7591,
+            "requested": 8992
+          }
+        ]
+      },
+      {
+        "stage": 15,
+        "scope": "UNVALIDATED_EXTRAPOLATION",
+        "hp_factor": 0.7,
+        "damage_factor": 0.8,
+        "timing_factor": 1,
+        "hp_scale": 1.4,
+        "damage_scale": 0.96,
+        "schedule_changes": [],
+        "progress": 1,
+        "entry": 0.7485623636724172,
+        "hpMean": 1,
+        "full": false,
+        "score": 0.868953971176323,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 0.9978187586753916,
+            "hp": 1,
+            "won": true,
+            "peak": 116.06771596400577,
+            "last": 76,
+            "admitted": 10064,
+            "requested": 10086
+          },
+          {
+            "progress": 1,
+            "entry": 0.7485623636724172,
+            "hp": 1,
+            "won": true,
+            "peak": 80.99272209893084,
+            "last": 0,
+            "admitted": 7550,
+            "requested": 10086
+          }
+        ]
+      },
+      {
+        "stage": 16,
+        "scope": "HISTORICAL_FIT_LIMITED",
+        "hp_factor": 0.55,
+        "damage_factor": 0.8,
+        "timing_factor": 1,
+        "hp_scale": 0.9625000000000001,
+        "damage_scale": 0.96,
+        "schedule_changes": [],
+        "progress": 1,
+        "entry": 0.7004547454892182,
+        "hpMean": 1,
+        "full": false,
+        "score": 0.846099732709799,
+        "results": [
+          {
+            "progress": 1,
+            "entry": 0.7062490831744169,
+            "hp": 1,
+            "won": true,
+            "peak": 101,
+            "last": 0,
+            "admitted": 9629,
+            "requested": 13634
+          },
+          {
+            "progress": 1,
+            "entry": 0.7062490831744169,
+            "hp": 1,
+            "won": true,
+            "peak": 101,
+            "last": 0,
+            "admitted": 9629,
+            "requested": 13634
+          },
+          {
+            "progress": 1,
+            "entry": 0.7004547454892182,
+            "hp": 1,
+            "won": true,
+            "peak": 107.92551237008252,
+            "last": 0,
+            "admitted": 9550,
+            "requested": 13634
+          }
+        ]
+      }
+    ]
+  },
+  "alternatives": [
+    {
+      "id": "g4-r0.16-v1-hp0.6-d0.6-rate0.65",
+      "fullStages": 3,
+      "score": 0.7778907303946829,
+      "earlyMultiplier": 1.8563743948359328,
+      "lateMultiplier": 3.9230769230769234
+    },
+    {
+      "id": "g4-r0.16-v1-hp0.6-d0.8-rate0.65",
+      "fullStages": 3,
+      "score": 0.7751873912122048,
+      "earlyMultiplier": 1.8563743948359328,
+      "lateMultiplier": 3.9230769230769234
+    },
+    {
+      "id": "g4-r0.16-v1.25-hp0.6-d0.6-rate0.65",
+      "fullStages": 3,
+      "score": 0.6947875400478314,
+      "earlyMultiplier": 1.8563743948359328,
+      "lateMultiplier": 3.9230769230769234
+    },
+    {
+      "id": "g4-r0.16-v1.25-hp0.6-d0.8-rate0.65",
+      "fullStages": 3,
+      "score": 0.6911763681073015,
+      "earlyMultiplier": 1.8563743948359328,
+      "lateMultiplier": 3.9230769230769234
+    }
+  ],
+  "localEvidence": {
+    "speed": 0.75,
+    "life": 1.5,
+    "attack": 1,
+    "groups": [
+      {
+        "season": "spring",
+        "fixture": "sparse",
+        "reflectedDamageShare": 0.8181818181818182,
+        "productiveReflectionRate": 0.3888888888888889,
+        "uniqueTargetsPerRoot": 0.6111111111111112,
+        "meanDamage": 13.444444444444445,
+        "meanBallSeconds": 10.310779606973135,
+        "meanEffectiveBallSeconds": 5.886751321826763,
+        "hitRate": 0.6666666666666666,
+        "aimSpread": 33,
+        "meanContacts": 1.2222222222222223
+      },
+      {
+        "season": "spring",
+        "fixture": "staggered",
+        "reflectedDamageShare": 0.7163323782234957,
+        "productiveReflectionRate": 0.5,
+        "uniqueTargetsPerRoot": 1.5555555555555556,
+        "meanDamage": 38.77777777777778,
+        "meanBallSeconds": 9.77041419486069,
+        "meanEffectiveBallSeconds": 8.022973519553194,
+        "hitRate": 1,
+        "aimSpread": 55,
+        "meanContacts": 3.5555555555555554
+      },
+      {
+        "season": "spring",
+        "fixture": "dense",
+        "reflectedDamageShare": 0.6555772994129159,
+        "productiveReflectionRate": 0.5,
+        "uniqueTargetsPerRoot": 2.2777777777777777,
+        "meanDamage": 56.77777777777778,
+        "meanBallSeconds": 7.124118944823353,
+        "meanEffectiveBallSeconds": 6.74793264955632,
+        "hitRate": 1,
+        "aimSpread": 77,
+        "meanContacts": 5.222222222222222
+      },
+      {
+        "season": "summer",
+        "fixture": "sparse",
+        "reflectedDamageShare": 0.6190476190476191,
+        "productiveReflectionRate": 0.4074074074074074,
+        "uniqueTargetsPerRoot": 0.7037037037037037,
+        "meanDamage": 28,
+        "meanBallSeconds": 15.2644984750416,
+        "meanEffectiveBallSeconds": 11.20077409302156,
+        "hitRate": 0.8888888888888888,
+        "aimSpread": 48,
+        "meanContacts": 2.3333333333333335
+      },
+      {
+        "season": "summer",
+        "fixture": "staggered",
+        "reflectedDamageShare": 0.74,
+        "productiveReflectionRate": 0.48148148148148145,
+        "uniqueTargetsPerRoot": 1.4444444444444444,
+        "meanDamage": 66.66666666666667,
+        "meanBallSeconds": 15.195103560867722,
+        "meanEffectiveBallSeconds": 13.845420210307529,
+        "hitRate": 1,
+        "aimSpread": 192,
+        "meanContacts": 5.555555555555555
+      },
+      {
+        "season": "summer",
+        "fixture": "dense",
+        "reflectedDamageShare": 0.7195121951219512,
+        "productiveReflectionRate": 0.48148148148148145,
+        "uniqueTargetsPerRoot": 2.5555555555555554,
+        "meanDamage": 109.33333333333333,
+        "meanBallSeconds": 12.163998553860996,
+        "meanEffectiveBallSeconds": 11.734475368087924,
+        "hitRate": 1,
+        "aimSpread": 192,
+        "meanContacts": 9.11111111111111
+      },
+      {
+        "season": "autumn",
+        "fixture": "sparse",
+        "reflectedDamageShare": 0.6842105263157895,
+        "productiveReflectionRate": 0.4722222222222222,
+        "uniqueTargetsPerRoot": 0.9722222222222222,
+        "meanDamage": 59.111111111111114,
+        "meanBallSeconds": 26.017593589515243,
+        "meanEffectiveBallSeconds": 21.039275849571563,
+        "hitRate": 1,
+        "aimSpread": 56,
+        "meanContacts": 4.222222222222222
+      },
+      {
+        "season": "autumn",
+        "fixture": "staggered",
+        "reflectedDamageShare": 0.7692307692307693,
+        "productiveReflectionRate": 0.5277777777777778,
+        "uniqueTargetsPerRoot": 1.7777777777777777,
+        "meanDamage": 121.33333333333333,
+        "meanBallSeconds": 25.023061621379423,
+        "meanEffectiveBallSeconds": 22.75110130955808,
+        "hitRate": 1,
+        "aimSpread": 308,
+        "meanContacts": 8.666666666666666
+      },
+      {
+        "season": "autumn",
+        "fixture": "dense",
+        "reflectedDamageShare": 0.7753623188405797,
+        "productiveReflectionRate": 0.6111111111111112,
+        "uniqueTargetsPerRoot": 3.0555555555555554,
+        "meanDamage": 214.66666666666666,
+        "meanBallSeconds": 20.711248708898008,
+        "meanEffectiveBallSeconds": 19.71655223648435,
+        "hitRate": 1,
+        "aimSpread": 266,
+        "meanContacts": 15.333333333333334
+      },
+      {
+        "season": "winter",
+        "fixture": "sparse",
+        "reflectedDamageShare": 0.7916666666666666,
+        "productiveReflectionRate": 0.5,
+        "uniqueTargetsPerRoot": 1.0555555555555556,
+        "meanDamage": 80,
+        "meanBallSeconds": 32.57303322832661,
+        "meanEffectiveBallSeconds": 25.78371532719793,
+        "hitRate": 1,
+        "aimSpread": 225,
+        "meanContacts": 5.333333333333333
+      },
+      {
+        "season": "winter",
+        "fixture": "staggered",
+        "reflectedDamageShare": 0.7945205479452054,
+        "productiveReflectionRate": 0.5277777777777778,
+        "uniqueTargetsPerRoot": 1.8055555555555556,
+        "meanDamage": 121.66666666666667,
+        "meanBallSeconds": 31.133703082541345,
+        "meanEffectiveBallSeconds": 27.594382724099805,
+        "hitRate": 1,
+        "aimSpread": 285,
+        "meanContacts": 8.11111111111111
+      },
+      {
+        "season": "winter",
+        "fixture": "dense",
+        "reflectedDamageShare": 0.82,
+        "productiveReflectionRate": 0.6666666666666666,
+        "uniqueTargetsPerRoot": 3.0833333333333335,
+        "meanDamage": 250,
+        "meanBallSeconds": 29.061395559430757,
+        "meanEffectiveBallSeconds": 27.83411239606141,
+        "hitRate": 1,
+        "aimSpread": 345,
+        "meanContacts": 16.666666666666668
+      }
+    ],
+    "meanReflectedDamageShare": 0.7419701782489009,
+    "meanProductiveRate": 0.5054012345679012,
+    "meanUniqueTargetsPerRoot": 1.7415123456790125,
+    "meanDamage": 96.64814814814815,
+    "meanHitRate": 0.9629629629629629,
+    "meanEffectiveBallSeconds": 16.846455583777203
+  },
+  "limitations": [
+    "Preliminary common parameter grid; stage tuning independently then integrated replay. No campaign simulation.",
+    "Provisional early<=2x nominal DPS and late/early amplification>=1.25 are search constraints, not user-approved final targets.",
+    "Historical model fit six stages only; other ten extrapolated. Admission is not engine entry.",
+    "Local static physics evidence for speed/life, not all integrated modifications; no measured AFI/ABI. No actual game run."
+  ],
+  "elapsedMs": 15139
+}

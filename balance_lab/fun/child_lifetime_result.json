@@ -1,0 +1,1417 @@
+{
+  "schema": 1,
+  "kind": "LOCAL_CHILD_LIFETIME_SCREEN",
+  "candidate": "crit3-knock1-bomb1.5-speed1.75-ice1",
+  "acceptance": false,
+  "scenarios": 36,
+  "rows": [
+    {
+      "fragLife": 1,
+      "splitLife": 1,
+      "score": 5.89632091268498,
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.1711229946524064,
+          "productiveReflectionRate": 0.19753086419753085,
+          "uniqueTargetsPerRoot": 0.8809523809523809,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 19.19216579861111,
+          "effectiveContactsPerSecond": 3.3333333333333335,
+          "spatialCoverage": 0.546875,
+          "reflectionPathEntropy": 0.35122798254810156,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.558378337263254,
+          "productiveReflectionRate": 0.36,
+          "uniqueTargetsPerRoot": 1.0828402366863905,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 29.387297453703702,
+          "effectiveContactsPerSecond": 8.61111111111111,
+          "spatialCoverage": 0.78125,
+          "reflectionPathEntropy": 0.5311805200357811,
+          "relativeDensity": 1.5312131919905771,
+          "densityDurationShare": 0.5592592592592592,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": true,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.6683704235463032,
+          "productiveReflectionRate": 0.3662420382165605,
+          "uniqueTargetsPerRoot": 1.0847457627118644,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 40.47715273584273,
+          "effectiveContactsPerSecond": 15.555555555555555,
+          "spatialCoverage": 0.984375,
+          "reflectionPathEntropy": 0.7105299465259624,
+          "relativeDensity": 2.109045594988136,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.7725051759834367,
+          "productiveReflectionRate": 0.4119106699751861,
+          "uniqueTargetsPerRoot": 1.2601880877742946,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 50.3868185063844,
+          "effectiveContactsPerSecond": 21.11111111111111,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.7852306000283699,
+          "relativeDensity": 2.6253847030662256,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ]
+    },
+    {
+      "fragLife": 1,
+      "splitLife": 2,
+      "score": 5.910120749980666,
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.1711229946524064,
+          "productiveReflectionRate": 0.19753086419753085,
+          "uniqueTargetsPerRoot": 0.8809523809523809,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 19.19216579861111,
+          "effectiveContactsPerSecond": 3.3333333333333335,
+          "spatialCoverage": 0.546875,
+          "reflectionPathEntropy": 0.35122798254810156,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.558378337263254,
+          "productiveReflectionRate": 0.36,
+          "uniqueTargetsPerRoot": 1.0828402366863905,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 29.387297453703702,
+          "effectiveContactsPerSecond": 8.61111111111111,
+          "spatialCoverage": 0.78125,
+          "reflectionPathEntropy": 0.5311805200357811,
+          "relativeDensity": 1.5312131919905771,
+          "densityDurationShare": 0.5592592592592592,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": true,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.6615879787456912,
+          "productiveReflectionRate": 0.35403726708074534,
+          "uniqueTargetsPerRoot": 1.0542372881355933,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 40.02176429146538,
+          "effectiveContactsPerSecond": 15.055555555555555,
+          "spatialCoverage": 0.984375,
+          "reflectionPathEntropy": 0.7128275073030292,
+          "relativeDensity": 2.085317765145696,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.7907083015993905,
+          "productiveReflectionRate": 0.42857142857142855,
+          "uniqueTargetsPerRoot": 1.2789968652037618,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 52.802337682945044,
+          "effectiveContactsPerSecond": 21.88888888888889,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8206613374183345,
+          "relativeDensity": 2.751244348189521,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ]
+    },
+    {
+      "fragLife": 2,
+      "splitLife": 1,
+      "score": 5.82810873472711,
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.1711229946524064,
+          "productiveReflectionRate": 0.19753086419753085,
+          "uniqueTargetsPerRoot": 0.8809523809523809,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 19.19216579861111,
+          "effectiveContactsPerSecond": 3.3333333333333335,
+          "spatialCoverage": 0.546875,
+          "reflectionPathEntropy": 0.35122798254810156,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.6047980747537038,
+          "productiveReflectionRate": 0.3298429319371728,
+          "uniqueTargetsPerRoot": 1.0591715976331362,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 29.15648224293372,
+          "effectiveContactsPerSecond": 8.222222222222221,
+          "spatialCoverage": 0.9375,
+          "reflectionPathEntropy": 0.598691641608673,
+          "relativeDensity": 1.519186659227574,
+          "densityDurationShare": 0.5879629629629629,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": true,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.6697678921935376,
+          "productiveReflectionRate": 0.3625,
+          "uniqueTargetsPerRoot": 1.0847457627118644,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 40.92353169660829,
+          "effectiveContactsPerSecond": 15.88888888888889,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.7150417868587593,
+          "relativeDensity": 2.1323039893480824,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.7699071812408402,
+          "productiveReflectionRate": 0.423444976076555,
+          "uniqueTargetsPerRoot": 1.250783699059561,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 50.25556010584677,
+          "effectiveContactsPerSecond": 21.22222222222222,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8126578259908745,
+          "relativeDensity": 2.6185455374444317,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ]
+    },
+    {
+      "fragLife": 2,
+      "splitLife": 2,
+      "score": 5.838607311843372,
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.1711229946524064,
+          "productiveReflectionRate": 0.19753086419753085,
+          "uniqueTargetsPerRoot": 0.8809523809523809,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 19.19216579861111,
+          "effectiveContactsPerSecond": 3.3333333333333335,
+          "spatialCoverage": 0.546875,
+          "reflectionPathEntropy": 0.35122798254810156,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.6047980747537038,
+          "productiveReflectionRate": 0.3298429319371728,
+          "uniqueTargetsPerRoot": 1.0591715976331362,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 29.15648224293372,
+          "effectiveContactsPerSecond": 8.222222222222221,
+          "spatialCoverage": 0.9375,
+          "reflectionPathEntropy": 0.598691641608673,
+          "relativeDensity": 1.519186659227574,
+          "densityDurationShare": 0.5879629629629629,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": true,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.6855410589571391,
+          "productiveReflectionRate": 0.34796238244514105,
+          "uniqueTargetsPerRoot": 1.1050847457627118,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 40.39115311954845,
+          "effectiveContactsPerSecond": 15.944444444444445,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.7131805100833472,
+          "relativeDensity": 2.1045646199279635,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.7760412656863501,
+          "productiveReflectionRate": 0.42789598108747046,
+          "uniqueTargetsPerRoot": 1.2852664576802508,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 53.45088179393481,
+          "effectiveContactsPerSecond": 21.72222222222222,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8182613866605537,
+          "relativeDensity": 2.785036475549983,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ]
+    },
+    {
+      "fragLife": 4,
+      "splitLife": 1,
+      "score": 6.028795874292453,
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.1711229946524064,
+          "productiveReflectionRate": 0.19753086419753085,
+          "uniqueTargetsPerRoot": 0.8809523809523809,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 19.19216579861111,
+          "effectiveContactsPerSecond": 3.3333333333333335,
+          "spatialCoverage": 0.546875,
+          "reflectionPathEntropy": 0.35122798254810156,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.6467574578469519,
+          "productiveReflectionRate": 0.39473684210526316,
+          "uniqueTargetsPerRoot": 1.183431952662722,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 34.01549936038011,
+          "effectiveContactsPerSecond": 9.722222222222221,
+          "spatialCoverage": 0.984375,
+          "reflectionPathEntropy": 0.633670147396751,
+          "relativeDensity": 1.7723637716198621,
+          "densityDurationShare": 0.9675925925925926,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.657158994634284,
+          "productiveReflectionRate": 0.3522012578616352,
+          "uniqueTargetsPerRoot": 1.071186440677966,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 38.751427102204104,
+          "effectiveContactsPerSecond": 15.38888888888889,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.7019807781620486,
+          "relativeDensity": 2.019127362113996,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.7574577459303684,
+          "productiveReflectionRate": 0.42152466367713004,
+          "uniqueTargetsPerRoot": 1.29153605015674,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 54.29813653907183,
+          "effectiveContactsPerSecond": 22.166666666666668,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8189873826064034,
+          "relativeDensity": 2.8291823397545497,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ]
+    },
+    {
+      "fragLife": 4,
+      "splitLife": 2,
+      "score": 6.093972776250312,
+      "seasonal": [
+        {
+          "season": "spring",
+          "reflectedDamageShare": 0.1711229946524064,
+          "productiveReflectionRate": 0.19753086419753085,
+          "uniqueTargetsPerRoot": 0.8809523809523809,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 19.19216579861111,
+          "effectiveContactsPerSecond": 3.3333333333333335,
+          "spatialCoverage": 0.546875,
+          "reflectionPathEntropy": 0.35122798254810156,
+          "relativeDensity": 1,
+          "densityDurationShare": null,
+          "targets": {
+            "reflectedDamageShare": [
+              0.25,
+              0.5
+            ],
+            "productiveReflectionRate": [
+              0.35,
+              0.6
+            ],
+            "uniqueTargetsPerRoot": [
+              1.5,
+              3
+            ],
+            "relativeDensity": [
+              1,
+              1
+            ],
+            "densityDurationShare": [
+              0.4,
+              0.65
+            ],
+            "activeAimGain": [
+              0.25,
+              0.5
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": null,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "summer",
+          "reflectedDamageShare": 0.6467574578469519,
+          "productiveReflectionRate": 0.39473684210526316,
+          "uniqueTargetsPerRoot": 1.183431952662722,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 34.01549936038011,
+          "effectiveContactsPerSecond": 9.722222222222221,
+          "spatialCoverage": 0.984375,
+          "reflectionPathEntropy": 0.633670147396751,
+          "relativeDensity": 1.7723637716198621,
+          "densityDurationShare": 0.9675925925925926,
+          "targets": {
+            "reflectedDamageShare": [
+              0.3,
+              0.55
+            ],
+            "productiveReflectionRate": [
+              0.4,
+              0.65
+            ],
+            "uniqueTargetsPerRoot": [
+              2,
+              5
+            ],
+            "relativeDensity": [
+              1.5,
+              3
+            ],
+            "densityDurationShare": [
+              0.5,
+              0.75
+            ],
+            "activeAimGain": [
+              0.2,
+              0.4
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": true,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "autumn",
+          "reflectedDamageShare": 0.6880364685558197,
+          "productiveReflectionRate": 0.35714285714285715,
+          "uniqueTargetsPerRoot": 1.088135593220339,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 40.332181954089506,
+          "effectiveContactsPerSecond": 15.277777777777779,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.7323139396873579,
+          "relativeDensity": 2.101491951315273,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.45,
+              0.75
+            ],
+            "uniqueTargetsPerRoot": [
+              3,
+              8
+            ],
+            "relativeDensity": [
+              3,
+              6
+            ],
+            "densityDurationShare": [
+              0.6,
+              0.85
+            ],
+            "activeAimGain": [
+              0.15,
+              0.35
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        },
+        {
+          "season": "winter",
+          "reflectedDamageShare": 0.8115759905381429,
+          "productiveReflectionRate": 0.42290748898678415,
+          "uniqueTargetsPerRoot": 1.3260188087774294,
+          "activeAimGain": null,
+          "reflectionAimGain": null,
+          "meanDensity": 55.41565597698252,
+          "effectiveContactsPerSecond": 22.72222222222222,
+          "spatialCoverage": 1,
+          "reflectionPathEntropy": 0.8370573728107896,
+          "relativeDensity": 2.8874102359512137,
+          "densityDurationShare": 0,
+          "targets": {
+            "reflectedDamageShare": [
+              0.35,
+              0.65
+            ],
+            "productiveReflectionRate": [
+              0.5,
+              0.8
+            ],
+            "uniqueTargetsPerRoot": [
+              4,
+              12
+            ],
+            "relativeDensity": [
+              6,
+              12
+            ],
+            "densityDurationShare": [
+              0.65,
+              0.9
+            ],
+            "activeAimGain": [
+              0.1,
+              0.25
+            ]
+          },
+          "pass": {
+            "reflectedDamageShare": false,
+            "productiveReflectionRate": false,
+            "uniqueTargetsPerRoot": false,
+            "relativeDensity": false,
+            "densityDurationShare": false,
+            "activeAimGain": null
+          }
+        }
+      ]
+    }
+  ],
+  "best": {
+    "fragLife": 4,
+    "splitLife": 2,
+    "score": 6.093972776250312
+  },
+  "validation": {
+    "seasonal": [
+      {
+        "season": "spring",
+        "reflectedDamageShare": 0.2681704260651629,
+        "productiveReflectionRate": 0.13580246913580246,
+        "uniqueTargetsPerRoot": 0.8888888888888888,
+        "activeAimGain": null,
+        "reflectionAimGain": null,
+        "meanDensity": 16.669128166795268,
+        "effectiveContactsPerSecond": 3.518518518518519,
+        "spatialCoverage": 0.65625,
+        "reflectionPathEntropy": 0.4182303020852977,
+        "relativeDensity": 1,
+        "densityDurationShare": null,
+        "targets": {
+          "reflectedDamageShare": [
+            0.25,
+            0.5
+          ],
+          "productiveReflectionRate": [
+            0.35,
+            0.6
+          ],
+          "uniqueTargetsPerRoot": [
+            1.5,
+            3
+          ],
+          "relativeDensity": [
+            1,
+            1
+          ],
+          "densityDurationShare": [
+            0.4,
+            0.65
+          ],
+          "activeAimGain": [
+            0.25,
+            0.5
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": true,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": true,
+          "densityDurationShare": null,
+          "activeAimGain": null
+        }
+      },
+      {
+        "season": "summer",
+        "reflectedDamageShare": 0.7000733400419571,
+        "productiveReflectionRate": 0.37643207855973815,
+        "uniqueTargetsPerRoot": 1.3944773175542406,
+        "activeAimGain": null,
+        "reflectionAimGain": null,
+        "meanDensity": 34.27248949195906,
+        "effectiveContactsPerSecond": 12.796296296296296,
+        "spatialCoverage": 0.9947916666666666,
+        "reflectionPathEntropy": 0.7038502768553861,
+        "relativeDensity": 2.0560457121104574,
+        "densityDurationShare": 0.4645061728395062,
+        "targets": {
+          "reflectedDamageShare": [
+            0.3,
+            0.55
+          ],
+          "productiveReflectionRate": [
+            0.4,
+            0.65
+          ],
+          "uniqueTargetsPerRoot": [
+            2,
+            5
+          ],
+          "relativeDensity": [
+            1.5,
+            3
+          ],
+          "densityDurationShare": [
+            0.5,
+            0.75
+          ],
+          "activeAimGain": [
+            0.2,
+            0.4
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": true,
+          "densityDurationShare": false,
+          "activeAimGain": null
+        }
+      },
+      {
+        "season": "autumn",
+        "reflectedDamageShare": 0.6807581541758756,
+        "productiveReflectionRate": 0.3192346424974824,
+        "uniqueTargetsPerRoot": 1.1491525423728814,
+        "activeAimGain": null,
+        "reflectionAimGain": null,
+        "meanDensity": 40.11841147930086,
+        "effectiveContactsPerSecond": 17.14814814814815,
+        "spatialCoverage": 1,
+        "reflectionPathEntropy": 0.7660646614984922,
+        "relativeDensity": 2.406749235944824,
+        "densityDurationShare": 0.23981481481481481,
+        "targets": {
+          "reflectedDamageShare": [
+            0.35,
+            0.65
+          ],
+          "productiveReflectionRate": [
+            0.45,
+            0.75
+          ],
+          "uniqueTargetsPerRoot": [
+            3,
+            8
+          ],
+          "relativeDensity": [
+            3,
+            6
+          ],
+          "densityDurationShare": [
+            0.6,
+            0.85
+          ],
+          "activeAimGain": [
+            0.15,
+            0.35
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": false,
+          "densityDurationShare": false,
+          "activeAimGain": null
+        }
+      },
+      {
+        "season": "winter",
+        "reflectedDamageShare": 0.8178463809113833,
+        "productiveReflectionRate": 0.4270196877121521,
+        "uniqueTargetsPerRoot": 1.6039707419017764,
+        "activeAimGain": null,
+        "reflectionAimGain": null,
+        "meanDensity": 57.256767731745946,
+        "effectiveContactsPerSecond": 27.574074074074076,
+        "spatialCoverage": 1,
+        "reflectionPathEntropy": 0.8465487222212841,
+        "relativeDensity": 3.4348987636798447,
+        "densityDurationShare": 0,
+        "targets": {
+          "reflectedDamageShare": [
+            0.35,
+            0.65
+          ],
+          "productiveReflectionRate": [
+            0.5,
+            0.8
+          ],
+          "uniqueTargetsPerRoot": [
+            4,
+            12
+          ],
+          "relativeDensity": [
+            6,
+            12
+          ],
+          "densityDurationShare": [
+            0.65,
+            0.9
+          ],
+          "activeAimGain": [
+            0.1,
+            0.25
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": false,
+          "densityDurationShare": false,
+          "activeAimGain": null
+        }
+      }
+    ],
+    "gates": {
+      "F05": false,
+      "F06": false,
+      "F09_aim_only": false
+    },
+    "sourceFixtureChecks": 8
+  },
+  "limitations": [
+    "Exploratory static target stream only. Stage roster, travel, actual engine effects and real user not validated.",
+    "Direct-only for lifetime sensitivity; not aim comparison. One layout selected on, two additional layouts checked. Spring density-duration absolute band not defined.",
+    "split.effect.lifetime_cap is not currently allowed by existing fast candidate patch guard; changing it would require scope decision and validation. No modifications to integrated draft, F01-F04 remain bound to v3.",
+    "No candidate accepted merely because metrics improve; all fixed gate thresholds preserved."
+  ],
+  "elapsedMs": 15264
+}

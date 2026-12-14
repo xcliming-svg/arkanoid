@@ -1,0 +1,1355 @@
+{
+  "schema": 1,
+  "kind": "SOURCE_EXPANDED_BALLISTIC_STREAM",
+  "candidate": "crit3-knock1-bomb1.5-speed1.75-ice1",
+  "acceptance": false,
+  "sourceFixtureChecks": 10,
+  "scenarioRuns": 24,
+  "seasonalByMode": {
+    "expanded": [
+      {
+        "season": "spring",
+        "reflectedDamageShare": 0.281496062992126,
+        "productiveReflectionRate": 0.17204301075268819,
+        "uniqueTargetsPerRoot": 0.9285714285714286,
+        "activeAimGain": 0.23902439024390243,
+        "reflectionAimGain": 0.8228346456692914,
+        "meanDensity": 21.158854166666668,
+        "effectiveContactsPerSecond": 4,
+        "spatialCoverage": 0.765625,
+        "reflectionPathEntropy": 0.4600965303894148,
+        "enemyOccupancy": 0.02216820987654323,
+        "relativeDensity": 1,
+        "densityDurationShare": null,
+        "targets": {
+          "reflectedDamageShare": [
+            0.25,
+            0.5
+          ],
+          "productiveReflectionRate": [
+            0.35,
+            0.6
+          ],
+          "uniqueTargetsPerRoot": [
+            1.5,
+            3
+          ],
+          "relativeDensity": [
+            1,
+            1
+          ],
+          "densityDurationShare": [
+            0.4,
+            0.65
+          ],
+          "activeAimGain": [
+            0.25,
+            0.5
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": true,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": true,
+          "densityDurationShare": null,
+          "activeAimGain": false
+        }
+      },
+      {
+        "season": "summer",
+        "reflectedDamageShare": 0.6449084484420172,
+        "productiveReflectionRate": 0.3626943005181347,
+        "uniqueTargetsPerRoot": 1.068062827225131,
+        "activeAimGain": 0.8365781710914453,
+        "reflectionAimGain": 0.6589142306456794,
+        "meanDensity": 32.86142330653021,
+        "effectiveContactsPerSecond": 10.444444444444445,
+        "spatialCoverage": 0.859375,
+        "reflectionPathEntropy": 0.6047580096393703,
+        "enemyOccupancy": 0.027253289473683984,
+        "relativeDensity": 1.553081421502474,
+        "densityDurationShare": 0.700925925925926,
+        "targets": {
+          "reflectedDamageShare": [
+            0.3,
+            0.55
+          ],
+          "productiveReflectionRate": [
+            0.4,
+            0.65
+          ],
+          "uniqueTargetsPerRoot": [
+            2,
+            5
+          ],
+          "relativeDensity": [
+            1.5,
+            3
+          ],
+          "densityDurationShare": [
+            0.5,
+            0.75
+          ],
+          "activeAimGain": [
+            0.2,
+            0.4
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": true,
+          "densityDurationShare": true,
+          "activeAimGain": false
+        }
+      },
+      {
+        "season": "autumn",
+        "reflectedDamageShare": 0.6601802176212787,
+        "productiveReflectionRate": 0.3473053892215569,
+        "uniqueTargetsPerRoot": 1.062295081967213,
+        "activeAimGain": 0.16243220097059607,
+        "reflectionAimGain": 0.4615856883784206,
+        "meanDensity": 40.6393234408548,
+        "effectiveContactsPerSecond": 15.944444444444445,
+        "spatialCoverage": 0.984375,
+        "reflectionPathEntropy": 0.716963051935361,
+        "enemyOccupancy": 0.027495974235104415,
+        "relativeDensity": 1.9206769478508607,
+        "densityDurationShare": 0,
+        "targets": {
+          "reflectedDamageShare": [
+            0.35,
+            0.65
+          ],
+          "productiveReflectionRate": [
+            0.45,
+            0.75
+          ],
+          "uniqueTargetsPerRoot": [
+            3,
+            8
+          ],
+          "relativeDensity": [
+            3,
+            6
+          ],
+          "densityDurationShare": [
+            0.6,
+            0.85
+          ],
+          "activeAimGain": [
+            0.15,
+            0.35
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": false,
+          "densityDurationShare": false,
+          "activeAimGain": true
+        }
+      },
+      {
+        "season": "winter",
+        "reflectedDamageShare": 0.7543519386992674,
+        "productiveReflectionRate": 0.3682008368200837,
+        "uniqueTargetsPerRoot": 1.298780487804878,
+        "activeAimGain": 0.6499147540983599,
+        "reflectionAimGain": 0.025388296265678623,
+        "meanDensity": 52.21668822221288,
+        "effectiveContactsPerSecond": 22.5,
+        "spatialCoverage": 1,
+        "reflectionPathEntropy": 0.8239186663573631,
+        "enemyOccupancy": 0.01927165005227001,
+        "relativeDensity": 2.467841018748276,
+        "densityDurationShare": 0,
+        "targets": {
+          "reflectedDamageShare": [
+            0.35,
+            0.65
+          ],
+          "productiveReflectionRate": [
+            0.5,
+            0.8
+          ],
+          "uniqueTargetsPerRoot": [
+            4,
+            12
+          ],
+          "relativeDensity": [
+            6,
+            12
+          ],
+          "densityDurationShare": [
+            0.65,
+            0.9
+          ],
+          "activeAimGain": [
+            0.1,
+            0.25
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": false,
+          "densityDurationShare": false,
+          "activeAimGain": false
+        }
+      }
+    ],
+    "restricted": [
+      {
+        "season": "spring",
+        "reflectedDamageShare": 0.1711229946524064,
+        "productiveReflectionRate": 0.19753086419753085,
+        "uniqueTargetsPerRoot": 0.8809523809523809,
+        "activeAimGain": 0.19108280254777066,
+        "reflectionAimGain": 1.2914438502673797,
+        "meanDensity": 19.19216579861111,
+        "effectiveContactsPerSecond": 3.3333333333333335,
+        "spatialCoverage": 0.546875,
+        "reflectionPathEntropy": 0.35122798254810156,
+        "enemyOccupancy": 0.022808641975308592,
+        "relativeDensity": 1,
+        "densityDurationShare": null,
+        "targets": {
+          "reflectedDamageShare": [
+            0.25,
+            0.5
+          ],
+          "productiveReflectionRate": [
+            0.35,
+            0.6
+          ],
+          "uniqueTargetsPerRoot": [
+            1.5,
+            3
+          ],
+          "relativeDensity": [
+            1,
+            1
+          ],
+          "densityDurationShare": [
+            0.4,
+            0.65
+          ],
+          "activeAimGain": [
+            0.25,
+            0.5
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": true,
+          "densityDurationShare": null,
+          "activeAimGain": false
+        }
+      },
+      {
+        "season": "summer",
+        "reflectedDamageShare": 0.558378337263254,
+        "productiveReflectionRate": 0.36,
+        "uniqueTargetsPerRoot": 1.0828402366863905,
+        "activeAimGain": 0.6985788113695091,
+        "reflectionAimGain": 0.7533277553814561,
+        "meanDensity": 29.387297453703702,
+        "effectiveContactsPerSecond": 8.61111111111111,
+        "spatialCoverage": 0.78125,
+        "reflectionPathEntropy": 0.5311805200357811,
+        "enemyOccupancy": 0.028771929824561105,
+        "relativeDensity": 1.5312131919905771,
+        "densityDurationShare": 0.5592592592592592,
+        "targets": {
+          "reflectedDamageShare": [
+            0.3,
+            0.55
+          ],
+          "productiveReflectionRate": [
+            0.4,
+            0.65
+          ],
+          "uniqueTargetsPerRoot": [
+            2,
+            5
+          ],
+          "relativeDensity": [
+            1.5,
+            3
+          ],
+          "densityDurationShare": [
+            0.5,
+            0.75
+          ],
+          "activeAimGain": [
+            0.2,
+            0.4
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": true,
+          "densityDurationShare": true,
+          "activeAimGain": false
+        }
+      },
+      {
+        "season": "autumn",
+        "reflectedDamageShare": 0.6683704235463032,
+        "productiveReflectionRate": 0.3662420382165605,
+        "uniqueTargetsPerRoot": 1.0847457627118644,
+        "activeAimGain": 0.14628820960698663,
+        "reflectionAimGain": 0.4630294328786795,
+        "meanDensity": 40.47715273584273,
+        "effectiveContactsPerSecond": 15.555555555555555,
+        "spatialCoverage": 0.984375,
+        "reflectionPathEntropy": 0.7105299465259624,
+        "enemyOccupancy": 0.027606682769726016,
+        "relativeDensity": 2.109045594988136,
+        "densityDurationShare": 0,
+        "targets": {
+          "reflectedDamageShare": [
+            0.35,
+            0.65
+          ],
+          "productiveReflectionRate": [
+            0.45,
+            0.75
+          ],
+          "uniqueTargetsPerRoot": [
+            3,
+            8
+          ],
+          "relativeDensity": [
+            3,
+            6
+          ],
+          "densityDurationShare": [
+            0.6,
+            0.85
+          ],
+          "activeAimGain": [
+            0.15,
+            0.35
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": false,
+          "densityDurationShare": false,
+          "activeAimGain": false
+        }
+      },
+      {
+        "season": "winter",
+        "reflectedDamageShare": 0.7725051759834367,
+        "productiveReflectionRate": 0.4119106699751861,
+        "uniqueTargetsPerRoot": 1.2601880877742946,
+        "activeAimGain": 0.6262626262626263,
+        "reflectionAimGain": 0.06120082815734951,
+        "meanDensity": 50.3868185063844,
+        "effectiveContactsPerSecond": 21.11111111111111,
+        "spatialCoverage": 1,
+        "reflectionPathEntropy": 0.7852306000283699,
+        "enemyOccupancy": 0.020062117308841203,
+        "relativeDensity": 2.6253847030662256,
+        "densityDurationShare": 0,
+        "targets": {
+          "reflectedDamageShare": [
+            0.35,
+            0.65
+          ],
+          "productiveReflectionRate": [
+            0.5,
+            0.8
+          ],
+          "uniqueTargetsPerRoot": [
+            4,
+            12
+          ],
+          "relativeDensity": [
+            6,
+            12
+          ],
+          "densityDurationShare": [
+            0.65,
+            0.9
+          ],
+          "activeAimGain": [
+            0.1,
+            0.25
+          ]
+        },
+        "pass": {
+          "reflectedDamageShare": false,
+          "productiveReflectionRate": false,
+          "uniqueTargetsPerRoot": false,
+          "relativeDensity": false,
+          "densityDurationShare": false,
+          "activeAimGain": false
+        }
+      }
+    ]
+  },
+  "observations": [
+    {
+      "season": "spring",
+      "layout": "staggered",
+      "tier": 0,
+      "mode": "expanded",
+      "policy": "fixed",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 820,
+      "contacts": 80,
+      "roots": 98,
+      "reflectedDamage": 760,
+      "reflectedBalls": 92,
+      "productiveBalls": 27,
+      "uniqueTargets": 78,
+      "spawned": 98,
+      "peak": 20,
+      "requests": 56,
+      "accepted": 56,
+      "replenished": 24,
+      "contactRate": 3.8333333333333335,
+      "meanDensity": 13.369336540316358,
+      "pathCoverage": 0.390625,
+      "reflectionPathEntropy": 0.3956872051829138,
+      "equipped": [
+        "crit",
+        "size"
+      ],
+      "kindStats": {
+        "crit": 8,
+        "size": 6,
+        "basic": 84
+      },
+      "enemyOccupancy": 0.022505787037036935,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "spring",
+      "layout": "staggered",
+      "tier": 0,
+      "mode": "expanded",
+      "policy": "direct",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 1016,
+      "contacts": 93,
+      "roots": 98,
+      "reflectedDamage": 286,
+      "reflectedBalls": 93,
+      "productiveBalls": 16,
+      "uniqueTargets": 91,
+      "spawned": 98,
+      "peak": 17,
+      "requests": 56,
+      "accepted": 56,
+      "replenished": 30,
+      "contactRate": 4,
+      "meanDensity": 21.158854166666668,
+      "pathCoverage": 0.765625,
+      "reflectionPathEntropy": 0.4600965303894148,
+      "equipped": [
+        "crit",
+        "size"
+      ],
+      "kindStats": {
+        "crit": 8,
+        "size": 6,
+        "basic": 84
+      },
+      "enemyOccupancy": 0.02216820987654323,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "spring",
+      "layout": "staggered",
+      "tier": 0,
+      "mode": "expanded",
+      "policy": "mirror",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 1852,
+      "contacts": 172,
+      "roots": 98,
+      "reflectedDamage": 1852,
+      "reflectedBalls": 92,
+      "productiveBalls": 82,
+      "uniqueTargets": 162,
+      "spawned": 98,
+      "peak": 33,
+      "requests": 56,
+      "accepted": 56,
+      "replenished": 53,
+      "contactRate": 8.88888888888889,
+      "meanDensity": 50.63469027295525,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.6413784082877917,
+      "equipped": [
+        "crit",
+        "size"
+      ],
+      "kindStats": {
+        "crit": 8,
+        "size": 6,
+        "basic": 84
+      },
+      "enemyOccupancy": 0.01904513888888902,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "spring",
+      "layout": "staggered",
+      "tier": 0,
+      "mode": "restricted",
+      "policy": "fixed",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 628,
+      "contacts": 62,
+      "roots": 84,
+      "reflectedDamage": 628,
+      "reflectedBalls": 78,
+      "productiveBalls": 26,
+      "uniqueTargets": 62,
+      "spawned": 84,
+      "peak": 17,
+      "requests": 42,
+      "accepted": 42,
+      "replenished": 20,
+      "contactRate": 2.888888888888889,
+      "meanDensity": 12.22021785783179,
+      "pathCoverage": 0.25,
+      "reflectionPathEntropy": 0.3218422730835188,
+      "equipped": [],
+      "kindStats": {
+        "basic": 84
+      },
+      "enemyOccupancy": 0.023001543209876553,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "spring",
+      "layout": "staggered",
+      "tier": 0,
+      "mode": "restricted",
+      "policy": "direct",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 748,
+      "contacts": 74,
+      "roots": 84,
+      "reflectedDamage": 128,
+      "reflectedBalls": 81,
+      "productiveBalls": 16,
+      "uniqueTargets": 74,
+      "spawned": 84,
+      "peak": 13,
+      "requests": 42,
+      "accepted": 42,
+      "replenished": 22,
+      "contactRate": 3.3333333333333335,
+      "meanDensity": 19.19216579861111,
+      "pathCoverage": 0.546875,
+      "reflectionPathEntropy": 0.35122798254810156,
+      "equipped": [],
+      "kindStats": {
+        "basic": 84
+      },
+      "enemyOccupancy": 0.022808641975308592,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "spring",
+      "layout": "staggered",
+      "tier": 0,
+      "mode": "restricted",
+      "policy": "mirror",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 1714,
+      "contacts": 167,
+      "roots": 84,
+      "reflectedDamage": 1714,
+      "reflectedBalls": 78,
+      "productiveBalls": 68,
+      "uniqueTargets": 162,
+      "spawned": 84,
+      "peak": 32,
+      "requests": 42,
+      "accepted": 42,
+      "replenished": 51,
+      "contactRate": 8.722222222222221,
+      "meanDensity": 48.869568624614196,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.6595212401141494,
+      "equipped": [],
+      "kindStats": {
+        "basic": 84
+      },
+      "enemyOccupancy": 0.01932098765432106,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "summer",
+      "layout": "staggered",
+      "tier": 2,
+      "mode": "expanded",
+      "policy": "fixed",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 2034,
+      "contacts": 116,
+      "roots": 191,
+      "reflectedDamage": 1146.0000000000002,
+      "reflectedBalls": 186,
+      "productiveBalls": 46,
+      "uniqueTargets": 100,
+      "spawned": 219,
+      "peak": 38,
+      "requests": 95,
+      "accepted": 95,
+      "replenished": 31,
+      "contactRate": 5.388888888888889,
+      "meanDensity": 18.596091465643273,
+      "pathCoverage": 0.375,
+      "reflectionPathEntropy": 0.36271900569632237,
+      "equipped": [
+        "frag",
+        "size",
+        "fire",
+        "crit"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "size": 6,
+        "fire": 8,
+        "crit": 8,
+        "basic": 162,
+        "fragment": 28
+      },
+      "enemyOccupancy": 0.03111842105263169,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "summer",
+      "layout": "staggered",
+      "tier": 2,
+      "mode": "expanded",
+      "policy": "direct",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 3735.6,
+      "contacts": 225,
+      "roots": 191,
+      "reflectedDamage": 2409.1199999999994,
+      "reflectedBalls": 193,
+      "productiveBalls": 70,
+      "uniqueTargets": 204,
+      "spawned": 219,
+      "peak": 41,
+      "requests": 95,
+      "accepted": 95,
+      "replenished": 55,
+      "contactRate": 10.444444444444445,
+      "meanDensity": 32.86142330653021,
+      "pathCoverage": 0.859375,
+      "reflectionPathEntropy": 0.6047580096393703,
+      "equipped": [
+        "frag",
+        "size",
+        "fire",
+        "crit"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "size": 6,
+        "fire": 8,
+        "crit": 8,
+        "basic": 162,
+        "fragment": 28
+      },
+      "enemyOccupancy": 0.027253289473683984,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "summer",
+      "layout": "staggered",
+      "tier": 2,
+      "mode": "expanded",
+      "policy": "mirror",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 6197.04,
+      "contacts": 357,
+      "roots": 191,
+      "reflectedDamage": 5954.64,
+      "reflectedBalls": 266,
+      "productiveBalls": 146,
+      "uniqueTargets": 326,
+      "spawned": 331,
+      "peak": 91,
+      "requests": 95,
+      "accepted": 95,
+      "replenished": 93,
+      "contactRate": 17.833333333333332,
+      "meanDensity": 78.26658252619396,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.7621284037484487,
+      "equipped": [
+        "frag",
+        "size",
+        "fire",
+        "crit"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "size": 6,
+        "fire": 8,
+        "crit": 8,
+        "basic": 162,
+        "fragment": 140
+      },
+      "enemyOccupancy": 0.02111567982456161,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "summer",
+      "layout": "staggered",
+      "tier": 2,
+      "mode": "restricted",
+      "policy": "fixed",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 1857.6,
+      "contacts": 106,
+      "roots": 169,
+      "reflectedDamage": 863.9999999999998,
+      "reflectedBalls": 164,
+      "productiveBalls": 45,
+      "uniqueTargets": 93,
+      "spawned": 197,
+      "peak": 35,
+      "requests": 73,
+      "accepted": 73,
+      "replenished": 29,
+      "contactRate": 4.888888888888889,
+      "meanDensity": 19.020839044225145,
+      "pathCoverage": 0.296875,
+      "reflectionPathEntropy": 0.31123319386665316,
+      "equipped": [
+        "frag",
+        "shield"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "basic": 162,
+        "fragment": 28
+      },
+      "enemyOccupancy": 0.03135690789473686,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "summer",
+      "layout": "staggered",
+      "tier": 2,
+      "mode": "restricted",
+      "policy": "direct",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 3155.2799999999997,
+      "contacts": 193,
+      "roots": 169,
+      "reflectedDamage": 1761.8400000000001,
+      "reflectedBalls": 175,
+      "productiveBalls": 63,
+      "uniqueTargets": 183,
+      "spawned": 205,
+      "peak": 41,
+      "requests": 73,
+      "accepted": 73,
+      "replenished": 47,
+      "contactRate": 8.61111111111111,
+      "meanDensity": 29.387297453703702,
+      "pathCoverage": 0.78125,
+      "reflectionPathEntropy": 0.5311805200357811,
+      "equipped": [
+        "frag",
+        "shield"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "basic": 162,
+        "fragment": 36
+      },
+      "enemyOccupancy": 0.028771929824561105,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "summer",
+      "layout": "staggered",
+      "tier": 2,
+      "mode": "restricted",
+      "policy": "mirror",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 5532.240000000001,
+      "contacts": 342,
+      "roots": 169,
+      "reflectedDamage": 5256.240000000001,
+      "reflectedBalls": 238,
+      "productiveBalls": 137,
+      "uniqueTargets": 316,
+      "spawned": 293,
+      "peak": 77,
+      "requests": 73,
+      "accepted": 73,
+      "replenished": 84,
+      "contactRate": 17.166666666666668,
+      "meanDensity": 73.39685748659844,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.7690138696887253,
+      "equipped": [
+        "frag",
+        "shield"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "basic": 162,
+        "fragment": 124
+      },
+      "enemyOccupancy": 0.022617872807017686,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "autumn",
+      "layout": "staggered",
+      "tier": 4,
+      "mode": "expanded",
+      "policy": "fixed",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 7286.240000000001,
+      "contacts": 223,
+      "roots": 305,
+      "reflectedDamage": 5299.5199999999995,
+      "reflectedBalls": 355,
+      "productiveBalls": 67,
+      "uniqueTargets": 210,
+      "spawned": 416,
+      "peak": 83,
+      "requests": 125,
+      "accepted": 125,
+      "replenished": 74,
+      "contactRate": 10.055555555555555,
+      "meanDensity": 24.953812472742218,
+      "pathCoverage": 0.765625,
+      "reflectionPathEntropy": 0.515189129664551,
+      "equipped": [
+        "split",
+        "frag",
+        "pierce",
+        "firefrag",
+        "size"
+      ],
+      "kindStats": {
+        "split": 65,
+        "frag": 7,
+        "pierce": 7,
+        "firefrag": 4,
+        "size": 6,
+        "basic": 276,
+        "fragment": 35,
+        "fire_child": 16
+      },
+      "enemyOccupancy": 0.03079039184111634,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "autumn",
+      "layout": "staggered",
+      "tier": 4,
+      "mode": "expanded",
+      "policy": "direct",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 8469.759999999997,
+      "contacts": 340,
+      "roots": 305,
+      "reflectedDamage": 5591.567999999998,
+      "reflectedBalls": 334,
+      "productiveBalls": 116,
+      "uniqueTargets": 324,
+      "spawned": 417,
+      "peak": 86,
+      "requests": 125,
+      "accepted": 125,
+      "replenished": 88,
+      "contactRate": 15.944444444444445,
+      "meanDensity": 40.6393234408548,
+      "pathCoverage": 0.984375,
+      "reflectionPathEntropy": 0.716963051935361,
+      "equipped": [
+        "split",
+        "frag",
+        "pierce",
+        "firefrag",
+        "size"
+      ],
+      "kindStats": {
+        "split": 53,
+        "frag": 7,
+        "pierce": 7,
+        "firefrag": 4,
+        "size": 6,
+        "basic": 276,
+        "fragment": 40,
+        "fire_child": 24
+      },
+      "enemyOccupancy": 0.027495974235104415,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "autumn",
+      "layout": "staggered",
+      "tier": 4,
+      "mode": "expanded",
+      "policy": "mirror",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 12379.280000000006,
+      "contacts": 518,
+      "roots": 305,
+      "reflectedDamage": 11917.280000000006,
+      "reflectedBalls": 418,
+      "productiveBalls": 228,
+      "uniqueTargets": 482,
+      "spawned": 564,
+      "peak": 166,
+      "requests": 125,
+      "accepted": 125,
+      "replenished": 129,
+      "contactRate": 26.444444444444443,
+      "meanDensity": 96.95432932224571,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.7210077322238175,
+      "equipped": [
+        "split",
+        "frag",
+        "pierce",
+        "firefrag",
+        "size"
+      ],
+      "kindStats": {
+        "split": 50,
+        "frag": 7,
+        "pierce": 7,
+        "firefrag": 4,
+        "size": 6,
+        "basic": 276,
+        "fragment": 150,
+        "fire_child": 64
+      },
+      "enemyOccupancy": 0.019337090713902112,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "autumn",
+      "layout": "staggered",
+      "tier": 4,
+      "mode": "restricted",
+      "policy": "fixed",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 7291.360000000001,
+      "contacts": 221,
+      "roots": 295,
+      "reflectedDamage": 5595.4400000000005,
+      "reflectedBalls": 343,
+      "productiveBalls": 68,
+      "uniqueTargets": 204,
+      "spawned": 390,
+      "peak": 80,
+      "requests": 115,
+      "accepted": 115,
+      "replenished": 74,
+      "contactRate": 9.777777777777779,
+      "meanDensity": 22.41723331404321,
+      "pathCoverage": 0.765625,
+      "reflectionPathEntropy": 0.5200092483050155,
+      "equipped": [
+        "frag",
+        "split",
+        "pierce",
+        "shield"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "split": 65,
+        "pierce": 7,
+        "basic": 276,
+        "fragment": 35
+      },
+      "enemyOccupancy": 0.030830649490069764,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "autumn",
+      "layout": "staggered",
+      "tier": 4,
+      "mode": "restricted",
+      "policy": "direct",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 8357.999999999998,
+      "contacts": 331,
+      "roots": 295,
+      "reflectedDamage": 5586.240000000001,
+      "reflectedBalls": 314,
+      "productiveBalls": 115,
+      "uniqueTargets": 320,
+      "spawned": 388,
+      "peak": 83,
+      "requests": 115,
+      "accepted": 115,
+      "replenished": 86,
+      "contactRate": 15.555555555555555,
+      "meanDensity": 40.47715273584273,
+      "pathCoverage": 0.984375,
+      "reflectionPathEntropy": 0.7105299465259624,
+      "equipped": [
+        "frag",
+        "split",
+        "pierce",
+        "shield"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "split": 53,
+        "pierce": 7,
+        "basic": 276,
+        "fragment": 45
+      },
+      "enemyOccupancy": 0.027606682769726016,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "autumn",
+      "layout": "staggered",
+      "tier": 4,
+      "mode": "restricted",
+      "policy": "mirror",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 12228,
+      "contacts": 488,
+      "roots": 295,
+      "reflectedDamage": 11769.2,
+      "reflectedBalls": 360,
+      "productiveBalls": 219,
+      "uniqueTargets": 456,
+      "spawned": 478,
+      "peak": 165,
+      "requests": 115,
+      "accepted": 115,
+      "replenished": 128,
+      "contactRate": 25.11111111111111,
+      "meanDensity": 94.62251115472357,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.7150883026586834,
+      "equipped": [
+        "frag",
+        "split",
+        "pierce",
+        "shield"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "split": 53,
+        "pierce": 7,
+        "basic": 276,
+        "fragment": 135
+      },
+      "enemyOccupancy": 0.019387412775093642,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "winter",
+      "layout": "staggered",
+      "tier": 7,
+      "mode": "expanded",
+      "policy": "fixed",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 9150,
+      "contacts": 273,
+      "roots": 328,
+      "reflectedDamage": 7134,
+      "reflectedBalls": 524,
+      "productiveBalls": 133,
+      "uniqueTargets": 270,
+      "spawned": 760,
+      "peak": 251,
+      "requests": 130,
+      "accepted": 130,
+      "replenished": 69,
+      "contactRate": 13.777777777777779,
+      "meanDensity": 46.60812614924021,
+      "pathCoverage": 0.828125,
+      "reflectionPathEntropy": 0.6307390539788722,
+      "equipped": [
+        "split",
+        "frag",
+        "firefrag",
+        "icicle",
+        "pierce",
+        "shield"
+      ],
+      "kindStats": {
+        "split": 97,
+        "frag": 7,
+        "firefrag": 4,
+        "icicle": 5,
+        "pierce": 7,
+        "basic": 300,
+        "fragment": 144,
+        "fire_child": 84,
+        "icicle_child": 112
+      },
+      "enemyOccupancy": 0.02628084864097965,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "winter",
+      "layout": "staggered",
+      "tier": 7,
+      "mode": "expanded",
+      "policy": "direct",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 15096.719999999992,
+      "contacts": 458,
+      "roots": 328,
+      "reflectedDamage": 11388.239999999998,
+      "reflectedBalls": 478,
+      "productiveBalls": 176,
+      "uniqueTargets": 426,
+      "spawned": 677,
+      "peak": 194,
+      "requests": 130,
+      "accepted": 130,
+      "replenished": 115,
+      "contactRate": 22.5,
+      "meanDensity": 52.21668822221288,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.8239186663573631,
+      "equipped": [
+        "split",
+        "frag",
+        "firefrag",
+        "icicle",
+        "pierce",
+        "shield"
+      ],
+      "kindStats": {
+        "split": 101,
+        "frag": 7,
+        "firefrag": 4,
+        "icicle": 5,
+        "pierce": 7,
+        "basic": 300,
+        "fragment": 90,
+        "fire_child": 72,
+        "icicle_child": 91
+      },
+      "enemyOccupancy": 0.01927165005227001,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "winter",
+      "layout": "staggered",
+      "tier": 7,
+      "mode": "expanded",
+      "policy": "mirror",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 15479.999999999989,
+      "contacts": 493,
+      "roots": 328,
+      "reflectedDamage": 15096.71999999999,
+      "reflectedBalls": 505,
+      "productiveBalls": 229,
+      "uniqueTargets": 435,
+      "spawned": 875,
+      "peak": 250,
+      "requests": 130,
+      "accepted": 130,
+      "replenished": 118,
+      "contactRate": 25.666666666666668,
+      "meanDensity": 64.97427554113463,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.7475068655601882,
+      "equipped": [
+        "split",
+        "frag",
+        "firefrag",
+        "icicle",
+        "pierce",
+        "shield"
+      ],
+      "kindStats": {
+        "split": 97,
+        "frag": 7,
+        "firefrag": 4,
+        "icicle": 5,
+        "pierce": 7,
+        "basic": 300,
+        "fragment": 186,
+        "fire_child": 108,
+        "icicle_child": 161
+      },
+      "enemyOccupancy": 0.017299857190860142,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "winter",
+      "layout": "staggered",
+      "tier": 7,
+      "mode": "restricted",
+      "policy": "fixed",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 8910,
+      "contacts": 276,
+      "roots": 319,
+      "reflectedDamage": 6666,
+      "reflectedBalls": 424,
+      "productiveBalls": 132,
+      "uniqueTargets": 273,
+      "spawned": 555,
+      "peak": 218,
+      "requests": 121,
+      "accepted": 121,
+      "replenished": 68,
+      "contactRate": 13.944444444444445,
+      "meanDensity": 45.24677600199746,
+      "pathCoverage": 0.890625,
+      "reflectionPathEntropy": 0.6318652280929763,
+      "equipped": [
+        "frag",
+        "split",
+        "pierce",
+        "shield"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "split": 97,
+        "pierce": 7,
+        "basic": 300,
+        "fragment": 144
+      },
+      "enemyOccupancy": 0.026578367682198168,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "winter",
+      "layout": "staggered",
+      "tier": 7,
+      "mode": "restricted",
+      "policy": "direct",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 14490,
+      "contacts": 430,
+      "roots": 319,
+      "reflectedDamage": 11193.599999999999,
+      "reflectedBalls": 403,
+      "productiveBalls": 166,
+      "uniqueTargets": 402,
+      "spawned": 533,
+      "peak": 197,
+      "requests": 121,
+      "accepted": 121,
+      "replenished": 112,
+      "contactRate": 21.11111111111111,
+      "meanDensity": 50.3868185063844,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.7852306000283699,
+      "equipped": [
+        "frag",
+        "split",
+        "pierce",
+        "shield"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "split": 105,
+        "pierce": 7,
+        "basic": 300,
+        "fragment": 114
+      },
+      "enemyOccupancy": 0.020062117308841203,
+      "sampleTicks": 1080
+    },
+    {
+      "season": "winter",
+      "layout": "staggered",
+      "tier": 7,
+      "mode": "restricted",
+      "policy": "mirror",
+      "duration": 24,
+      "warmup": 6,
+      "damage": 15376.799999999996,
+      "contacts": 467,
+      "roots": 319,
+      "reflectedDamage": 14812.799999999996,
+      "reflectedBalls": 452,
+      "productiveBalls": 222,
+      "uniqueTargets": 433,
+      "spawned": 637,
+      "peak": 226,
+      "requests": 121,
+      "accepted": 121,
+      "replenished": 119,
+      "contactRate": 24.444444444444443,
+      "meanDensity": 62.75017486535805,
+      "pathCoverage": 1,
+      "reflectionPathEntropy": 0.7424053159157957,
+      "equipped": [
+        "frag",
+        "split",
+        "pierce",
+        "shield"
+      ],
+      "kindStats": {
+        "frag": 7,
+        "split": 101,
+        "pierce": 7,
+        "basic": 300,
+        "fragment": 222
+      },
+      "enemyOccupancy": 0.017410697617980798,
+      "sampleTicks": 1080
+    }
+  ],
+  "limitations": [
+    "Stationary replenished targets; not the moving stage roster or actual engine. Expanded mode respects slot capacity and active skill ownership, includes size/crit/frag/split/pierce/firefrag/icicle as equipped. Firefrag periodic burn, other area/timed damage, shield HP depletion and placed walls omitted. Shield only when equipped.",
+    "Restricted mode reproduces prior ballistic subset and is not slot-valid in general. Local snapshots do not imply real player behavior; same layouts and 24s warm-up protocol. No numeric stats changed."
+  ],
+  "elapsedMs": 13038
+}

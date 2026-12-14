@@ -1,0 +1,1828 @@
+{
+  "schema": 1,
+  "kind": "HISTORICAL_CONTEXT_CALIBRATION",
+  "acceptance": false,
+  "baselineSignature": "E9678810F0D966FC947F1A5A3C3C6BAE6C8E284396857C6755BFD506B773A783",
+  "baselineGuard": "68D77518F71A3B24A46BB4A6A36C66AD62DE63317759AD336825712AA62CCDF1",
+  "acceptedGroups": [
+    "baseline",
+    "r1-stage",
+    "r2-entry",
+    "r3-mixed",
+    "r4-mixed",
+    "r5-p1-combined",
+    "r6-p1-defense",
+    "r7-p1-29-motion"
+  ],
+  "rejected": [],
+  "modelRuns": 2304,
+  "contexts": [
+    {
+      "stage": 2,
+      "tier": 0,
+      "groups": 8,
+      "cases": 9,
+      "actualWins": 7,
+      "alternatives": [
+        {
+          "index": 10,
+          "k": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          },
+          "loss": 0.008835198985338176
+        },
+        {
+          "index": 14,
+          "k": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          },
+          "loss": 0.008835198985338176
+        },
+        {
+          "index": 43,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          },
+          "loss": 0.009310952225185621
+        }
+      ],
+      "loo": {
+        "n": 8,
+        "progressMAE": 0.007322048611111111,
+        "entryMAE": 0.007780082987551867,
+        "hpMAE": 0,
+        "falseWins": 0
+      },
+      "recent": {
+        "n": 2,
+        "progressMAE": 0,
+        "entryMAE": 0,
+        "hpMAE": 0,
+        "falseWins": 0
+      },
+      "looRows": [
+        {
+          "group": "baseline",
+          "actual": {
+            "progress": 0.3585763888888889,
+            "entry": 0.26556016597510373,
+            "hp": 0,
+            "dps": 44.51422623771318,
+            "basicDps": 38.97432268298436,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.3,
+            "entry": 0.2033195020746888,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r1-stage",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 68.76229166666667,
+            "basicDps": 64.38583333333334,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r2-entry",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 69.035,
+            "basicDps": 64.723125,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r3-mixed",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 68.71666666666667,
+            "basicDps": 65.41375,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r4-mixed",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 69.00562500000001,
+            "basicDps": 65.33208333333333,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r5-p1-combined",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 69.00562500000001,
+            "basicDps": 65.33208333333333,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 69.00562500000001,
+            "basicDps": 65.33208333333333,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 69.00562500000001,
+            "basicDps": 65.33208333333333,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        }
+      ],
+      "recentRows": [
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 69.00562500000001,
+            "basicDps": 65.33208333333333,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 69.00562500000001,
+            "basicDps": 65.33208333333333,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "tier": 1,
+      "groups": 8,
+      "cases": 9,
+      "actualWins": 7,
+      "alternatives": [
+        {
+          "index": 43,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          },
+          "loss": 0.044252046704928764
+        },
+        {
+          "index": 47,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          },
+          "loss": 0.044252046704928764
+        },
+        {
+          "index": 27,
+          "k": {
+            "row": 1.05,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          },
+          "loss": 0.045014628647430215
+        }
+      ],
+      "loo": {
+        "n": 8,
+        "progressMAE": 0.005010416666666673,
+        "entryMAE": 0.008647798742138363,
+        "hpMAE": 0.06379481724137931,
+        "falseWins": 0
+      },
+      "recent": {
+        "n": 2,
+        "progressMAE": 0,
+        "entryMAE": 0,
+        "hpMAE": 0,
+        "falseWins": 0
+      },
+      "looRows": [
+        {
+          "group": "baseline",
+          "actual": {
+            "progress": 0.19341666666666668,
+            "entry": 0.07861635220125786,
+            "hp": 0,
+            "dps": 55.8837441469584,
+            "basicDps": 47.28583634103172,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.19333333333333333,
+            "entry": 0.07861635220125786,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r1-stage",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.2276078344827586,
+            "dps": 124.48501333333235,
+            "basicDps": 114.20871,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 0.96,
+            "entry": 0.9308176100628931,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r2-entry",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.7172492965517241,
+            "dps": 124.90643999999901,
+            "basicDps": 113.9795,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r3-mixed",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 125.99439999999935,
+            "basicDps": 116.77597666666666,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r4-mixed",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 127.65866999999999,
+            "basicDps": 116.32696666666665,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r5-p1-combined",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 127.65866999999999,
+            "basicDps": 116.32696666666665,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 127.65866999999999,
+            "basicDps": 116.32696666666665,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 127.65866999999999,
+            "basicDps": 116.32696666666665,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        }
+      ],
+      "recentRows": [
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 127.65866999999999,
+            "basicDps": 116.32696666666665,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 127.65866999999999,
+            "basicDps": 116.32696666666665,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "tier": 2,
+      "groups": 8,
+      "cases": 9,
+      "actualWins": 7,
+      "alternatives": [
+        {
+          "index": 46,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          },
+          "loss": 0.11941439231670335
+        },
+        {
+          "index": 47,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          },
+          "loss": 0.1332007315658049
+        },
+        {
+          "index": 44,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 0.65,
+            "threat": 0.65
+          },
+          "loss": 0.24217658934686123
+        }
+      ],
+      "loo": {
+        "n": 8,
+        "progressMAE": 0.01214699074074074,
+        "entryMAE": 0.01559405940594059,
+        "hpMAE": 0.1963588232075426,
+        "falseWins": 0
+      },
+      "recent": {
+        "n": 2,
+        "progressMAE": 0,
+        "entryMAE": 0,
+        "hpMAE": 0,
+        "falseWins": 0
+      },
+      "looRows": [
+        {
+          "group": "baseline",
+          "actual": {
+            "progress": 0.12773148148148147,
+            "entry": 0.11386138613861387,
+            "hp": 0,
+            "dps": 169.84985935874536,
+            "basicDps": 123.75558550389735,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.09444444444444444,
+            "entry": 0.07920792079207921,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r1-stage",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 298.2882222222237,
+            "basicDps": 261.9782205555556,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 0.9361111111111111,
+            "entry": 0.9099009900990099,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r2-entry",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 302.7364166666669,
+            "basicDps": 269.3939183333333,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 0.4291294143396591,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r3-mixed",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 302.689122222223,
+            "basicDps": 269.9845644444444,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r4-mixed",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 303.03263888888887,
+            "basicDps": 272.9810483333333,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r5-p1-combined",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 304.93513888888884,
+            "basicDps": 275.8862361111111,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 304.93513888888884,
+            "basicDps": 275.8862361111111,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 304.93513888888884,
+            "basicDps": 275.8862361111111,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        }
+      ],
+      "recentRows": [
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 304.93513888888884,
+            "basicDps": 275.8862361111111,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "dps": 304.93513888888884,
+            "basicDps": 275.8862361111111,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 1,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        }
+      ]
+    },
+    {
+      "stage": 9,
+      "tier": 3,
+      "groups": 8,
+      "cases": 9,
+      "actualWins": 6,
+      "alternatives": [
+        {
+          "index": 46,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          },
+          "loss": 0.7888311367997992
+        },
+        {
+          "index": 47,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          },
+          "loss": 0.7920005721375657
+        },
+        {
+          "index": 42,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 1.8,
+            "fire": 1.1,
+            "threat": 0.65
+          },
+          "loss": 1.0874769025091204
+        }
+      ],
+      "loo": {
+        "n": 8,
+        "progressMAE": 0.22009722222222222,
+        "entryMAE": 0.3359069498755777,
+        "hpMAE": 0.19381473684210526,
+        "falseWins": 0
+      },
+      "recent": {
+        "n": 2,
+        "progressMAE": 0,
+        "entryMAE": 0.21160682545325277,
+        "hpMAE": 0,
+        "falseWins": 0
+      },
+      "looRows": [
+        {
+          "group": "baseline",
+          "actual": {
+            "progress": 0.08738888888888889,
+            "entry": 0.06923213650906505,
+            "hp": 0,
+            "dps": 121.12605541543377,
+            "basicDps": 71.13472153320075,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.058333333333333334,
+            "entry": 0.04194809811589051,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r1-stage",
+          "actual": {
+            "progress": 0.41338888888888886,
+            "entry": 0.3302523995734092,
+            "hp": 0,
+            "dps": 538.3555452224327,
+            "basicDps": 450.2982744254805,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.11166666666666666,
+            "entry": 0.08034127266263776,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r2-entry",
+          "actual": {
+            "progress": 1,
+            "entry": 0.9628510487024529,
+            "hp": 0.6083957894736842,
+            "dps": 655.5415814999899,
+            "basicDps": 532.6333220000017,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 0.215,
+            "entry": 0.1578386064699609,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r3-mixed",
+          "actual": {
+            "progress": 1,
+            "entry": 0.9992890152861713,
+            "hp": 0.9421221052631579,
+            "dps": 667.929737333315,
+            "basicDps": 561.6845116666667,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 0.355,
+            "entry": 0.27159616068254533,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r4-mixed",
+          "actual": {
+            "progress": 1,
+            "entry": 0.9943121222893708,
+            "hp": 1,
+            "dps": 652.6682308333015,
+            "basicDps": 558.0983391666683,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.7660860291503733,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r5-p1-combined",
+          "actual": {
+            "progress": 1,
+            "entry": 0.9980447920369712,
+            "hp": 1,
+            "dps": 668.7858441666365,
+            "basicDps": 557.9413273333349,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.7721293992179168,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 0.9980447920369712,
+            "hp": 1,
+            "dps": 668.7858441666365,
+            "basicDps": 557.9413273333349,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.7721293992179168,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 0.9982225382154284,
+            "hp": 1,
+            "dps": 658.4044558333012,
+            "basicDps": 547.073256333335,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.8009242801279772,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        }
+      ],
+      "recentRows": [
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 0.9980447920369712,
+            "hp": 1,
+            "dps": 668.7858441666365,
+            "basicDps": 557.9413273333349,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.7721293992179168,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 0.9982225382154284,
+            "hp": 1,
+            "dps": 658.4044558333012,
+            "basicDps": 547.073256333335,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.8009242801279772,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        }
+      ]
+    },
+    {
+      "stage": 13,
+      "tier": 5,
+      "groups": 8,
+      "cases": 9,
+      "actualWins": 0,
+      "alternatives": [
+        {
+          "index": 14,
+          "k": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          },
+          "loss": 0.0346155012695635
+        },
+        {
+          "index": 15,
+          "k": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          },
+          "loss": 0.03493476504941885
+        },
+        {
+          "index": 45,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 0.65,
+            "threat": 1.15
+          },
+          "loss": 0.03535686694981852
+        }
+      ],
+      "loo": {
+        "n": 8,
+        "progressMAE": 0.07111111111111112,
+        "entryMAE": 0.03471720093195147,
+        "hpMAE": 0,
+        "falseWins": 0
+      },
+      "recent": {
+        "n": 2,
+        "progressMAE": 0.10368055555555558,
+        "entryMAE": 0.031734554511127167,
+        "hpMAE": 0,
+        "falseWins": 0
+      },
+      "looRows": [
+        {
+          "group": "baseline",
+          "actual": {
+            "progress": 0.08113425925925925,
+            "entry": 0.05101630915079939,
+            "hp": 0,
+            "dps": 217.38377034469653,
+            "basicDps": 133.10364738659075,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.04722222222222222,
+            "entry": 0.043303607294930505,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 0.55,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r1-stage",
+          "actual": {
+            "progress": 0.08180555555555555,
+            "entry": 0.04732063951152888,
+            "hp": 0,
+            "dps": 279.44196264855634,
+            "basicDps": 62.94709677419355,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.059722222222222225,
+            "entry": 0.03559090543906162,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 0.65,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r2-entry",
+          "actual": {
+            "progress": 0.09805555555555555,
+            "entry": 0.05945207680565598,
+            "hp": 0,
+            "dps": 258.51428328611917,
+            "basicDps": 79.66398866855525,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.06527777777777778,
+            "entry": 0.041134409897967385,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 0.65,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r3-mixed",
+          "actual": {
+            "progress": 0.16525462962962964,
+            "entry": 0.09841728930666024,
+            "hp": 0,
+            "dps": 278.40119176355256,
+            "basicDps": 79.56472587197086,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.09583333333333334,
+            "entry": 0.06049650518197156,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 0.65,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r4-mixed",
+          "actual": {
+            "progress": 0.23092592592592595,
+            "entry": 0.1391499959829678,
+            "hp": 0,
+            "dps": 216.4275517241376,
+            "basicDps": 75.64651082598236,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.19583333333333333,
+            "entry": 0.1769904394633245,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r5-p1-combined",
+          "actual": {
+            "progress": 0.3137037037037037,
+            "entry": 0.22109745320157467,
+            "hp": 0,
+            "dps": 255.77100177095488,
+            "basicDps": 83.2995106257379,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.48194444444444445,
+            "entry": 0.321844621193862,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 0.65,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 0.48569444444444443,
+            "entry": 0.3754318309632843,
+            "hp": 0,
+            "dps": 328.6501801544138,
+            "basicDps": 108.00480183014011,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.37916666666666665,
+            "entry": 0.3281915320960874,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 0.48000000000000004,
+            "entry": 0.31196272194103,
+            "hp": 0,
+            "dps": 290.5313252314785,
+            "basicDps": 94.06495949074073,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.37916666666666665,
+            "entry": 0.3281915320960874,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        }
+      ],
+      "recentRows": [
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 0.48569444444444443,
+            "entry": 0.3754318309632843,
+            "hp": 0,
+            "dps": 328.6501801544138,
+            "basicDps": 108.00480183014011,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.37916666666666665,
+            "entry": 0.3281915320960874,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 0.48000000000000004,
+            "entry": 0.31196272194103,
+            "hp": 0,
+            "dps": 290.5313252314785,
+            "basicDps": 94.06495949074073,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.37916666666666665,
+            "entry": 0.3281915320960874,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 0.75,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          }
+        }
+      ]
+    },
+    {
+      "stage": 16,
+      "tier": 7,
+      "groups": 8,
+      "cases": 9,
+      "actualWins": 4,
+      "alternatives": [
+        {
+          "index": 46,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          },
+          "loss": 0.19107931359689806
+        },
+        {
+          "index": 47,
+          "k": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 1.15
+          },
+          "loss": 0.1959480688100157
+        },
+        {
+          "index": 38,
+          "k": {
+            "row": 1.35,
+            "main": 0.55,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          },
+          "loss": 0.1974299159682969
+        }
+      ],
+      "loo": {
+        "n": 8,
+        "progressMAE": 0.10980439814814814,
+        "entryMAE": 0.08086401642951446,
+        "hpMAE": 0.11190160384615341,
+        "falseWins": 0
+      },
+      "recent": {
+        "n": 2,
+        "progressMAE": 0,
+        "entryMAE": 0.05335924893648236,
+        "hpMAE": 0,
+        "falseWins": 0
+      },
+      "looRows": [
+        {
+          "group": "baseline",
+          "actual": {
+            "progress": 0.06119444444444444,
+            "entry": 0.02787149772627255,
+            "hp": 0,
+            "dps": 232.93338538302882,
+            "basicDps": 142.3499907393213,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.05,
+            "entry": 0.03351914331817515,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 0.55,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r1-stage",
+          "actual": {
+            "progress": 0.11699999999999999,
+            "entry": 0.05104884846706763,
+            "hp": 0,
+            "dps": 426.3396448243113,
+            "basicDps": 81.81279582146249,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.056666666666666664,
+            "entry": 0.03520610239108112,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r2-entry",
+          "actual": {
+            "progress": 0.30507407407407405,
+            "entry": 0.1442716737567845,
+            "hp": 0,
+            "dps": 490.65799004491964,
+            "basicDps": 103.26166225567562,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.06666666666666667,
+            "entry": 0.04958192753410591,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r3-mixed",
+          "actual": {
+            "progress": 0.6729444444444445,
+            "entry": 0.4554056036379639,
+            "hp": 0,
+            "dps": 543.6525536200846,
+            "basicDps": 131.44306938826054,
+            "winRate": 0
+          },
+          "predicted": {
+            "progress": 0.10444444444444445,
+            "entry": 0.08214757224585595,
+            "hp": 0,
+            "won": false
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r4-mixed",
+          "actual": {
+            "progress": 1,
+            "entry": 0.642071292357342,
+            "hp": 0.10840563076923417,
+            "dps": 528.2566142111103,
+            "basicDps": 138.46186351111112,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.6731700161361303,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r5-p1-combined",
+          "actual": {
+            "progress": 1,
+            "entry": 0.7652193046794777,
+            "hp": 0.9963815384615385,
+            "dps": 600.9042678333376,
+            "basicDps": 125.89376811111111,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.7455625641777908,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 0.7965380665982104,
+            "hp": 1,
+            "dps": 630.3214544444529,
+            "basicDps": 143.058286,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.7455625641777908,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 0.8129675810473815,
+            "hp": 1,
+            "dps": 646.4170333333378,
+            "basicDps": 129.70534866666668,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.7572245855948364,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        }
+      ],
+      "recentRows": [
+        {
+          "group": "r6-p1-defense",
+          "actual": {
+            "progress": 1,
+            "entry": 0.7965380665982104,
+            "hp": 1,
+            "dps": 630.3214544444529,
+            "basicDps": 143.058286,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.7455625641777908,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        },
+        {
+          "group": "r7-p1-29-motion",
+          "actual": {
+            "progress": 1,
+            "entry": 0.8129675810473815,
+            "hp": 1,
+            "dps": 646.4170333333378,
+            "basicDps": 129.70534866666668,
+            "winRate": 1
+          },
+          "predicted": {
+            "progress": 1,
+            "entry": 0.7572245855948364,
+            "hp": 1,
+            "won": true
+          },
+          "parameters": {
+            "row": 1.35,
+            "main": 1.1,
+            "aux": 3.2,
+            "fire": 1.1,
+            "threat": 0.65
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Selected historical round winners; not independent new holdout. Group averages, no seed prediction.",
+    "Source hashes and individual raw log hashes not rechecked; numeric stage/enemy snapshots and report identities checked.",
+    "All-loss contexts cannot establish actual win calibration. New schedule and growth changes outside historical validation.",
+    "Model admission approximation is not actual engine entry."
+  ],
+  "elapsedMs": 2662
+}
