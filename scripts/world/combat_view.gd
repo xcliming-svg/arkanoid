@@ -6,8 +6,20 @@ var combat: Combat
 var field_id: StringName
 var sheet: Texture2D
 var drop_textures: Dictionary = {}
+var environment: BattlefieldEnvironment
+var _snapshot: Dictionary = {}
+var _overlay: Node2D
+
+func _ready() -> void:
+	_overlay = Node2D.new()
+	_overlay.name = "CombatOverlay"
+	_overlay.z_index = 2 # Relative to CombatView (world z=3).
+	add_child(_overlay)
+	_overlay.draw.connect(_draw_overlay)
 
 func configure(value: Combat, id: StringName) -> void:
+	if combat != value and is_instance_valid(environment):
+		environment.clear_dynamic()
 	combat = value
 	field_id = id
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -18,24 +30,33 @@ func configure(value: Combat, id: StringName) -> void:
 			var path := "res://local/drop_economy/"+String(key)+".png"
 			if ResourceLoader.exists(path,"Texture2D"):
 				drop_textures[key] = ResourceLoader.load(path,"Texture2D") as Texture2D
-	queue_redraw()
+	_prepare_frame()
 
 func _process(_delta: float) -> void:
-	if combat != null and combat.matches_field(field_id):
-		queue_redraw()
+	_prepare_frame()
+
+func _prepare_frame() -> void:
+	if combat == null or not combat.matches_field(field_id):
+		_snapshot = {}
+		if is_instance_valid(environment):
+			environment.clear_dynamic()
+	else:
+		_snapshot = combat.snapshot()
+		if is_instance_valid(environment):
+			environment.submit_monsters(self,sheet,_snapshot.enemy.units)
+	queue_redraw()
+	if is_instance_valid(_overlay):
+		_overlay.queue_redraw()
+
+func _exit_tree() -> void:
+	if is_instance_valid(environment) and environment.is_node_ready():
+		environment.clear_dynamic()
 
 func _draw() -> void:
-	if combat == null or not combat.matches_field(field_id):
+	if _snapshot.is_empty() or combat == null:
 		return
-	var data := combat.snapshot()
+	var data := _snapshot
 	var p: Dictionary = combat.sim.profile
-	draw_rect(Rect2(0,0,float(p.field_width),float(p.wall_top)),Color("#19232c"))
-	draw_rect(Rect2(0,float(p.stop_y),float(p.field_width),float(p.wall_top)-float(p.stop_y)),Color("#25323d"))
-	for x in range(0,int(p.field_width),32):
-		draw_line(Vector2(x,0),Vector2(x,p.stop_y),Color(0.26,0.34,0.40,0.17))
-	for y in range(0,int(p.stop_y),32):
-		draw_line(Vector2(0,y),Vector2(p.field_width,y),Color(0.26,0.34,0.40,0.17))
-	draw_line(Vector2(0,p.wall_top),Vector2(p.field_width,p.wall_top),Color("#79848e"),2.0)
 	if data.enemy.blockade_active:
 		var line_y: float = data.enemy.blockade_y
 		draw_line(Vector2(0,line_y),Vector2(p.field_width,line_y),Color("#80e6ff"),3.0)
@@ -71,36 +92,42 @@ func _draw() -> void:
 		if u.windup:
 			draw_circle(r.get_center(),minf(r.size.x,r.size.y)*0.38,Color(1.0,0.35,0.23,0.25))
 		_draw_effects(u,r)
+
+func _draw_overlay() -> void:
+	if _snapshot.is_empty() or combat == null:
+		return
+	var data := _snapshot
+	var p: Dictionary = combat.sim.profile
 	for token in data.drops:
 		var size := Vector2(9,9) if token.kind == "coin" else Vector2(9,8)
 		var texture: Texture2D = drop_textures.get(token.kind)
 		if texture != null:
-			draw_texture_rect(texture,Rect2(Vector2(token.position)-size*0.5,size),false)
+			_overlay.draw_texture_rect(texture,Rect2(Vector2(token.position)-size*0.5,size),false)
 		else:
-			draw_rect(Rect2(Vector2(token.position)-size*0.5,size),Color("#FAD246") if token.kind == "coin" else Color("#DC3C46"))
+			_overlay.draw_rect(Rect2(Vector2(token.position)-size*0.5,size),Color("#FAD246") if token.kind == "coin" else Color("#DC3C46"))
 	for effect in data.effects:
 		if effect.kind == "heal_text":
 			var label := "+<0.1" if float(effect.amount) < 0.05 else "+%.1f" % float(effect.amount)
-			draw_string(ThemeDB.fallback_font,Vector2(effect.position)+Vector2(-8,-14),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#DC3C46"))
+			_overlay.draw_string(ThemeDB.fallback_font,Vector2(effect.position)+Vector2(-8,-14),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#DC3C46"))
 		else:
-			draw_circle(effect.position,3.0,Color(1,1,1,0.55))
+			_overlay.draw_circle(effect.position,3.0,Color(1,1,1,0.55))
 	for projectile in data.enemy.projectiles:
 		var color: Color = {"fire":Color("#ff9955"),"ice":Color("#7ed9ff"),"magic":Color("#c09aff"),"siege":Color("#e9a6c0")}.get(projectile.element,Color.WHITE)
-		draw_circle(projectile.position,projectile.radius,color)
+		_overlay.draw_circle(projectile.position,projectile.radius,color)
 	for ball in data.player.balls:
 		if combat.sim.ended:
 			break
 		var texture: Texture2D = drop_textures.get(ball.visual_key)
 		var size := Vector2.ONE * float(ball.radius)*2.0
 		if texture != null:
-			draw_texture_rect(texture,Rect2(Vector2(ball.position)-size*0.5,size),false)
+			_overlay.draw_texture_rect(texture,Rect2(Vector2(ball.position)-size*0.5,size),false)
 		else:
 			var color: Color = {"fire":Color("#F59632"),"explosion":Color("#F59632"),"ice":Color("#468CE6")}.get(ball.visual_key,Color("#F0EEF5"))
-			draw_circle(ball.position,ball.radius,color)
+			_overlay.draw_circle(ball.position,ball.radius,color)
 	var half_width: float = data.player.shield_half_width
 	if not combat.sim.ended and half_width > 0:
 		var center := float(p.field_width)*0.5
-		draw_line(Vector2(maxf(0,center-half_width),p.wall_top-1),Vector2(minf(p.field_width,center+half_width),p.wall_top-1),Color("#91daf0"),3.0)
+		_overlay.draw_line(Vector2(maxf(0,center-half_width),p.wall_top-1),Vector2(minf(p.field_width,center+half_width),p.wall_top-1),Color("#91daf0"),3.0)
 
 # Indicators remain inside the sprite, away from the shield and boss HP bar.
 func _draw_effects(u: Dictionary, r: Rect2) -> void:

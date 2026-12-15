@@ -1,6 +1,8 @@
 extends SceneTree
 ## Run inside a minimal isolated project with the pack as the sole user argument.
 func _initialize() -> void:
+	var inspector_paths: Array[String] = []
+	_walk_pack("res://",inspector_paths)
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if args.size() != 1 or not ProjectSettings.load_resource_pack(args[0], true):
 		print("PACK_MOUNT_FAILED")
@@ -130,6 +132,102 @@ func _initialize() -> void:
 		if texture==null or texture.get_size()!=expected:
 			print("PACK_DROP_TEXTURE_MISSING_OR_SIZE "+key)
 			failed = true
+	var environment_files: Array[String] = [
+		"res://local/battlefield_environment/art/spring.tres",
+		"res://local/battlefield_environment/art/summer.tres",
+		"res://local/battlefield_environment/art/autumn.tres",
+		"res://local/battlefield_environment/art/winter.tres",
+		"res://local/battlefield_environment/art/castle.tres",
+		"res://assets/environment/NOTICE.txt",
+		"res://scripts/world/environment/battlefield_artwork.gd",
+		"res://scripts/world/environment/battlefield_ground.gd",
+		"res://scripts/world/environment/battlefield_castle.gd",
+		"res://scripts/world/environment/battlefield_environment.gd",
+		"res://scripts/world/environment/world_shadow_layer.gd",
+		"res://scripts/world/environment/shadow_mask.gdshader"
+	]
+	var packed_paths: Array[String] = []
+	_walk_pack("res://",packed_paths)
+	for path in inspector_paths:
+		print("PACK_INSPECTOR_PATH ",path)
+		if path != "res://project.godot":
+			packed_paths.erase(path)
+	var env_internal: Array[String] = []
+	for required in environment_files:
+		if required.ends_with(".txt"):
+			if not FileAccess.file_exists(required):
+				print("PACK_ENV_NOTICE_MISSING")
+				failed = true
+			continue
+		if not ResourceLoader.exists(required):
+			print("PACK_ENV_MISSING ",required)
+			failed = true
+			continue
+		if required.ends_with(".tres"):
+			var art: Resource = load(required)
+			var image: Image = art.call("decode") if art != null and art.has_method("decode") else null
+			if image == null or image.is_empty():
+				print("PACK_ENV_INVALID_PNG ",required)
+				failed = true
+			elif required.ends_with("castle.tres"):
+				if not bool(art.call("valid_castle")):
+					print("PACK_ENV_INVALID_CASTLE")
+					failed = true
+			else:
+				var dimensions: Dictionary = {"spring":[1024,608],"summer":[1280,752],"autumn":[1536,898],"winter":[2048,1190]}
+				var expected: Array = dimensions[required.get_file().get_basename()]
+				if image.get_size() != Vector2i(expected[0],expected[1]):
+					print("PACK_ENV_INVALID_SIZE ",required)
+					failed = true
+		for suffix in [".remap",".import"]:
+			if FileAccess.file_exists(required+suffix):
+				var config := ConfigFile.new()
+				if config.load(required+suffix) != OK:
+					failed = true
+				else:
+					for key: String in config.get_section_keys("remap"):
+						if key.begins_with("path"):
+							var internal: String = str(config.get_value("remap",key))
+							env_internal.append(internal)
+							if not FileAccess.file_exists(internal):
+								print("PACK_ENV_REMAP_MISSING ",internal)
+								failed = true
+	for path in packed_paths:
+		var normalized := path.trim_suffix(".remap").trim_suffix(".import")
+		if normalized.ends_with(".gdc"):
+			normalized = normalized.trim_suffix(".gdc")+".gd"
+		if path.begins_with("res://local/battlefield_environment/") or path.begins_with("res://assets/environment/") or path.begins_with("res://scripts/world/environment/"):
+			print("PACK_ENV_FILE ",path)
+			if not normalized in environment_files:
+				print("PACK_ENV_UNAPPROVED ",path)
+				failed = true
+		elif path.begins_with("res://demo/") or path.begins_with("res://reference/") or path.get_file() in ["1. Medieval Terrain & Cobblestone Ground.png","3. Medieval Castles & Royal Architecture.png","9. Medieval Nature, Forest Edges & Farmland.png","source.png","battlefield_environment_sources.json","bake_battlefield_environment.py"]:
+			print("PACK_ENV_FORBIDDEN ",path)
+			failed = true
+		elif path.begins_with("res://.godot/") and ("battlefield_environment" in path or "battlefield_artwork" in path or "battlefield_ground" in path or "battlefield_castle" in path or "shadow_mask" in path):
+			if not path in env_internal:
+				print("PACK_ENV_INTERNAL_UNAPPROVED ",path)
+				failed = true
+	print("PACK_ENV_TOTAL_PATHS ",packed_paths.size())
+	for path in packed_paths:
+		print("PACK_PATH ",path)
 	if not failed:
 		print("ARKANOID_PACK_ISOLATION_OK")
 	quit(1 if failed else 0)
+
+func _walk_pack(path: String, result: Array[String]) -> void:
+	var directory := DirAccess.open(path)
+	if directory == null:
+		return
+	directory.include_hidden = true
+	directory.list_dir_begin()
+	var name := directory.get_next()
+	while not name.is_empty():
+		if name != "." and name != "..":
+			var child := path.path_join(name)
+			if directory.current_is_dir():
+				_walk_pack(child,result)
+			else:
+				result.append(child)
+		name = directory.get_next()
+	directory.list_dir_end()

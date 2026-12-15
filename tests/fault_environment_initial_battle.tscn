@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://tests/fault_environment_battle.tscn" id="1"]
+[node name="Battle" instance=ExtResource("1")]
+reject_initial = true

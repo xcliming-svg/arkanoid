@@ -1,0 +1,6 @@
+Medieval Kingdoms — Side-Scroller Tileset
+Artist and publisher: SakPix
+https://sakpix.itch.io/medieval-kingdoms-side-scroller-tileset
+
+Selected 23 crops from sheets 1, 3, 9 only: four seasonal ground images with pebble patches and one 18-region castle atlas. Pixel duplication, seasonal palette/noise, alpha compositing and cropping follow castle-arkanoid tools/bake_arena.py (2519a20). No original sheets or demo are included.
+Reference project permission is not assumed to extend to Arkanoid. The project user authorized Git upload of the derived artwork on 2026-12-16; third-party redistribution rights have not been independently verified and remain the user's responsibility to resolve. Only the five derived resources are included in the checkpoint; no raw sheets or demo are included. The user explicitly requested the main-branch merge and push; the existing automatic Pages workflow may run. No separate deployment command was authorized.

@@ -6,6 +6,7 @@ var definition: BattlefieldDefinition
 var display := Rect2()
 var projection_zoom := Vector2.ONE
 @onready var camera: Camera2D = $Camera2D
+@onready var environment: BattlefieldEnvironment = $Environment
 
 func configure(candidate: BattlefieldDefinition) -> bool:
 	if candidate == null or not candidate.is_valid() or not is_instance_valid(camera):

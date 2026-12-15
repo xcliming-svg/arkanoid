@@ -521,6 +521,12 @@ func _app() -> void:
 			if melee >= 0:
 				var u := world.sim.unit(melee)
 				u.rect.position.y = float(world.sim.profile.stop_y)-float(u.size)
+				# This fixture tests the real lethal attack and retry route,
+				# not randomized first-attack delay or competition with hearts.
+				# Complete the attack windup on the next simulation tick.
+				# Pending death rewards still enter the normal lethal-tick path.
+				world.player.balls.clear()
+				u.windup_end = world.sim.now_tick
 				model.set_health(0.1,float(model.snapshot().max_hp))
 				progress.fail_write = true
 				for i in range(90):

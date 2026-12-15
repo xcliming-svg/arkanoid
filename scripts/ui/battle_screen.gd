@@ -35,7 +35,9 @@ func _ready() -> void:
 	_world_viewport = $World/WorldViewport
 	_battlefield = $World/WorldViewport/Battlefield
 	var definition := BattlefieldDefinition.load_definition(_data.get("battlefield_id", &"spring"))
-	if not _battlefield.configure(definition):
+	var environment := _battlefield.environment
+	var candidate := environment.prepare_environment(definition,environment.pillar_id,environment.show_stones)
+	if candidate == null or not _battlefield.configure(definition) or not environment.commit_environment(candidate):
 		return
 	_world.texture = _world_viewport.get_texture()
 	super._ready()
@@ -46,14 +48,31 @@ func apply_battlefield(value: Variant) -> bool:
 	if not prepared or not is_inside_tree() or not is_instance_valid(_battlefield):
 		return false
 	var previous := _battlefield.definition
-	if not _battlefield.configure(BattlefieldDefinition.load_definition(value)):
+	var environment := _battlefield.environment
+	var next := BattlefieldDefinition.load_definition(value)
+	var candidate := environment.prepare_environment(next,environment.pillar_id,environment.show_stones)
+	if candidate == null or not _battlefield.configure(next):
 		return false
-	if _try_relayout():
+	var previous_geometry := _geometry.duplicate(true)
+	var previous_view := _view_rect
+	var previous_world := _world.get_rect()
+	var controls: Array[Control] = [_header,_group,_status,_health,_notice,_feedback]
+	var previous_rects: Array[Rect2] = []
+	for control in controls:
+		previous_rects.append(control.get_rect())
+	if _try_relayout() and environment.commit_environment(candidate):
 		if is_instance_valid(_combat_view):
 			_combat_view.configure(_combat_view.combat,_battlefield.definition.id)
 		return true
-	# The session only commits on success. Keep the previous camera and HUD paired.
+	# Restore both projected geometry and the actual controls on late failure.
 	_battlefield.configure(previous)
+	_geometry = previous_geometry
+	_view_rect = previous_view
+	_world.position = previous_world.position
+	_world.size = previous_world.size
+	for i in range(controls.size()):
+		controls[i].position = previous_rects[i].position
+		controls[i].size = previous_rects[i].size
 	return false
 
 func bind_combat(value: Combat) -> void:
@@ -66,6 +85,8 @@ func bind_combat(value: Combat) -> void:
 	if not is_instance_valid(_combat_view):
 		_combat_view = CombatView.new()
 		_combat_view.name = "CombatView"
+		_combat_view.z_index = 1
+		_combat_view.environment = _battlefield.environment
 		_battlefield.add_child(_combat_view)
 		field_pointer.connect(_on_combat_pointer)
 	_combat_view.configure(value,_battlefield.definition.id)
