@@ -4,11 +4,12 @@ extends Control
 const Combat = preload("res://scripts/world/combat_world.gd")
 const CombatView = preload("res://scripts/world/combat_view.gd")
 const Profile = preload("res://scripts/world/stage_enemy_profile.gd")
-const SPEEDS: Array[float] = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
+const SPEEDS: Array[float] = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
 const SEED := 0
 const BUILD_ID := "local"
 const DT := 1.0 / 60.0
-const MAX_TICKS_PER_FRAME := 24
+## Allow three nominal 60 Hz frames of simulation at 32x without dropping ticks.
+const MAX_TICKS_PER_FRAME := 96
 
 @onready var world: TextureRect = $World
 @onready var viewport: SubViewport = $World/WorldViewport
@@ -51,8 +52,8 @@ func _ready() -> void:
 		var window := JavaScriptBridge.get_interface("window")
 		if window != null and window.monsterGuideQA == true:
 			browser_qa = window
-			speeds.select(5)
-			_set_speed(5)
+			speeds.select(SPEEDS.size() - 1)
+			_set_speed(SPEEDS.size() - 1)
 	if "--monster-guide-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
 
@@ -267,6 +268,16 @@ func _smoke() -> void:
 	for i in range(SPEEDS.size()):
 		_set_speed(i)
 		ok = ok and is_equal_approx(Engine.time_scale, SPEEDS[i])
+	# Exercise the actual frame-processing loop at both new speeds.
+	for i in range(SPEEDS.size() - 2, SPEEDS.size()):
+		if not _start_stage(1):
+			ok = false
+			break
+		_set_speed(i)
+		_process((SPEEDS[i] + 0.5) * DT)
+		ok = ok and combat.sim.now_tick == int(SPEEDS[i])
+		ok = ok and accumulator >= 0.0 and accumulator < DT
+	_set_paused(true)
 	if ok:
 		print("ARKANOID_MONSTER_GUIDE_OK")
 	get_tree().quit(0 if ok else 1)
