@@ -103,16 +103,16 @@ jobs:
         with:
           name: arkanoid-web
           path: ${{ runner.temp }}/web
-      - name: Monster guide native smoke (preview PR only)
-        if: github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'
+      - name: Monster guide native smoke
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         shell: bash
         run: |
           set -euo pipefail
           timeout 120 godot --headless --path . res://tests/ui/monster_guide.tscn -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-native.log"
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-native.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/monster-guide-native.log"; then exit 1; fi
-      - name: Export separate monster guide Web preview (preview PR only)
-        if: github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'
+      - name: Export separate monster guide Web preview
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         shell: bash
         run: |
           set -euo pipefail
@@ -133,10 +133,18 @@ jobs:
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         with:
           name: arkanoid-monster-guide-web
           path: ${{ runner.temp }}/monster-guide-web
+      - name: Include guide under a separate Pages path
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/web/monster-guide"
+          cp -a "$RUNNER_TEMP/monster-guide-web/." "$RUNNER_TEMP/web/monster-guide/"
+          test -s "$RUNNER_TEMP/web/monster-guide/index.html"
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

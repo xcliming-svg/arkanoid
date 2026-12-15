@@ -11,4 +11,4 @@ Select any stage, set playback speed (0.25x–8x), pause, advance one 60 Hz simu
 
 The existing CombatWorld, stage profile, CombatView and battlefield environment are reused. New monster behavior added to those shared components will be displayed after rebuilding the viewer. Separate animations that bypass shared simulation/rendering or use real-clock timers need explicit integration.
 
-The debug scene is excluded from the product Web preset. This branch is not a deployed Pages site. A separate Web export must explicitly include the debug scene and use it as the entry point. Do not replace the production Pages deployment with the viewer.
+The debug scene is excluded from the product Web preset. CI builds a separate Web export with the debug scene as its entry point, and includes it under `monster-guide/` in the main Pages deployment. The production game entry point is unchanged. Published URL after successful deployment: https://xcliming-svg.github.io/arkanoid/monster-guide/.
