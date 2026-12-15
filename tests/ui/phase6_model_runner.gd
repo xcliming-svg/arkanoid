@@ -24,8 +24,8 @@ func buy(model: Model, id: String) -> bool:
 	return model.buy_rank(id, rev(model)).ok
 
 # Independent requirement snapshot from original plan §4.2 and §8.
-const EXPECTED: Array = [["attack","P",[],[],0,0],["crit","A",["attack"],[],-3,0],["size","A",["attack"],[],-2,-2],["rate","P",["attack"],[],0,-1],["def","P",["attack"],[],0,1],["coin","P",["attack"],[],1,0],["knock","A",["size"],[],-3,-2],["frag","A",["knock"],[],-4,-3],["speed","P",["rate"],[],2,-3],["count","P",["life"],[],1,-4],["shield","A",["castleHP"],[],-1,3],["castleHP","P",["def"],[],-1,2],["repair","P",["castleHP"],[],-2,3],["heart","P",["coin"],[],2,0],["fire","A",["crit"],[],-4,-1],["critd","D",[],["crit"],-3,-1],["split","A",["frag","life"],[],-2,-5],["bomb","A",["frag","speed"],[],-2,-3],["pierce","A",["fragp"],[],-7,-4],["life","P",["rate"],[],0,-5],["ice","A",["speed"],[],2,-5],["emergency","P",["repair"],[],-2,4],["burn","D",[],["fire","firefrag","field"],-5,-2],["resplit","D",[],["split"],-2,-6],["fragp","D",[],["frag"],-5,-4],["aux","P",["count"],[],3,-4],["frost","A",["ice","life"],[],1,-5],["wideShield","D",["wall"],["shield"],0,3],["wallUnlock","A",["def"],[],1,2],["coinfountain","P",["heart"],[],2,-1],["firefrag","A",["fire","frag"],[],-4,-2],["field","A",["firefrag","burn"],[],-5,-3],["chainbomb","A",["bomb","split"],[],-2,-4],["auxexpand","D",["speed"],["aux"],4,-3],["slow","D",["life"],["ice","frost"],1,-6],["icicle","A",["frost","slow"],[],2,-6],["wall","D",[],["wallUnlock"],1,3],["blockade","A",["wall","emergency","shield"],[],0,4],["frontstop","A",["blockade"],[],0,5]]
-const NUMBERS: Dictionary = {"crit":[5,4.6,2.6,3.4],"size":[28,33,63,48],"knock":[30,39,66,48],"frag":[4,5,8,6],"split":[2,3,5,4],"pierce":[3,4,7,5],"bomb":[40,46,76,64],"chainbomb":[0.65,0.6,0.3,0.45],"fire":[3,3.75,4.5,3],"firefrag":[4,5,8,6],"field":[44,50,86,68],"ice":[3,3.75,4.5,3],"frost":[48,56,80,64],"icicle":[3,4,10,7],"shield":[24,33,60,42],"wallUnlock":[0.3,0.35,0.4,0.3],"blockade":[3,3.5,6,5],"frontstop":[2,2.25,3.5,3],"attack":[10,11,15,15],"rate":[0.85,0.8173076923076923,0.7083333333333334,0.7083333333333334],"speed":[360,381.6,468,468],"life":[8,8.5,10.5,10.5],"count":[1,2,4,4],"aux":[0,2,2,2],"def":[0,0.06,0.3,0.3],"castleHP":[100,120,200,200],"repair":[0,1.2,6,6],"emergency":[0,10,30,30],"coin":[1,1.1,1.5,1.5],"coinfountain":[0,0.06,0.3,0.3],"heart":[1,2,6,6],"critd":[1.65,1.95,2.55,2.55],"fragp":[0,1,3,3],"resplit":[0,1,1,1],"burn":[1,1.2,1.6,1.6],"slow":[0,0.06,0.18,0.18],"auxexpand":[0,2,2,2],"wall":[10,10.75,13.75,13.75],"wideShield":[0,0.08,0.4,0.4]}
+const EXPECTED: Array = [["attack","P",[],[],0,0],["crit","A",["attack"],[],-3,0],["size","A",["attack"],[],-2,-2],["rate","P",["attack"],[],0,-1],["def","P",["attack"],[],0,1],["coin","P",["attack"],[],1,0],["knock","A",["size"],[],-3,-2],["frag","A",["knock"],[],-4,-3],["speed","P",["rate"],[],2,-3],["count","P",["life"],[],1,-4],["shield","A",["castleHP"],[],-1,3],["castleHP","P",["def"],[],-1,2],["repair","P",["castleHP"],[],-2,3],["heart","P",["coin"],[],2,0],["fire","A",["crit"],[],-4,-1],["critd","D",[],["crit"],-3,-1],["split","A",["frag","life"],[],-2,-5],["bomb","A",["frag","speed"],[],-2,-3],["pierce","A",["fragp"],[],-7,-4],["life","P",["rate"],[],0,-5],["ice","A",["speed"],[],2,-5],["emergency","P",["repair"],[],-2,4],["burn","D",[],["fire","firefrag","field"],-5,-2],["resplit","D",[],["split"],-2,-6],["fragp","D",[],["frag"],-5,-4],["aux","P",["count"],[],3,-4],["frost","A",["ice","life"],[],1,-5],["wideShield","D",[],["shield"],0,3],["coinfountain","P",["heart"],[],2,-1],["firefrag","A",["fire","frag"],[],-4,-2],["field","A",["firefrag","burn"],[],-5,-3],["chainbomb","A",["bomb","split"],[],-2,-4],["auxexpand","D",["speed"],["aux"],4,-3],["slow","D",["life"],["ice","frost"],1,-6],["icicle","A",["frost","slow"],[],2,-6],["blockade","A",["emergency","shield"],[],-1,4],["frontstop","A",["blockade"],[],-1,5]]
+const NUMBERS: Dictionary = {"crit":[5,4.6,2.6,3.4],"size":[28,33,63,48],"knock":[30,39,66,48],"frag":[4,5,8,6],"split":[2,3,5,4],"pierce":[3,4,7,5],"bomb":[40,46,76,64],"chainbomb":[0.65,0.6,0.3,0.45],"fire":[3,3.75,4.5,3],"firefrag":[4,5,8,6],"field":[44,50,86,68],"ice":[3,3.75,4.5,3],"frost":[48,56,80,64],"icicle":[3,4,10,7],"shield":[24,33,60,42],"blockade":[3,3.5,6,5],"frontstop":[2,2.25,3.5,3],"attack":[10,11,15,15],"rate":[0.85,0.8173076923076923,0.7083333333333334,0.7083333333333334],"speed":[360,381.6,468,468],"life":[8,8.5,10.5,10.5],"count":[1,2,4,4],"aux":[0,2,2,2],"def":[0,0.06,0.3,0.3],"castleHP":[100,120,200,200],"repair":[0,1.2,6,6],"emergency":[0,10,30,30],"coin":[1,1.1,1.5,1.5],"coinfountain":[0,0.06,0.3,0.3],"heart":[1,2,6,6],"critd":[1.65,1.95,2.55,2.55],"fragp":[0,1,3,3],"resplit":[0,1,1,1],"burn":[1,1.2,1.6,1.6],"slow":[0,0.06,0.18,0.18],"auxexpand":[0,2,2,2],"wideShield":[0,0.08,0.4,0.4]}
 var _requests: Array[Dictionary] = []
 var _accept_requests: bool = true
 
@@ -93,8 +93,8 @@ func _definitions() -> void:
 			check(model.value(id, 0, 99) == 0.0, "unowned active disabled " + id)
 		else:
 			check(d.extra == 0 and not model.eligible(id), "passive cannot equip " + id)
-	check(model.ids().size() == 39 and Map.POSITIONS.size() == 39 and types == {"A": 18, "P": 13, "D": 8} and and_count == 42 and or_count == 11, "39 nodes, 53 relations")
-	for id in ["def", "castleHP", "repair", "emergency", "shield", "wideShield", "wallUnlock", "wall", "blockade", "frontstop"]:
+	check(model.ids().size() == 37 and Map.POSITIONS.size() == 37 and types == {"A": 17, "P": 13, "D": 7} and and_count == 39 and or_count == 10, "37 nodes, 49 relations")
+	for id in ["def", "castleHP", "repair", "emergency", "shield", "wideShield", "blockade", "frontstop"]:
 		check(Map.POSITIONS[id].y > 0.0, "defense below attack " + id)
 	var acquired: Dictionary = {}
 	var rounds: Array[int] = []
@@ -108,7 +108,7 @@ func _definitions() -> void:
 		rounds.append(next.size())
 		for id in next:
 			acquired[id] = 1
-	check(acquired.size() == 39 and rounds == [1, 5, 8, 8, 9, 7, 1], "synchronous reachability " + str(rounds))
+	check(acquired.size() == 37 and rounds == [1, 5, 7, 7, 9, 7, 1], "synchronous reachability " + str(rounds))
 
 func _all_skill_cases() -> void:
 	for row in EXPECTED:
@@ -159,7 +159,7 @@ func _all_skill_cases() -> void:
 func _slot_cases() -> void:
 	var model: Model = _fresh()
 	var active_ids: Array[String] = []
-	while active_ids.size() < 18:
+	while active_ids.size() < 17:
 		var progress: bool = false
 		for id in model.ids():
 			if model.rank(id) == 0 and model.purchase_reason(id).is_empty():
@@ -172,8 +172,8 @@ func _slot_cases() -> void:
 					check(model.capacity() == expected, "distinct active threshold " + str(n))
 		if not progress:
 			break
-	check(active_ids.size() == 18, "18 active acquired")
-	for id in ["crit", "bomb", "fire", "ice", "shield", "wallUnlock"]:
+	check(active_ids.size() == 17, "17 active acquired")
+	for id in ["crit", "bomb", "fire", "ice", "shield", "blockade"]:
 		check(model.equip_first(id, rev(model)).ok, "equip simultaneously " + id)
 	var before: Dictionary = model.snapshot()
 	check(not model.equip_first("crit", rev(model)).ok and not model.equip_first("attack", rev(model)).ok and before == model.snapshot(), "duplicate/passive equip atomic")
@@ -286,25 +286,23 @@ func _battle_cases() -> void:
 		if not model.eligible(id):
 			continue
 		var r: Dictionary = model.skill_request(id)
-		var defense: bool = id in ["shield", "wallUnlock", "blockade", "frontstop"]
+		var defense: bool = id in ["shield", "blockade", "frontstop"]
 		check(r.count == (0 if defense else 1) and r.kind == ("defense" if defense else "ball"), "request kind/count " + id)
 		check(r.r == 1 and r.e == r.r + r.t, "request ranks " + id)
 	_effect_cases(model)
 	check(model.skill_request("frag").effect.pierce == 1 and not model.skill_request("firefrag").effect.has("pierce"), "physical fragment-only pierce")
-	check(model.skill_request("wallUnlock").effect.growth_time == 3 and is_equal_approx(float(model.skill_request("wallUnlock").effect.duration), 10.75), "wall growth and duration")
-	check(model.validate_wall_area(Rect2(10, 10, 5, 10), Rect2(0, 0, 100, 100), []) and not model.validate_wall_area(Rect2(10, 10, 5, 10), Rect2(0, 0, 100, 100), [Rect2(11, 12, 2, 2)]), "wall occupied validation")
+	check(model.definition("wallUnlock").is_empty() and model.definition("wall").is_empty() and model.skill_request("wallUnlock").is_empty(), "retired wall nodes absent")
 	check(model.cast(3, "shield", rev(model)).ok, "shield accepted")
 	check(is_equal_approx(model.shield_reflection_half_width(1000.0), 80.0) and is_equal_approx(model.shield_reflection_full_width(1000.0), 160.0), "active shield reflection widths")
 	var hp: float = float(model.snapshot().hp)
 	model.apply_castle_damage(30.0)
 	check(is_equal_approx(float(model.snapshot().hp), hp - 4.2) and model.snapshot().shield_hp == 0.0, "defense then shield then HP")
 	check(model.shield_reflection_half_width(1000.0) == 0.0, "empty shield no reflection")
-	check(model.cast(5, "wallUnlock", rev(model)).ok and model.snapshot().wall_requests.size() == 1, "accepted wall state")
+	check(model.cast(5, "blockade", rev(model)).ok and model.snapshot().defense_times.blockade == 3.0, "accepted blockade state")
 	model.tick(3.0)
-	var wall_state: Dictionary = model.snapshot().wall_requests.values()[0]
-	check(wall_state.growth_remaining == 0.0 and is_equal_approx(float(wall_state.remaining), 7.75), "independent growth and lifetime")
+	check(not model.snapshot().defense_times.has("blockade") and is_equal_approx(float(model.snapshot().cooldowns.blockade), 15.0), "blockade duration independent of cooldown")
 	model.end_battle()
-	check(model.snapshot().wall_requests.is_empty(), "battle end clears wall request")
+	check(model.snapshot().defense_times.is_empty(), "battle end clears defense state")
 	check(model.snapshot().bonus.is_empty() and model.snapshot().cooldowns.is_empty() and model.snapshot().ended and model.rank("crit") == 1, "battle end clears temporary state")
 	check(model.economy_rules().fountain_extra == 2 and model.economy_rules().heart_count == 2, "economy rules")
 
@@ -344,8 +342,6 @@ func _artwork_contract() -> void:
 		"emergency": "emergency.png",
 		"shield": "shield.png",
 		"wideShield": "wide_shield.png",
-		"wallUnlock": "wall_unlock.png",
-		"wall": "wall.png",
 	}
 	var pixels: Dictionary = {
 		"attack": "70520552f83325a82ff2296a11c25e9bd9cc19955b03473b192c8ef27007a122",
@@ -382,13 +378,11 @@ func _artwork_contract() -> void:
 		"emergency": "007d2fcef6fa39ee202e1e64bd560d4ddc5e809b77dbcefc4402acdac510ad97",
 		"shield": "5a8cc48140802f711bf950fe150e5baf6a4a2902ba337fa2906495ddbd3d03d4",
 		"wideShield": "5892a207a1e64de86e5834af2c8b0b084a77ad8326f4d47ffcb5a15a4d11b230",
-		"wallUnlock": "15eb8ccf5734ceb9054631f87efbb1a7ca68d0401b7c871fc9300f12f734d209",
-		"wall": "e96345dfc7cda3f9ea344a3b16a541930eb8c40c92a55e814f2468f8321b3974",
 	}
 	var model := Model.new()
 	var other := Model.new()
 	var seen: Dictionary = {}
-	check(expected.size() == 36 and Map.POSITIONS.size() == 39, "artwork 36 mapped positions")
+	check(expected.size() == 34 and Map.POSITIONS.size() == 37, "artwork 34 mapped positions")
 	for id in expected:
 		var path: String = "res://assets/ui/approved/skill_icons/" + expected[id]
 		var art: Texture2D = UI.artwork_of(model, id)
@@ -407,7 +401,7 @@ func _artwork_contract() -> void:
 				digest.start(HashingContext.HASH_SHA256)
 				digest.update(image.get_data())
 				check(digest.finish().hex_encode() == pixels[id], "artwork RGBA SHA256 " + id)
-	check(seen.size() == 36 and model.ids().size() == 39 and model.definition("root").is_empty() and not Map.POSITIONS.has("root") and UI.artwork_of(model, "root") == null, "artwork complete, root not purchase definition")
+	check(seen.size() == 34 and model.ids().size() == 37 and model.definition("root").is_empty() and not Map.POSITIONS.has("root") and UI.artwork_of(model, "root") == null, "artwork complete, root not purchase definition")
 	for id in ["castleHP", "blockade", "frontstop"]:
 		check(UI.artwork_of(model, id) == null and id in model.ids(), "new node intentional empty artwork " + id)
 	check(UI.artwork_of(model, "") == null and UI.artwork_of(model, "unknown_skill") == null, "artwork intentional null")

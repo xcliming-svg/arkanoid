@@ -1,5 +1,7 @@
 # Arkanoid V5 스킬 시스템 개발 상세기획서
 
+> 2026-12-15 개정: 적 전장 높이·점유율, 진격 차단선과 가벽 노드 삭제 관련 내용은 [개정 명세](ARKANOID_ENEMY_FIELD_BLOCKADE_REVISION.md)가 우선한다. 본문의 기존 수치/노드 표는 개정 이전 기준이다.
+
 ## 1. 구현 목표와 기준
 
 대상은 `C:/GPT-Workspace/arkanoid`의 기존 Godot 프로젝트다. 요구사항의 기준은 [V5 원본 계획서](SKILL_SYSTEM_V5_IMPLEMENTATION_PLAN.md)다. 이 문서는 적용 위치, 구현 순서, 설계 결정 및 검증 방법을 구체화한다. 스킬별 좌표·관계·수치·효과의 정확한 값은 원본 §4.2, §8–12를 대조한다. 저장소의 Godot 4.7.2 Standard, GDScript, Compatibility, 1024×576 논리 뷰포트, `canvas_items/keep`과 승인된 UI 리소스를 사용한다.

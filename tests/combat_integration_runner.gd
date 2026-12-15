@@ -1,6 +1,7 @@
 extends SceneTree
 ## Real player/world and application composition tests. No production save access.
 const World = preload("res://scripts/world/combat_world.gd")
+const FieldDefinition = preload("res://scripts/world/battlefield_definition.gd")
 const BallWorld = preload("res://scripts/world/player_ball_world.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
 const App = preload("res://scripts/main.gd")
@@ -42,13 +43,19 @@ func _all_stages() -> void:
 		check(world.start(stage,1234,_sink),"start S"+str(stage))
 		if world.stage != stage:
 			continue
-		check(world.matches_field(World.SEASONS[floori(float(stage-1)/4.0)]),"season S"+str(stage))
+		var season := floori(float(stage-1)/4.0)
+		check(world.matches_field(World.SEASONS[season]),"season S"+str(stage))
+		var field := FieldDefinition.load_definition(World.SEASONS[season])
+		var profile: Dictionary = world.sim.profile
+		check(field != null and profile.wall_top == int(field.cap_rect().position.y) and profile.stop_y == profile.wall_top-64,"two-grid castle roof clearance S"+str(stage))
+		check(profile.blockade_y == [192,256,320,448][season] and int(profile.blockade_y)%32 == 0,"grid midpoint S"+str(stage))
 		check(world.step(0),"tick S"+str(stage))
 		var request: Dictionary = world.sim._schedule[0]
 		var count := 0
 		for spec in request.unit_specs:
 			count += int(spec[3])
 		check(world.sim.active_count() == count and world.sim.metrics.entered == 1,"actual atomic first legion S"+str(stage))
+		check(is_equal_approx(float(world.sim.metrics.coverage),float(request.nominal_cells)*1024.0/(float(profile.field_width)*float(profile.stop_y))),"coverage excludes clearance S"+str(stage))
 		check(world.seconds_left() == int(world.sim.profile.duration),"time S"+str(stage))
 		world.clear()
 		check(world.sim.active_count() == 0 and world.player.balls.is_empty(),"clear S"+str(stage))
@@ -149,7 +156,7 @@ func _defense_and_boundary() -> void:
 	world.step(0)
 	check(u.rect.position == old and world.sim.now_tick == 2,"frontstop before movement, clock continues")
 	check(not world.player.accept({"kind":"defense","id":"wallUnlock","value":0.3}),"undefined wall rejected")
-	check(not world.player.accept({"kind":"defense","id":"blockade","value":3.0}),"undefined blockade rejected")
+	check(world.player.accept({"kind":"defense","id":"blockade","value":3.0}) and world.sim.blockade_active(),"blockade request accepted")
 	check(world.player.accept({"kind":"defense","id":"shield","value":24.0}),"model-owned shield request")
 	world.player._add(Vector2(512,474),Vector2.DOWN*360,5,1,2,0,"",{},0)
 	world.step(100)
@@ -159,6 +166,49 @@ func _defense_and_boundary() -> void:
 	world.step(0)
 	check(world.player.balls.is_empty(),"unshielded bottom exit")
 	world.clear()
+
+func _blockade_cases() -> void:
+	var world := _single()
+	var u := world.sim.unit(world.sim.unit_ids()[0])
+	var line := float(world.sim.profile.blockade_y)
+	u.rect.position.y = line-float(u.size)-0.01
+	var model := Model.new()
+	model.activate("skill_tree")
+	model.credit_coins(10000)
+	for id in ["attack","def","castleHP","shield","repair","emergency","blockade"]:
+		check(bool(model.buy_rank(id,int(model.snapshot().revision)).ok),"blockade prerequisite "+id)
+	check(bool(model.equip_first("blockade",int(model.snapshot().revision)).ok),"equip blockade")
+	model.activate("battle")
+	model.set_world_adapter(world.player.accept)
+	check(bool(model.cast(0,"blockade",int(model.snapshot().revision)).ok),"blockade actual model cast")
+	var expiry := world.sim.now_tick+180
+	check(world.sim.blockade_active() and world.sim.snapshot().blockade_y == int(line),"blockade visible world state")
+	check(not world.player.accept({"kind":"defense","id":"blockade","value":3.0}),"no overlapping cast")
+	world.player._add(Vector2(900,line-1),Vector2.DOWN*360,5,1,1,0,"",{},0)
+	check(world.step(0),"blockade initial world tick")
+	check(absf(u.rect.end.y-line) < 0.002,"approaching enemy clipped exactly to line")
+	check(world.player.balls.size() == 1 and world.player.balls[0].position.y > line,"player ball crosses blockade")
+	var held := true
+	while world.sim.now_tick < expiry:
+		held = held and world.sim.blockade_active()
+		world.step(0)
+		held = held and u.rect.end.y <= line+0.001
+	check(held and not world.sim.blockade_active() and world.sim.now_tick == expiry,"180 ticks block then expire")
+	world.step(0)
+	check(u.rect.end.y > line,"movement resumes after expiry")
+	model.set_world_adapter(Callable())
+	world.clear()
+	world = _single()
+	u = world.sim.unit(world.sim.unit_ids()[0])
+	u.rect.position.y = float(world.sim.profile.blockade_y)-float(u.size)+1.0
+	var prior := u.rect.end.y
+	check(world.player.accept({"kind":"defense","id":"blockade","value":6.0}),"maximum duration")
+	check(world.step(0) and u.rect.end.y > prior,"already crossed enemy exempt")
+	u.rect.position.y = float(world.sim.profile.stop_y)-float(u.size)-0.01
+	world.step(0)
+	check(absf(u.rect.end.y-float(world.sim.profile.stop_y)) < 0.002,"passed enemy still respects castle clearance")
+	world.clear()
+	check(not world.sim.blockade_active(),"world clear removes blockade")
 
 func _capture(name: String) -> void:
 	if not "--capture" in OS.get_cmdline_user_args():
@@ -220,6 +270,13 @@ func _app() -> void:
 		check(FileAccess.get_file_as_bytes(base.path_join("progress.json")) == saved,"combat leaves save schema/bytes untouched")
 		if "--capture" in OS.get_cmdline_user_args():
 			await _capture("s01_integration")
+			check(world.player.accept({"kind":"defense","id":"blockade","value":3.0}),"native visible blockade request")
+			await _capture("s01_blockade")
+			battle = app._router.current as BattleScreen
+			var image := battle._world_viewport.get_texture().get_image()
+			var pixel := Vector2i(battle._battlefield.field_to_view(Vector2(16,float(world.sim.profile.blockade_y))).round())
+			var color := image.get_pixelv(pixel)
+			check(absf(color.r-128.0/255.0)<0.06 and absf(color.g-230.0/255.0)<0.06 and color.b>0.94,"native blockade line visible at projected grid boundary")
 		var outcomes: Array[bool] = []
 		app.battle_outcome_recorded.connect(func(won: bool) -> void: outcomes.append(won))
 		# Advance through the actual world end boundary for every stage. This
@@ -365,6 +422,27 @@ func _checkpoint_roundtrip() -> void:
 	bad = growth.duplicate()
 	bad.campaign_slot_crit = 6
 	check(not Model.new().restore_campaign_growth(bad),"checkpoint rejects locked slot")
+	# Legacy checkpoint with the removed active as the fifth acquired skill:
+	# the old third slot is relocated, wall ranks are refunded once.
+	var legacy := {"campaign_version":1,"campaign_stage":5,"campaign_coins":100,
+		"campaign_rank_attack":1,"campaign_rank_def":1,"campaign_rank_castleHP":1,
+		"campaign_rank_shield":1,"campaign_rank_repair":1,"campaign_rank_emergency":1,
+		"campaign_rank_wallUnlock":1,"campaign_rank_wall":2,"campaign_rank_wideShield":1,
+		"campaign_rank_blockade":1,"campaign_rank_frontstop":1,"campaign_rank_crit":1,
+		"campaign_slot_wallUnlock":1,"campaign_slot_crit":2,"campaign_slot_blockade":3,
+		"campaign_seen_wall":1,"campaign_discovered_wallUnlock":1}
+	var migrated := Model.new()
+	check(migrated.restore_campaign_growth(legacy),"legacy wall checkpoint migrates")
+	var migrated_state := migrated.snapshot()
+	check(migrated_state.coins == 190 and migrated_state.capacity == 2 and migrated_state.slots == ["blockade","crit","","","",""],"retired purchases refund and slot relocation")
+	check(migrated.rank("wall") == 0 and migrated.rank("wallUnlock") == 0 and migrated.rank("wideShield") == 1 and migrated.rank("frontstop") == 1,"retired nodes removed without losing dependent skills")
+	var clean_growth := migrated.campaign_growth(5)
+	check(not clean_growth.has("campaign_rank_wall") and not clean_growth.has("campaign_slot_wallUnlock") and not clean_growth.has("campaign_seen_wall"),"retired keys not saved again")
+	var twice := Model.new()
+	check(twice.restore_campaign_growth(clean_growth) and twice.snapshot().coins == 190,"migration refund only once")
+	var invalid_legacy := legacy.duplicate()
+	invalid_legacy.campaign_rank_wall = 6
+	check(not Model.new().restore_campaign_growth(invalid_legacy),"legacy retired rank validated")
 	var base := "user://campaign_checkpoint_tests_"+Crypto.new().generate_random_bytes(12).hex_encode()
 	if DirAccess.make_dir_recursive_absolute(base) != OK:
 		check(false,"checkpoint fixture directory")
@@ -430,6 +508,7 @@ func _run() -> void:
 	_all_stages()
 	_skills()
 	_defense_and_boundary()
+	_blockade_cases()
 	if DisplayServer.get_name() == "headless":
 		_full_s01()
 	await _app()

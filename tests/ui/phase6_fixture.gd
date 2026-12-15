@@ -16,7 +16,7 @@ static func create(kind: int) -> Model:
 		return model
 	model.credit_coins(20000)
 	unlock_all(model)
-	var ids: Array[String] = ["crit", "size", "fire", "shield", "ice", "wallUnlock"]
+	var ids: Array[String] = ["crit", "size", "fire", "shield", "ice", "blockade"]
 	for i in range(ids.size()):
 		if kind == 1 and i not in [0, 3, 5]:
 			continue
@@ -26,18 +26,18 @@ static func create(kind: int) -> Model:
 		model.set_combat_status(123456789, 6000, false)
 	return model
 
-static func source_preview(with_wall: bool = false) -> Model:
+static func source_preview(with_blockade: bool = false) -> Model:
 	var model: Model = create(2)
-	if not with_wall:
+	if not with_blockade:
 		model.place_skill("bomb", 5, -1, int(model.snapshot().revision))
 	return model
 
-static func poor_wall() -> Model:
+static func poor_active() -> Model:
 	var model := Model.new()
 	model.activate("skill_tree")
-	for id in ["attack", "def", "wallUnlock"]:
+	for id in ["attack", "def", "crit"]:
 		model.buy_rank(id, int(model.snapshot().revision))
-	model.equip_first("wallUnlock", int(model.snapshot().revision))
+	model.equip_first("crit", int(model.snapshot().revision))
 	while model.purchase_reason("attack").is_empty():
 		model.buy_rank("attack", int(model.snapshot().revision))
 	return model

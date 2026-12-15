@@ -443,30 +443,6 @@ msgstr "적용: 보호막"
 msgid "P6_SKILL_shield_GROWTH"
 msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
-msgid "P6_SKILL_wallUnlock_NAME"
-msgstr "가벽 설치"
-
-msgid "P6_SKILL_wallUnlock_DESC"
-msgstr "하단에서 3초 동안 성장하는 가벽 생성 요청을 보냅니다."
-
-msgid "P6_SKILL_wallUnlock_APPLIES"
-msgstr "적용: 가벽 설치"
-
-msgid "P6_SKILL_wallUnlock_GROWTH"
-msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
-
-msgid "P6_SKILL_wall_NAME"
-msgstr "가벽 시간"
-
-msgid "P6_SKILL_wall_DESC"
-msgstr "가벽의 생성 시점 기준 유지시간을 증가시킵니다."
-
-msgid "P6_SKILL_wall_APPLIES"
-msgstr "적용: 가벽 설치"
-
-msgid "P6_SKILL_wall_GROWTH"
-msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
-
 msgid "P6_SKILL_chainbomb_NAME"
 msgstr "연쇄 폭발"
 
@@ -760,12 +736,6 @@ msgstr "자동수리"
 msgid "P6_SKILL_shield_SHORT"
 msgstr "보호막"
 
-msgid "P6_SKILL_wallUnlock_SHORT"
-msgstr "가벽"
-
-msgid "P6_SKILL_wall_SHORT"
-msgstr "가벽내구"
-
 msgid "P6_SKILL_chainbomb_SHORT"
 msgstr "연쇄폭발"
 
@@ -813,7 +783,7 @@ msgid "P6_SKILL_blockade_GROWTH"
 msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_blockade_SHORT"
-msgstr "진격 차단"
+msgstr "차단"
 
 msgid "P6_SKILL_frontstop_NAME"
 msgstr "전선 정지"

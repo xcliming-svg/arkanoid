@@ -222,7 +222,7 @@ func _run() -> void:
 	var matched: BattleScreen = gallery.screen as BattleScreen
 	for i in range(6):
 		check(matched._faces[i]._artwork.texture == SharedUI.artwork_of(matched.model, matched.model.snapshot().slots[i]), "battle slot artwork ID " + str(i))
-	check(matched.model.active_count() == 18 and matched.model.snapshot().capacity == 6, "V5 fully acquired fixture capacity")
+	check(matched.model.active_count() == 17 and matched.model.snapshot().capacity == 6, "V5 fully acquired fixture capacity")
 	check(Rect2(Vector2.ZERO, matched.size).encloses(matched._status.get_rect()) and not matched._group.get_rect().intersects(matched._status.get_rect()), "shared HUD status inside safe layout and disjoint")
 	check(is_equal_approx(matched._group.get_rect().get_center().x, matched.size.x / 2.0), "arsenal centered on world reference")
 	check(matched._status.get_theme_stylebox("panel").get_margin(SIDE_LEFT) == T.HUD_PADDING, "HUD panel role padding")
@@ -287,13 +287,13 @@ func _run() -> void:
 	await capture("tree_refund_capacity")
 	gallery.model = Fixture.source_preview(true)
 	gallery.show_page("battle")
-	await capture("matched_source_battle_wall")
-	var wall_battle: BattleScreen = gallery.screen as BattleScreen
-	check(wall_battle._faces[5]._artwork.texture == SharedUI.artwork_of(wall_battle.model, "wallUnlock"), "V5 wall normal active artwork")
-	var wall_before: Dictionary = wall_battle.model.snapshot()
+	await capture("matched_source_battle_blockade")
+	var blockade_battle: BattleScreen = gallery.screen as BattleScreen
+	check(blockade_battle._faces[5]._artwork.texture == SharedUI.artwork_of(blockade_battle.model, "blockade") and blockade_battle.model.snapshot().slots[5] == "blockade", "V5 blockade active slot (no approved icon)")
+	var blockade_before: Dictionary = blockade_battle.model.snapshot()
 	await _key(KEY_B)
-	check(wall_battle.model.snapshot() == wall_before and not wall_battle.cancel_local(), "V5 removed B mode")
-	await _battle_boundaries(wall_battle)
+	check(blockade_battle.model.snapshot() == blockade_before and not blockade_battle.cancel_local(), "V5 removed B mode")
+	await _battle_boundaries(blockade_battle)
 	await _remaining_battle_cases()
 	gallery.set_fixture(1)
 	await capture("battle_sparse")
@@ -307,7 +307,7 @@ func _run() -> void:
 	check(sparse.model.snapshot() == sparse_before, "V04 actual empty index keys preserve sparse model")
 	await _key(KEY_4)
 	check(sparse.model.snapshot() == sparse_before, "V5 missing world rejects slot four without upgrade")
-	var tight = Fixture.poor_wall()
+	var tight = Fixture.poor_active()
 	gallery.model = tight
 	gallery.show_page("battle")
 	await settle()
@@ -406,7 +406,7 @@ func _run() -> void:
 	# The scroll container also owns two non-artwork decoration textures.
 	# Inspect the explicit sample grid, not unrelated scrollbar ornaments.
 	var samples: Array[Node] = gallery.artwork_grid.find_children("*", "TextureRect", true, false)
-	check(samples.size() == 117, "gallery 39 IDs x 3 artwork sizes")
+	check(samples.size() == 111, "gallery 37 IDs x 3 artwork sizes")
 	var sample_keys: Dictionary = {}
 	for sample in samples:
 		var art: TextureRect = sample as TextureRect
@@ -416,7 +416,7 @@ func _run() -> void:
 		check(not sample_keys.has(key) and art.texture == SharedUI.artwork_of(gallery.model, id), "gallery exact identity " + key)
 		sample_keys[key] = true
 		check(art.size == Vector2.ONE * extent and extent in [40, 32, 24] and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "gallery artwork actual size " + key + " " + str(art.size))
-	check(sample_keys.size() == 117, "gallery 117 distinct samples")
+	check(sample_keys.size() == 111, "gallery 111 distinct samples")
 	await capture("skill_artwork_40_32_24")
 	root.remove_child(gallery)
 	gallery.queue_free()
@@ -752,7 +752,7 @@ func _battle_boundaries(battle: BattleScreen) -> void:
 		check(after.cooldowns.has(id) and after.bonus == before.bonus and after.coins == before.coins, "V5 cast original index " + str(i + 1))
 		await _key(keys[i])
 		check(model.snapshot() == after, "V5 cooldown blocks repeat " + str(i + 1))
-	check(requests.size() == 6 and requests[5].kind == "defense", "V5 wall defense through normal slot")
+	check(requests.size() == 6 and requests[5].kind == "defense", "V5 blockade defense through normal slot")
 	model.set_combat_status(0, 0, true)
 	await settle()
 	var ended: Dictionary = model.snapshot()
@@ -1273,7 +1273,7 @@ func _integration() -> void:
 	web_geometry["tree_all"] = _rect_data(tree._tools.get_child(1) as Control)
 	await _click(tree._all_view)
 	await settle()
-	check(tree._edges.shown.size() == 39 and tree._edges.visible_connections().size() == 53, "sequential product full 39 nodes 53 edges")
+	check(tree._edges.shown.size() == 37 and tree._edges.visible_connections().size() == 49, "sequential product full 37 nodes 49 edges")
 	_graph_bounds(tree, "sequential product all fit")
 	await capture("product_tree_all_fit")
 	var unopened: Dictionary = model.snapshot()

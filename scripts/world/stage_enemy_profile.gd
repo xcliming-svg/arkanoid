@@ -2,9 +2,17 @@ extends RefCounted
 ## V1 §§6–7: fixed request schedule, no live difficulty adjustment.
 const Stats = preload("res://scripts/world/enemy_variant.gd")
 const TICKS_PER_SECOND := 60
-const FIELD_WIDTHS := [1024,1280,1536,2048]
-const WALL_TOPS := [480,608,736,992]
-const TARGET_CELLS := [96,144,207,264,507,507,507,507,736,736,736,736,1323,1323,1323,1323]
+const FieldDefinition = preload("res://scripts/world/battlefield_definition.gd")
+const FIELDS := [
+	preload("res://data/battlefields/spring.tres"),
+	preload("res://data/battlefields/summer.tres"),
+	preload("res://data/battlefields/autumn.tres"),
+	preload("res://data/battlefields/winter.tres"),
+]
+const CLEARANCE_CELLS := 2
+# V1 targets used the full front field. Keep the target ratios, not the old
+# nominal cell counts, when excluding the two-row player clearance.
+const ORIGINAL_TARGET_CELLS := [96,144,207,264,507,507,507,507,736,736,736,736,1323,1323,1323,1323]
 const DATA := [
 	{"stage":1, "duration":180, "cadence":12, "phases":[
 		{"phase":1,"start":0,"end":36,"first":0,"last":24,"requests":3,"formation":"M","widths":[4,4,4],"depth":3,"units":[[1,"N",32,36]],"cells":36,"special":[]},
@@ -125,15 +133,18 @@ static func get_stage(stage: int) -> Dictionary:
 		return {}
 	var result: Dictionary = DATA[stage - 1].duplicate(true)
 	var season := floori(float(stage - 1) / 4.0)
+	var field: FieldDefinition = FIELDS[season]
 	result["season"] = season + 1
-	result["field_width"] = FIELD_WIDTHS[season]
-	result["wall_top"] = WALL_TOPS[season]
-	result["stop_y"] = int(result.wall_top) - 64
+	result["field_width"] = field.world_size.x
+	result["wall_top"] = field.wall_top
+	result["stop_y"] = field.wall_top - CLEARANCE_CELLS * FieldDefinition.CELL
+	# Odd grid counts use the boundary on the upper side of the exact midpoint.
+	result["blockade_y"] = floori(float(result.stop_y) / (2.0 * FieldDefinition.CELL)) * FieldDefinition.CELL
 	result["duration_ticks"] = int(result.duration) * TICKS_PER_SECOND
 	result["anchor_speed"] = float((Stats.DEPTH[stage - 1] + 1) * 32) / float(result.cadence)
 	result["D_ref"] = Stats.D_REF[stage - 1]
 	result["K_ref"] = Stats.K_REF[stage - 1]
-	result["target_cells"] = TARGET_CELLS[stage - 1]
+	result["target_cells"] = roundi(float(ORIGINAL_TARGET_CELLS[stage - 1]) * float(result.stop_y) / float(result.wall_top))
 	return result
 
 static func requests(stage: int, seed: int = 0) -> Array[Dictionary]:

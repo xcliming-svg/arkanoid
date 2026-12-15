@@ -274,7 +274,7 @@ func _refresh() -> void:
 			_buys[i].disabled = true
 			continue
 		var bonus: int = int(_display.bonus.get(id, 0))
-		_faces[i].set_artwork(UI.artwork_of(model, id), true)
+		_faces[i].set_artwork(UI.artwork_of(model, id))
 		var cd: float = float(_display.cooldowns.get(id, 0.0))
 		var cast_reason: StringName = model.cast_reason(i)
 		_faces[i].present(str(i + 1), UI.compact_name(model, id), "%ds" % ceili(cd) if cd > 0.0 else Text.get_text(&"P6_CAST_READY") if cast_reason.is_empty() else Text.get_text(&"P6_CAST_WAIT"), true)

@@ -1,5 +1,7 @@
 # Castle Arkanoid — 몬스터·군단 전투 재기획 V1
 
+> 2026-12-15 개정: 적 전장 높이·점유율, 진격 차단선과 가벽 노드 삭제 관련 내용은 [개정 명세](ARKANOID_ENEMY_FIELD_BLOCKADE_REVISION.md)가 우선한다. 본문의 기존 수치/노드 표는 개정 이전 기준이다.
+
 2026-12-15 · feature/combat-rework · V1 개정(전투 영역 분모·소부대 통로·원문 대형 복원·적 전체 상세 스탯/전투 계약) / 정적 검증만 완료
 
 참조 범위: main의 ARKANOID_STAGE_LEGION_DESIGN_V2_1.md §3~8, ARKANOID_STAGE_LEGION_DEVELOPMENT_SPEC_V2_1.md §2~6 및 지정 DarkMonsterPack 원본 시트와 49개 개별 파일 목록. 그 외 소스/스킬 노드/경제/문서는 열지 않았다. 49종 ID·행동·저항·최초 등장 ST, 계절별 전장과 스테이지 시간을 유지하되 기존 HP/속도/스폰량은 재설계한다. 기존 모델 528전의 결과는 이 설계의 검증 결과가 아니다. main은 읽기만 하고 작업 브랜치로 복귀했다.

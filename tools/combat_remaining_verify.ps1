@@ -14,32 +14,25 @@ function Read-Git {
     if ($LASTEXITCODE -ne 0) { throw "Git failed: $args" }
     $lines
 }
+$baselineHead = Read-Git 'rev-parse' 'HEAD'
+$baselineStatus = @(Read-Git 'status' '--porcelain' '--untracked-files=all')
 function Confirm-Repo {
-    if ((Read-Git 'branch' '--show-current') -cne 'feature/combat-rework' -or (Read-Git 'rev-parse' 'HEAD') -notlike 'ca5c4bb*') { throw 'Unexpected branch/HEAD' }
+    if ((Read-Git 'branch' '--show-current') -cne 'feature/combat-rework' -or (Read-Git 'rev-parse' 'HEAD') -cne $baselineHead) { throw 'Unexpected branch/HEAD' }
     if (@(Read-Git 'diff' '--cached' '--name-only').Count -ne 0) { throw 'Staged changes' }
-    $allowed = @(
-        'scripts/main.gd'
-        'scripts/persistence/schemas.gd'
-        'scripts/session/game_session.gd'
-        'scripts/session/phase6_model.gd'
-        'scripts/ui/battle_screen.gd'
-        'tests/ui/phase6_native_runner.gd'
-        'tools/check_pack.gd'
-        'tools/web_qa.mjs'
-    )
-    $actual = @(Read-Git 'diff' '--name-only')
-    if ((($actual | Sort-Object) -join '|') -cne (($allowed | Sort-Object) -join '|')) { throw 'Unexpected tracked modifications' }
+    $actual = @(Read-Git 'status' '--porcelain' '--untracked-files=all')
+    if (($actual -join '|') -cne ($baselineStatus -join '|')) { throw 'Unexpected working tree change' }
 }
 function Source-Signature {
     $paths = @(
-        Read-Git 'ls-files' '--' 'scripts' 'tests' 'tools' 'assets/ui/data' 'project.godot' 'export_presets.cfg'
+        Read-Git 'ls-files' '--' 'scripts' 'tests' 'tools' 'assets/ui/data' 'assets/i18n' 'data/battlefields' 'docs' 'README.md' 'project.godot' 'export_presets.cfg'
         Read-Git 'ls-files' '--others' '--exclude-standard'
-    ) | Where-Object { $_ -match '\.(gd|tscn|tres|mjs|ps1|godot|cfg|md)$' }
+    ) | Where-Object { $_ -match '\.(gd|tscn|tres|mjs|ps1|godot|cfg|md|po)$' }
     $paths = @($paths) + @(
         'local/legion/spritesheet.png'
         'local/legion/spritesheet.png.import'
-        'local/legion/sprites/.gdignore'
-    ) + @(1..49 | ForEach-Object { "local/legion/sprites/sprite$_.png" })
+    )
+    # Comparison sprites are optional on a fresh clone; protect them when present.
+    $paths = @($paths) + @(@('local/legion/sprites/.gdignore') + @(1..49 | ForEach-Object { "local/legion/sprites/sprite$_.png" }) | Where-Object { Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf })
     $result = [ordered]@{}
     foreach ($path in ($paths | Sort-Object -Unique)) {
         $result[$path] = (Get-FileHash -LiteralPath (Join-Path $root $path) -Algorithm SHA256).Hash

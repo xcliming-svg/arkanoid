@@ -32,6 +32,8 @@ var _next_projectile := 1
 var _stepping := false
 var _in_sink := false
 var _cleanup_needed := false
+var _blockade_until := 0
+var _blockade_passed: Dictionary = {}
 # Optional diagnostics only; disabled in gameplay.
 var profile_ticks := false
 var tick_costs: Dictionary = {}
@@ -75,6 +77,8 @@ func clear() -> void:
 
 func _release() -> void:
 	_cleanup_needed = false
+	_blockade_until = 0
+	_blockade_passed.clear()
 	_units.clear()
 	_legions.clear()
 	_queue.clear()
@@ -134,7 +138,7 @@ func snapshot() -> Dictionary:
 	var groups: Array[Dictionary] = []
 	for legion in _legions:
 		groups.append({"id":legion.request.sequence,"state":legion.state,"strips":legion.strips.duplicate(),"bounds":_bounds(legion)})
-	return {"tick":now_tick,"ended":ended,"outcome":outcome,"metrics":metrics.duplicate(true),"units":values,"legions":groups,"projectiles":_projectiles.duplicate(true),"pending":_queue.size(),"pending_split_parents":_splits.size()}
+	return {"tick":now_tick,"blockade_active":blockade_active(),"blockade_y":profile.get("blockade_y",0),"ended":ended,"outcome":outcome,"metrics":metrics.duplicate(true),"units":values,"legions":groups,"projectiles":_projectiles.duplicate(true),"pending":_queue.size(),"pending_split_parents":_splits.size()}
 
 func drain_deaths() -> Array[Dictionary]:
 	var result := _deaths.duplicate(true)
@@ -264,6 +268,9 @@ func _admit() -> void:
 	if depth > float(profile.stop_y):
 		_fail("legion deeper than enemy field")
 		return
+	# Admission is atomic; do not spawn an unexempt legion across an active line.
+	if blockade_active() and depth > float(profile.blockade_y):
+		return
 	for legion in _legions:
 		if _bounds(legion).x < depth + GAP - EPS:
 			return
@@ -306,10 +313,26 @@ func _admit() -> void:
 	metrics.entry_delay_ticks += delay
 	metrics.max_entry_delay_ticks = maxi(int(metrics.max_entry_delay_ticks),delay)
 
+func blockade_active() -> bool:
+	return not ended and now_tick < _blockade_until
+
+func activate_blockade(seconds: float) -> bool:
+	if ended or _stepping or not is_finite(seconds) or seconds <= 0.0 or seconds > 6.0 or blockade_active():
+		return false
+	_blockade_until = now_tick + ceili(seconds * 60.0)
+	_blockade_passed.clear()
+	# A unit already crossing the line is exempt for this entire activation.
+	for id in _units:
+		if unit(id).rect.end.y > float(profile.blockade_y) + EPS:
+			_blockade_passed[id] = true
+	return true
+
 func _cap(u: Runtime, front_limit: float) -> float:
 	var limit := float(profile.stop_y)
 	if u.definition.attack_mode == "ranged":
-		limit = float(profile.wall_top) - u.attack_range(profile.wall_top,profile.season)
+		limit = minf(limit,float(profile.wall_top) - u.attack_range(profile.wall_top,profile.season))
+	if blockade_active() and not _blockade_passed.has(u.instance_id):
+		limit = minf(limit,float(profile.blockade_y))
 	return minf(limit,front_limit)
 
 ## Mutable broadphase per squad. Query only cells touched by the swept rect.
@@ -846,6 +869,8 @@ func _enter_splits() -> void:
 		var free: Array[Rect2] = []
 		for offset: Vector2 in [Vector2(0,0),Vector2(32,0),Vector2(0,32),Vector2(32,32)]:
 			var r := Rect2(base.position+offset,Vector2(32,32))
+			if blockade_active() and base.end.y <= float(profile.blockade_y)+EPS and r.end.y > float(profile.blockade_y)+EPS:
+				continue
 			if r.position.x < strip.position.x-EPS or r.end.x > strip.end.x+EPS or r.position.y < 0 or r.end.y > float(profile.stop_y)+EPS:
 				continue
 			var blocked := false
@@ -869,6 +894,8 @@ func _enter_splits() -> void:
 			children.append(u)
 		for child in children:
 			_units[child.instance_id] = child
+			if blockade_active() and base.end.y > float(profile.blockade_y)+EPS:
+				_blockade_passed[child.instance_id] = true
 			legion.ids.append(child.instance_id)
 		legion.grids = []
 		_next_id += 2
@@ -886,7 +913,7 @@ func _sample(record_window: bool = true) -> void:
 		front = maxf(front,u.rect.end.y)
 	metrics.alive_cells = cells
 	metrics.peak_cells = maxi(metrics.peak_cells,cells)
-	metrics.coverage = float(cells*1024)/(float(profile.field_width)*float(profile.wall_top))
+	metrics.coverage = float(cells*1024)/(float(profile.field_width)*float(profile.stop_y))
 	metrics.front = front/float(profile.stop_y)
 	metrics.peak_coverage = maxf(float(metrics.peak_coverage),float(metrics.coverage))
 	metrics.peak_front = maxf(float(metrics.peak_front),float(metrics.front))

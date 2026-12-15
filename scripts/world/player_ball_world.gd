@@ -52,6 +52,8 @@ func accept(request: Dictionary) -> bool:
 		match skill:
 			"shield":
 				return true # Absorption and duration belong to Phase6Model.
+			"blockade":
+				return sim.activate_blockade(float(request.get("value",0.0)))
 			"frontstop":
 				var seconds := float(request.get("value",0.0))
 				if not is_finite(seconds) or seconds <= 0:
@@ -60,7 +62,6 @@ func accept(request: Dictionary) -> bool:
 				_frozen.clear()
 				return true
 			_:
-				# Wall and blockade require a separately approved geometry provider.
 				return false
 	if request.get("kind","") != "ball" or not skill in ATTACK_IDS:
 		return false

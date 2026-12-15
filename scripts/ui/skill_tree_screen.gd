@@ -321,7 +321,7 @@ func _refresh() -> void:
 		var id: String = _display.slots[i]
 		item.skill_id = id
 		item.disabled = i >= int(_display.capacity)
-		_loadout_faces[i].set_artwork(null if item.disabled or id.is_empty() else UI.artwork_of(model, id), not item.disabled and not id.is_empty())
+		_loadout_faces[i].set_artwork(null if item.disabled or id.is_empty() else UI.artwork_of(model, id))
 		_loadout_faces[i].present(str(i + 1), Text.get_text(&"P6_LOCKED") if item.disabled else Text.get_text(&"P6_EMPTY") if id.is_empty() else UI.compact_name(model, id), "%d A" % Model.THRESHOLDS[i] if item.disabled else "" if id.is_empty() else "Lv.%d" % model.rank(id))
 		var slot_caption: String = Text.get_text(&"P6_LOCKED") + " %d A" % Model.THRESHOLDS[i] if item.disabled else Text.get_text(&"P6_EMPTY") if id.is_empty() else UI.name_of(model, id) + " · Lv.%d" % model.rank(id)
 		item.tooltip_text = "%d · %s" % [i + 1, slot_caption]

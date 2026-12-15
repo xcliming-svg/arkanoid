@@ -24,12 +24,15 @@ func _draw() -> void:
 	var data := combat.snapshot()
 	var p: Dictionary = combat.sim.profile
 	draw_rect(Rect2(0,0,float(p.field_width),float(p.wall_top)),Color("#19232c"))
-	draw_rect(Rect2(0,float(p.stop_y),float(p.field_width),64),Color("#25323d"))
+	draw_rect(Rect2(0,float(p.stop_y),float(p.field_width),float(p.wall_top)-float(p.stop_y)),Color("#25323d"))
 	for x in range(0,int(p.field_width),32):
 		draw_line(Vector2(x,0),Vector2(x,p.stop_y),Color(0.26,0.34,0.40,0.17))
 	for y in range(0,int(p.stop_y),32):
 		draw_line(Vector2(0,y),Vector2(p.field_width,y),Color(0.26,0.34,0.40,0.17))
 	draw_line(Vector2(0,p.wall_top),Vector2(p.field_width,p.wall_top),Color("#79848e"),2.0)
+	if data.enemy.blockade_active:
+		var line_y: float = data.enemy.blockade_y
+		draw_line(Vector2(0,line_y),Vector2(p.field_width,line_y),Color("#80e6ff"),3.0)
 	for f in data.player.fields:
 		var tint := Color(0.95,0.35,0.10,0.20) if f.kind == "field" else Color(0.32,0.75,1.0,0.20)
 		draw_circle(f.position,f.radius,tint)

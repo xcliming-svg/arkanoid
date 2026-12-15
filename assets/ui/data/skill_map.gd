@@ -30,7 +30,6 @@ const POSITIONS: Dictionary = {
 	"aux": Vector2(288, -384),
 	"frost": Vector2(96, -480),
 	"wideShield": Vector2(0, 288),
-	"wallUnlock": Vector2(96, 192),
 	"coinfountain": Vector2(192, -96),
 	"firefrag": Vector2(-384, -192),
 	"field": Vector2(-480, -288),
@@ -38,7 +37,6 @@ const POSITIONS: Dictionary = {
 	"auxexpand": Vector2(384, -288),
 	"slow": Vector2(96, -576),
 	"icicle": Vector2(192, -576),
-	"wall": Vector2(96, 288),
-	"blockade": Vector2(0, 384),
-	"frontstop": Vector2(0, 480),
+	"blockade": Vector2(-96, 384),
+	"frontstop": Vector2(-96, 480),
 }

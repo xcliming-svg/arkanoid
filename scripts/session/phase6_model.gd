@@ -28,7 +28,6 @@ var _emergency_cd: float = 0.0
 var _shield_hp: float = 0.0
 var _shield_time: float = 0.0
 var _defense_times: Dictionary = {}
-var _wall_requests: Dictionary = {}
 var _request_sequence: int = 0
 var _ui_tick: float = 0.0
 var _ended: bool = false
@@ -117,7 +116,7 @@ func value(id: String, permanent: int = -1, extra: int = -1) -> float:
 	return Definitions.value(_defs[id], rank(id) if permanent < 0 else permanent, int(_bonus.get(id, 0)) if extra < 0 else extra)
 
 func snapshot() -> Dictionary:
-	return {"revision": _revision, "ranks": _ranks.duplicate(true), "paid": _paid.duplicate(true), "discovered": _discovered.duplicate(), "seen": _seen.duplicate(), "slots": _slots.duplicate(), "bonus": _bonus.duplicate(), "coins": _coins, "capacity": capacity(), "active_count": active_count(), "hp": _hp, "max_hp": _max_hp, "kills": _kills, "seconds": _seconds, "ended": _ended, "cooldowns": _cooldowns.duplicate(), "battle_active": _battle_active, "interactive": _interactive, "shield_hp": _shield_hp, "shield_time": _shield_time, "defense_times": _defense_times.duplicate(), "wall_requests": _wall_requests.duplicate(true)}
+	return {"revision": _revision, "ranks": _ranks.duplicate(true), "paid": _paid.duplicate(true), "discovered": _discovered.duplicate(), "seen": _seen.duplicate(), "slots": _slots.duplicate(), "bonus": _bonus.duplicate(), "coins": _coins, "capacity": capacity(), "active_count": active_count(), "hp": _hp, "max_hp": _max_hp, "kills": _kills, "seconds": _seconds, "ended": _ended, "cooldowns": _cooldowns.duplicate(), "battle_active": _battle_active, "interactive": _interactive, "shield_hp": _shield_hp, "shield_time": _shield_time, "defense_times": _defense_times.duplicate()}
 
 ## v1 growth extension: only durable skill-node state. Temporary combat
 ## upgrades, cooldowns, projectiles and HP are intentionally not persisted.
@@ -151,6 +150,9 @@ func restore_campaign_growth(data: Dictionary) -> bool:
 	var discovered: Dictionary = {}
 	var seen: Dictionary = {}
 	var slots: Array[String] = ["","","","","",""]
+	# Existing v1 saves may contain the removed wall nodes. Preserve valid
+	# purchases by refunding their original V5 prices and releasing the slot.
+	var retired_ranks: Dictionary = {}
 	for key in data:
 		if not key is String:
 			return false
@@ -163,9 +165,23 @@ func restore_campaign_growth(data: Dictionary) -> bool:
 				continue
 			matched = true
 			var id: String = key.trim_prefix(prefix)
+			var v: Variant = data[key]
+			if id in ["wallUnlock","wall"]:
+				match kind:
+					"rank":
+						if not _checkpoint_integer(v,1,1 if id == "wallUnlock" else 5):
+							return false
+						retired_ranks[id] = int(v)
+					"seen","discovered":
+						if not _checkpoint_integer(v,1,1):
+							return false
+					"slot":
+						if id != "wallUnlock" or not _checkpoint_integer(v,1,6) or not slots[int(v)-1].is_empty():
+							return false
+						slots[int(v)-1] = id
+				break
 			if not _defs.has(id):
 				return false
-			var v: Variant = data[key]
 			match kind:
 				"rank":
 					if not _checkpoint_integer(v,1,int(_defs[id].max)):
@@ -195,19 +211,44 @@ func restore_campaign_growth(data: Dictionary) -> bool:
 			return false
 		if _defs[id].type == "A":
 			acquired += 1
+	var had_wall: bool = retired_ranks.has("wallUnlock")
+	if (retired_ranks.has("wall") and not had_wall) or (had_wall and int(ranks.get("def",0)) < 1):
+		return false
 	var limit := 0
+	var old_limit := 0
 	for threshold in THRESHOLDS:
 		if acquired >= threshold:
 			limit += 1
+		if acquired + (1 if had_wall else 0) >= threshold:
+			old_limit += 1
 	for i in range(slots.size()):
-		if not slots[i].is_empty() and (i >= limit or not ranks.has(slots[i])):
+		if slots[i].is_empty():
+			continue
+		if i >= old_limit or (slots[i] == "wallUnlock" and not had_wall) or (slots[i] != "wallUnlock" and not ranks.has(slots[i])):
 			return false
+		if slots[i] == "wallUnlock":
+			slots[i] = ""
+	# Capacity can shrink by one when a purchased active is removed.
+	for i in range(limit, slots.size()):
+		var overflow: String = slots[i]
+		slots[i] = ""
+		if not overflow.is_empty():
+			for target in range(limit):
+				if slots[target].is_empty():
+					slots[target] = overflow
+					break
+	var refunded := 0
+	for id in retired_ranks:
+		for level in range(int(retired_ranks[id])):
+			refunded += 25 + 15 * level
+	if refunded > 2147483647 - int(coins):
+		return false
 	_ranks = ranks
 	_paid = paid
 	_discovered = discovered
 	_seen = seen
 	_slots = slots
-	_coins = int(coins)
+	_coins = int(coins) + refunded
 	_discover()
 	_max_hp = value("castleHP")
 	_hp = _max_hp
@@ -255,7 +296,6 @@ func _reset_battle_state() -> void:
 	_bonus.clear()
 	_cooldowns.clear()
 	_defense_times.clear()
-	_wall_requests.clear()
 	_ui_tick = 0.0
 	_basic_time = 0.0
 	_aux_time = 0.0
@@ -433,8 +473,6 @@ func cast(slot: int, expected_id: String, revision: int) -> Dictionary:
 		_shield_time = float(request.effect.duration)
 	elif expected_id in ["blockade", "frontstop"]:
 		_defense_times[expected_id] = float(request.value)
-	elif expected_id == "wallUnlock":
-		_wall_requests[request.request_id] = {"remaining": float(request.effect.duration), "growth_remaining": float(request.effect.growth_time), "height_ratio": float(request.value)}
 	return _publish()
 
 func _submit(request: Dictionary) -> bool:
@@ -499,21 +537,10 @@ func shield_reflection_full_width(width: float) -> float:
 func economy_rules() -> Dictionary:
 	return {"coin_multiplier": value("coin"), "fountain_chance": value("coinfountain"), "fountain_extra": int(_defs.coinfountain.effect.extra_count), "heart_count": int(value("heart"))}
 
-## Validate the full area swept by bottom-up growth against the world's occupancy.
-func validate_wall_area(area: Rect2, field: Rect2, occupied: Array[Rect2]) -> bool:
-	if not area.position.is_finite() or not area.size.is_finite() or not area.has_area():
-		return false
-	if not field.position.is_finite() or not field.size.is_finite() or not field.has_area() or not field.encloses(area):
-		return false
-	for rect in occupied:
-		if area.intersects(rect):
-			return false
-	return true
-
 func tick(delta: float) -> void:
 	if _requesting or _publishing or not _battle_active or _ended or not _interactive or _mode != "battle" or not is_finite(delta) or delta <= 0.0:
 		return
-	var timed_state: bool = not _cooldowns.is_empty() or _shield_time > 0.0 or not _defense_times.is_empty() or not _wall_requests.is_empty()
+	var timed_state: bool = not _cooldowns.is_empty() or _shield_time > 0.0 or not _defense_times.is_empty()
 	var boundary: bool = false
 	for id in _cooldowns.keys():
 		_cooldowns[id] = maxf(0.0, float(_cooldowns[id]) - delta)
@@ -524,16 +551,6 @@ func tick(delta: float) -> void:
 		_defense_times[id] = maxf(0.0, float(_defense_times[id]) - delta)
 		if _defense_times[id] == 0.0:
 			_defense_times.erase(id)
-			boundary = true
-	for request_id in _wall_requests.keys():
-		var wall_state: Dictionary = _wall_requests[request_id]
-		var was_growing: bool = float(wall_state.growth_remaining) > 0.0
-		wall_state.remaining = maxf(0.0, float(wall_state.remaining) - delta)
-		wall_state.growth_remaining = maxf(0.0, float(wall_state.growth_remaining) - delta)
-		if wall_state.remaining == 0.0:
-			_wall_requests.erase(request_id)
-			boundary = true
-		elif was_growing and wall_state.growth_remaining == 0.0:
 			boundary = true
 	if _shield_time > 0.0:
 		_shield_time = maxf(0.0, _shield_time - delta)
