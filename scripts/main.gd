@@ -24,6 +24,7 @@ var _combat: Combat
 var _battle_stage := 1
 # Runtime campaign boundary. Zero means the tree is only a mid-battle visit.
 var _next_stage := 0
+var _retry_stage := false
 var _last_stage_report: Dictionary = {}
 var _combat_accumulator := 0.0
 var _modals: Array[Overlay] = []
@@ -126,6 +127,7 @@ func _go_menu() -> bool:
 	_stop_combat()
 	_session = null
 	_next_stage = 0
+	_retry_stage = false
 	_last_stage_report.clear()
 	_temporary_session = false
 	_router.commit()
@@ -155,7 +157,7 @@ func _on_screen_intent(action: StringName, source: Screen) -> void:
 			if current_screen_id() in Session.RESUME_IDS:
 				_push_modal(&"pause")
 		&"skill_tree":
-			if current_screen_id() == Session.BATTLE and _session != null:
+			if _session != null and (current_screen_id() == Session.BATTLE or (current_screen_id() == "result" and _next_stage > 0)):
 				_transition_session_screen(Session.SKILL_TREE)
 		&"battle":
 			if current_screen_id() == Session.SKILL_TREE and _session != null:
@@ -202,6 +204,7 @@ func _new_game(overwrite: bool) -> bool:
 	_stop_combat()
 	_battle_stage = 1
 	_next_stage = 0
+	_retry_stage = false
 	_last_stage_report.clear()
 	_session = candidate
 	_temporary_session = temporary
@@ -219,6 +222,7 @@ func _continue_game() -> bool:
 	var candidate := Session.new(data.session_id, data.resume_point_id, data.growth)
 	var stage := 1
 	var pending := 0
+	var retry := false
 	if data.growth.has("campaign_version"):
 		if not candidate.ui_model().restore_campaign_growth(data.growth):
 			_notice(&"UI_INVALID_SAVE")
@@ -226,17 +230,20 @@ func _continue_game() -> bool:
 		stage = int(data.growth.campaign_stage)
 		if candidate.resume_point() == Session.SKILL_TREE:
 			pending = stage
-			stage -= 1
+			retry = data.growth.get("campaign_retry",0) == 1
+			if not retry:
+				stage -= 1
 		candidate.battlefield_id = Combat.SEASONS[floori(float(stage-1)/4.0)]
 	var screen := _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id})
 	if screen == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
 	if pending > 0:
-		_set_next_stage_label(screen,pending)
+		_set_next_stage_label(screen,pending,retry)
 	_stop_combat()
 	_battle_stage = stage
 	_next_stage = pending
+	_retry_stage = retry
 	_last_stage_report.clear()
 	_session = candidate
 	_temporary_session = false
@@ -278,7 +285,7 @@ func _transition_session_screen(target: String) -> bool:
 			_notice(&"UI_SAVE_FAILED")
 			return false
 		if target == Session.SKILL_TREE:
-			_set_next_stage_label(candidate,_next_stage)
+			_set_next_stage_label(candidate,_next_stage,_retry_stage)
 	_router.current.clear_local()
 	_session.move_to(target)
 	_router.commit()
@@ -286,6 +293,7 @@ func _transition_session_screen(target: String) -> bool:
 	if advancing:
 		_battle_stage = _next_stage
 		_next_stage = 0
+		_retry_stage = false
 		_session.battlefield_id = field
 		_combat = next_world
 		_combat_accumulator = 0.0
@@ -344,16 +352,39 @@ func request_final_result(success: bool) -> bool:
 	_session.ui_model().activate("result")
 	return true
 
-func _set_next_stage_label(screen: Screen, stage: int) -> void:
+func _show_stage_result(won: bool, kills: int) -> void:
+	var final_win := won and _battle_stage == 16
+	_retry_stage = not won
+	_next_stage = 0 if final_win else (_battle_stage + 1 if won else _battle_stage)
+	var data := {"session_id":_session.session_id(), "success":won, "stage":_battle_stage,
+		"next_stage":_next_stage, "kills":kills}
+	var result := _prepare("result", data)
+	if result == null:
+		_notice(&"UI_SCREEN_FAILED")
+		return
+	_router.current.clear_local()
+	if final_win:
+		_session.finish(Session.Outcome.SUCCESS)
+	_router.commit()
+	_session.ui_model().activate("result")
+	# Show the outcome even if saving fails. Both exits retry the checkpoint.
+	if _next_stage > 0 and not _write_campaign_checkpoint(_next_stage, Session.SKILL_TREE):
+		result.show_notice(&"UI_RESULT_SAVE_FAILED")
+	elif _temporary_session:
+		result.show_notice(&"UI_TEMP_SESSION")
+
+func _set_next_stage_label(screen: Screen, stage: int, retry: bool) -> void:
 	var done := screen._first_focus as Button
 	if done != null:
-		done.text = "ST %02d 시작" % stage
-		done.tooltip_text = "ST %02d 생존 완료 · 스킬 노드 정비 후 다음 전투" % (stage-1)
+		done.text = ("ST %02d 재도전" if retry else "ST %02d 시작") % stage
+		done.tooltip_text = ("ST %02d 재도전 · 스킬과 슬롯을 정비하세요" % stage) if retry else ("ST %02d 생존 완료 · 스킬 노드 정비 후 다음 전투" % (stage-1))
 
 func _write_campaign_checkpoint(stage: int, point: String) -> bool:
 	if _temporary_session:
 		return true
 	var data := _session.campaign_checkpoint(stage,point)
+	if not data.is_empty() and _retry_stage and point == Session.SKILL_TREE:
+		data.growth["campaign_retry"] = 1
 	if data.is_empty() or _progress.write(data) != Store.OK_STATUS:
 		return false
 	_session.accept_checkpoint(data)
@@ -596,12 +627,7 @@ func _physics_process(delta: float) -> void:
 			_stop_combat()
 			# Only a real world outcome drives campaign progression. The legacy
 			# notification command remains independent of final session outcomes.
-			if won and _battle_stage < 16:
-				_next_stage = _battle_stage+1
-				_transition_session_screen(Session.SKILL_TREE)
-			else:
-				_next_stage = 0
-				request_final_result(won)
+			_show_stage_result(won, kills)
 			battle_outcome_recorded.emit(won)
 			return
 		var current := model.snapshot()

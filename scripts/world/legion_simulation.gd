@@ -134,7 +134,10 @@ func snapshot() -> Dictionary:
 	var values: Array[Dictionary] = []
 	for id in unit_ids():
 		var u := unit(id)
-		values.append({"instance_id":id,"id":u.definition.id,"variant":u.variant,"legion":u.legion_id,"squad":u.squad,"rect":u.rect,"atlas":u.definition.atlas_rect(),"hp":u.hp,"max_hp":u.stats.max_hp,"barrier":u.innate_barrier_hp,"temp_barrier":u.temp_barrier_hp,"windup":u.windup_end >= 0,"boss_phase_two":u.boss_phase_two,"hit_flash":now_tick < u.hit_flash_until,"front_shield":u.definition.id in Catalog.SHIELDS,"attack_aura":u.attack_aura,"defense_aura":u.defense_aura,"speed_aura":u.speed_aura})
+		values.append({"instance_id":id,"id":u.definition.id,"variant":u.variant,"legion":u.legion_id,"squad":u.squad,"rect":u.rect,"atlas":u.definition.atlas_rect(),"hp":u.hp,"max_hp":u.stats.max_hp,"barrier":u.innate_barrier_hp,"temp_barrier":u.temp_barrier_hp,"windup":u.windup_end >= 0,
+			"charge_warning":u.charge_start >= 0 and now_tick <= u.charge_start and u.charge_until > u.charge_start,
+			"motion":u.motion,"healing":now_tick < u.heal_flash_until,
+			"boss_phase_two":u.boss_phase_two,"hit_flash":now_tick < u.hit_flash_until,"front_shield":u.definition.id in Catalog.SHIELDS,"attack_aura":u.attack_aura,"defense_aura":u.defense_aura,"speed_aura":u.speed_aura})
 	var groups: Array[Dictionary] = []
 	for legion in _legions:
 		groups.append({"id":legion.request.sequence,"state":legion.state,"strips":legion.strips.duplicate(),"bounds":_bounds(legion)})
@@ -305,7 +308,7 @@ func _admit() -> void:
 		if absf(u.rect.end.y-fronts[u.squad]) <= EPS:
 			front_ids.append(u.instance_id)
 	_next_id += fresh.size()
-	_legions.append({"request":request,"ids":ids,"initial_count":ids.size(),"original_losses":0,"front_ids":front_ids,"strips":layout.strips,"state":"ADVANCE","grids":[],"vacancies":[]})
+	_legions.append({"request":request,"entered_tick":now_tick,"ids":ids,"initial_count":ids.size(),"original_losses":0,"front_ids":front_ids,"strips":layout.strips,"state":"ADVANCE","grids":[],"vacancies":[]})
 	_queue.pop_front()
 	metrics.entered += 1
 	metrics.entered_cells += int(request.nominal_cells)
@@ -452,6 +455,8 @@ func _assign_reform(legion: Dictionary, live: Array[Runtime], broken: bool) -> v
 		legion.vacancies.clear()
 		for u in live:
 			u.reform_x = INF
+			u.reform_y = INF
+			u.charge_lead = 0.0
 		return
 	if legion.vacancies.is_empty():
 		return
@@ -461,7 +466,7 @@ func _assign_reform(legion: Dictionary, live: Array[Runtime], broken: bool) -> v
 		var strip: Rect2 = legion.strips[squad]
 		var assigned := false
 		for other in live:
-			if other.squad == squad and other.reform_x != INF and absf(other.reform_x-target.position.x) < 32.0-EPS:
+			if other.squad == squad and other.reform_y != INF and absf((other.reform_x if other.reform_x != INF else other.slot_x)-target.position.x) < 32.0-EPS:
 				assigned = true
 				break
 		if assigned:
@@ -469,7 +474,7 @@ func _assign_reform(legion: Dictionary, live: Array[Runtime], broken: bool) -> v
 		var chosen: Runtime = null
 		var chosen_key: Array = []
 		for u in live:
-			if u.squad != squad or u.size != 32 or u.definition.attack_mode != "melee" or u.reform_x != INF or u.stopped(now_tick) or not u.knock_remaining.is_zero_approx() or u.windup_end >= 0:
+			if u.squad != squad or u.size != 32 or u.definition.attack_mode != "melee" or u.reform_y != INF or u.stopped(now_tick) or not u.knock_remaining.is_zero_approx() or u.windup_end >= 0:
 				continue
 			if u.rect.end.y > target.end.y+EPS:
 				continue
@@ -505,6 +510,7 @@ func _assign_reform(legion: Dictionary, live: Array[Runtime], broken: bool) -> v
 				chosen_key = key
 		if chosen != null:
 			chosen.reform_x = target.position.x
+			chosen.reform_y = target.end.y - chosen.size
 	legion.vacancies.clear()
 
 static func _reform_less(a: Array,b: Array) -> bool:
@@ -521,6 +527,15 @@ func _front_collapsed(legion: Dictionary) -> bool:
 			return false
 	return true
 
+# A cosine speed variation produces opposite sine offsets around the
+# centre anchor. One full wave per request interval, no backwards motion.
+func _squad_speed(legion: Dictionary, squad: int) -> float:
+	var speed := float(profile.anchor_speed)
+	if legion.request.formation == "X" and squad != 1:
+		var phase := TAU * (float(now_tick - int(legion.entered_tick)) + 0.5) / (60.0 * float(profile.cadence))
+		speed *= 1.0 + (0.5 if squad == 0 else -0.5) * cos(phase)
+	return speed
+
 func _advance() -> void:
 	var front := float(profile.stop_y)
 	for i in range(_legions.size()):
@@ -530,7 +545,7 @@ func _advance() -> void:
 		if i+1 < _legions.size():
 			rear = maxf(0.0,_bounds(_legions[i+1]).y + GAP)
 		var broken: bool = legion.state == "BROKEN" or int(legion.original_losses)*2 >= int(legion.initial_count) or live.size()*2 <= int(legion.initial_count) or _front_collapsed(legion)
-		var reform: bool = int(legion.original_losses) > 0 or live.size() < int(legion.initial_count)
+		var reform := false
 		_assign_reform(legion,live,broken)
 		var engaged := false
 		var rebuild: bool = legion.grids.is_empty()
@@ -553,35 +568,42 @@ func _advance() -> void:
 						_grid_erase(grid,u.instance_id,u.index_cells)
 						_grid_put(grid,u,cells)
 					u.index_rect = u.rect
+			var anchor := _squad_speed(legion,squad)
 			for u in peers:
+				u.motion = Vector2.ZERO
+				var prior := u.rect.position
 				var cap := _cap(u,front)
 				var personal := float(u.stats.individual_speed) * (1.15 if u.speed_aura else 1.0)
 				var ability: Dictionary = u.definition.ability_profile
 				if ability.get("kind","") == "frenzy" and u.hp <= float(u.stats.max_hp)*0.5:
 					personal *= 1.2
+				if u.stopped(now_tick):
+					reform = reform or u.reform_y != INF
+					continue
 				if not u.knock_remaining.is_zero_approx():
 					var displacement := u.knock_remaining.limit_length(personal * DT)
 					_move_axis(u,displacement.x,0,grid,strip,rear,cap,legion.request.sequence)
 					_move_axis(u,displacement.y,1,grid,strip,rear,cap,legion.request.sequence)
 					u.knock_remaining -= displacement
+					u.motion = u.rect.position - prior
+					reform = reform or u.reform_y != INF
 					continue
-				if u.stopped(now_tick):
-					u.charge_start = -1
-					u.charge_until = -1
-					continue
-				var speed := personal if broken or reform else float(profile.anchor_speed)
+				var slow := maxf(0.1,1.0-u.slow_strength)
+				var speed := personal if broken or u.reform_y != INF else anchor
 				if u.slow_strength > 0.0:
-					speed = minf(speed,personal * maxf(0.1,1.0-u.slow_strength))
+					speed = minf(speed,personal * slow)
+				var charging := false
 				if ability.get("kind","") == "charge":
 					if now_tick >= u.next_ability_tick:
 						u.charge_start = now_tick + ceili(float(ability.windup)*60)
 						u.charge_until = u.charge_start + ceili(float(ability.duration)*60)
 						u.next_ability_tick = now_tick + ceili(float(ability.period)*60)
 					if u.charge_start >= 0 and now_tick >= u.charge_start and now_tick < u.charge_until:
-						speed = personal * float(ability.speed_mult) * maxf(0.1,1.0-u.slow_strength)
-				if reform and not broken and u.reform_x != INF:
+						charging = true
+						speed = personal * float(ability.speed_mult) * slow
+				if u.reform_x != INF:
 					var before_x := u.rect.position.x
-					var lateral := personal*DT*maxf(0.1,1.0-u.slow_strength)
+					var lateral := personal*DT*slow
 					_move_axis(u,clampf(u.reform_x-before_x,-lateral,lateral),0,grid,strip,rear,cap,legion.request.sequence)
 					if absf(u.rect.position.x-u.reform_x) <= EPS:
 						u.slot_x = u.rect.position.x
@@ -589,13 +611,32 @@ func _advance() -> void:
 						u.reform_x = INF
 					# A temporarily blocked lateral route is retried on later ticks.
 				elif ability.get("kind","") == "evade":
-					var angle := TAU * float(now_tick-u.entered_tick) / (float(ability.period)*60.0) + TAU * float(u.instance_id%97)/97.0
+					var angle := TAU * float(now_tick-u.entered_tick) / (float(ability.period)*60.0) + u.evade_phase
 					var desired := u.slot_x + float(ability.amplitude)*sin(angle)
-					_move_axis(u,clampf(desired-u.rect.position.x,-personal*DT,personal*DT),0,grid,strip,rear,cap,legion.request.sequence)
-				var prior_y := u.rect.position.y
-				_move_axis(u,speed*DT,1,grid,strip,rear,cap,legion.request.sequence)
-				if u.charge_start >= 0 and now_tick >= u.charge_start and now_tick < u.charge_until and u.rect.position.y - prior_y < speed*DT-EPS:
-					u.charge_until = now_tick
+					_move_axis(u,clampf(desired-u.rect.position.x,-personal*DT*slow,personal*DT*slow),0,grid,strip,rear,cap,legion.request.sequence)
+				# Recover the distance actually gained during a charge by letting
+				# the formation catch up without retreating through another unit.
+				var travel := speed * DT
+				if not charging and u.charge_lead > 0.0:
+					var wait := minf(travel,u.charge_lead)
+					travel -= wait
+					u.charge_lead -= wait
+				_move_axis(u,travel,1,grid,strip,rear,cap,legion.request.sequence)
+				u.motion = u.rect.position - prior
+				if charging:
+					if not broken:
+						u.charge_lead += maxf(0.0,u.motion.y-anchor*DT)
+					if u.motion.y < travel-EPS:
+						u.charge_until = now_tick
+				if u.reform_y != INF:
+					if u.reform_x == INF and (u.rect.position.y >= u.reform_y-EPS or u.rect.end.y >= cap-EPS):
+						u.reform_y = INF
+					elif u.reform_x != INF and absf(u.motion.x) <= EPS and u.motion.y <= EPS and travel > EPS:
+						# A new occupant blocked this route. Keep the current slot.
+						u.reform_x = INF
+						u.reform_y = INF
+					else:
+						reform = true
 				engaged = engaged or u.rect.end.y >= _cap(u,float(profile.stop_y))-EPS
 		legion.state = "BROKEN" if broken else ("REFORM" if reform else ("ENGAGE" if engaged else "ADVANCE"))
 		var bounds := _bounds(legion)
@@ -749,7 +790,10 @@ func _support() -> void:
 		if caster.stopped(now_tick):
 			continue
 		if kind == "self_heal":
+			var prior_hp := caster.hp
 			caster.heal(ability.ratio,false)
+			if caster.hp > prior_hp:
+				caster.heal_flash_until = now_tick + 18
 			continue
 		var candidates: Array[Dictionary] = []
 		if not grid_ready:
@@ -779,11 +823,13 @@ func _support() -> void:
 		for i in range(mini(candidates.size(),ability.max_targets)):
 			var c := candidates[i]
 			if not proposals.has(c.id) or c.amount > proposals[c.id].amount:
-				proposals[c.id] = {"amount":c.amount,"ratio":ability.ratio}
+				proposals[c.id] = {"amount":c.amount,"ratio":ability.ratio,"source":id}
 	for id in heal_proposals:
 		var target := unit(id)
 		target.heal(heal_proposals[id].ratio,true)
 		target.external_heal_tick = now_tick
+		target.heal_flash_until = now_tick + 18
+		unit(heal_proposals[id].source).heal_flash_until = now_tick + 18
 	for id in barrier_proposals:
 		unit(id).grant_barrier(barrier_proposals[id].ratio,now_tick,180)
 

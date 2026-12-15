@@ -32,8 +32,11 @@ func _ready() -> void:
 			Layout.label(box, &"UI_FOUNDATION")
 			_first_focus = _button(box, &"UI_PAUSE", &"pause")
 		"result":
-			Layout.label(box, &"UI_SUCCESS" if _data.get("success", false) else &"UI_FAILURE", T.SCREEN_TITLE)
-			_first_focus = _button(box, &"UI_MENU", &"menu")
+			if _data.has("stage"):
+				_stage_result(box)
+			else:
+				Layout.label(box, &"UI_SUCCESS" if _data.get("success", false) else &"UI_FAILURE", T.SCREEN_TITLE)
+				_first_focus = _button(box, &"UI_MENU", &"menu")
 		_:
 			return
 	_notice = Layout.label(box, &"UI_UNKNOWN", T.BODY)
@@ -43,6 +46,26 @@ func _ready() -> void:
 		update_menu(_data.get("can_continue", false), _data.get("notice", &""))
 	elif not String(_data.get("notice", "")).is_empty():
 		show_notice(_data.notice)
+
+func _stage_result(box: VBoxContainer) -> void:
+	var won := bool(_data.success)
+	var target := int(_data.next_stage)
+	var stage := Layout.label(box, &"UI_STAGE_NUMBER", T.HEADING)
+	stage.text = stage.text % int(_data.stage)
+	stage.add_theme_color_override("font_color", T.MUTED)
+	var heading := Layout.label(box, &"UI_VICTORY" if won else &"UI_DEFEAT", T.BRAND_TITLE)
+	heading.add_theme_color_override("font_color", T.FOCUS if won else Color("#ff9892"))
+	var tally := Layout.label(box, &"UI_STAGE_KILLS", T.HEADING)
+	tally.text = tally.text % int(_data.kills)
+	box.add_child(HSeparator.new())
+	if target > 0:
+		var prompt := Layout.label(box, &"UI_STAGE_NEXT" if won else &"UI_STAGE_RETRY", T.HEADING)
+		prompt.text = prompt.text % target
+		_first_focus = _button(box, &"UI_TREE", &"skill_tree")
+		_button(box, &"UI_MENU", &"menu")
+	else:
+		Layout.label(box, &"UI_CAMPAIGN_CLEAR", T.HEADING)
+		_first_focus = _button(box, &"UI_MENU", &"menu")
 
 func _button(box: VBoxContainer, key: StringName, action: StringName) -> Button:
 	return Layout.button(box, key, func() -> void: intent.emit(action))

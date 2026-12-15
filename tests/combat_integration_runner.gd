@@ -229,7 +229,7 @@ func _app() -> void:
 	if DirAccess.make_dir_recursive_absolute(base) != OK:
 		check(false,"test save dir")
 		return
-	var progress := Store.new(base.path_join("progress.json"),Schemas.progress)
+	var progress := FaultStore.new(base.path_join("progress.json"),Schemas.progress)
 	var settings := Store.new(base.path_join("settings.json"),Schemas.settings)
 	root.size = Vector2i(1024,576)
 	var app := MainScene.instantiate() as App
@@ -279,8 +279,9 @@ func _app() -> void:
 			check(absf(color.r-128.0/255.0)<0.06 and absf(color.g-230.0/255.0)<0.06 and color.b>0.94,"native blockade line visible at projected grid boundary")
 		var outcomes: Array[bool] = []
 		app.battle_outcome_recorded.connect(func(won: bool) -> void: outcomes.append(won))
-		# Advance through the actual world end boundary for every stage. This
-		# deliberately jumps the timer; it is not a full-duration balance run.
+		# Optional uninterrupted campaign uses controlled hits to guarantee
+		# victory without editing the stage timer. The fast path tests routing.
+		var full := "--full-campaign" in OS.get_cmdline_user_args()
 		var campaign_ok := true
 		var saved_rank := 0
 		var saved_coins := 0
@@ -301,13 +302,37 @@ func _app() -> void:
 				check(battle._stage_label.text == "ST 16" and not battle._header.get_rect().intersects(front_rect),"S16 header outside enemy field")
 				if "--capture" in OS.get_cmdline_user_args():
 					await _capture("s16_integration")
-			world.sim.now_tick = int(world.sim.profile.duration_ticks)-1
-			app._physics_process(1.0/60.0)
+			if full:
+				var limit := int(world.sim.profile.duration_ticks)
+				var remaining := limit - world.sim.now_tick
+				for frame in range(remaining):
+					if app._combat == null:
+						break
+					for id in world.sim.unit_ids():
+						world.sim.hit(id,10000.0,"physical",true)
+					app._physics_process(1.0/60.0)
+				var report := app._last_stage_report
+				check(report.get("observed_ticks") == limit and report.get("unrequested") == 0 and report.get("expired") == 0 and report.get("requested") == report.get("entered"),"continuous campaign S%02d" % stage)
+				print("CAMPAIGN_TIMELINE stage=",stage," ticks=",report.get("observed_ticks")," entered=",report.get("entered"))
+				await process_frame
+			else:
+				world.sim.now_tick = int(world.sim.profile.duration_ticks)-1
+				app._physics_process(1.0/60.0)
 			check(outcomes.size() == stage and outcomes[-1] and app._combat == null and model.snapshot().ended and app._last_stage_report.outcome == "survived","survival outcome S%02d" % stage)
 			if stage == 16:
 				check(app.current_screen_id() == "result" and app._session.outcome() == Session.Outcome.SUCCESS and app._next_stage == 0,"final campaign victory")
 				break
-			check(app.current_screen_id() == "skill_tree" and app._next_stage == stage+1,"automatic skill tree S%02d" % stage)
+			var victory := app._router.current
+			check(victory.screen_id == "result" and victory._data.get("success") == true and victory._data.get("stage") == stage and app._next_stage == stage+1,"victory screen S%02d" % stage)
+			if stage == 1:
+				await _capture("victory")
+				var tree_scene: Variant = app._router._scenes["skill_tree"]
+				app._router._scenes["skill_tree"] = "res://missing_tree_test.tscn"
+				victory._first_focus.emit_signal("pressed")
+				check(app._router.current == victory and app._next_stage == 2,"tree failure keeps victory actionable")
+				app._router._scenes["skill_tree"] = tree_scene
+			victory._first_focus.emit_signal("pressed")
+			check(app.current_screen_id() == "skill_tree" and app._next_stage == stage+1,"confirmed victory opens tree S%02d" % stage)
 			var checkpoint: Dictionary = progress.read().data
 			check(checkpoint.get("resume_point_id") == "skill_tree" and int(checkpoint.get("growth",{}).get("campaign_stage",0)) == stage+1,"intermission checkpoint S%02d" % stage)
 			if app.current_screen_id() != "skill_tree":
@@ -328,7 +353,7 @@ func _app() -> void:
 				app._router._scenes["battle"] = original_scene
 			app._physics_process(1.0)
 			check(app._combat == null and app._next_stage == stage+1,"between-stage tree does not tick")
-			tree.intent.emit(&"battle")
+			done.emit_signal("pressed")
 			check(app.current_screen_id() == "battle" and app._combat != null and app._combat.stage == stage+1,"next stage via actual intent")
 			checkpoint = progress.read().data
 			var durable_growth: Dictionary = checkpoint.get("growth",{})
@@ -336,7 +361,14 @@ func _app() -> void:
 		check(campaign_ok and outcomes.size() == 16,"all sixteen stage boundaries")
 		var final_checkpoint: Dictionary = progress.read().data
 		check(final_checkpoint.get("schema_version") == 1 and final_checkpoint.get("growth",{}).get("campaign_stage") == 16,"campaign keeps v1 envelope and final retry checkpoint")
-		# New game resets campaign; real wall defeat routes directly to failure.
+		check(app._go_menu() and app._continue_game() and app._battle_stage == 16,"continue final stage checkpoint")
+		app._stop_combat()
+		app._show_stage_result(false,0)
+		app._router.current._first_focus.emit_signal("pressed")
+		check(app.current_screen_id() == "skill_tree" and app._router.current._first_focus.text == "ST 16 재도전","last stage defeat offers retry")
+		app._router.current._first_focus.emit_signal("pressed")
+		check(app._combat != null and app._combat.stage == 16 and app._session.outcome() == Session.Outcome.NONE,"last stage retry does not complete campaign")
+		# Defeat must keep the campaign open, including a retry on the first stage.
 		check(app._go_menu() and app._new_game(true),"new campaign after result")
 		model = app._session.ui_model()
 		world = app._combat
@@ -354,11 +386,32 @@ func _app() -> void:
 				var u := world.sim.unit(melee)
 				u.rect.position.y = float(world.sim.profile.stop_y)-float(u.size)
 				model.set_health(0.1,float(model.snapshot().max_hp))
+				progress.fail_write = true
 				for i in range(90):
 					if app._combat == null:
 						break
 					app._physics_process(1.0/60.0)
-				check(outcomes.size() == 17 and not outcomes[-1] and app._combat == null and model.snapshot().hp == 0.0 and app.current_screen_id() == "result" and app._session.outcome() == Session.Outcome.FAILURE,"actual wall defeat routes to failure")
+				check(outcomes.size() == 17 and not outcomes[-1] and app._combat == null and model.snapshot().hp == 0.0 and app.current_screen_id() == "result" and app._session.outcome() == Session.Outcome.NONE,"actual wall defeat is not a final result")
+				var loss := app._router.current
+				check(loss._data.get("success") == false and app._next_stage == 1 and loss._notice.visible,"failed retry save keeps defeat visible")
+				loss._first_focus.emit_signal("pressed")
+				check(app._router.current == loss and app._combat == null,"retry save failure does not start combat")
+				progress.fail_write = false
+				loss._first_focus.emit_signal("pressed")
+				check(app.current_screen_id() == "skill_tree" and app._router.current._first_focus.text == "ST 01 재도전","defeat opens retry tree")
+				await _capture("retry_tree")
+				check(app._go_menu() and app._continue_game() and app._retry_stage and app._battle_stage == 1 and app._next_stage == 1,"retry survives reload")
+				model = app._session.ui_model()
+				check(bool(model.buy_rank("attack",int(model.snapshot().revision)).ok),"edit growth before retry")
+				app._router.current._first_focus.emit_signal("pressed")
+				check(app._combat != null and app._combat.stage == 1 and app._combat.sim.now_tick == 0 and model.rank("attack") == 1 and model.snapshot().hp == model.snapshot().max_hp and not progress.read().data.growth.has("campaign_retry"),"retry starts fresh with growth")
+				app._router._scenes["result"] = "res://missing_result_test.tscn"
+				app._stop_combat()
+				app._show_stage_result(false,12)
+				check(app.current_screen_id() == "result" and app._router.current._first_focus != null,"fallback result remains actionable")
+				await _capture("defeat")
+				app._router.current._first_focus.emit_signal("pressed")
+				check(app.current_screen_id() == "skill_tree","fallback result to tree")
 	else:
 		check(false,"combat world missing")
 	root.remove_child(app)
@@ -408,6 +461,20 @@ func _checkpoint_roundtrip() -> void:
 	model.view_detail("rate",int(model.snapshot().revision))
 	var state := model.snapshot()
 	var growth := model.campaign_growth(5)
+	var old := {}
+	for i in range(128):
+		old["legacy_%d" % i] = i
+	var session := Session.new("old",Session.BATTLE,old)
+	var large := session.campaign_checkpoint(5,Session.SKILL_TREE)
+	check(Schemas.progress(large) == Store.OK_STATUS and large.growth.legacy_127 == 127,"preserve all 128 legacy fields")
+	large.growth.legacy_128 = 128
+	check(Schemas.progress(large) == Store.INVALID,"legacy bound still enforced")
+	var invalid_retry := session.campaign_checkpoint(1,Session.BATTLE)
+	invalid_retry.growth.campaign_retry = 1
+	check(Schemas.progress(invalid_retry) == Store.INVALID,"retry flag cannot leak into battle")
+	invalid_retry.resume_point_id = Session.SKILL_TREE
+	invalid_retry.growth.campaign_retry = 2
+	check(Schemas.progress(invalid_retry) == Store.INVALID,"retry flag must be exactly one")
 	var restored := Model.new()
 	check(restored.restore_campaign_growth(growth),"checkpoint restore provider")
 	var after := restored.snapshot()

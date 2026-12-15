@@ -62,8 +62,7 @@ func _draw() -> void:
 			draw_rect(r.grow(-4),Color("#6fd9ce"),false,1.0)
 		if u.windup:
 			draw_circle(r.get_center(),minf(r.size.x,r.size.y)*0.38,Color(1.0,0.35,0.23,0.25))
-		if u.attack_aura or u.defense_aura or u.speed_aura:
-			draw_circle(r.get_center(),3.0,Color("#a7d693"))
+		_draw_effects(u,r)
 	for projectile in data.enemy.projectiles:
 		var color: Color = {"fire":Color("#ff9955"),"ice":Color("#7ed9ff"),"magic":Color("#c09aff"),"siege":Color("#e9a6c0")}.get(projectile.element,Color.WHITE)
 		draw_circle(projectile.position,projectile.radius,color)
@@ -74,3 +73,27 @@ func _draw() -> void:
 	if half_width > 0:
 		var center := float(p.field_width)*0.5
 		draw_line(Vector2(maxf(0,center-half_width),p.wall_top-1),Vector2(minf(p.field_width,center+half_width),p.wall_top-1),Color("#91daf0"),3.0)
+
+# Indicators remain inside the sprite, away from the shield and boss HP bar.
+func _draw_effects(u: Dictionary, r: Rect2) -> void:
+	var c := r.get_center()
+	var movement: Vector2 = u.motion
+	if u.charge_warning:
+		for y in [-5.0,1.0]:
+			var tip := c + Vector2(0,y+4)
+			draw_polyline(PackedVector2Array([tip+Vector2(-7,-5),tip,tip+Vector2(7,-5)]),Color("#ff8d48"),3.0)
+	elif not movement.is_zero_approx():
+		var facing := movement.normalized()
+		var edge := c + facing * (r.size.x*0.5 - 4)
+		var side := facing.orthogonal()*2.5
+		draw_colored_polygon(PackedVector2Array([edge,edge-facing*3+side,edge-facing*3-side]),Color(1,1,1,0.75))
+	if u.healing:
+		draw_rect(Rect2(c-Vector2(7,2),Vector2(14,4)),Color("#68ffae"))
+		draw_rect(Rect2(c-Vector2(2,7),Vector2(4,14)),Color("#68ffae"))
+	var mark := r.position + Vector2(5,6)
+	if u.attack_aura:
+		draw_colored_polygon(PackedVector2Array([mark+Vector2(0,-3),mark+Vector2(-3,3),mark+Vector2(3,3)]),Color("#ff744d"))
+	if u.defense_aura:
+		draw_rect(Rect2(mark+Vector2(-3,5),Vector2(6,6)),Color("#7abaff"))
+	if u.speed_aura:
+		draw_circle(mark+Vector2(0,16),3.0,Color("#ffe066"))

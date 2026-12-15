@@ -19,6 +19,11 @@ var index_rect: Rect2
 var index_cells: Rect2i
 var slot_x: float
 var reform_x := INF
+var reform_y := INF
+var charge_lead := 0.0
+var motion := Vector2.ZERO
+var heal_flash_until := 0
+var evade_phase := 0.0
 var stats: Dictionary
 var hp: float
 var innate_barrier_hp: float
@@ -66,6 +71,7 @@ func configure(id: int, parent: int, request: Dictionary, placement: Dictionary,
 	innate_barrier_hp = float(stats.innate_barrier_hp)
 	entered_tick = now
 	seed = request.seed
+	evade_phase = TAU * float(hash([seed,instance_id]) & 0xffff) / 65536.0
 	next_attack_tick = now
 	var ability: Dictionary = definition.ability_profile
 	next_ability_tick = now + ceili(float(ability.get("period",3.0)) * 60.0)
@@ -124,6 +130,9 @@ func receive_damage(amount: float, element: String, frontal: bool) -> float:
 		damage -= shielded
 	var prior := hp
 	hp = maxf(0.0,hp - damage)
+	# Round off residue from repeated fractional resistance calculations.
+	if hp < 1e-9:
+		hp = 0.0
 	dead = hp <= 0.0
 	if variant == "B" and hp <= float(stats.max_hp) * 0.5:
 		boss_phase_two = true

@@ -1,4 +1,5 @@
 extends SceneTree
+const Runtime = preload("res://scripts/world/enemy_runtime.gd")
 const Catalog = preload("res://scripts/world/enemy_catalog.gd")
 const VariantStats = preload("res://scripts/world/enemy_variant.gd")
 # Expected values transcribed from V1 §17, special sizes from §7; independent of calculation.
@@ -384,6 +385,17 @@ func _run() -> void:
 		var d := Catalog.get_definition(row[2])
 		var resist := 0.7 if d.resist_element == "physical" else 1.0
 		check(ceili(float(actual.max_hp + actual.innate_barrier_hp) / (float(VariantStats.D_REF[row[0]-1]) * resist) - 1e-9) == actual.hp_hits, "hit count " + str(row))
+		var target := Runtime.new()
+		target.definition = d
+		target.stats = actual
+		target.variant = row[3]
+		target.hp = float(actual.max_hp)
+		target.innate_barrier_hp = float(actual.innate_barrier_hp)
+		var hits := 0
+		while not target.dead and hits <= int(actual.hp_hits):
+			target.receive_damage(float(VariantStats.D_REF[row[0]-1]),"physical",true)
+			hits += 1
+		check(target.dead and hits == int(actual.hp_hits), "runtime hit count " + str(row))
 	for invalid: Array in [[0,1,1,"N",32],[1,0,1,"N",32],[1,1,0,"N",32],[1,1,1,"Q",32],[1,1,1,"N",96],[1,1,1,"E",64],[1,5,1,"S",64],[49,16,5,"B",128],[49,15,5,"B",160]]:
 		check(VariantStats.calculate(invalid[0],invalid[1],invalid[2],invalid[3],invalid[4]).is_empty(), "reject " + str(invalid))
 	print("ENEMY_CATALOG checks=", checks, " failures=", failures, " stat_rows=", EXPECTED.size())

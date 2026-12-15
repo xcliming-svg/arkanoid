@@ -380,6 +380,7 @@ func _support_effects() -> void:
 		sim.now_tick = 180
 		sim._support()
 		check(is_equal_approx(target.hp-prior,float(target.stats.max_hp)*0.05),"external heal pulse")
+		check(sim.snapshot().units.all(func(u: Dictionary) -> bool: return u.healing),"healer and recipient flash")
 		prior = target.hp
 		sim._support()
 		check(is_equal_approx(target.hp,prior),"no duplicate pulse")
@@ -388,6 +389,7 @@ func _support_effects() -> void:
 		sim.stop(healer.instance_id,180)
 		sim._support()
 		check(is_equal_approx(target.hp,prior),"frozen caster no pulse")
+		check(not sim.snapshot().units.any(func(u: Dictionary) -> bool: return u.healing),"heal flash expires")
 	sim = _fixture(11,2)
 	var aura: Runtime = null
 	var recipient: Runtime = null
@@ -411,6 +413,98 @@ func _support_effects() -> void:
 		check(recipient.defense_aura,"aura resumes")
 		sim.hit(aura.instance_id,10000.0,"physical",true)
 		check(not recipient.defense_aura,"aura death removal")
+
+func _movement_states() -> void:
+	var sim := _fixture(1,1)
+	var group: Dictionary = sim._legions[0]
+	var rear: Runtime = null
+	for id in sim.unit_ids():
+		if sim.unit(id).rect.position.y < 1.0:
+			rear = sim.unit(id)
+			break
+	for i in range(20):
+		sim.step()
+	var before := rear.rect.position
+	sim.knockback(rear.instance_id,Vector2.UP,2.0)
+	sim.stop(rear.instance_id,2)
+	sim.step()
+	sim.step()
+	check(rear.rect.position == before and rear.motion == Vector2.ZERO,"stop holds knockback")
+	sim.step()
+	check(rear.motion.y < 0.0,"knockback resumes")
+	sim.hit(rear.instance_id,10000.0,"physical",true)
+	sim.step()
+	check(group.state == "ADVANCE","rear casualty does not cause permanent reform")
+	sim.hit(group.front_ids[0],10000.0,"physical",true)
+	sim.step()
+	check(group.state == "REFORM","fill front vacancy")
+	for i in range(240):
+		sim.step()
+	check(group.state == "ADVANCE","rejoin formation after filling vacancy")
+	_geometry(sim,"post-reform geometry")
+	sim = _fixture(5,3)
+	group = sim._legions[0]
+	# Isolate the anchor wave. A personal charge can put a wing on hold.
+	for id in group.ids:
+		sim.unit(id).next_ability_tick = int(sim.profile.duration_ticks)
+	var wings: Array[Runtime] = []
+	var origins: Array[float] = []
+	for squad in range(3):
+		for id in group.front_ids:
+			if sim.unit(id).squad == squad:
+				wings.append(sim.unit(id))
+				origins.append(sim.unit(id).rect.position.y)
+				break
+	for i in range(2):
+		var steps := int(sim.profile.cadence)*15*(1 if i == 0 else 2)
+		for tick in range(steps):
+			sim.step()
+		var left := wings[0].rect.position.y-origins[0]
+		var centre := wings[1].rect.position.y-origins[1]
+		var right := wings[2].rect.position.y-origins[2]
+		check((left > centre and centre > right) if i == 0 else (right > centre and centre > left),"X alternating wing lead "+str(i))
+		_geometry(sim,"X wave geometry")
+	sim = _fixture(5,1)
+	var charger: Runtime = null
+	for id in sim._legions[0].front_ids:
+		if sim.unit(id).definition.id == 13:
+			charger = sim.unit(id)
+			break
+	check(charger != null,"charge fixture")
+	if charger != null:
+		charger.next_ability_tick = sim.now_tick
+		sim.step()
+		check(sim.snapshot().units.any(func(u: Dictionary) -> bool: return u.charge_warning),"charge warning")
+		for tick in range(114):
+			sim.step()
+		check(charger.charge_lead > 0.0 and charger.motion.y == 0.0,"wait for formation after charge")
+		for tick in range(200):
+			sim.step()
+		check(charger.charge_lead == 0.0 and charger.motion.y > 0.0,"charge rejoins formation")
+		_geometry(sim,"post-charge geometry")
+	sim = _fixture(5,2)
+	var evader: Runtime = null
+	for id in sim.unit_ids():
+		if evader == null and sim.unit(id).definition.id == 15:
+			evader = sim.unit(id)
+		else:
+			sim.hit(id,10000.0,"physical",true)
+	var req: Dictionary = sim._legions[0].request.duplicate(true)
+	var placement: Dictionary = Layout.build(req,sim.profile.field_width).units[evader.instance_id-1]
+	var copy := Runtime.new()
+	check(copy.configure(evader.instance_id,0,req,placement,0) and copy.evade_phase == evader.evade_phase,"repeatable evade phase")
+	req.seed += 1
+	check(copy.configure(evader.instance_id,0,req,placement,0) and copy.evade_phase != evader.evade_phase,"seed affects evade phase")
+	var strip: Rect2 = sim._legions[0].strips[evader.squad]
+	evader.slot_x = strip.get_center().x-16.0
+	evader.rect.position.x = evader.slot_x
+	sim.slow(evader.instance_id,0.5,120)
+	var peak := 0.0
+	for tick in range(108):
+		sim.step()
+		peak = maxf(peak,absf(evader.motion.x))
+	check(peak > 0.0 and peak <= float(evader.stats.individual_speed)/120.0+0.0001,"slow limits lateral evade")
+	sim.clear()
 
 func _balance_metrics() -> void:
 	var sim := _fixture(1,1)
@@ -648,6 +742,7 @@ func _run() -> void:
 	_support_effects()
 	_balance_metrics()
 	_reform_fixture()
+	_movement_states()
 	_spatial_differential()
 	_load_probe(1)
 	_load_probe(3)

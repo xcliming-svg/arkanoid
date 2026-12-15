@@ -145,6 +145,8 @@ func restore_campaign_growth(data: Dictionary) -> bool:
 	var coins: Variant = data.get("campaign_coins")
 	if not _checkpoint_integer(stage,1,16) or not _checkpoint_integer(coins,0,2147483647):
 		return false
+	if data.has("campaign_retry") and not _checkpoint_integer(data.campaign_retry,1,1):
+		return false
 	var ranks: Dictionary = {}
 	var paid: Dictionary = {}
 	var discovered: Dictionary = {}
@@ -156,7 +158,7 @@ func restore_campaign_growth(data: Dictionary) -> bool:
 	for key in data:
 		if not key is String:
 			return false
-		if not key.begins_with("campaign_") or key in ["campaign_version","campaign_stage","campaign_coins"]:
+		if not key.begins_with("campaign_") or key in ["campaign_version","campaign_stage","campaign_coins","campaign_retry"]:
 			continue
 		var matched := false
 		for kind in ["rank","seen","discovered","slot"]:
