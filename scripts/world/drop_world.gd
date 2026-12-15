@@ -84,6 +84,14 @@ func advance() -> bool:
 		_next_batch += 1
 	return true
 
+# Delayed groups still count towards settlement, even before they appear.
+func visible_tokens() -> Array[Dictionary]:
+	var visible: Array[Dictionary] = []
+	for token in tokens:
+		if tick >= int(token.spawn_tick) + int(token.delay_ticks):
+			visible.append(token.duplicate())
+	return visible
+
 func pending() -> bool:
 	return not tokens.is_empty() or not batch.is_empty()
 
@@ -96,16 +104,27 @@ func approve(id: int, actual_heal: float) -> bool:
 	stats.paid_coins += int(batch.coins)
 	stats.effective_heal += actual_heal
 	stats.excess_heal += float(batch.heal)-actual_heal
+	var heal_position := Vector2.ZERO
 	for token in batch.tokens:
 		if token.kind == "coin":
 			stats.paid_coin_tokens += 1
 			if token.boss:
 				stats.boss_coins += int(token.amount)
 		else:
+			heal_position = token.target_pos
 			stats.paid_heart_tokens += 1
 		effects.append({"position":token.target_pos,"kind":token.kind,"until":tick+12})
 	if actual_heal > 0.0:
-		effects.append({"position":batch.tokens[0].target_pos,"kind":"heal_text","amount":actual_heal,"until":tick+30})
+		# Merge nearby-in-time heal feedback only. Payment is already complete.
+		var merged := false
+		for effect in effects:
+			if effect.kind == "heal_text" and tick - int(effect.start_tick) < 6:
+				effect.amount = float(effect.amount) + actual_heal
+				effect.until = tick + 30
+				merged = true
+				break
+		if not merged:
+			effects.append({"position":heal_position,"kind":"heal_text","amount":actual_heal,"start_tick":tick,"until":tick+30})
 	batch.clear()
 	return true
 

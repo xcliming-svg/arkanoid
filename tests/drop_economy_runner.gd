@@ -115,6 +115,12 @@ func _trajectory() -> void:
 		check(t.duration_ticks==75 and t.delay_ticks<=15 and t.target_pos.x<=1019.5,"75 ticks plus delay")
 	var ticks := 0
 	while world.pending() and ticks < 90:
+		if ticks in [0,6,7,14,15]:
+			var expected_visible := 0
+			for delayed_token in world.tokens:
+				if int(delayed_token.delay_ticks) <= ticks:
+					expected_visible += 1
+			check(world.visible_tokens().size()==expected_visible,"boss group visibility tick "+str(ticks))
 		check(world.advance(),"boss fall")
 		if not world.batch.is_empty():
 			check(world.approve(int(world.batch.id),float(world.batch.heal)),"boss approval")
@@ -133,6 +139,23 @@ func _trajectory() -> void:
 			world.approve(int(world.batch.id),0.0)
 	print("DROP_LOAD ",JSON.stringify({"tokens_generated":world.stats.generated_coin_tokens+world.stats.generated_heart_tokens,"simulation_ms":float(Time.get_ticks_usec()-start)/1000.0}))
 	check(not world.pending(),"512+ tokens all processed")
+
+func _heal_feedback() -> void:
+	var drops := Drops.new()
+	drops.reset()
+	# A coin at a different wall position can be first in the same batch.
+	var coin := {"kind":"coin","amount":1,"target_pos":Vector2(10,475.5),"boss":false}
+	var heart := {"kind":"heart","amount":2,"target_pos":Vector2(300,476)}
+	for step in [0,5,6]:
+		drops.tick = step
+		drops.batch = {"id":step+1,"coins":1,"heal":2,"tokens":[coin,heart]}
+		check(drops.approve(step+1,1.5),"mixed arrival approved")
+	var labels: Array[Dictionary] = []
+	for effect in drops.effects:
+		if effect.kind == "heal_text":
+			labels.append(effect)
+	check(labels.size()==2 and labels[0].position==heart.target_pos and labels[0].amount==3.0 and labels[1].amount==1.5,"six-tick heal feedback at heart position")
+	check(drops.stats.paid_coins==3 and drops.stats.effective_heal==4.5 and drops.stats.excess_heal==1.5,"feedback grouping preserves payment")
 
 func _model_world() -> void:
 	var model := Model.new()
@@ -157,6 +180,11 @@ func _model_world() -> void:
 	check(world.start(1,1234,sink),"world fixture starts")
 	model.set_world_adapter(world.player.accept)
 	world.advance_battle(model)
+	var tree_tick := world.drops.tick
+	var sim_tick := world.sim.now_tick
+	model.activate("skill_tree")
+	check(world.advance_battle(model)=="running" and world.drops.tick==tree_tick and world.sim.now_tick==sim_tick,"interactive tree freezes both clocks")
+	model.activate("battle")
 	var id: int = world.sim.unit_ids()[0]
 	var victim := world.sim.unit(id)
 	var center := victim.center()
@@ -185,6 +213,29 @@ func _model_world() -> void:
 	model.end_battle()
 	check(not model.apply_drop_rewards(1,2).ok,"ended reward rejected")
 
+func _defeat_on_arrival() -> void:
+	var model := Model.new()
+	model.activate("battle")
+	var world := World.new()
+	var sink := func(_amount: float) -> bool:
+		return false
+	check(world.start(8,1234,sink),"defeat fixture starts")
+	model.set_world_adapter(world.player.accept)
+	check(model.apply_drop_rewards(7,0.0).ok,"earlier payment before defeat")
+	var event := death("B",8,1,-1,Vector2(50,460))
+	check(world.drops.spawn(event,rules(0),1234,1024,480),"boss tokens before defeat")
+	for i in range(26):
+		check(world.drops.advance() and world.drops.batch.is_empty(),"no early boss payment")
+	# First group arrives on the next step, the other groups are still airborne.
+	model.set_health(0.0,100.0)
+	check(world.advance_battle(model)=="defeat","zero HP takes priority over arrivals")
+	var state := model.snapshot()
+	var ledger := world.drops.accounting()
+	check(state.hp==0.0 and state.coins==7,"no revival or lethal-tick credit")
+	check(not world.drops.pending() and ledger.discarded_coins==60 and ledger.discarded_heal==6,"discard both arrived and airborne rewards")
+	model.set_world_adapter(Callable())
+	world.clear()
+
 func _textures() -> void:
 	for key in ["normal","fire","ice","explosion","coin","heart"]:
 		var path := "res://local/drop_economy/"+String(key)+".png"
@@ -196,7 +247,9 @@ func _run() -> void:
 	_boundaries()
 	_probability()
 	_trajectory()
+	_heal_feedback()
 	_model_world()
+	_defeat_on_arrival()
 	_textures()
 	print("DROP_ECONOMY checks=",checks," failures=",failures)
 	if failures==0:

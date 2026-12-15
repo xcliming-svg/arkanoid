@@ -118,9 +118,9 @@ func _initialize() -> void:
 		if FileAccess.file_exists(raw) or FileAccess.file_exists(raw+".import") or ResourceLoader.exists(raw):
 			print("PACK_LEGION_RAW_FORBIDDEN "+raw)
 			failed = true
-	for runner in ["combat_integration_runner","enemy_catalog_runner","legion_runtime_runner","combat_balance_runner","drop_economy_runner"]:
+	for runner in ["combat_integration_runner","enemy_catalog_runner","legion_runtime_runner","combat_balance_runner","drop_economy_runner","drop_probe_session_runner"]:
 		var test_path: String = "res://tests/"+String(runner)+".gd"
-		if FileAccess.file_exists(test_path) or FileAccess.file_exists(test_path+".remap") or ResourceLoader.exists(test_path):
+		if FileAccess.file_exists(test_path) or FileAccess.file_exists(test_path+"c") or FileAccess.file_exists(test_path+".remap") or ResourceLoader.exists(test_path):
 			print("PACK_COMBAT_TEST_FORBIDDEN "+test_path)
 			failed = true
 	for key in ["normal","fire","ice","explosion","coin","heart"]:

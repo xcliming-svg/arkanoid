@@ -137,7 +137,8 @@ func _go_menu() -> bool:
 func _on_screen_intent(action: StringName, source: Screen) -> void:
 	if not _initialized or _handling or _router.busy or not _modals.is_empty() or source != _router.current:
 		return
-	if (_combat_failed or (_combat != null and _combat.commands_locked())) and action != &"pause":
+	# A failed battle must not block New Game or Continue back at the menu.
+	if current_screen_id() == Session.BATTLE and action != &"pause" and (_combat_failed or (_combat != null and _combat.commands_locked())):
 		return
 	_handling = true
 	match action:

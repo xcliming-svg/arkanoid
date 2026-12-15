@@ -637,6 +637,10 @@ func credit_coins(amount: int) -> Dictionary:
 	_coins += amount
 	return _publish()
 
+# The skill tree is interactive too, but neither combat nor drops advance there.
+func can_advance_battle() -> bool:
+	return _battle_active and not _ended and _interactive and _mode == "battle" and not _publishing and not _requesting
+
 ## Settlement blocks ordinary battle commands but keeps the reward channel open.
 func set_settling(enabled: bool) -> void:
 	if _publishing or _requesting or not _battle_active or _ended or _settling == enabled:
@@ -645,7 +649,7 @@ func set_settling(enabled: bool) -> void:
 	_publish()
 
 func apply_drop_rewards(coins: int, heal: float) -> Dictionary:
-	if _publishing or _requesting or not _battle_active or _ended or not _interactive or _mode != "battle" or _hp <= 0.0 or coins < 0 or coins > 2147483647 - _coins or not is_finite(heal) or heal < 0.0:
+	if not can_advance_battle() or _hp <= 0.0 or coins < 0 or coins > 2147483647 - _coins or not is_finite(heal) or heal < 0.0:
 		return _result(false, &"P6_INVALID")
 	var actual := minf(heal, maxf(0.0,_max_hp-_hp))
 	_coins += coins

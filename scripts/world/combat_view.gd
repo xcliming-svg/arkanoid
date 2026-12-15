@@ -80,7 +80,8 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2(token.position)-size*0.5,size),Color("#FAD246") if token.kind == "coin" else Color("#DC3C46"))
 	for effect in data.effects:
 		if effect.kind == "heal_text":
-			draw_string(ThemeDB.fallback_font,Vector2(effect.position)+Vector2(-8,-14),"+%.1f" % float(effect.amount),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#DC3C46"))
+			var label := "+<0.1" if float(effect.amount) < 0.05 else "+%.1f" % float(effect.amount)
+			draw_string(ThemeDB.fallback_font,Vector2(effect.position)+Vector2(-8,-14),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#DC3C46"))
 		else:
 			draw_circle(effect.position,3.0,Color(1,1,1,0.55))
 	for projectile in data.enemy.projectiles:
@@ -97,7 +98,7 @@ func _draw() -> void:
 			var color: Color = {"fire":Color("#F59632"),"explosion":Color("#F59632"),"ice":Color("#468CE6")}.get(ball.visual_key,Color("#F0EEF5"))
 			draw_circle(ball.position,ball.radius,color)
 	var half_width: float = data.player.shield_half_width
-	if half_width > 0:
+	if not combat.sim.ended and half_width > 0:
 		var center := float(p.field_width)*0.5
 		draw_line(Vector2(maxf(0,center-half_width),p.wall_top-1),Vector2(minf(p.field_width,center+half_width),p.wall_top-1),Color("#91daf0"),3.0)
 

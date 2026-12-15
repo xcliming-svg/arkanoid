@@ -59,7 +59,7 @@ func step(shield_width: float, rules: Dictionary = {}) -> bool:
 func advance_battle(model: Model) -> String:
 	if _paying or not fault.is_empty():
 		return "error"
-	if not bool(model.snapshot().interactive):
+	if not model.can_advance_battle():
 		return "running"
 	if sim.ended:
 		if sim.outcome != "survived" or float(model.snapshot().hp) <= 0.0:
@@ -101,7 +101,7 @@ func advance_battle(model: Model) -> String:
 	return "running"
 
 func snapshot() -> Dictionary:
-	return {"enemy":sim.snapshot(),"player":player.snapshot(),"stage":stage,"drops":drops.tokens.duplicate(true),"effects":drops.effects.duplicate(true)}
+	return {"enemy":sim.snapshot(),"player":player.snapshot(),"stage":stage,"drops":drops.visible_tokens(),"effects":drops.effects.duplicate(true)}
 
 func seconds_left() -> int:
 	return maxi(0,ceili(float(int(sim.profile.get("duration_ticks",0))-sim.now_tick)/60.0))

@@ -120,6 +120,24 @@ function Generate-Assets {
     [IO.File]::WriteAllLines((Join-Path $dst 'SOURCE.md'),$provenance,$utf8)
     [IO.File]::WriteAllLines((Join-Path $out 'asset_provenance.md'),$provenance,$utf8)
 }
+# HEAD alone cannot identify uncommitted changes made between balance runs.
+function Get-BalanceSourceHash {
+    $files = @(
+        Get-Item -LiteralPath 'project.godot','tools\verify_drop_economy.ps1','tests\combat_balance_runner.gd'
+        Get-ChildItem -LiteralPath 'scripts','data','assets\ui\data','scenes' -File -Recurse |
+            Where-Object { $_.Extension -in '.gd','.tscn','.tres','.json','.csv','.cfg' }
+    )
+    $entries = foreach ($file in ($files | Sort-Object FullName)) {
+        $relative = $file.FullName.Substring($root.Length + 1)
+        $digest = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+        "$relative=$digest"
+    }
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = $utf8.GetBytes(($entries -join "`n"))
+        return [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','')
+    } finally { $sha.Dispose() }
+}
 function Quantile($Values,[double]$P) {
     $sorted=@($Values | Sort-Object)
     if ($sorted.Count -eq 0) { return $null }
@@ -138,13 +156,15 @@ try {
     $docHashes=@{}
     foreach ($doc in $docNames) { $docHashes[$doc]=(Get-FileHash -LiteralPath $doc).Hash }
     & git status --porcelain=v1 --untracked-files=all | Set-Content -LiteralPath (Join-Path $out 'git_before.txt') -Encoding UTF8
-    Save-Json 'baseline.json' @{head=$head;documents=$docHashes;branch='main'}
+    $balanceSourceHash = Get-BalanceSourceHash
+    Save-Json 'baseline.json' @{head=$head;documents=$docHashes;branch='main';balance_source_hash=$balanceSourceHash}
     if ($QaRetryFrom) {
         $priorDir=Join-Path $root "build\combat_rework\$QaRetryFrom"
         if (Test-Path -LiteralPath (Join-Path $priorDir 'INVALIDATED.md')) { throw 'Cannot reuse invalidated baseline' }
         $priorBaseline=Get-Content -LiteralPath (Join-Path $priorDir 'baseline.json') -Raw | ConvertFrom-Json
         $priorChecks=Get-Content -LiteralPath (Join-Path $priorDir 'checks.json') -Raw | ConvertFrom-Json
         if ($priorBaseline.head -cne $head -or $priorBaseline.branch -cne 'main') { throw 'QA retry baseline HEAD/branch mismatch' }
+        if ($priorBaseline.balance_source_hash -cne $balanceSourceHash) { throw 'Missing or changed balance source hash. Start a fresh run.' }
         foreach ($doc in $docNames) {
             if ($priorBaseline.documents.PSObject.Properties[$doc].Value -ne $docHashes[$doc]) { throw "QA retry document changed: $doc" }
         }
@@ -192,6 +212,7 @@ try {
             if (Test-Path -LiteralPath (Join-Path $rowDir 'INVALIDATED.md')) { throw 'Cannot reuse invalidated row source' }
             $rowBaseline=Get-Content -LiteralPath (Join-Path $rowDir 'baseline.json') -Raw | ConvertFrom-Json
             if ($rowBaseline.head -cne $head -or $rowBaseline.branch -cne 'main') { throw 'Row source HEAD/branch mismatch' }
+            if ($rowBaseline.balance_source_hash -cne $balanceSourceHash) { throw 'Cannot reuse balance rows from unknown or changed sources' }
             foreach ($doc in $docNames) { if ($rowBaseline.documents.PSObject.Properties[$doc].Value -ne $docHashes[$doc]) { throw "Row source document changed: $doc" } }
             $rowChecks=Get-Content -LiteralPath (Join-Path $rowDir 'checks.json') -Raw | ConvertFrom-Json
             if (@($rowChecks | Where-Object { $_.name -eq 'baseline_reference' -and $_.status -eq 'PASS' -and $_.reason -like "*$QaRetryFrom*" }).Count -ne 1) { throw 'Row source does not reference verified baseline' }
@@ -401,7 +422,8 @@ try {
     if ($diffExit -eq 0) { Record 'git_diff_check' 'PASS' 'no whitespace errors' } else { Record 'git_diff_check' 'FAIL' 'git diff --check failed' }
     $preserved=((& git rev-parse HEAD) -ceq $head) -and ((& git branch --show-current) -ceq 'main')
     foreach ($doc in $docNames) { $preserved=$preserved -and ((Get-FileHash -LiteralPath $doc).Hash -eq $docHashes[$doc]) }
-    if ($preserved) { Record 'preservation' 'PASS' 'HEAD, branch, plan documents unchanged' } else { Record 'preservation' 'FAIL' 'protected baseline changed' }
+    $preserved = $preserved -and ((Get-BalanceSourceHash) -ceq $balanceSourceHash)
+    if ($preserved) { Record 'preservation' 'PASS' 'HEAD, branch, plan documents and balance sources unchanged' } else { Record 'preservation' 'FAIL' 'protected baseline changed' }
     & git status --porcelain=v1 --untracked-files=all | Set-Content -LiteralPath (Join-Path $out 'git_after.txt') -Encoding UTF8
 } catch {
     Record 'verification_exception' 'FAIL' $_.Exception.Message
