@@ -5,7 +5,14 @@
 # Build output and local tools
 /build/
 /dist/
-/local/
+# Keep private working files ignored except the runtime atlas and its provenance.
+/local/*
+!/local/legion/
+/local/legion/*
+!/local/legion/spritesheet.png
+!/local/legion/spritesheet.png.import
+!/local/legion/LICENSE.txt
+!/local/legion/NOTICE.md
 /demo/
 /reference/
 *.tmp
