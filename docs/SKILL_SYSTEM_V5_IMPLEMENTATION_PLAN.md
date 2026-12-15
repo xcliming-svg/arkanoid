@@ -1,5 +1,7 @@
 # Arkanoid V5 스킬 시스템 통합 구현계획 및 실행 지시서
 
+> 2026-12-15 개정: 적 전장 높이·점유율, 진격 차단선과 가벽 노드 삭제 관련 내용은 [개정 명세](ARKANOID_ENEMY_FIELD_BLOCKADE_REVISION.md)가 우선한다. 본문의 기존 수치/노드 표는 개정 이전 기준이다.
+
 ## 1. 작업 목적
 
 `C:/GPT-Workspace/arkanoid` 프로젝트를 대상으로 새로운 스킬 시스템을 구현한다.

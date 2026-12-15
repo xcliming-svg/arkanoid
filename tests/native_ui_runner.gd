@@ -161,17 +161,6 @@ func _restart_child(mode: String, fixture: String) -> void:
 	await create_timer(1.0).timeout
 	quit(0 if _failed == 0 else 1)
 
-# Launch the actual native executable rather than a console launcher that
-# can finish before the child window writes its result. Keep PID and result
-# evidence together; a missing report is a failure even with exit 0.
-func _native_child_executable() -> String:
-	var exe := OS.get_executable_path()
-	if OS.get_name()=="Windows" and exe.ends_with("_console.exe"):
-		var direct := exe.trim_suffix("_console.exe")+".exe"
-		if FileAccess.file_exists(direct):
-			return direct
-	return exe
-
 func _child_args(mode: String) -> PackedStringArray:
 	var log_path: String = ProjectSettings.globalize_path(_capture_dir.path_join("restart_" + mode + ".log"))
 	return PackedStringArray(["--path", ProjectSettings.globalize_path("res://"), "--log-file", log_path, "--script", "res://tests/native_ui_runner.gd", "--", mode, _base])
@@ -200,9 +189,7 @@ func _restart_and_focus() -> void:
 	var focus_events: Array[int] = [0]
 	root.focus_exited.connect(func() -> void: focus_events[0] += 1, CONNECT_ONE_SHOT)
 	Input.action_press(&"pause")
-	var child_exe := _native_child_executable()
-	print("RESTART_CHILD_EXECUTABLE ",child_exe)
-	var pid: int = OS.create_process(child_exe, _child_args("seed"))
+	var pid: int = OS.create_process(OS.get_executable_path(), _child_args("seed"))
 	var seed_ok: bool = await _wait_child(pid)
 	print("NATIVE_UI_FOCUS parent_initial=%s focus_exited=%d parent_after=%s pause_held=%s" % [had_focus, focus_events[0], root.has_focus(), Input.is_action_pressed(&"pause")])
 	# Windows may keep the parent foreground when a child is started by automation.
@@ -257,27 +244,13 @@ func _restart_and_focus() -> void:
 	_check(not Input.is_action_pressed(&"pause"), "T06 focus loss clears held pause action")
 	_check(_app._top_modal() == pause and screen.process_mode == Node.PROCESS_MODE_DISABLED, "T06 focus loss preserves pause and blocks battle")
 	Input.action_release(&"pause")
-	var second: int = OS.create_process(child_exe, _child_args("resume"))
+	var second: int = OS.create_process(OS.get_executable_path(), _child_args("resume"))
 	_check(await _wait_child(second), "T02 independent native restart process exited successfully")
-	var first: Variant = _read_restart_report("seed")
-	var last: Variant = _read_restart_report("resume")
+	var first: Variant = JSON.parse_string(FileAccess.get_file_as_string(_base.path_join("restart_seed.json")))
+	var last: Variant = JSON.parse_string(FileAccess.get_file_as_string(_base.path_join("restart_resume.json")))
 	_check(first is Dictionary and last is Dictionary and first.get("pid") != last.get("pid") and first.get("failed") == 0 and last.get("failed") == 0 and first.get("session") == last.get("session") and not first.get("session", {}).is_empty(), "T02 distinct processes restore same saved session")
 	root.grab_focus()
 	await _settle()
-
-func _read_restart_report(mode: String) -> Variant:
-	var path := _base.path_join("restart_"+mode+".json")
-	var raw := FileAccess.get_file_as_string(path)
-	# Copy the exact child result into ignored QA evidence before cleanup.
-	var file := FileAccess.open(_capture_dir.path_join("restart_"+mode+".json"),FileAccess.WRITE)
-	if file!=null:
-		file.store_string(raw)
-		file.close()
-	var parser := JSON.new()
-	if raw.is_empty() or parser.parse(raw)!=OK:
-		print("RESTART_CHILD_REPORT_MISSING_OR_INVALID ",mode," bytes=",raw.length())
-		return null
-	return parser.data
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":

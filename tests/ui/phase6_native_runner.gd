@@ -15,10 +15,6 @@ const BattleScreen = preload("res://scripts/ui/battle_screen.gd")
 const TreeScreen = preload("res://scripts/ui/skill_tree_screen.gd")
 const LayoutMap = preload("res://assets/ui/data/skill_map.gd")
 const GraphEdges = preload("res://scripts/ui/components/phase6_graph_edges.gd")
-const LegionCatalog = preload("res://scripts/legion/legion_catalog.gd")
-const LegionRuntime = preload("res://scripts/legion/battle_runtime.gd")
-const Battlefield = preload("res://scripts/world/battlefield_definition.gd")
-const LegionUnit = preload("res://scripts/legion/enemy_state.gd")
 var _out: String = "res://build/ui_standard_l1"
 var gallery: GalleryScript
 var failed: int = 0
@@ -36,6 +32,11 @@ func _initialize() -> void:
 		_out = "res://build/ui_standard_final"
 	elif loop == "v5":
 		_out = "res://build/v5_acceptance"
+	elif loop == "combat":
+		var run_dir := OS.get_environment("ARKANOID_COMBAT_RUN_DIR")
+		if not run_dir.begins_with("res://build/combat_rework/"):
+			run_dir = "res://build/combat_rework/manual_" + str(Time.get_ticks_msec())
+		_out = run_dir.path_join("ui_regression")
 	elif loop in ["guiassets_before", "guiassets_after"]:
 		_out = "res://build/ui_" + loop
 	elif loop in ["rendering_before", "rendering_after", "rendering_after_retry1"]:
@@ -221,7 +222,7 @@ func _run() -> void:
 	var matched: BattleScreen = gallery.screen as BattleScreen
 	for i in range(6):
 		check(matched._faces[i]._artwork.texture == SharedUI.artwork_of(matched.model, matched.model.snapshot().slots[i]), "battle slot artwork ID " + str(i))
-	check(matched.model.active_count() == 18 and matched.model.snapshot().capacity == 6, "V5 fully acquired fixture capacity")
+	check(matched.model.active_count() == 17 and matched.model.snapshot().capacity == 6, "V5 fully acquired fixture capacity")
 	check(Rect2(Vector2.ZERO, matched.size).encloses(matched._status.get_rect()) and not matched._group.get_rect().intersects(matched._status.get_rect()), "shared HUD status inside safe layout and disjoint")
 	check(is_equal_approx(matched._group.get_rect().get_center().x, matched.size.x / 2.0), "arsenal centered on world reference")
 	check(matched._status.get_theme_stylebox("panel").get_margin(SIDE_LEFT) == T.HUD_PADDING, "HUD panel role padding")
@@ -286,13 +287,13 @@ func _run() -> void:
 	await capture("tree_refund_capacity")
 	gallery.model = Fixture.source_preview(true)
 	gallery.show_page("battle")
-	await capture("matched_source_battle_wall")
-	var wall_battle: BattleScreen = gallery.screen as BattleScreen
-	check(wall_battle._faces[5]._artwork.texture == SharedUI.artwork_of(wall_battle.model, "wallUnlock"), "V5 wall normal active artwork")
-	var wall_before: Dictionary = wall_battle.model.snapshot()
+	await capture("matched_source_battle_blockade")
+	var blockade_battle: BattleScreen = gallery.screen as BattleScreen
+	check(blockade_battle._faces[5]._artwork.texture == SharedUI.artwork_of(blockade_battle.model, "blockade") and blockade_battle.model.snapshot().slots[5] == "blockade", "V5 blockade active slot (no approved icon)")
+	var blockade_before: Dictionary = blockade_battle.model.snapshot()
 	await _key(KEY_B)
-	check(wall_battle.model.snapshot() == wall_before and not wall_battle.cancel_local(), "V5 removed B mode")
-	await _battle_boundaries(wall_battle)
+	check(blockade_battle.model.snapshot() == blockade_before and not blockade_battle.cancel_local(), "V5 removed B mode")
+	await _battle_boundaries(blockade_battle)
 	await _remaining_battle_cases()
 	gallery.set_fixture(1)
 	await capture("battle_sparse")
@@ -306,7 +307,7 @@ func _run() -> void:
 	check(sparse.model.snapshot() == sparse_before, "V04 actual empty index keys preserve sparse model")
 	await _key(KEY_4)
 	check(sparse.model.snapshot() == sparse_before, "V5 missing world rejects slot four without upgrade")
-	var tight = Fixture.poor_wall()
+	var tight = Fixture.poor_active()
 	gallery.model = tight
 	gallery.show_page("battle")
 	await settle()
@@ -405,7 +406,7 @@ func _run() -> void:
 	# The scroll container also owns two non-artwork decoration textures.
 	# Inspect the explicit sample grid, not unrelated scrollbar ornaments.
 	var samples: Array[Node] = gallery.artwork_grid.find_children("*", "TextureRect", true, false)
-	check(samples.size() == 117, "gallery 39 IDs x 3 artwork sizes")
+	check(samples.size() == 111, "gallery 37 IDs x 3 artwork sizes")
 	var sample_keys: Dictionary = {}
 	for sample in samples:
 		var art: TextureRect = sample as TextureRect
@@ -415,10 +416,8 @@ func _run() -> void:
 		check(not sample_keys.has(key) and art.texture == SharedUI.artwork_of(gallery.model, id), "gallery exact identity " + key)
 		sample_keys[key] = true
 		check(art.size == Vector2.ONE * extent and extent in [40, 32, 24] and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "gallery artwork actual size " + key + " " + str(art.size))
-	check(sample_keys.size() == 117, "gallery 117 distinct samples")
+	check(sample_keys.size() == 111, "gallery 111 distinct samples")
 	await capture("skill_artwork_40_32_24")
-	await _legion_renderer_capture()
-	await _legion_species_capture()
 	root.remove_child(gallery)
 	gallery.queue_free()
 	await process_frame
@@ -438,126 +437,6 @@ func _run() -> void:
 	else:
 		printerr("ARKANOID_PHASE6_NATIVE_FAIL ", failed)
 	quit(0 if failed == 0 else 1)
-
-func _legion_renderer_capture() -> void:
-	# Isolated visual fixture: real renderer, real catalog and V5 model.
-	# No unlocked ranks or altered time are applied to the product session.
-	root.size = Vector2i(1024,576)
-	var catalog := LegionCatalog.new()
-	var loaded := catalog.load_data()
-	check(loaded,"Legion render fixture catalog")
-	if not loaded:
-		return
-	var model := Fixture.create(2)
-	gallery.model = model
-	gallery.show_page("battle")
-	await settle()
-	var battle := gallery.screen as BattleScreen
-	var runtime := LegionRuntime.new()
-	var configured := runtime.configure(catalog,Battlefield.load_definition("spring"),1,model,501)
-	check(configured,"Legion render fixture world")
-	if not configured:
-		return
-	runtime.start()
-	model.activate("battle")
-	battle.set_legion_runtime(runtime)
-	check(battle._legion==runtime and runtime.cannon_origins().size()==5,"Legion actual renderer connected to five cannon sources")
-	var cast: Dictionary = model.cast(3,"shield",int(model.snapshot().revision))
-	check(cast.ok,"Legion visual fixture actual shield cast")
-	for tick in range(180):
-		runtime.step()
-	var span := runtime.shield_reflection_span()
-	check(span.y>span.x and is_equal_approx(span.y-span.x,1024.0*0.16) and not runtime.balls.is_empty(),"Legion actual active shield, balls and five sources before screenshot")
-	await capture("legion_aux_shield_active")
-	root.size=Vector2i(853,480)
-	await settle()
-	var field_local := battle._view_rect.position+battle._view_rect.size*Vector2(0.25,0.3)
-	var expected: Variant = battle.field_point_at(field_local)
-	var before_aim := runtime.aim
-	var touch := InputEventScreenTouch.new()
-	touch.device=0
-	touch.index=0
-	touch.position=battle.get_global_transform_with_canvas()*field_local
-	touch.pressed=true
-	root.push_input(touch,true)
-	await process_frame
-	touch=touch.duplicate() as InputEventScreenTouch
-	touch.pressed=false
-	root.push_input(touch,true)
-	await settle()
-	check(expected is Vector2 and runtime.aim.is_equal_approx(expected) and runtime.aim!=before_aim,"Legion actual small viewport screen touch sets exact world aim")
-	var aimed := runtime.aim
-	touch=InputEventScreenTouch.new()
-	touch.device=0
-	touch.index=0
-	touch.position=battle._status.get_global_rect().get_center()
-	touch.pressed=true
-	root.push_input(touch,true)
-	await process_frame
-	touch=touch.duplicate() as InputEventScreenTouch
-	touch.pressed=false
-	root.push_input(touch,true)
-	await settle()
-	check(runtime.aim==aimed,"Legion HUD touch does not change world aim")
-	await capture("legion_touch_853x480")
-	root.size=Vector2i(1024,576)
-	await settle()
-	battle.set_legion_runtime(null)
-	model.set_world_adapter(Callable())
-	runtime.enemies.finish()
-
-func _legion_species_capture() -> void:
-	# Display-only specimen fixture, never a simulated campaign or a
-	# name-to-image approval. Actual product renderer and collision bodies.
-	root.size=Vector2i(1024,576)
-	var catalog := LegionCatalog.new()
-	if not catalog.load_data():
-		check(false,"49 species visual fixture catalog")
-		return
-	var model := Fixture.create(0)
-	gallery.model=model
-	gallery.show_page("battle")
-	await settle()
-	var battle := gallery.screen as BattleScreen
-	var runtime := LegionRuntime.new()
-	if not battle.apply_battlefield("winter") or not runtime.configure(catalog,Battlefield.load_definition("winter"),16,model,501):
-		check(false,"49 species visual fixture winter world")
-		return
-	runtime.start()
-	model.activate("battle")
-	runtime.enemies.director.ended=true
-	battle.set_legion_runtime(runtime)
-	await settle()
-	var specimens: Array[Dictionary]=[]
-	for variant in range(3):
-		runtime.enemies.units.clear()
-		runtime.enemies.grid.clear()
-		var size_px := 32 if variant==0 else 64
-		var enhanced := variant>0
-		var valid := true
-		for id in range(1,50):
-			var pos := Vector2(180+((id-1)%7)*280,112+floori(float(id-1)/7.0)*112)
-			var unit := LegionUnit.new(id,0,catalog.stats(id,16,size_px,enhanced),size_px,enhanced,pos,0.0)
-			if variant==2:
-				# Explicit render-state stimulus, not evidence of natural
-				# AI timing. Support species never display attack warnings.
-				unit.receive_damage(0.1,"화염",false)
-				unit.attacking=unit.attack_kind!="support"
-				unit.warning=0.25 if unit.attacking else 0.0
-			runtime.enemies.units[id]=unit
-			runtime.enemies.grid.put(id,unit.bounds())
-			valid=valid and runtime.enemies.grid.vacant(unit.bounds(),id) and battle._legion_renderer.atlas.sprite(unit.data)!=null
-			specimens.append({"variant":variant,"id":id,"name":unit.data.name,"row":unit.data.sprite_row,"col":unit.data.sprite_col,"size":size_px,"enhanced":enhanced,"x":pos.x,"y":pos.y,"shield":unit.shield,"barrier":unit.barrier,"warning":unit.warning,"hit_flash":unit.hit_flash})
-		check(valid and runtime.enemies.units.size()==49,"49 actual renderer species variant %d" % variant)
-		await capture("legion_species_variant_%d" % variant)
-	var report := FileAccess.open(_out.path_join("legion_species_specimens.json"),FileAccess.WRITE)
-	check(report!=null,"49 species visual fixture index written")
-	if report!=null:
-		report.store_string(JSON.stringify({"fixture":"local_visual_states_not_natural_gameplay","specimens":specimens},"\t"))
-		report.close()
-	battle.set_legion_runtime(null)
-	model.set_world_adapter(Callable())
-	runtime.enemies.finish()
 
 func _remaining_battle_cases() -> void:
 	var keys: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
@@ -856,8 +735,6 @@ func _hp_input_probe(battle: BattleScreen) -> void:
 
 func _battle_boundaries(battle: BattleScreen) -> void:
 	var model = battle.model
-	await settle()
-	print("PHASE6_CAST_FIXTURE focus=",root.has_focus()," slots=",model.snapshot().slots," mode=",model.snapshot().get("mode","")," first_rect=",battle._casts[0].get_global_rect())
 	var requests: Array[Dictionary] = []
 	model.set_world_adapter(func(request: Dictionary) -> bool:
 		requests.append(request)
@@ -872,12 +749,10 @@ func _battle_boundaries(battle: BattleScreen) -> void:
 		else:
 			await _key(keys[i])
 		var after: Dictionary = model.snapshot()
-		if not after.cooldowns.has(id):
-			print("PHASE6_CAST_DIAGNOSTIC slot=",i," id=",id," disabled=",battle._casts[i].disabled," focus=",root.has_focus()," reason=",model.cast_reason(i)," requests=",requests.size()," feedback=",battle._feedback.text)
 		check(after.cooldowns.has(id) and after.bonus == before.bonus and after.coins == before.coins, "V5 cast original index " + str(i + 1))
 		await _key(keys[i])
 		check(model.snapshot() == after, "V5 cooldown blocks repeat " + str(i + 1))
-	check(requests.size() == 6 and requests[5].kind == "defense", "V5 wall defense through normal slot")
+	check(requests.size() == 6 and requests[5].kind == "defense", "V5 blockade defense through normal slot")
 	model.set_combat_status(0, 0, true)
 	await settle()
 	var ended: Dictionary = model.snapshot()
@@ -899,17 +774,6 @@ func _key(code: Key, echo: bool = false) -> void:
 	await settle()
 
 func _click(button: BaseButton) -> void:
-	# OS focus and deferred layout must be settled before sending the
-	# single input event. Do not retry a click that has already fired.
-	if not root.has_focus():
-		root.grab_focus()
-		var deadline := Time.get_ticks_msec()+2000
-		while not root.has_focus() and Time.get_ticks_msec()<deadline:
-			await process_frame
-		if not root.has_focus():
-			check(false,"native click window focus unavailable")
-			return
-	await settle()
 	if not is_instance_valid(button) or button.disabled or not button.is_visible_in_tree():
 		check(false, "click target unavailable")
 		return
@@ -1383,6 +1247,9 @@ func _integration() -> void:
 	if app.current_screen_id() != "battle":
 		app.queue_free()
 		return
+	# Freeze autonomous physics only in this UI fixture so input assertions do not race the combat clock.
+	# Real ticking and lifecycle are independently checked by combat_integration_runner.gd.
+	app.set_physics_process(false)
 	var saved: Dictionary = app.session_snapshot()
 	var model = app._session.ui_model()
 	var battle: BattleScreen = app._router.current as BattleScreen
@@ -1406,7 +1273,7 @@ func _integration() -> void:
 	web_geometry["tree_all"] = _rect_data(tree._tools.get_child(1) as Control)
 	await _click(tree._all_view)
 	await settle()
-	check(tree._edges.shown.size() == 39 and tree._edges.visible_connections().size() == 53, "sequential product full 39 nodes 53 edges")
+	check(tree._edges.shown.size() == 37 and tree._edges.visible_connections().size() == 49, "sequential product full 37 nodes 49 edges")
 	_graph_bounds(tree, "sequential product all fit")
 	await capture("product_tree_all_fit")
 	var unopened: Dictionary = model.snapshot()
@@ -1476,20 +1343,11 @@ func _integration() -> void:
 	check(battle._cards[0].get_global_rect().size.is_equal_approx(Vector2(T.SLOT, T.SLOT + T.BUY_GAP + T.PURCHASE_HEIGHT)), "V04 actual shared card dimensions")
 	check(is_equal_approx(battle._group.get_rect().end.y, minf(roundf(battle._view_to_local_rect(battle._battlefield.get_hud_geometry().wall).end.y), battle._health.position.y - T.HP_BORDER) - T.TIGHT), "V04 actual slot relationship to projected wall baseline")
 	check(not battle._group.get_rect().intersects(battle._status.get_rect()), "V10 arsenal and status separate")
-	# Isolate command atomicity from autonomous fixed-step combat.
-	# Retain the missing-adapter rejection test, then exercise the production adapter.
-	app.set_physics_process(false)
-	var runtime = app._session.battle
-	model.set_world_adapter(Callable())
 	var before_cast: Dictionary = model.snapshot()
+	var queued_before: int = app._combat.player._queued.size()
 	await _key(KEY_1)
-	check(model.snapshot() == before_cast, "V5 actual key missing adapter no upgrade")
-	model.set_world_adapter(runtime.accept)
-	before_cast = model.snapshot()
-	var accepted_before: int = runtime.accepted.size()
-	await _key(KEY_1)
-	var cast_state: Dictionary = model.snapshot()
-	check(runtime.accepted.size() == accepted_before + 1 and cast_state.cooldowns.has("crit") and cast_state.coins == before_cast.coins and cast_state.bonus == before_cast.bonus, "V5 actual key casts one ball without upgrade")
+	var after_cast: Dictionary = model.snapshot()
+	check(after_cast.bonus == before_cast.bonus and after_cast.coins == before_cast.coins and after_cast.ranks == before_cast.ranks and float(after_cast.cooldowns.get("crit",0.0)) > 0.0 and app._combat.player._queued.size() == queued_before+1, "V5 actual key sends one real ball, no upgrade or charge")
 	await _click(battle._buys[0])
 	check(model.snapshot().bonus.get("crit", 0) == 1, "V5 actual purchase button upgrade")
 	var before_echo: Dictionary = model.snapshot()
@@ -1518,7 +1376,6 @@ func _integration() -> void:
 	await _click_point(battle._buys[0].get_global_rect().get_center())
 	check(model.snapshot() == small_after, "V10 small maximum click atomic")
 	await capture("product_battle_853x480")
-	app.set_physics_process(true)
 	await _click(battle._first_focus as Button)
 	check(app.current_screen_id() == "skill_tree", "V10 actual small product Battle to Tree")
 	if app.current_screen_id() != "skill_tree":
@@ -1533,7 +1390,6 @@ func _integration() -> void:
 	check(tree._selected == "attack" and tree._details.visible, "V10 actual small product node detail")
 	check(Rect2(Vector2.ZERO, tree._view.size).encloses(tree._details.get_rect()), "V10 small product detail within graph")
 	web_geometry["small_tree_detail"] = _rect_data(tree._details)
-	web_geometry["small_tree_detail_close"] = _rect_data(tree._detail_close)
 	await capture("product_tree_detail_853x480")
 	await _key(KEY_ESCAPE)
 	await _click(tree._first_focus as Button)

@@ -31,11 +31,7 @@ func _ready() -> void:
 	local.default_font = font
 	theme = local
 	UI.apply(self)
-	# Match the production Main/ScreenHost input transparency. Otherwise the
-	# QA wrapper consumes playfield touch before Battle._unhandled_input.
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var layout := VBoxContainer.new()
-	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(layout)
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tools = HBoxContainer.new()
@@ -46,9 +42,8 @@ func _ready() -> void:
 	UI.button(tools, Text.get_text(&"P6_SLOT_FIXTURE"), _cycle_fixture)
 	UI.button(tools, Text.get_text(&"P6_HP_FIXTURE"), _cycle_hp)
 	UI.button(tools, Text.get_text(&"P6_GALLERY_STATES"), show_page.bind("states"))
-	UI.button(tools, "Artwork 39", show_page.bind("skill_icons"))
+	UI.button(tools, "Artwork 37", show_page.bind("skill_icons"))
 	host = Control.new()
-	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(host)
 	set_fixture(0)
@@ -157,3 +152,4 @@ func _show_skill_icons() -> void:
 			art.set_meta(&"skill_id", id)
 			art.set_meta(&"sample_extent", extent)
 		UI.label(cell, id)
+

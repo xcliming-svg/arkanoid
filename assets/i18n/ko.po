@@ -43,6 +43,30 @@ msgstr "기반 구조 — 게임플레이 미구현"
 msgid "UI_PAUSE"
 msgstr "일시정지"
 
+msgid "UI_STAGE_NUMBER"
+msgstr "ST %02d"
+
+msgid "UI_VICTORY"
+msgstr "승리"
+
+msgid "UI_DEFEAT"
+msgstr "패배"
+
+msgid "UI_STAGE_KILLS"
+msgstr "몬스터 처치  %d"
+
+msgid "UI_STAGE_NEXT"
+msgstr "다음 전투  ·  ST %02d"
+
+msgid "UI_STAGE_RETRY"
+msgstr "재도전  ·  ST %02d"
+
+msgid "UI_CAMPAIGN_CLEAR"
+msgstr "모든 스테이지를 완료했습니다"
+
+msgid "UI_RESULT_SAVE_FAILED"
+msgstr "저장에 실패했습니다. 버튼을 누르면 다시 시도합니다."
+
 msgid "UI_SUCCESS"
 msgstr "세션 성공"
 
@@ -443,30 +467,6 @@ msgstr "적용: 보호막"
 msgid "P6_SKILL_shield_GROWTH"
 msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
-msgid "P6_SKILL_wallUnlock_NAME"
-msgstr "가벽 설치"
-
-msgid "P6_SKILL_wallUnlock_DESC"
-msgstr "하단에서 3초 동안 성장하는 가벽 생성 요청을 보냅니다."
-
-msgid "P6_SKILL_wallUnlock_APPLIES"
-msgstr "적용: 가벽 설치"
-
-msgid "P6_SKILL_wallUnlock_GROWTH"
-msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
-
-msgid "P6_SKILL_wall_NAME"
-msgstr "가벽 시간"
-
-msgid "P6_SKILL_wall_DESC"
-msgstr "가벽의 생성 시점 기준 유지시간을 증가시킵니다."
-
-msgid "P6_SKILL_wall_APPLIES"
-msgstr "적용: 가벽 설치"
-
-msgid "P6_SKILL_wall_GROWTH"
-msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
-
 msgid "P6_SKILL_chainbomb_NAME"
 msgstr "연쇄 폭발"
 
@@ -760,12 +760,6 @@ msgstr "자동수리"
 msgid "P6_SKILL_shield_SHORT"
 msgstr "보호막"
 
-msgid "P6_SKILL_wallUnlock_SHORT"
-msgstr "가벽"
-
-msgid "P6_SKILL_wall_SHORT"
-msgstr "가벽내구"
-
 msgid "P6_SKILL_chainbomb_SHORT"
 msgstr "연쇄폭발"
 
@@ -813,13 +807,13 @@ msgid "P6_SKILL_blockade_GROWTH"
 msgstr "강화 수치는 상세 정보의 계산값을 참조합니다."
 
 msgid "P6_SKILL_blockade_SHORT"
-msgstr "진격 차단"
+msgstr "차단"
 
 msgid "P6_SKILL_frontstop_NAME"
 msgstr "전선 정지"
 
 msgid "P6_SKILL_frontstop_DESC"
-msgstr "적 이동만 일시 정지합니다. 전투 시간과 공 이동은 계속됩니다."
+msgstr "적의 이동과 공격 준비, 지원을 일시 정지합니다. 전투 시간과 공, 발사된 적탄은 계속 움직입니다."
 
 msgid "P6_SKILL_frontstop_APPLIES"
 msgstr "적용: 전선 정지"
@@ -892,18 +886,3 @@ msgstr "단위/초"
 
 msgid "P6_UNIT_multiplier"
 msgstr "배"
-
-msgid "LEGION_STAGE_FMT"
-msgstr "S%02d %s · %d/5 구간"
-
-msgid "LEGION_NEXT"
-msgstr "다음 스테이지"
-
-msgid "LEGION_RETRY"
-msgstr "재도전"
-
-msgid "LEGION_DRAIN_ACTIVE"
-msgstr "잔여 병력 진입"
-
-msgid "LEGION_DRAIN_DETAIL"
-msgstr "실제 진입 %d/%d · 강화 %d/%d · 남은 추가 시간"

@@ -10,12 +10,9 @@ var _resume: String
 var _growth: Dictionary
 var _outcome: Outcome = Outcome.NONE
 var _ui_model: UiModel = UiModel.new()
-const LegionRuntime = preload("res://scripts/legion/battle_runtime.gd")
 var battlefield_id: StringName = &"spring"
-var stage_id: int = 1
-var battle: LegionRuntime
 
-## Ephemeral Phase 6 provider; deliberately excluded from the v1 snapshot.
+## Runtime provider; durable campaign fields are encoded at checkpoints.
 func ui_model() -> UiModel:
 	return _ui_model
 
@@ -35,6 +32,25 @@ func outcome() -> Outcome:
 
 func snapshot() -> Dictionary:
 	return {"schema_version": 1, "session_id": _id, "resume_point_id": _resume, "growth": _growth.duplicate(true)}
+
+## Preserve unrelated legacy growth keys. Only the reserved campaign
+## namespace is replaced. The caller commits after a successful durable write.
+func campaign_checkpoint(stage: int, point: String) -> Dictionary:
+	var data := snapshot()
+	for key in data.growth.keys():
+		if String(key).begins_with("campaign_"):
+			if not data.growth.has("campaign_version"):
+				# An older arbitrary growth key must not be overwritten.
+				return {}
+			if key != "campaign_version":
+				data.growth.erase(key)
+	data.growth.merge(_ui_model.campaign_growth(stage),true)
+	data.resume_point_id = point
+	return data
+
+func accept_checkpoint(data: Dictionary) -> void:
+	assert(data.session_id == _id and data.resume_point_id in RESUME_IDS)
+	_growth = data.growth.duplicate(true)
 
 func move_to(point: String) -> void:
 	assert(point in RESUME_IDS)

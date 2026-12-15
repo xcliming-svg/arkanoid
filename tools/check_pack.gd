@@ -18,25 +18,9 @@ func _initialize() -> void:
 		"res://tests/ui/battlefield_probe.tscn", "res://tests/ui/battlefield_probe.tscn.remap",
 		"res://tests/ui/battlefield_probe.gd", "res://tests/ui/battlefield_probe_drawing.gd",
 		"res://scripts/ui/components/phase6_battle_backdrop.gd", "res://scripts/ui/components/phase6_battle_backdrop.gd.remap",
-		"res://tools", "res://docs", "res://build", "res://local", "res://local/legion/spritesheet.png", "res://demo"
+		"res://tools", "res://docs", "res://build"
 	]
 	var failed: bool = false
-	# An asset-bearing local export must include the product atlas. A clean
-	# public checkout can still build without redistributing the raw source.
-	var monster_path := "res://assets/legion/spritesheet.png"
-	var has_monster_art := ResourceLoader.exists(monster_path, "Texture2D")
-	if has_monster_art:
-		var monster_texture := ResourceLoader.load(monster_path, "Texture2D") as Texture2D
-		if monster_texture == null or monster_texture.get_size() != Vector2(224, 224) or not FileAccess.file_exists("res://assets/legion/LICENSE.txt"):
-			print("PACK_MONSTER_ART_INVALID")
-			failed = true
-	elif OS.get_environment("ARKANOID_REQUIRE_LEGION_ART") == "1":
-		print("PACK_MONSTER_ART_MISSING")
-		failed = true
-	for data_path: String in ["res://data/legion/enemies.json","res://data/legion/stages.json"]:
-		if not FileAccess.file_exists(data_path):
-			print("PACK_LEGION_DATA_MISSING " + data_path)
-			failed = true
 	for path in forbidden:
 		if DirAccess.dir_exists_absolute(path) or FileAccess.file_exists(path) or ResourceLoader.exists(path):
 			print("PACK_FORBIDDEN " + path)
@@ -122,6 +106,23 @@ func _initialize() -> void:
 			print("PACK_SKILL_FORBIDDEN " + path)
 			failed = true
 	print("PACK_SKILL_TEXTURES ", skill_count, "/41")
+	# The runtime atlas must survive export; individual comparison PNGs and
+	# test runners are not release assets.
+	var legion_sheet := "res://local/legion/spritesheet.png"
+	var atlas: Texture2D = load(legion_sheet) as Texture2D if ResourceLoader.exists(legion_sheet) else null
+	if atlas == null or atlas.get_size() != Vector2(224,224):
+		print("PACK_LEGION_ATLAS_MISSING_OR_SIZE")
+		failed = true
+	for i in range(1,50):
+		var raw := "res://local/legion/sprites/sprite%d.png" % i
+		if FileAccess.file_exists(raw) or FileAccess.file_exists(raw+".import") or ResourceLoader.exists(raw):
+			print("PACK_LEGION_RAW_FORBIDDEN "+raw)
+			failed = true
+	for runner in ["combat_integration_runner","enemy_catalog_runner","legion_runtime_runner","combat_balance_runner"]:
+		var test_path: String = "res://tests/"+String(runner)+".gd"
+		if FileAccess.file_exists(test_path) or FileAccess.file_exists(test_path+".remap") or ResourceLoader.exists(test_path):
+			print("PACK_COMBAT_TEST_FORBIDDEN "+test_path)
+			failed = true
 	if not failed:
 		print("ARKANOID_PACK_ISOLATION_OK")
 	quit(1 if failed else 0)

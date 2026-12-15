@@ -1,6 +1,7 @@
 extends RefCounted
 const Store = preload("res://scripts/persistence/json_store.gd")
 const Session = preload("res://scripts/session/game_session.gd")
+const Model = preload("res://scripts/session/phase6_model.gd")
 const BUSES: Array[String] = ["Master", "BGM", "SFX"]
 
 static func _number(value: Variant) -> bool:
@@ -31,10 +32,25 @@ static func progress(data: Dictionary, normalize: bool = false) -> String:
 	if data.size() != 4 or not _id(data.get("session_id")) or not (data.get("resume_point_id") is String) or not (data.get("resume_point_id") in Session.RESUME_IDS):
 		return Store.INVALID
 	var growth: Variant = data.get("growth")
-	if not growth is Dictionary or growth.size() > 128:
+	# Reserve a separate bounded namespace for campaign fields. A valid
+	# legacy payload can already contain 128 unrelated entries.
+	if not growth is Dictionary or growth.size() > 256:
 		return Store.INVALID
+	var legacy_keys := 0
 	for key in growth:
 		if not _id(key) or not _integer(growth[key], 0, 2147483647):
+			return Store.INVALID
+		if not growth.has("campaign_version") or not key.begins_with("campaign_"):
+			legacy_keys += 1
+	if legacy_keys > 128:
+		return Store.INVALID
+	if growth.has("campaign_version"):
+		var model := Model.new()
+		if not model.restore_campaign_growth(growth):
+			return Store.INVALID
+		if growth.has("campaign_retry") and data.resume_point_id != Session.SKILL_TREE:
+			return Store.INVALID
+		if data.resume_point_id == Session.SKILL_TREE and int(growth.campaign_stage) < 2 and not growth.has("campaign_retry"):
 			return Store.INVALID
 	if normalize:
 		data.schema_version = int(data.schema_version)

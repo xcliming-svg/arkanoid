@@ -5,14 +5,13 @@ const Router = preload("res://scripts/app/screen_router.gd")
 const Screen = preload("res://scripts/ui/screen.gd")
 const Overlay = preload("res://scripts/ui/overlay.gd")
 const Session = preload("res://scripts/session/game_session.gd")
+const Combat = preload("res://scripts/world/combat_world.gd")
 const BattleScreen = preload("res://scripts/ui/battle_screen.gd")
 const Store = preload("res://scripts/persistence/json_store.gd")
 const Schemas = preload("res://scripts/persistence/schemas.gd")
 const AudioSettings = preload("res://scripts/audio/audio_settings.gd")
 const Layout = preload("res://scripts/ui/ui_layout.gd")
 const ProductUI = preload("res://scripts/ui/components/phase6_ui.gd")
-const LegionCatalog = preload("res://scripts/legion/legion_catalog.gd")
-const LegionRuntime = preload("res://scripts/legion/battle_runtime.gd")
 const OVERLAY_PATH: String = "res://scenes/ui/overlay.tscn"
 const UI_FONT_PATH: String = "res://assets/ui/fonts/fusion-pixel-10px-proportional-ko.ttf"
 var _progress: Store
@@ -21,7 +20,13 @@ var _settings: Dictionary
 var _audio := AudioSettings.new()
 var _router: Router
 var _session: Session
-var _legion_catalog: LegionCatalog
+var _combat: Combat
+var _battle_stage := 1
+# Runtime campaign boundary. Zero means the tree is only a mid-battle visit.
+var _next_stage := 0
+var _retry_stage := false
+var _last_stage_report: Dictionary = {}
+var _combat_accumulator := 0.0
 var _modals: Array[Overlay] = []
 var _focus_stack: Array[Dictionary] = []
 var _initial_notice: StringName = &""
@@ -114,9 +119,16 @@ func _go_menu() -> bool:
 	if _prepare("menu", _menu_data()) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
+	if _session != null and _next_stage > 0 and not _write_campaign_checkpoint(_next_stage,Session.SKILL_TREE):
+		_router.abort()
+		_notice(&"UI_SAVE_FAILED")
+		return false
 	_clear_modals()
-	_release_battle()
+	_stop_combat()
 	_session = null
+	_next_stage = 0
+	_retry_stage = false
+	_last_stage_report.clear()
 	_temporary_session = false
 	_router.commit()
 	return true
@@ -145,7 +157,7 @@ func _on_screen_intent(action: StringName, source: Screen) -> void:
 			if current_screen_id() in Session.RESUME_IDS:
 				_push_modal(&"pause")
 		&"skill_tree":
-			if current_screen_id() == Session.BATTLE and _session != null:
+			if _session != null and (current_screen_id() == Session.BATTLE or (current_screen_id() == "result" and _next_stage > 0)):
 				_transition_session_screen(Session.SKILL_TREE)
 		&"battle":
 			if current_screen_id() == Session.SKILL_TREE and _session != null:
@@ -153,10 +165,6 @@ func _on_screen_intent(action: StringName, source: Screen) -> void:
 		&"menu":
 			if current_screen_id() == "result":
 				_go_menu()
-		&"legion_next":
-			if current_screen_id() == Session.BATTLE:
-				_handling = false
-				request_battle_start()
 	_handling = false
 
 func _request_new() -> void:
@@ -183,11 +191,7 @@ func _new_game(overwrite: bool) -> bool:
 	if Schemas.progress(candidate.snapshot()) != Store.OK_STATUS:
 		_notice(&"UI_SAVE_FAILED")
 		return false
-	candidate.battle = _make_battle(candidate, 1)
-	if candidate.battle == null:
-		_notice(&"UI_SCREEN_FAILED")
-		return false
-	var data: Dictionary = {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "legion_runtime": candidate.battle, "notice": &"UI_TEMP_SESSION" if temporary else &""}
+	var data: Dictionary = {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "notice": &"UI_TEMP_SESSION" if temporary else &""}
 	if _prepare(Session.BATTLE, data) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
@@ -197,10 +201,16 @@ func _new_game(overwrite: bool) -> bool:
 		_notice(&"UI_SAVE_FAILED")
 		return false
 	_clear_modals()
+	_stop_combat()
+	_battle_stage = 1
+	_next_stage = 0
+	_retry_stage = false
+	_last_stage_report.clear()
 	_session = candidate
 	_temporary_session = temporary
 	_router.commit()
-	_activate_session_screen(Session.BATTLE)
+	_session.ui_model().activate(Session.BATTLE)
+	_ensure_combat()
 	return true
 
 func _continue_game() -> bool:
@@ -210,17 +220,36 @@ func _continue_game() -> bool:
 		return false
 	var data: Dictionary = saved.data
 	var candidate := Session.new(data.session_id, data.resume_point_id, data.growth)
-	candidate.battle = _make_battle(candidate, 1)
-	if candidate.battle == null:
+	var stage := 1
+	var pending := 0
+	var retry := false
+	if data.growth.has("campaign_version"):
+		if not candidate.ui_model().restore_campaign_growth(data.growth):
+			_notice(&"UI_INVALID_SAVE")
+			return false
+		stage = int(data.growth.campaign_stage)
+		if candidate.resume_point() == Session.SKILL_TREE:
+			pending = stage
+			retry = data.growth.get("campaign_retry",0) == 1
+			if not retry:
+				stage -= 1
+		candidate.battlefield_id = Combat.SEASONS[floori(float(stage-1)/4.0)]
+	var screen := _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id})
+	if screen == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
-	if _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "legion_runtime": candidate.battle}) == null:
-		_notice(&"UI_SCREEN_FAILED")
-		return false
+	if pending > 0:
+		_set_next_stage_label(screen,pending,retry)
+	_stop_combat()
+	_battle_stage = stage
+	_next_stage = pending
+	_retry_stage = retry
+	_last_stage_report.clear()
 	_session = candidate
 	_temporary_session = false
 	_router.commit()
-	_activate_session_screen(candidate.resume_point())
+	_session.ui_model().activate(candidate.resume_point())
+	_ensure_combat()
 	return true
 
 ## Future gameplay controller commands. No test buttons or game rules in release UI.
@@ -231,14 +260,50 @@ func request_session_screen(target: String) -> bool:
 
 # Called only from the public guarded command or the guarded screen intent.
 func _transition_session_screen(target: String) -> bool:
-	var data: Dictionary = {"session_id": _session.session_id(), "ui_model": _session.ui_model(), "battlefield_id": _session.battlefield_id, "legion_runtime": _session.battle, "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
-	if _prepare(target, data) == null:
+	var advancing := target == Session.BATTLE and _next_stage > 0
+	var field: StringName = _session.battlefield_id
+	if advancing:
+		field = Combat.SEASONS[floori(float(_next_stage-1)/4.0)]
+	var data: Dictionary = {"session_id": _session.session_id(), "ui_model": _session.ui_model(), "battlefield_id": field, "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
+	var candidate := _prepare(target, data)
+	if candidate == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
+	# Prepare both the next camera and world before changing the current session.
+	var next_world: Combat = null
+	if advancing:
+		next_world = Combat.new()
+		if not candidate is BattleScreen or not next_world.start(_next_stage,hash(_session.session_id()),_wall_damage):
+			_router.abort()
+			_notice(&"UI_SCREEN_FAILED")
+			return false
+	if _next_stage > 0:
+		if not _write_campaign_checkpoint(_next_stage,target):
+			if next_world != null:
+				next_world.clear()
+			_router.abort()
+			_notice(&"UI_SAVE_FAILED")
+			return false
+		if target == Session.SKILL_TREE:
+			_set_next_stage_label(candidate,_next_stage,_retry_stage)
 	_router.current.clear_local()
 	_session.move_to(target)
 	_router.commit()
-	_activate_session_screen(target)
+	var model := _session.ui_model()
+	if advancing:
+		_battle_stage = _next_stage
+		_next_stage = 0
+		_retry_stage = false
+		_session.battlefield_id = field
+		_combat = next_world
+		_combat_accumulator = 0.0
+		model.activate(target)
+		model.start_battle()
+		model.set_world_adapter(_accept_world_request)
+		model.set_combat_status(0,_combat.seconds_left(),false)
+	else:
+		model.activate(target)
+	_ensure_combat()
 	return true
 
 ## Runtime-only world selection, without a product selection UI or save changes.
@@ -249,42 +314,28 @@ func request_battlefield(value: Variant) -> bool:
 	if battle == null or not battle.apply_battlefield(value):
 		return false
 	_session.battlefield_id = battle._battlefield.definition.id
-	battle.set_legion_runtime(_session.battle if _session.battle != null and _session.battle.field.id == _session.battlefield_id else null)
 	return true
 
-## Restart the same stage on defeat; advance only on a recorded win.
+## Explicit stage command for existing tooling. Normal play advances from the tree.
 func request_battle_start() -> bool:
-	if not _can_command_session() or current_screen_id() != Session.BATTLE or _session.ui_model().snapshot().battle_active:
+	return request_stage_start(_battle_stage)
+
+func request_stage_start(stage: int) -> bool:
+	if not _can_command_session() or current_screen_id() != Session.BATTLE or _session.ui_model().snapshot().battle_active or _next_stage != 0 or stage < 1 or stage > 16:
 		return false
-	var previous := _session.battle
-	var next_id := _session.stage_id
-	if previous != null and previous.ended and previous.won:
-		if next_id == 16:
-			return request_final_result(true)
-		next_id += 1
-	var candidate := _make_battle(_session, next_id)
-	var battle := _router.current as BattleScreen
-	if candidate == null or battle == null or not battle.apply_battlefield(candidate.field.id):
-		_notice(&"UI_SCREEN_FAILED")
+	var season: StringName = Combat.SEASONS[floori(float(stage-1)/4.0)]
+	if not request_battlefield(season):
 		return false
-	_release_battle()
-	_session.stage_id = next_id
-	_session.battlefield_id = candidate.field.id
-	_session.battle = candidate
-	battle.set_legion_runtime(candidate)
-	candidate.start()
-	return true
+	_battle_stage = stage
+	_session.ui_model().start_battle()
+	return _ensure_combat()
 
 func record_battle_outcome(won: bool) -> bool:
 	# Individual battle outcomes are notifications, never final session outcomes.
 	if not _can_command_session() or current_screen_id() != Session.BATTLE:
 		return false
-	if _session.battle != null:
-		if not _session.battle.ended:
-			_session.battle._finish(won)
-		_session.battle.reported = true
-	elif _session.ui_model().snapshot().battle_active:
-		_session.ui_model().end_battle()
+	_stop_combat()
+	_session.ui_model().end_battle()
 	battle_outcome_recorded.emit(won)
 	return true
 
@@ -295,15 +346,57 @@ func request_final_result(success: bool) -> bool:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
 	_router.current.clear_local()
+	_stop_combat()
 	_session.finish(Session.Outcome.SUCCESS if success else Session.Outcome.FAILURE)
-	_release_battle()
 	_router.commit()
 	_session.ui_model().activate("result")
+	return true
+
+func _show_stage_result(won: bool, kills: int) -> void:
+	var final_win := won and _battle_stage == 16
+	_retry_stage = not won
+	_next_stage = 0 if final_win else (_battle_stage + 1 if won else _battle_stage)
+	var data := {"session_id":_session.session_id(), "success":won, "stage":_battle_stage,
+		"next_stage":_next_stage, "kills":kills}
+	var result := _prepare("result", data)
+	if result == null:
+		_notice(&"UI_SCREEN_FAILED")
+		return
+	_router.current.clear_local()
+	if final_win:
+		_session.finish(Session.Outcome.SUCCESS)
+	_router.commit()
+	_session.ui_model().activate("result")
+	# Show the outcome even if saving fails. Both exits retry the checkpoint.
+	if _next_stage > 0 and not _write_campaign_checkpoint(_next_stage, Session.SKILL_TREE):
+		result.show_notice(&"UI_RESULT_SAVE_FAILED")
+	elif _temporary_session:
+		result.show_notice(&"UI_TEMP_SESSION")
+
+func _set_next_stage_label(screen: Screen, stage: int, retry: bool) -> void:
+	var done := screen._first_focus as Button
+	if done != null:
+		done.text = ("ST %02d 재도전" if retry else "ST %02d 시작") % stage
+		done.tooltip_text = ("ST %02d 재도전 · 스킬과 슬롯을 정비하세요" % stage) if retry else ("ST %02d 생존 완료 · 스킬 노드 정비 후 다음 전투" % (stage-1))
+
+func _write_campaign_checkpoint(stage: int, point: String) -> bool:
+	if _temporary_session:
+		return true
+	var data := _session.campaign_checkpoint(stage,point)
+	if not data.is_empty() and _retry_stage and point == Session.SKILL_TREE:
+		data.growth["campaign_retry"] = 1
+	if data.is_empty() or _progress.write(data) != Store.OK_STATUS:
+		return false
+	_session.accept_checkpoint(data)
 	return true
 
 func save_checkpoint() -> String:
 	if not _can_command_session() or _temporary_session:
 		return Store.INVALID
+	if _next_stage > 0:
+		return Store.OK_STATUS if _write_campaign_checkpoint(_next_stage,Session.SKILL_TREE) else Store.IO_ERROR
+	if _session.snapshot().growth.has("campaign_version"):
+		return Store.OK_STATUS if _write_campaign_checkpoint(_battle_stage,Session.BATTLE) else Store.IO_ERROR
 	return _progress.write(_session.snapshot())
 
 func _can_command_session() -> bool:
@@ -455,44 +548,91 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_clear_held_pause()
 
-func _make_battle(owner: Session, stage_id: int) -> LegionRuntime:
-	if _legion_catalog == null:
-		var source := LegionCatalog.new()
-		if not source.load_data():
-			push_error("Legion catalog: " + source.error)
-			return null
-		_legion_catalog = source
-	var stage := _legion_catalog.stage(stage_id)
-	if stage.is_empty():
-		return null
-	var definition := BattlefieldDefinition.load_definition(stage.season)
-	var runtime := LegionRuntime.new()
-	if not runtime.configure(_legion_catalog, definition, stage_id, owner.ui_model(), hash(owner.session_id()) + stage_id):
-		return null
-	return runtime
+func _ensure_combat() -> bool:
+	if _session == null or current_screen_id() != Session.BATTLE:
+		return false
+	var battle := _router.current as BattleScreen
+	if battle == null:
+		return false
+	var model := _session.ui_model()
+	if not bool(model.snapshot().battle_active):
+		return false
+	if _combat == null:
+		var candidate := Combat.new()
+		if not candidate.start(_battle_stage,hash(_session.session_id()),_wall_damage):
+			push_error("Combat stage failed to start")
+			return false
+		_combat = candidate
+		_combat_accumulator = 0.0
+		model.set_world_adapter(_accept_world_request)
+		model.set_combat_status(0,_combat.seconds_left(),false)
+	battle.bind_combat(_combat)
+	return true
 
-func _activate_session_screen(target: String) -> void:
-	if target == Session.BATTLE and _session.battle != null and not _session.battle.started:
-		_session.battle.start()
-	_session.ui_model().activate(target)
+func _stop_combat() -> void:
+	if _combat == null:
+		return
+	if _session != null:
+		_session.ui_model().set_world_adapter(Callable())
+	_combat.clear()
+	_combat = null
+	_combat_accumulator = 0.0
+	if _router != null and is_instance_valid(_router.current):
+		var battle := _router.current as BattleScreen
+		if is_instance_valid(battle):
+			battle.bind_combat(null)
 
-func _release_battle() -> void:
-	if _session != null and _session.battle != null:
-		_session.battle.detach_model()
+func _accept_world_request(request: Dictionary) -> bool:
+	return _combat != null and _session != null and current_screen_id() == Session.BATTLE and _modals.is_empty() and _combat.matches_field(_session.battlefield_id) and _combat.player.accept(request)
+
+func _wall_damage(amount: float) -> bool:
+	if _session == null:
+		return false
+	var model := _session.ui_model()
+	var result := model.apply_castle_damage(amount)
+	return bool(result.ok) and float(model.snapshot().hp) > 0.0
+
+func _physics_process(delta: float) -> void:
+	if _session == null:
+		return
+	var model := _session.ui_model()
+	var state := model.snapshot()
+	if not bool(state.battle_active):
+		_stop_combat()
+		return
+	if not _modals.is_empty() or current_screen_id() != Session.BATTLE or not bool(state.interactive):
+		return
+	if _combat == null:
+		return
+	# Runtime-only camera preview is preserved. Do not advance a world hidden
+	# behind an incompatible preview field or reset a battle on a view switch.
+	if not _combat.matches_field(_session.battlefield_id):
+		return
+	_combat_accumulator += delta
+	while _combat_accumulator + 0.000001 >= 1.0/60.0:
+		_combat_accumulator -= 1.0/60.0
+		model.tick(1.0/60.0)
+		var ok := _combat.step(model.shield_reflection_half_width(float(_combat.sim.profile.field_width)))
+		var seconds := _combat.seconds_left()
+		var kills: int = _combat.sim.metrics.kills
+		if not ok:
+			push_error("Combat simulation failed: "+_combat.sim.fault)
+			model.set_combat_status(kills,seconds,true)
+			_stop_combat()
+			return
+		if _combat.sim.ended:
+			var won := _combat.sim.outcome == "survived" and float(model.snapshot().hp) > 0.0
+			_last_stage_report = _combat.sim.balance_report()
+			model.set_combat_status(kills,seconds,true)
+			_stop_combat()
+			# Only a real world outcome drives campaign progression. The legacy
+			# notification command remains independent of final session outcomes.
+			_show_stage_result(won, kills)
+			battle_outcome_recorded.emit(won)
+			return
+		var current := model.snapshot()
+		if int(current.seconds) != seconds or int(current.kills) != kills:
+			model.set_combat_status(kills,seconds,false)
 
 func _exit_tree() -> void:
-	_release_battle()
-
-func _physics_process(_delta: float) -> void:
-	if _session == null or not _modals.is_empty() or current_screen_id() != Session.BATTLE:
-		return
-	var runtime := _session.battle
-	if runtime == null or runtime.field.id != _session.battlefield_id:
-		return
-	if not runtime.ended:
-		runtime.step()
-	if runtime.ended and not runtime.reported:
-		runtime.reported = true
-		record_battle_outcome(runtime.won)
-		if runtime.won and _session.stage_id == 16:
-			request_final_result(true)
+	_stop_combat()

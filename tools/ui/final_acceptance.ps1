@@ -6,7 +6,6 @@ $WebBuild = if ($V5) { 'web_v5' } elseif ($GuiAssetsAfter) { 'web_guiassets_afte
 $LogDir = if ($V5) { 'build\v5_acceptance' } elseif ($GuiAssetsAfter) { 'build\ui_guiassets_after' } else { 'build\ui_standard_final' }
 $env:ARKANOID_UI_GEOMETRY = Join-Path $LogDir 'assertions.json'
 $env:ARKANOID_UI_WEB_BUILD = $WebBuild
-$env:ARKANOID_REQUIRE_LEGION_ART = if (Test-Path assets/legion/spritesheet.png) { '1' } else { '0' }
 New-Item -ItemType Directory -Force $LogDir | Out-Null
 $Failures = [System.Collections.Generic.List[string]]::new()
 

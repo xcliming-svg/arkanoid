@@ -47,23 +47,6 @@ func field_rect() -> Rect2:
 func front_field_rect() -> Rect2:
 	return Rect2(0, 0, world_size.x, wall_top)
 
-func enemy_stop_y() -> int:
-	return wall_top - 2 * cell_size
-
-func enemy_field_rect() -> Rect2:
-	return Rect2(0, 0, world_size.x, enemy_stop_y())
-
-func launch_zone_rect() -> Rect2:
-	return Rect2(0, enemy_stop_y(), world_size.x, 2 * cell_size)
-
-## V5 requires the battlefield to supply the blockade line. Preserve the
-## existing midpoint trial geometry without treating it as approved balance.
-func blockade_line_y() -> float:
-	return float(enemy_stop_y()) * 0.5
-
-func max_enemy_center_y(extent_bottom: float, attack_range: float = 64.0) -> float:
-	return float(wall_top) - maxf(float(2 * cell_size), attack_range) - extent_bottom
-
 func wall_rect() -> Rect2:
 	return Rect2(0, wall_top, world_size.x, wall_bottom - wall_top)
 

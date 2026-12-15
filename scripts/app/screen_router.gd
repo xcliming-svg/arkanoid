@@ -3,7 +3,7 @@ const Screen = preload("res://scripts/ui/screen.gd")
 const ALLOWED: Dictionary = {
 	"": ["title"], "title": ["menu"], "menu": ["battle", "skill_tree"],
 	"battle": ["skill_tree", "result", "menu"], "skill_tree": ["battle", "result", "menu"],
-	"result": ["menu"]
+	"result": ["skill_tree", "menu"]
 }
 const SCENES: Dictionary = {
 	"title": "res://scenes/title/title.tscn",
@@ -36,26 +36,35 @@ func prepare(target: String, data: Dictionary) -> Screen:
 	var scene: Variant = _scenes.get(target)
 	if scene is String and ResourceLoader.exists(scene, "PackedScene"):
 		scene = ResourceLoader.load(scene, "PackedScene")
-	if not scene is PackedScene or not scene.can_instantiate():
-		return _reject(target)
-	var node: Node = scene.instantiate()
-	if not node is Screen:
-		if node != null:
-			node.free()
-		return _reject(target)
-	_candidate = node as Screen
-	if _candidate.screen_id != target:
+	var node: Node = scene.instantiate() if scene is PackedScene and scene.can_instantiate() else null
+	if node is Screen and node.screen_id == target:
+		if _mount(node, data):
+			return _candidate
 		abort()
-		return _reject(target)
+	elif node != null:
+		node.free()
+	# A finished battle cannot resume. The result UI can build itself
+	# even if its scene is missing, so the player still has a way out.
+	if target == "result" and data.has("stage"):
+		push_warning("Using built-in stage result screen")
+		busy = true
+		var fallback := Screen.new()
+		fallback.screen_id = "result"
+		if _mount(fallback, data):
+			return _candidate
+		abort()
+	return _reject(target)
+
+func _mount(screen: Screen, data: Dictionary) -> bool:
+	_candidate = screen
 	_candidate.configure(data)
 	_candidate.hide()
 	_candidate.process_mode = Node.PROCESS_MODE_DISABLED
 	_host.add_child(_candidate)
 	if not is_instance_valid(_candidate) or _candidate.is_queued_for_deletion() or _candidate.get_parent() != _host or not _candidate.prepared:
-		abort()
-		return _reject(target)
+		return false
 	_candidate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	return _candidate
+	return true
 
 func _reject(target: String) -> Screen:
 	busy = false

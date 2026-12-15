@@ -1,7 +1,0 @@
-{
-  "status": "INVALID_SCORE_NOT_ACCEPTED",
-  "reason": "Omitted request_end treated as undefined in timing delta",
-  "modelCalls": 6409,
-  "trialCount": 115,
-  "baselineReplay": true
-}
