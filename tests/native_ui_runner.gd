@@ -14,7 +14,11 @@ var _checks: int = 0
 
 func _initialize() -> void:
 	var stage: String = OS.get_environment("ARKANOID_UI_QA_LOOP")
-	if stage in ["rendering_after", "rendering_after_retry1"]:
+	if stage == "combat":
+		var run_dir := OS.get_environment("ARKANOID_COMBAT_RUN_DIR")
+		if run_dir.begins_with("res://build/combat_rework/"):
+			_capture_dir = run_dir.path_join("legacy_native")
+	elif stage in ["rendering_after", "rendering_after_retry1"]:
 		_capture_dir = "res://build/ui_rendering_quality/" + stage.trim_prefix("rendering_") + "/legacy_native"
 	call_deferred("_run")
 
@@ -65,12 +69,20 @@ func _click(node: Node, key: StringName, duplicate: bool = false) -> void:
 	if not is_instance_valid(target) or not target.is_visible_in_tree() or target.disabled:
 		_check(false, "click unavailable " + String(key))
 		return
+	# Synchronize the native cursor before injecting one complete GUI click.
+	# A real OS motion between synthetic down/up can otherwise change hover.
 	var point: Vector2 = target.get_global_rect().get_center()
+	root.warp_mouse(point)
+	await process_frame
+	Input.flush_buffered_events()
+	if not is_instance_valid(target) or not target.is_visible_in_tree() or target.disabled:
+		_check(false, "click target changed before dispatch " + String(key))
+		return
+	point = target.get_global_rect().get_center()
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point
 	root.push_input(motion, true)
-	await process_frame
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.position = point
@@ -78,7 +90,6 @@ func _click(node: Node, key: StringName, duplicate: bool = false) -> void:
 	press.pressed = true
 	press.button_mask = MOUSE_BUTTON_MASK_LEFT
 	root.push_input(press, true)
-	await process_frame
 	var release := press.duplicate() as InputEventMouseButton
 	release.pressed = false
 	release.button_mask = 0
@@ -150,7 +161,9 @@ func _restart_child(mode: String, fixture: String) -> void:
 	else:
 		_check(expected.status == Store.OK_STATUS and not _app._router.current._continue_button.disabled, "restart child continue enabled")
 		await _click(_app._router.current, &"UI_CONTINUE")
-		_check(_app.current_screen_id() == "battle" and _app.session_snapshot() == expected.data, "restart child restored exact snapshot")
+		var actual := _app.session_snapshot()
+		print("RESTART_CHILD_COMPARE screen=", _app.current_screen_id(), " equal=", actual == expected.data, " coins=", _app._session.ui_model().snapshot().coins if _app._session != null else -1)
+		_check(_app.current_screen_id() == "battle" and actual == expected.data, "restart child restored exact snapshot")
 	var result := FileAccess.open(_base.path_join("restart_" + mode + ".json"), FileAccess.WRITE)
 	if result == null:
 		quit(1)
@@ -314,6 +327,7 @@ func _run() -> void:
 	await _key(KEY_ESCAPE)
 	_check(_app._top_modal() == null and _app.current_screen_id() == "battle", "escape resumes battle")
 	root.size = Vector2i(800, 600)
+	await _settle()
 	await _settle()
 	var logical: Vector2 = _app.size
 	_check(logical.y > 0.0 and absf(logical.x / logical.y - 16.0 / 9.0) < 0.02, "logical aspect at 800x600")

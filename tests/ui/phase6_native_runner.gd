@@ -465,7 +465,11 @@ func _remaining_battle_cases() -> void:
 			else:
 				check(after.cooldowns.has(id) and after.bonus == before.bonus and after.coins == before.coins, "V5 key cast only %d:%d" % [count, i])
 				await _click(battle._buys[i])
-				check(int(model.snapshot().bonus.get(id, 0)) == 1 and model.snapshot().coins == before.coins - model.price(id, 0), "V5 separate purchase %d:%d" % [count, i])
+				var purchased: Dictionary = model.snapshot()
+				var correct: bool = int(purchased.bonus.get(id, 0)) == 1 and purchased.coins == before.coins - model.price(id, 0)
+				if not correct:
+					print("PURCHASE_DIAGNOSTIC id=", id, " before=", before.coins, " after=", purchased.coins, " bonus=", purchased.bonus, " cursor=", root.get_mouse_position())
+				check(correct, "V5 separate purchase %d:%d" % [count, i])
 		check(requests.size() == count and is_equal_approx(battle._group.get_rect().get_center().x, battle.size.x / 2.0), "V5 count %d requests and center" % count)
 		await capture("battle_count_" + str(count))
 	gallery.model = Fixture.source_preview()
@@ -780,11 +784,15 @@ func _click(button: BaseButton) -> void:
 	await _click_point(button.get_global_rect().get_center())
 
 func _click_point(point: Vector2) -> void:
+	# Keep real OS cursor and injected GUI pointer aligned; dispatch the
+	# click atomically rather than allowing an unrelated native move inside it.
+	root.warp_mouse(point)
+	await process_frame
+	Input.flush_buffered_events()
 	var move := InputEventMouseMotion.new()
 	move.position = point
 	move.global_position = point
 	root.push_input(move, true)
-	await process_frame
 	var event := InputEventMouseButton.new()
 	event.position = point
 	event.global_position = point
@@ -792,7 +800,6 @@ func _click_point(point: Vector2) -> void:
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT
 	event.pressed = true
 	root.push_input(event, true)
-	await process_frame
 	event = event.duplicate() as InputEventMouseButton
 	event.pressed = false
 	event.button_mask = 0
@@ -809,6 +816,14 @@ func _mouse_motion(point: Vector2, previous: Vector2, held: bool = false) -> voi
 	await process_frame
 
 func _mouse_button(point: Vector2, pressed: bool) -> void:
+	# Reassert the intended drag target immediately before releasing, even
+	# if a native mouse event arrived during frame-post-draw inspection.
+	Input.flush_buffered_events()
+	var move := InputEventMouseMotion.new()
+	move.position = point
+	move.global_position = point
+	move.button_mask = MOUSE_BUTTON_MASK_LEFT if not pressed else 0
+	root.push_input(move, true)
 	var event := InputEventMouseButton.new()
 	event.position = point
 	event.global_position = point
@@ -819,15 +834,38 @@ func _mouse_button(point: Vector2, pressed: bool) -> void:
 	await process_frame
 
 func _drag_begin(start: Vector2, end: Vector2) -> bool:
-	await _mouse_motion(start, start)
-	await _mouse_button(start, true)
+	# Dispatch a full pointer-down/motion sequence without yielding to OS
+	# hover events. Keep the actual Control drag threshold and payload path.
+	root.warp_mouse(start)
+	await process_frame
+	Input.flush_buffered_events()
+	var initial := InputEventMouseMotion.new()
+	initial.position = start
+	initial.global_position = start
+	root.push_input(initial, true)
+	var press := InputEventMouseButton.new()
+	press.position = start
+	press.global_position = start
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	press.pressed = true
+	root.push_input(press, true)
 	var previous: Vector2 = start
 	for step in range(1, 9):
 		var point: Vector2 = start.lerp(end, float(step) / 8.0)
-		await _mouse_motion(point, previous, true)
+		var motion := InputEventMouseMotion.new()
+		motion.position = point
+		motion.global_position = point
+		motion.relative = point - previous
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		root.push_input(motion, true)
 		previous = point
+	var started := root.gui_is_dragging()
 	await settle()
-	return root.gui_is_dragging()
+	var active := root.gui_is_dragging()
+	if not started or not active:
+		print("DRAG_DIAGNOSTIC start=", start, " end=", end, " immediate=", started, " settled=", active, " hover=", root.gui_get_hovered_control())
+	return started and active
 
 # Exercise an actual independent Windows window. No synthetic focus emission.
 func _real_focus_transfer(tag: String) -> bool:
@@ -1254,6 +1292,9 @@ func _integration() -> void:
 	var model = app._session.ui_model()
 	var battle: BattleScreen = app._router.current as BattleScreen
 	await capture("product_battle_empty")
+	check(model.snapshot().coins == 0 and battle._coin.text == "0", "new campaign zero coins in native HUD")
+	# Fund only this isolated UI purchase fixture after proving the real initial state.
+	model.credit_coins(300)
 	check(battle.slot_size() == T.SLOT and battle.buy_height() == T.PURCHASE_HEIGHT, "V10 shared slot and purchase dimensions")
 	check(battle._health.position.is_equal_approx(Vector2(0, battle.size.y - T.HP_HEIGHT)) and battle._health.size.is_equal_approx(Vector2(battle.size.x, T.HP_HEIGHT)), "V03 full-width physical bottom HP")
 	check(battle._view_to_local_rect(battle._battlefield.get_hud_geometry().wall).end.y <= battle._health.position.y and not battle._group.get_rect().intersects(battle._health.get_rect()) and not battle._status.get_rect().intersects(battle._group.get_rect()), "V10 projected wall bottom and HUD separation")
@@ -1340,6 +1381,16 @@ func _integration() -> void:
 	await settle()
 	web_geometry["battle_buy"] = _rect_data(battle._buys[0])
 	web_geometry["battle_coin"] = _rect_data(battle._coin)
+	# Capture actual product font digits for numeric browser HUD assertions.
+	# This changes only the frozen native fixture label, never the model.
+	var original_coin_text: String = battle._coin.text
+	battle._coin.text = "0 1 2 3 4 5 6 7 8 9"
+	await settle()
+	var digit_rect := Rect2i(battle._coin.get_global_rect())
+	var digit_image := root.get_texture().get_image().get_region(digit_rect)
+	check(digit_image.save_png(_out.path_join("web_coin_digits.png")) == OK, "native numeric HUD digit reference")
+	battle._coin.text = original_coin_text
+	await settle()
 	check(battle._cards[0].get_global_rect().size.is_equal_approx(Vector2(T.SLOT, T.SLOT + T.BUY_GAP + T.PURCHASE_HEIGHT)), "V04 actual shared card dimensions")
 	check(is_equal_approx(battle._group.get_rect().end.y, minf(roundf(battle._view_to_local_rect(battle._battlefield.get_hud_geometry().wall).end.y), battle._health.position.y - T.HP_BORDER) - T.TIGHT), "V04 actual slot relationship to projected wall baseline")
 	check(not battle._group.get_rect().intersects(battle._status.get_rect()), "V10 arsenal and status separate")
@@ -1364,6 +1415,18 @@ func _integration() -> void:
 	web_geometry["small_viewport"] = [root.size.x, root.size.y]
 	web_geometry["small_battle_buy"] = _rect_data(battle._buys[0])
 	web_geometry["small_battle_coin"] = _rect_data(battle._coin)
+	original_coin_text = battle._coin.text
+	battle._coin.text = "0 1 2 3 4 5 6 7 8 9"
+	await settle()
+	var small_frame := root.get_texture().get_image()
+	var small_scale := minf(float(small_frame.get_width())/1024.0,float(small_frame.get_height())/576.0)
+	var small_offset := (Vector2(small_frame.get_size())-Vector2(1024,576)*small_scale)*0.5
+	var small_rect := battle._coin.get_global_rect()
+	var small_start := (small_rect.position*small_scale+small_offset).floor()
+	var small_end := (small_rect.end*small_scale+small_offset).ceil()
+	check(small_frame.get_region(Rect2i(Vector2i(small_start),Vector2i(small_end-small_start))).save_png(_out.path_join("web_coin_digits_small.png")) == OK, "native small numeric HUD digit reference")
+	battle._coin.text = original_coin_text
+	await settle()
 	web_geometry["small_battle_tree"] = _rect_data(battle._first_focus)
 	check(Rect2(Vector2.ZERO, battle.size).encloses(battle._buys[0].get_global_rect()), "V10 small battle buy within logical viewport")
 	var small_before: Dictionary = model.snapshot()

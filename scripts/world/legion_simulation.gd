@@ -198,7 +198,7 @@ func _kill(u: Runtime, cause: String) -> void:
 	if u.variant == "B":
 		metrics.boss_kills += 1
 		metrics.boss_death_tick = now_tick
-	_deaths.append({"instance_id":u.instance_id,"parent_id":u.parent_id,"id":u.definition.id,"variant":u.variant,"size":u.size,"stage":u.stage,"phase":u.phase,"cause":cause})
+	_deaths.append({"instance_id":u.instance_id,"parent_id":u.parent_id,"id":u.definition.id,"variant":u.variant,"size":u.size,"stage":u.stage,"phase":u.phase,"cause":cause,"center":u.center(),"hp_hits":u.stats.hp_hits,"death_tick":now_tick})
 	for key in _contacts.keys():
 		if _contacts[key] == u.instance_id:
 			_contacts.erase(key)

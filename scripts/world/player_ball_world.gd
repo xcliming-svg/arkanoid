@@ -96,13 +96,14 @@ func accept(request: Dictionary) -> bool:
 		var direction := aim-origin
 		if direction.y >= -EPS:
 			direction.y = -maxf(1.0,absf(direction.y))
-		_add(origin,direction.normalized()*speed,radius,damage,life,pierce,skill,effect,0)
+		_add(origin,direction.normalized()*speed,radius,damage,life,pierce,skill,effect,0,source,"aux" if source.begins_with("aux_") else "main")
 	return true
 
-func _add(origin: Vector2, velocity: Vector2, radius: float, damage: float, life: float, pierce: int, skill: String, effect: Dictionary, generation: int) -> void:
+func _add(origin: Vector2, velocity: Vector2, radius: float, damage: float, life: float, pierce: int, skill: String, effect: Dictionary, generation: int, source: String = "main", role: String = "child") -> void:
 	var element := "fire" if skill in ["fire","firefrag","fire_child","field"] else ("ice" if skill in ["ice","frost","icicle","icicle_child"] else "physical")
+	var visual := "explosion" if skill in ["bomb","chainbomb"] else ("fire" if element == "fire" else ("ice" if element == "ice" else "normal"))
 	var now := sim.now_tick
-	var b := {"id":_next_id,"position":origin,"velocity":velocity,"radius":radius,"damage":damage,"element":element,"expires":now+ceili(life*60.0),"pierce":pierce,"skill":skill,"effect":effect.duplicate(true),"generation":generation,"split":false,"contacts":{},"next_pulse":now+ceili(float(effect.get("interval",1.0))*60.0)}
+	var b := {"source":source,"render_role":role,"visual_key":visual,"id":_next_id,"position":origin,"velocity":velocity,"radius":radius,"damage":damage,"element":element,"expires":now+ceili(life*60.0),"pierce":pierce,"skill":skill,"effect":effect.duplicate(true),"generation":generation,"split":false,"contacts":{},"next_pulse":now+ceili(float(effect.get("interval",1.0))*60.0)}
 	_next_id += 1
 	_queued.append(b)
 
@@ -287,7 +288,7 @@ func _radial(ball: Dictionary, point: Vector2, count: int, radius: float, scale:
 	for i in range(count):
 		var direction := Vector2.UP.rotated(TAU*float(i)/float(count))
 		var origin := _clamp_origin(point+direction*(radius+EPS),radius)
-		_add(origin,direction*speed,radius,float(ball.damage)*scale,life,pierce,skill,effect,generation)
+		_add(origin,direction*speed,radius,float(ball.damage)*scale,life,pierce,skill,effect,generation,str(ball.source),"child")
 
 func _clamp_origin(point: Vector2, radius: float) -> Vector2:
 	return Vector2(clampf(point.x,radius,float(sim.profile.field_width)-radius),clampf(point.y,radius,float(sim.profile.wall_top)-radius))
@@ -314,7 +315,7 @@ func _on_collision(ball: Dictionary, point: Vector2) -> void:
 			for i in range(int(e.icicle_count)):
 				var offset := (i-(int(e.icicle_count)-1)*0.5)*float(e.diameter)
 				var origin := _clamp_origin(point+Vector2(offset,-float(ball.radius)-radius-1.0),radius)
-				_add(origin,Vector2.DOWN*float(e.speed),radius,float(ball.damage)*float(e.damage_scale),e.lifetime,e.pierce,"icicle_child",{},0)
+				_add(origin,Vector2.DOWN*float(e.speed),radius,float(ball.damage)*float(e.damage_scale),e.lifetime,e.pierce,"icicle_child",{},0,str(ball.source),"child")
 
 func _periodic() -> void:
 	var now := sim.now_tick

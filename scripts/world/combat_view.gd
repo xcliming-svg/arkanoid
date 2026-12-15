@@ -5,6 +5,7 @@ const SHEET_PATH := "res://local/legion/spritesheet.png"
 var combat: Combat
 var field_id: StringName
 var sheet: Texture2D
+var drop_textures: Dictionary = {}
 
 func configure(value: Combat, id: StringName) -> void:
 	combat = value
@@ -12,6 +13,11 @@ func configure(value: Combat, id: StringName) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if sheet == null and ResourceLoader.exists(SHEET_PATH,"Texture2D"):
 		sheet = ResourceLoader.load(SHEET_PATH,"Texture2D") as Texture2D
+	if drop_textures.is_empty():
+		for key in ["normal","fire","ice","explosion","coin","heart"]:
+			var path := "res://local/drop_economy/"+String(key)+".png"
+			if ResourceLoader.exists(path,"Texture2D"):
+				drop_textures[key] = ResourceLoader.load(path,"Texture2D") as Texture2D
 	queue_redraw()
 
 func _process(_delta: float) -> void:
@@ -19,7 +25,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	if combat == null or not combat.matches_field(field_id) or combat.sim.ended:
+	if combat == null or not combat.matches_field(field_id):
 		return
 	var data := combat.snapshot()
 	var p: Dictionary = combat.sim.profile
@@ -34,6 +40,8 @@ func _draw() -> void:
 		var line_y: float = data.enemy.blockade_y
 		draw_line(Vector2(0,line_y),Vector2(p.field_width,line_y),Color("#80e6ff"),3.0)
 	for f in data.player.fields:
+		if combat.sim.ended:
+			break
 		var tint := Color(0.95,0.35,0.10,0.20) if f.kind == "field" else Color(0.32,0.75,1.0,0.20)
 		draw_circle(f.position,f.radius,tint)
 	for u in data.enemy.units:
@@ -63,12 +71,31 @@ func _draw() -> void:
 		if u.windup:
 			draw_circle(r.get_center(),minf(r.size.x,r.size.y)*0.38,Color(1.0,0.35,0.23,0.25))
 		_draw_effects(u,r)
+	for token in data.drops:
+		var size := Vector2(9,9) if token.kind == "coin" else Vector2(9,8)
+		var texture: Texture2D = drop_textures.get(token.kind)
+		if texture != null:
+			draw_texture_rect(texture,Rect2(Vector2(token.position)-size*0.5,size),false)
+		else:
+			draw_rect(Rect2(Vector2(token.position)-size*0.5,size),Color("#FAD246") if token.kind == "coin" else Color("#DC3C46"))
+	for effect in data.effects:
+		if effect.kind == "heal_text":
+			draw_string(ThemeDB.fallback_font,Vector2(effect.position)+Vector2(-8,-14),"+%.1f" % float(effect.amount),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#DC3C46"))
+		else:
+			draw_circle(effect.position,3.0,Color(1,1,1,0.55))
 	for projectile in data.enemy.projectiles:
 		var color: Color = {"fire":Color("#ff9955"),"ice":Color("#7ed9ff"),"magic":Color("#c09aff"),"siege":Color("#e9a6c0")}.get(projectile.element,Color.WHITE)
 		draw_circle(projectile.position,projectile.radius,color)
 	for ball in data.player.balls:
-		var color: Color = {"fire":Color("#ff9c55"),"ice":Color("#8be3ff")}.get(ball.element,Color("#f3f4ee"))
-		draw_circle(ball.position,ball.radius,color)
+		if combat.sim.ended:
+			break
+		var texture: Texture2D = drop_textures.get(ball.visual_key)
+		var size := Vector2.ONE * float(ball.radius)*2.0
+		if texture != null:
+			draw_texture_rect(texture,Rect2(Vector2(ball.position)-size*0.5,size),false)
+		else:
+			var color: Color = {"fire":Color("#F59632"),"explosion":Color("#F59632"),"ice":Color("#468CE6")}.get(ball.visual_key,Color("#F0EEF5"))
+			draw_circle(ball.position,ball.radius,color)
 	var half_width: float = data.player.shield_half_width
 	if half_width > 0:
 		var center := float(p.field_width)*0.5

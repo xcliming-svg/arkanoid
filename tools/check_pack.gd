@@ -118,10 +118,17 @@ func _initialize() -> void:
 		if FileAccess.file_exists(raw) or FileAccess.file_exists(raw+".import") or ResourceLoader.exists(raw):
 			print("PACK_LEGION_RAW_FORBIDDEN "+raw)
 			failed = true
-	for runner in ["combat_integration_runner","enemy_catalog_runner","legion_runtime_runner","combat_balance_runner"]:
+	for runner in ["combat_integration_runner","enemy_catalog_runner","legion_runtime_runner","combat_balance_runner","drop_economy_runner"]:
 		var test_path: String = "res://tests/"+String(runner)+".gd"
 		if FileAccess.file_exists(test_path) or FileAccess.file_exists(test_path+".remap") or ResourceLoader.exists(test_path):
 			print("PACK_COMBAT_TEST_FORBIDDEN "+test_path)
+			failed = true
+	for key in ["normal","fire","ice","explosion","coin","heart"]:
+		var path := "res://local/drop_economy/"+String(key)+".png"
+		var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		var expected := Vector2(9,9) if key=="coin" else (Vector2(9,8) if key=="heart" else Vector2(7,7))
+		if texture==null or texture.get_size()!=expected:
+			print("PACK_DROP_TEXTURE_MISSING_OR_SIZE "+key)
 			failed = true
 	if not failed:
 		print("ARKANOID_PACK_ISOLATION_OK")

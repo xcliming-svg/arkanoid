@@ -11,7 +11,7 @@ var _seen: Dictionary = {}
 var _discovered: Dictionary = {}
 var _slots: Array[String] = ["", "", "", "", "", ""]
 var _bonus: Dictionary = {}
-var _coins: int = 300
+var _coins: int = 0
 var _hp: float = 100.0
 var _max_hp: float = 100.0
 var _kills: int = 0
@@ -35,6 +35,7 @@ var _mode: String = ""
 var _interactive: bool = false
 var _revision: int = 0
 var _publishing: bool = false
+var _settling: bool = false
 
 func _init() -> void:
 	for n in Definitions.NODES:
@@ -116,7 +117,7 @@ func value(id: String, permanent: int = -1, extra: int = -1) -> float:
 	return Definitions.value(_defs[id], rank(id) if permanent < 0 else permanent, int(_bonus.get(id, 0)) if extra < 0 else extra)
 
 func snapshot() -> Dictionary:
-	return {"revision": _revision, "ranks": _ranks.duplicate(true), "paid": _paid.duplicate(true), "discovered": _discovered.duplicate(), "seen": _seen.duplicate(), "slots": _slots.duplicate(), "bonus": _bonus.duplicate(), "coins": _coins, "capacity": capacity(), "active_count": active_count(), "hp": _hp, "max_hp": _max_hp, "kills": _kills, "seconds": _seconds, "ended": _ended, "cooldowns": _cooldowns.duplicate(), "battle_active": _battle_active, "interactive": _interactive, "shield_hp": _shield_hp, "shield_time": _shield_time, "defense_times": _defense_times.duplicate()}
+	return {"revision": _revision, "ranks": _ranks.duplicate(true), "paid": _paid.duplicate(true), "discovered": _discovered.duplicate(), "seen": _seen.duplicate(), "slots": _slots.duplicate(), "bonus": _bonus.duplicate(), "coins": _coins, "capacity": capacity(), "active_count": active_count(), "hp": _hp, "max_hp": _max_hp, "kills": _kills, "seconds": _seconds, "ended": _ended, "cooldowns": _cooldowns.duplicate(), "battle_active": _battle_active, "interactive": _interactive, "settling": _settling, "shield_hp": _shield_hp, "shield_time": _shield_time, "defense_times": _defense_times.duplicate()}
 
 ## v1 growth extension: only durable skill-node state. Temporary combat
 ## upgrades, cooldowns, projectiles and HP are intentionally not persisted.
@@ -270,7 +271,7 @@ func _publish() -> Dictionary:
 	return _result(true)
 
 func _allowed(mode: String, revision: int) -> bool:
-	return not _publishing and not _requesting and _interactive and _mode == mode and revision == _revision
+	return not _settling and not _publishing and not _requesting and _interactive and _mode == mode and revision == _revision
 
 ## App-owned lifecycle; only called after successful router commit.
 func activate(mode: String) -> void:
@@ -295,6 +296,7 @@ func set_interactive(enabled: bool) -> void:
 	_publish()
 
 func _reset_battle_state() -> void:
+	_settling = false
 	_bonus.clear()
 	_cooldowns.clear()
 	_defense_times.clear()
@@ -415,7 +417,7 @@ func view_detail(id: String, revision: int) -> Dictionary:
 	return _result(true)
 
 func upgrade_reason(slot: int) -> StringName:
-	if _ended or not _battle_active:
+	if _settling or _ended or not _battle_active:
 		return &"P6_ENDED"
 	if not _interactive or _mode != "battle":
 		return &"P6_PAUSED"
@@ -448,7 +450,7 @@ func set_world_adapter(adapter: Callable) -> void:
 	_publish()
 
 func cast_reason(slot: int) -> StringName:
-	if _ended or not _battle_active:
+	if _settling or _ended or not _battle_active:
 		return &"P6_ENDED"
 	if _mode != "battle" or not _interactive:
 		return &"P6_PAUSED"
@@ -506,7 +508,7 @@ func skill_request(id: String) -> Dictionary:
 	var coefficient: float = float(effect.get("direct_scale", 1.0))
 	if effect.has("damage_from"):
 		coefficient = float(effect.damage)
-	var request: Dictionary = _ball_request("main", id, 1, coefficient, scalar if id == "size" else 16.0)
+	var request: Dictionary = _ball_request("main", id, 1, coefficient, scalar if id == "size" else 14.0)
 	request["value"] = scalar
 	request["effect"] = effect
 	request["event_contract"] = {"event_id": "stable_per_physical_event", "ball_id": "unique_per_ball", "generation": 0}
@@ -540,7 +542,7 @@ func economy_rules() -> Dictionary:
 	return {"coin_multiplier": value("coin"), "fountain_chance": value("coinfountain"), "fountain_extra": int(_defs.coinfountain.effect.extra_count), "heart_count": int(value("heart"))}
 
 func tick(delta: float) -> void:
-	if _requesting or _publishing or not _battle_active or _ended or not _interactive or _mode != "battle" or not is_finite(delta) or delta <= 0.0:
+	if _settling or _requesting or _publishing or not _battle_active or _ended or not _interactive or _mode != "battle" or not is_finite(delta) or delta <= 0.0:
 		return
 	var timed_state: bool = not _cooldowns.is_empty() or _shield_time > 0.0 or not _defense_times.is_empty()
 	var boundary: bool = false
@@ -564,14 +566,14 @@ func tick(delta: float) -> void:
 	var interval: float = value("rate")
 	while _basic_time >= interval:
 		_basic_time -= interval
-		_submit(_ball_request("main", "", int(value("count")), 1.0, 10.0))
+		_submit(_ball_request("main", "", int(value("count")), 1.0, 14.0))
 	if rank("aux") > 0:
 		_aux_time += delta
 		var aux_interval: float = float(_defs.aux.effect.interval)
 		while _aux_time >= aux_interval:
 			_aux_time -= aux_interval
 			for i in range(int(value("aux") + value("auxexpand"))):
-				_submit(_ball_request("aux_%d" % i, "", 1, float(_defs.aux.effect.damage_scale), 10.0))
+				_submit(_ball_request("aux_%d" % i, "", 1, float(_defs.aux.effect.damage_scale), 7.0))
 	_repair_time += delta
 	var repair_interval: float = float(_defs.repair.effect.interval)
 	while _repair_time >= repair_interval:
@@ -597,7 +599,7 @@ func _try_emergency() -> bool:
 	return true
 
 func apply_castle_damage(amount: float) -> Dictionary:
-	if _requesting or _publishing or not _battle_active or _ended or not _interactive or _mode != "battle" or not is_finite(amount) or amount < 0.0:
+	if _settling or _requesting or _publishing or not _battle_active or _ended or not _interactive or _mode != "battle" or not is_finite(amount) or amount < 0.0:
 		return _result(false, &"P6_INVALID")
 	var damage: float = amount * (1.0 - value("def"))
 	var absorbed: float = minf(damage, _shield_hp)
@@ -634,3 +636,20 @@ func credit_coins(amount: int) -> Dictionary:
 		return _result(false, &"P6_INVALID")
 	_coins += amount
 	return _publish()
+
+## Settlement blocks ordinary battle commands but keeps the reward channel open.
+func set_settling(enabled: bool) -> void:
+	if _publishing or _requesting or not _battle_active or _ended or _settling == enabled:
+		return
+	_settling = enabled
+	_publish()
+
+func apply_drop_rewards(coins: int, heal: float) -> Dictionary:
+	if _publishing or _requesting or not _battle_active or _ended or not _interactive or _mode != "battle" or _hp <= 0.0 or coins < 0 or coins > 2147483647 - _coins or not is_finite(heal) or heal < 0.0:
+		return _result(false, &"P6_INVALID")
+	var actual := minf(heal, maxf(0.0,_max_hp-_hp))
+	_coins += coins
+	_hp += actual
+	var result := _publish() if coins > 0 or actual > 0.0 else _result(true)
+	result["actual_heal"] = actual
+	return result

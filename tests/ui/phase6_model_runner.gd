@@ -61,6 +61,9 @@ func _reach(model: Model, id: String, visiting: Array = []) -> bool:
 
 func _definitions() -> void:
 	var model := Model.new()
+	check(model.snapshot().coins == 0, "new model starts at zero coins")
+	model.activate("skill_tree")
+	check(not model.buy_rank("attack", int(model.snapshot().revision)).ok and model.snapshot().coins == 0, "zero balance cannot buy first node")
 	var types: Dictionary = {"A": 0, "P": 0, "D": 0}
 	var and_count: int = 0
 	var or_count: int = 0
@@ -277,10 +280,10 @@ func _battle_cases() -> void:
 	for r in _requests:
 		if r.source == "main":
 			basic += 1
-			check(r.count == 2 and r.diameter == 10.0 and r.effect.is_empty(), "basic shot")
+			check(r.count == 2 and r.diameter == 14.0 and r.effect.is_empty(), "basic shot")
 		else:
 			aux += 1
-			check(r.count == 1 and is_equal_approx(float(r.damage_coefficient), 0.55) and r.effect.is_empty(), "aux shot")
+			check(r.count == 1 and r.diameter == 7.0 and is_equal_approx(float(r.damage_coefficient), 0.55) and r.effect.is_empty(), "aux shot")
 	check(basic > 0 and aux == 8, "independent basic/aux timers")
 	for id in model.ids():
 		if not model.eligible(id):

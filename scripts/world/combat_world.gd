@@ -1,35 +1,107 @@
 extends RefCounted
-## Ephemeral session-owned world. The existing Phase6Model retains HP, skill,
-## cooldown, economy and UI status ownership. No persistence changes.
+## Ephemeral session-owned world. Model retains HP and economy ownership.
 const Sim = preload("res://scripts/world/legion_simulation.gd")
 const Player = preload("res://scripts/world/player_ball_world.gd")
 const Profile = preload("res://scripts/world/stage_enemy_profile.gd")
+const Drops = preload("res://scripts/world/drop_world.gd")
+const Model = preload("res://scripts/session/phase6_model.gd")
 const SEASONS := [&"spring",&"summer",&"autumn",&"winter"]
 var sim := Sim.new()
 var player := Player.new()
+var drops := Drops.new()
 var stage := 0
+var battle_seed := 0
+var settlement_ticks := 0
+var fault := ""
+var _paying := false
 
 func start(stage_id: int, seed: int, wall_sink: Callable) -> bool:
+	clear()
 	if not sim.start(stage_id,seed,wall_sink):
 		return false
 	player.configure(sim)
 	stage = stage_id
+	battle_seed = seed
 	return true
 
 func clear() -> void:
 	player.clear()
 	sim.clear()
+	drops.reset()
 	stage = 0
+	settlement_ticks = 0
+	fault = ""
+	_paying = false
+
+func commands_locked() -> bool:
+	return _paying or sim.ended or not fault.is_empty()
 
 func matches_field(id: StringName) -> bool:
 	return stage > 0 and id == SEASONS[floori(float(stage-1)/4.0)]
 
-func step(shield_width: float) -> bool:
+# Empty rules are reserved for standalone physics fixtures.
+func step(shield_width: float, rules: Dictionary = {}) -> bool:
 	player.shield_half_width = maxf(0.0,shield_width)
-	return sim.step([],[],player.tick,player.apply_frontstop)
+	var ok := sim.step([],[],player.tick,player.apply_frontstop)
+	if rules.is_empty():
+		return ok
+	var deaths := sim.drain_deaths()
+	if not ok or not drops.advance():
+		fault = sim.fault if not ok else "unapproved drop batch"
+		return false
+	for death in deaths:
+		if not drops.spawn(death,rules,battle_seed,float(sim.profile.field_width),float(sim.profile.wall_top)):
+			fault = "duplicate death"
+			return false
+	return true
+
+# Shared production/runner tick. Returns running, settled, defeat or error.
+func advance_battle(model: Model) -> String:
+	if _paying or not fault.is_empty():
+		return "error"
+	if not bool(model.snapshot().interactive):
+		return "running"
+	if sim.ended:
+		if sim.outcome != "survived" or float(model.snapshot().hp) <= 0.0:
+			drops.discard()
+			return "defeat"
+		if not drops.pending():
+			return "settled"
+		settlement_ticks += 1
+		if not drops.advance():
+			fault = "unapproved settlement batch"
+	else:
+		model.tick(1.0/60.0)
+		if not step(model.shield_reflection_half_width(float(sim.profile.field_width)),model.economy_rules()):
+			fault = "combat/drop step failed: "+fault
+	if not fault.is_empty():
+		drops.discard()
+		return "error"
+	if float(model.snapshot().hp) <= 0.0 or sim.outcome == "defeat":
+		drops.discard()
+		return "defeat"
+	var arrived := drops.arrival()
+	if not arrived.is_empty():
+		_paying = true
+		var result: Dictionary = model.apply_drop_rewards(int(arrived.coins),float(arrived.heal))
+		var approved := bool(result.ok) and drops.approve(int(arrived.id),float(result.get("actual_heal",0.0)))
+		_paying = false
+		if not approved:
+			fault = "drop reward rejected"
+			drops.discard()
+			return "error"
+	if sim.ended:
+		if not drops.pending():
+			return "settled"
+		if settlement_ticks >= 90:
+			fault = "settlement exceeded 90 ticks"
+			drops.discard()
+			return "error"
+		model.set_settling(true)
+	return "running"
 
 func snapshot() -> Dictionary:
-	return {"enemy":sim.snapshot(),"player":player.snapshot(),"stage":stage}
+	return {"enemy":sim.snapshot(),"player":player.snapshot(),"stage":stage,"drops":drops.tokens.duplicate(true),"effects":drops.effects.duplicate(true)}
 
 func seconds_left() -> int:
 	return maxi(0,ceili(float(int(sim.profile.get("duration_ticks",0))-sim.now_tick)/60.0))

@@ -207,7 +207,7 @@ msgid "P6_SKILL_coin_NAME"
 msgstr "코인 획득량"
 
 msgid "P6_SKILL_coin_DESC"
-msgstr "획득 코인의 가치 배율을 증가시킵니다."
+msgstr "처치 후 성벽에 도착하는 코인의 가치 배율을 증가시킵니다."
 
 msgid "P6_SKILL_coin_APPLIES"
 msgstr "적용: 코인"
@@ -507,7 +507,7 @@ msgid "P6_SKILL_heart_NAME"
 msgstr "하트 드롭량"
 
 msgid "P6_SKILL_heart_DESC"
-msgstr "하트 드롭 개수를 증가시킵니다."
+msgstr "하트 드롭 개수를 증가시킵니다. 성벽 도착 시 하트 1개당 HP 2를 회복합니다."
 
 msgid "P6_SKILL_heart_APPLIES"
 msgstr "적용: 하트"
@@ -531,7 +531,7 @@ msgid "P6_SKILL_coinfountain_NAME"
 msgstr "코인 분수"
 
 msgid "P6_SKILL_coinfountain_DESC"
-msgstr "확률에 따라 추가 코인 2개를 생성합니다."
+msgstr "처치당 확률에 따라 기본 코인 1개당 가치의 추가 코인 2개를 생성합니다."
 
 msgid "P6_SKILL_coinfountain_APPLIES"
 msgstr "적용: 코인"

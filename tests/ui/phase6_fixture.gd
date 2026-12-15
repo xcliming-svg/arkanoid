@@ -35,6 +35,7 @@ static func source_preview(with_blockade: bool = false) -> Model:
 static func poor_active() -> Model:
 	var model := Model.new()
 	model.activate("skill_tree")
+	model.credit_coins(300) # Explicit UI affordability fixture, not new-game funds.
 	for id in ["attack", "def", "crit"]:
 		model.buy_rank(id, int(model.snapshot().revision))
 	model.equip_first("crit", int(model.snapshot().revision))

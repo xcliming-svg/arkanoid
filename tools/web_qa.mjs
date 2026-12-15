@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { resolve, join, extname, sep } from 'node:path';
+import { resolve, join, extname, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -14,8 +14,11 @@ const renderingTag = ['ui_rendering_quality/before/export','ui_rendering_quality
 const combatTag = /^combat_rework\/\d{8}_\d{6}_\d{3}\/web$/.test(webTag);
 if (!renderingTag && !combatTag && !['web','web_guiassets_before','web_guiassets_after','web_v5'].includes(webTag)) throw Error('Invalid Web QA build tag');
 const web = join(project, 'build', webTag);
-const qaParent = renderingTag ? resolve(web, '..', 'web') : join(project, 'build');
-if (renderingTag) mkdirSync(qaParent, { recursive: true });
+const dropQaDir = process.env.ARKANOID_DROP_QA_DIR;
+const allowedDropDir = dropQaDir && /^\d{8}_\d{6}_\d{3}$/.test(resolve(dropQaDir).split(sep).pop()) && resolve(dropQaDir).startsWith(join(project,'build','combat_rework')+sep);
+if (dropQaDir && !allowedDropDir) throw Error('Invalid drop QA output path');
+const qaParent = allowedDropDir ? resolve(dropQaDir) : (renderingTag ? resolve(web, '..', 'web') : join(project, 'build'));
+if (renderingTag || allowedDropDir) mkdirSync(qaParent, { recursive: true });
 const qa = mkdtempSync(join(qaParent, 'web_qa_'));
 const profile = join(qa, 'profile');
 const geometryPath = process.env.ARKANOID_UI_GEOMETRY;
@@ -37,11 +40,16 @@ const candidates = paths.flatMap(p => [join(p, 'Microsoft', 'Edge', 'Application
 const browser = candidates.find(existsSync);
 let child, socket, checks = 0, failures = 0, sequence = 0;
 const pending = new Map(), logs = [], errors = [], assertions = [];
+// Persist progress at each assertion/capture, even when the host stops the runner.
+function checkpoint(last, finished=false) {
+  writeFileSync(join(qa,'qa_progress.json'),JSON.stringify({last,finished,checks,failures,assertions,errors},null,2));
+}
 function check(value, name) {
   checks++;
   assertions.push({ name, passed: !!value });
   if (!value) failures++;
   console.log((value ? 'WEB_QA_PASS ' : 'WEB_QA_FAIL ') + name);
+  checkpoint(name);
 }
 async function until(fn, ms = 15000) {
   const end = Date.now() + ms;
@@ -74,6 +82,7 @@ async function capture(name) {
     writeFileSync(join(qa, name + '.metrics.json'), JSON.stringify({...metrics,capture:name,png:[bytes.readUInt32BE(16),bytes.readUInt32BE(20)],logical:[1024,576]},null,2));
   }
   console.log('WEB_QA_CAPTURE ' + name);
+  checkpoint(name);
   return bytes;
 }
 async function key(key, code = key, vk = { Enter: 13, Escape: 27, Tab: 9, ArrowDown: 40, ArrowUp: 38 }[key]) {
@@ -123,6 +132,46 @@ async function region(r) {
   const clip = {x,y,width:Math.ceil(r[0]+r[2])-x,height:Math.ceil(r[1]+r[3])-y,scale:1};
   return (await cdp('Page.captureScreenshot',{format:'png',clip})).data;
 }
+// Read digits from actual rendered HUD pixels using the current Native
+// product font reference. Unknown or ambiguous shapes fail the test.
+async function digitGlyphs(png, crop=null) {
+  return evaluate(`(async () => {
+    const img=new Image();
+    img.src='data:image/png;base64,'+${JSON.stringify(png)};
+    await img.decode();
+    const r=${JSON.stringify(crop)} || [0,0,img.width,img.height];
+    const c=document.createElement('canvas'); c.width=Math.ceil(r[2]); c.height=Math.ceil(r[3]);
+    const ctx=c.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(img,r[0],r[1],r[2],r[3],0,0,c.width,c.height);
+    const w=c.width,h=c.height,d=ctx.getImageData(0,0,w,h).data;
+    const mask=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>{
+      const i=4*(y*w+x), R=d[i],G=d[i+1],B=d[i+2];
+      return R>=140 && G>=100 && R>B+35 && G>B+20 ? 1 : 0;
+    }));
+    const occupied=x=>mask.some(row=>row[x]);
+    const glyphs=[];
+    for(let x=0;x<w;){
+      if(!occupied(x)){x++;continue;}
+      const left=x; while(x<w&&occupied(x))x++;
+      const block=mask.map(row=>row.slice(left,x).join(''));
+      while(block.length&&!block[0].includes('1'))block.shift();
+      while(block.length&&!block.at(-1).includes('1'))block.pop();
+      glyphs.push(block.join('/'));
+    }
+    return glyphs;
+  })()`);
+}
+async function digitReference(name) {
+  const glyphs=await digitGlyphs(readFileSync(join(dirname(geometryPath),name)).toString('base64'));
+  if(glyphs.length!==10 || new Set(glyphs).size!==10) throw Error('Invalid Native HUD digit reference '+name+' '+JSON.stringify(glyphs));
+  return glyphs;
+}
+async function coinValue(rect,reference,fullFrame=null) {
+  const glyphs=await digitGlyphs(fullFrame ? fullFrame.toString('base64') : await region(rect),fullFrame ? rect : null);
+  const digits=glyphs.map(g=>reference.indexOf(g));
+  if(!digits.length||digits.some(n=>n<0)) throw Error('Unrecognized rendered coin digits '+JSON.stringify(glyphs));
+  return Number(digits.join(''));
+}
 // Inspect only the isolated origin's persisted Godot save files.
 async function stored(fileName) {
   return evaluate(`(async () => {
@@ -149,6 +198,36 @@ async function stored(fileName) {
       } finally { db.close(); }
     }
     return null;
+  })()`);
+}
+// Explicit isolated compatibility fixture: restore a valid existing V1
+// checkpoint with funds, rather than granting starting money in release code.
+// The fresh zero-balance gameplay tests run before this fixture.
+async function seedExistingCheckpoint(data) {
+  return evaluate(`(async()=>{
+    const value=${JSON.stringify(data)};
+    for(const info of await indexedDB.databases()){
+      if(!info.name)continue;
+      const db=await new Promise((ok,bad)=>{const q=indexedDB.open(info.name);q.onsuccess=()=>ok(q.result);q.onerror=()=>bad(q.error);});
+      try{
+        for(const store of Array.from(db.objectStoreNames)){
+          const found=await new Promise((ok,bad)=>{
+            const tx=db.transaction(store,'readwrite');let updated=false;
+            tx.oncomplete=()=>ok(updated);tx.onerror=()=>bad(tx.error);tx.onabort=()=>bad(tx.error);
+            const q=tx.objectStore(store).openCursor();
+            q.onsuccess=()=>{const c=q.result;if(!c)return;
+              if(String(c.key).endsWith('/progress_v1.json')&&c.value?.contents){
+                const entry={...c.value,contents:new TextEncoder().encode(JSON.stringify(value))};
+                c.update(entry);updated=true;return;
+              }
+              c.continue();
+            };
+          });
+          if(found)return true;
+        }
+      }finally{db.close();}
+    }
+    return false;
   })()`);
 }
 const progress = () => stored('progress_v1.json');
@@ -203,9 +282,14 @@ try {
   const geometry = loadGeometry();
   // Moving enemies, balls and the clock make whole-frame identity invalid.
   // Retain the exact static HUD comparison on independent controls.
-  const initialBattleHud = [await region(geometry.battle_coin),await region(geometry.battle_buy)];
-  const sameBattleHud = async () => (await region(geometry.battle_coin)) === initialBattleHud[0] && (await region(geometry.battle_buy)) === initialBattleHud[1];
-  const before = await until(async () => { const data = await progress(); return data?.schema_version === 1 && data?.session_id && data?.resume_point_id === 'battle' && data; }, 15000);
+  const digits=await digitReference('web_coin_digits.png');
+  const smallDigits=await digitReference('web_coin_digits_small.png');
+  const balance = (frame=null) => coinValue(geometry.battle_coin,digits,frame);
+  const initialBattleCoin=await balance(battle);
+  check(initialBattleCoin===0,'new Web campaign starts at zero coins');
+  const initialBuy=await region(geometry.battle_buy);
+  const sameBuy=async()=>await region(geometry.battle_buy)===initialBuy;
+  let before = await until(async () => { const data = await progress(); return data?.schema_version === 1 && data?.session_id && data?.resume_point_id === 'battle' && data; }, 15000);
   check(!!before, 'initial checkpoint persisted to IndexedDB');
   await key('Escape');
   const pause = await capture('web_pause');
@@ -236,7 +320,7 @@ try {
   await key('Tab');
   await key('Enter');
   const continued = await capture('web_continue');
-  check(await sameBattleHud(), 'Continue restores the same static battle HUD');
+  check(await balance(continued)===0 && await sameBuy(), 'Continue restores zero checkpoint and static purchase HUD');
   await key('Escape');
   await capture('web_exit_disabled_before');
   // Compare stable UI regions, excluding the previously focused Resume button.
@@ -244,13 +328,16 @@ try {
   const [exitX,exitY,exitW,exitH] = geometry.pause_exit;
   const clip = { x: exitX, y: exitY, width: exitW, height: exitH, scale: 1 };
   const beforeExit = (await cdp('Page.captureScreenshot', {format:'png', clip})).data;
+  const pausedCoinBeforeExit=await region(geometry.battle_coin);
   await clickRect(geometry.pause_exit);
   await capture('web_exit_disabled_after');
   const afterExit = (await cdp('Page.captureScreenshot', {format:'png', clip})).data;
   check(beforeExit === afterExit && await evaluate("!document.getElementById('status')"), 'Web Exit disabled and page remains open');
+  check(await region(geometry.battle_coin)===pausedCoinBeforeExit,'disabled Exit preserves paused coin HUD');
   await key('Escape');
   const resumedAfterExit = await capture('web_resume_after_exit');
-  check(await sameBattleHud(), 'ESC still resumes battle after disabled Exit click');
+  const resumedCoins=await balance(resumedAfterExit);
+  check(resumedCoins>=initialBattleCoin && await sameBuy() && !resumedAfterExit.equals(pause), 'ESC resumes battle with no purchase debit; legitimate income allowed');
   // Phase 6 product navigation: the focused battle action opens the tree;
   // the tree's default action returns to the same session without changing v1.
   await key('Enter');
@@ -258,7 +345,8 @@ try {
   check(!tree.equals(battle), 'Phase 6 Battle to Tree rendered transition');
   await key('Enter');
   const returned = await capture('web_phase6_return');
-  check(await sameBattleHud(), 'Phase 6 Tree to Battle returns to prior HUD');
+  const returnedCoins=await balance(returned);
+  check(returnedCoins>=resumedCoins && await sameBuy() && !returned.equals(tree), 'Phase 6 Tree to Battle preserves balance except actual income and static purchase HUD');
   check(JSON.stringify(await progress()) === JSON.stringify(before), 'Phase 6 UI navigation preserves stored v1');
   for (const [width,height] of [[1280,720],[1920,1080],[2048,1152],[853,480],[1024,768]]) {
     await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -278,9 +366,25 @@ try {
     check(!growthTree.equals(allTree), 'Growth graph actually restored '+label);
     await clickRect(map(geometry.tree_done));
   }
-  // Exercise the real production controls, not a debug fixture or injected model.
+  // Fresh zero-start run above is independent of the explicit funded V1
+  // compatibility fixture below. Real production input performs all purchases.
   await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:576,deviceScaleFactor:1,mobile:false});
-  await capture('web_functional_battle_empty');
+  const freshIncome=await balance();
+  check(freshIncome>0,'fresh zero-coin campaign earned real combat income');
+  await key('Escape');
+  const checkpoint={...before,growth:{...before.growth,campaign_version:1,campaign_stage:1,campaign_coins:300}};
+  check(await seedExistingCheckpoint(checkpoint),'isolated existing V1 funded checkpoint written');
+  const fixtureReady=readyCount();
+  await cdp('Page.reload',{ignoreCache:true});
+  await until(()=>readyCount()>fixtureReady,30000);
+  await until(()=>evaluate("!document.getElementById('status')"));
+  await key('Enter');
+  await key('Tab');
+  await key('Enter');
+  const funded=await capture('web_functional_battle_empty');
+  check(await balance(funded)===300,'existing V1 balance restored without reset');
+  before=await progress();
+  check(before?.growth?.campaign_coins===300,'funded fixture is persisted V1 checkpoint');
   await key('Enter');
   const functionalTree = await capture('web_functional_tree_initial');
   check(!functionalTree.equals(battle), 'functional Tree visible at baseline size');
@@ -317,12 +421,15 @@ try {
   await clickRect(geometry.tree_done);
   const armedBattle = await capture('web_functional_battle_equipped');
   check(!armedBattle.equals(battle), 'equipped skill changes rendered Battle HUD');
-  const coinBeforePurchase = await region(geometry.battle_coin);
+  const coinBeforeCast = await balance();
+  const buyBeforeCast = await region(geometry.battle_buy);
   await key('1','Digit1',49);
-  check((await region(geometry.battle_coin)) === coinBeforePurchase, 'numeric cast key does not buy upgrades');
+  const coinAfterCast=await balance();
+  check(coinAfterCast>=coinBeforeCast && await region(geometry.battle_buy)===buyBeforeCast, 'numeric cast key does not debit coins or change upgrade price');
+  const coinBeforePurchase=await balance();
   await clickRect(geometry.battle_buy);
-  await capture('web_functional_purchase');
-  check((await region(geometry.battle_coin)) !== coinBeforePurchase, 'purchase changes rendered coin region');
+  const purchased=await capture('web_functional_purchase');
+  check(await balance(purchased)<coinBeforePurchase && await region(geometry.battle_buy)!==buyBeforeCast, 'purchase debits rendered balance and changes upgrade price');
   check(JSON.stringify(await progress()) === JSON.stringify(before), 'Web functional commands preserve v1 checkpoint');
   // Repeat actual product interaction under the responsive small-screen profile.
   await cdp('Emulation.setDeviceMetricsOverride',{width:853,height:480,deviceScaleFactor:1,mobile:false});
@@ -330,13 +437,18 @@ try {
   const mapSmall = await canvasMapper();
   check(smallArmed.readUInt32BE(16) === 853 && smallArmed.readUInt32BE(20) === 480, 'small equipped Battle PNG size');
   const smallCoin = mapSmall(geometry.small_battle_coin);
-  const beforeSmallPurchase = await region(smallCoin);
-  await clickRect(mapSmall(geometry.small_battle_buy));
+  const smallBalance=()=>coinValue(smallCoin,smallDigits);
+  const smallBuy=mapSmall(geometry.small_battle_buy);
+  const beforeSmallPurchase=await smallBalance();
+  const smallPriceBefore=await region(smallBuy);
+  await clickRect(smallBuy);
   const smallPurchased = await capture('web_small_battle_purchase');
-  const afterSmallPurchase = await region(smallCoin);
-  check(afterSmallPurchase !== beforeSmallPurchase, 'small viewport actual purchase changes coin region');
-  await clickRect(mapSmall(geometry.small_battle_buy));
-  check((await region(smallCoin)) === afterSmallPurchase, 'small viewport maximum purchase preserves coin region');
+  const afterSmallPurchase=await smallBalance();
+  const smallPriceAfter=await region(smallBuy);
+  check(afterSmallPurchase<beforeSmallPurchase && smallPriceAfter!==smallPriceBefore, 'small viewport actual purchase debits coins and changes upgrade price');
+  await clickRect(smallBuy);
+  const afterSmallMax=await smallBalance();
+  check(afterSmallMax>=afterSmallPurchase && await region(smallBuy)===smallPriceAfter, 'small viewport maximum purchase cannot debit coins');
   await clickRect(mapSmall(geometry.small_battle_tree));
   const smallTree = await capture('web_small_tree');
   check(!smallTree.equals(smallPurchased), 'small viewport actual Battle to Tree');
@@ -348,10 +460,35 @@ try {
   await key('Escape');
   await clickRect(mapSmall(geometry.small_tree_done));
   const smallReturned = await capture('web_small_return');
-  check((await region(smallCoin)) === afterSmallPurchase && !smallReturned.equals(smallTree), 'small viewport Tree to Battle preserves purchased coin region');
+  check(await smallBalance()>=afterSmallMax && await region(smallBuy)===smallPriceAfter && !smallReturned.equals(smallTree), 'small viewport Tree to Battle preserves upgrades and cannot debit coins');
   await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:576,deviceScaleFactor:1,mobile:false});
   await capture('web_standard_restored');
   check(JSON.stringify(await progress()) === JSON.stringify(before), 'small viewport interactions preserve v1 checkpoint');
+  if (allowedDropDir) {
+    // The release build is exercised through normal input only. Observe
+    // income without purchases, and capture a continuous sample of real play.
+    const dropStart = await balance();
+    const stableBuy = await region(geometry.battle_buy);
+    await capture('web_drop_income_before');
+    let changed = false;
+    const deadline = Date.now()+90000;
+    let sample = 0;
+    while (Date.now() < deadline && !changed) {
+      const frame = await cdp('Page.captureScreenshot',{format:'png'});
+      const bytes = Buffer.from(frame.data,'base64');
+      writeFileSync(join(qa,'web_drop_frame_'+String(sample++).padStart(4,'0')+'.png'),bytes);
+      changed = (await balance()) > dropStart;
+      await sleep(100);
+    }
+    check(changed && (await region(geometry.battle_buy)) === stableBuy,'actual Web combat earns coin without purchases');
+    await capture('web_drop_income_after');
+    await key('Escape');
+    const pausedBefore = await region(geometry.battle_coin);
+    await sleep(1250);
+    check((await region(geometry.battle_coin)) === pausedBefore,'pause freezes Web coin HUD');
+    await capture('web_drop_paused');
+    await key('Escape');
+  }
   check(!errors.length, 'browser console and runtime errors absent');
 } catch (e) {
   failures++;
@@ -360,6 +497,7 @@ try {
   if (socket?.readyState === 1) { try { await capture('web_failure'); } catch {} }
 } finally {
   writeFileSync(join(qa,'console.json'),JSON.stringify({logs,errors,checks,failures,assertions},null,2));
+  checkpoint('finished',true);
   for (const error of errors) console.log('WEB_QA_CONSOLE_ERROR ' + error);
   if (socket) socket.close();
   if (child) child.kill();

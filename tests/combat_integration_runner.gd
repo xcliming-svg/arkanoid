@@ -3,6 +3,7 @@ extends SceneTree
 const World = preload("res://scripts/world/combat_world.gd")
 const FieldDefinition = preload("res://scripts/world/battlefield_definition.gd")
 const BallWorld = preload("res://scripts/world/player_ball_world.gd")
+const DropRules = preload("res://scripts/world/drop_rules.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
 const App = preload("res://scripts/main.gd")
 const Session = preload("res://scripts/session/game_session.gd")
@@ -224,6 +225,120 @@ func _capture(name: String) -> void:
 	check(image != null and not image.is_empty() and image.save_png(out.path_join(name+".png")) == OK,"native render capture "+name)
 	print("COMBAT_NATIVE_CAPTURE ",out.path_join(name+".png"))
 
+# Actual kill through Sim, actual fall/approval and actual HUD; the deterministic
+# drop seed is fixture-only and does not alter enemy spawning or release code.
+func _actual_drop(app: App, world: World, model: Model) -> void:
+	var id: int = world.sim.unit_ids()[0]
+	var victim := world.sim.unit(id)
+	var event := {"stage":victim.stage,"variant":victim.variant,"hp_hits":victim.stats.hp_hits,"instance_id":id,"center":victim.center()}
+	var before: int = int(model.snapshot().coins)
+	var prior_paid: int = int(world.drops.stats.paid_coins)
+	var prior_heal: float = float(world.drops.stats.effective_heal)
+	model.set_health(95,100)
+	var seed := 0
+	while seed<10000 and DropRules.roll(event,model.economy_rules(),seed).hearts==0:
+		seed += 1
+	check(seed<10000,"deterministic actual heart fixture seed")
+	if seed>=10000:
+		return
+	world.battle_seed = seed
+	check(world.sim.hit(id,100000.0,"physical",true),"actual app kill")
+	app._physics_process(1.0/60.0)
+	var matching: Array = []
+	for token in world.drops.tokens:
+		if int(token.death_id)==id:
+			matching.append(token)
+	check(matching.size()==2 and matching[0].start_pos==event.center and matching[1].kind=="heart","coin and heart spawned at real death")
+	check(int(model.snapshot().coins)==before,"spawn not yet paid")
+	for i in range(12):
+		app._physics_process(1.0/60.0)
+	await _capture("s01_drop_falling")
+	var drop_tick := world.drops.tick
+	app._push_modal(&"pause")
+	app._physics_process(1.0)
+	check(world.drops.tick==drop_tick and int(model.snapshot().coins)==before,"actual drop pause freezes reward")
+	await _capture("s01_drop_paused")
+	app._pop_modal()
+	for i in range(63):
+		app._physics_process(1.0/60.0)
+	var state := model.snapshot()
+	var earned := int(world.drops.stats.paid_coins)-prior_paid
+	check(earned>=int(event.hp_hits) and int(state.coins)==before+earned and float(world.drops.stats.effective_heal)>prior_heal,"actual app coins and HP credited on arrival")
+	var battle := app._router.current as BattleScreen
+	check(battle._coin.text==str(state.coins),"actual landed income HUD")
+	await _capture("s01_drop_landed")
+
+# Render-only boss/fountain/max-heart fixture in the winter world. It uses the
+# production rules and renderer but is not a natural boss kill benchmark.
+func _winter_drop_capture(world: World) -> void:
+	var original_drops := world.drops
+	world.drops = World.Drops.new()
+	world.drops.reset()
+	var center := Vector2(float(world.sim.profile.field_width)*0.5,float(world.sim.profile.wall_top)*0.25)
+	var event := {"stage":16,"variant":"B","hp_hits":1,"instance_id":-1,"center":center}
+	var economy := {"coin_multiplier":1.5,"fountain_chance":0.3,"fountain_extra":2,"heart_count":6}
+	var seed := 0
+	while seed<10000 and DropRules.roll(event,economy,seed).coins.size()!=22:
+		seed += 1
+	check(seed<10000,"winter fountain seed")
+	check(world.drops.spawn(event,economy,seed,float(world.sim.profile.field_width),float(world.sim.profile.wall_top)),"winter boss drop fixture")
+	check(world.drops.tokens.size()>=30,"winter boss 22 coins and eight hearts")
+	var i := 0
+	for skill in ["","fire","ice","bomb",""]:
+		var radius := 3.5 if i==4 else 7.0
+		world.player._add(center+Vector2((i-2)*64,100),Vector2.UP*360,radius,1.0,1.0,0,skill,{},0,"aux_0" if i==4 else "main","aux" if i==4 else "main")
+		i += 1
+	# Move the queued render fixture into the visible world without invoking a
+	# skill effect with an intentionally empty fixture effect dictionary.
+	world.player.balls.append_array(world.player._queued)
+	world.player._queued.clear()
+	for t in range(16):
+		world.drops.advance()
+	await _capture("s16_drop_boss_fountain_palette")
+	world.player.balls.clear()
+	await _native_drop_load(world)
+	world.drops = original_drops
+
+# Native render-only stress fixture: real textures and full production view,
+# separate from the gameplay drop ledger. Frame-post-draw intervals include
+# the actual renderer and current display frame pacing.
+func _native_drop_load(world: World) -> void:
+	var original := world.drops
+	world.drops = World.Drops.new()
+	world.drops.reset()
+	var width: float = world.sim.profile.field_width
+	var wall: float = world.sim.profile.wall_top
+	var rules := {"coin_multiplier":1.0,"fountain_chance":0.0,"fountain_extra":2,"heart_count":1}
+	var id := 1000000
+	for count in [256,512]:
+		while world.drops.tokens.size() < count:
+			var i := world.drops.tokens.size()
+			var origin := Vector2((float(i % 32)+0.5)*width/32.0,(floorf(float(i)/32.0)+1.0)*wall/18.0)
+			var death := {"stage":16,"variant":"N","hp_hits":1,"instance_id":id,"center":origin}
+			id += 1
+			if DropRules.roll(death,rules,1234).hearts != 0:
+				continue
+			world.drops.spawn(death,rules,1234,width,wall)
+		check(world.drops.tokens.size()==count,"native simultaneous visible tokens %d" % count)
+		await _capture("s16_drop_load_%d" % count)
+		var samples: Array[float] = []
+		var previous := Time.get_ticks_usec()
+		for frame in range(90):
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var now := Time.get_ticks_usec()
+			if frame >= 10:
+				samples.append(float(now-previous)/1000.0)
+			previous = now
+		samples.sort()
+		var total := 0.0
+		for ms in samples:
+			total += ms
+		var mean := total/float(samples.size())
+		print("DROP_NATIVE_RENDER ",JSON.stringify({"tokens":count,"frames":samples.size(),"mean_ms":mean,"p95_ms":samples[ceili(samples.size()*0.95)-1],"fps":1000.0/maxf(mean,0.001)}))
+		check(world.drops.tokens.size()==count,"render keeps all %d tokens" % count)
+	world.drops = original
+
 func _app() -> void:
 	var base := "user://combat_tests_"+Crypto.new().generate_random_bytes(12).hex_encode()
 	if DirAccess.make_dir_recursive_absolute(base) != OK:
@@ -242,7 +357,7 @@ func _app() -> void:
 		var model := app._session.ui_model()
 		var world := app._combat
 		var saved := FileAccess.get_file_as_bytes(base.path_join("progress.json"))
-		check(world.stage == 1 and model.snapshot().seconds == 180,"S01 real app starts")
+		check(world.stage == 1 and model.snapshot().seconds == 180 and model.snapshot().coins == 0,"S01 real app starts at zero coins")
 		var battle := app._router.current as BattleScreen
 		check(battle != null and battle._combat_view != null and battle._combat_view.sheet != null,"original sheet loaded in world view")
 		for i in range(62):
@@ -277,6 +392,7 @@ func _app() -> void:
 			var pixel := Vector2i(battle._battlefield.field_to_view(Vector2(16,float(world.sim.profile.blockade_y))).round())
 			var color := image.get_pixelv(pixel)
 			check(absf(color.r-128.0/255.0)<0.06 and absf(color.g-230.0/255.0)<0.06 and color.b>0.94,"native blockade line visible at projected grid boundary")
+		await _actual_drop(app,world,model)
 		var outcomes: Array[bool] = []
 		app.battle_outcome_recorded.connect(func(won: bool) -> void: outcomes.append(won))
 		# Optional uninterrupted campaign uses controlled hits to guarantee
@@ -302,8 +418,13 @@ func _app() -> void:
 				check(battle._stage_label.text == "ST 16" and not battle._header.get_rect().intersects(front_rect),"S16 header outside enemy field")
 				if "--capture" in OS.get_cmdline_user_args():
 					await _capture("s16_integration")
+					await _winter_drop_capture(world)
+			# Fast lifecycle fixture earns the first upgrade through real death/drop settlement.
+			if stage == 1 and not full:
+				for enemy_id in world.sim.unit_ids().slice(0,24):
+					world.sim.hit(enemy_id,10000.0,"physical",true)
+			var limit := int(world.sim.profile.duration_ticks)
 			if full:
-				var limit := int(world.sim.profile.duration_ticks)
 				var remaining := limit - world.sim.now_tick
 				for frame in range(remaining):
 					if app._combat == null:
@@ -311,13 +432,21 @@ func _app() -> void:
 					for id in world.sim.unit_ids():
 						world.sim.hit(id,10000.0,"physical",true)
 					app._physics_process(1.0/60.0)
-				var report := app._last_stage_report
-				check(report.get("observed_ticks") == limit and report.get("unrequested") == 0 and report.get("expired") == 0 and report.get("requested") == report.get("entered"),"continuous campaign S%02d" % stage)
-				print("CAMPAIGN_TIMELINE stage=",stage," ticks=",report.get("observed_ticks")," entered=",report.get("entered"))
 				await process_frame
 			else:
 				world.sim.now_tick = int(world.sim.profile.duration_ticks)-1
 				app._physics_process(1.0/60.0)
+				if stage == 1:
+					check(model.snapshot().settling and world.drops.pending(),"actual app settlement before result")
+					await _capture("s01_drop_settlement")
+			for settle_tick in range(90):
+				if app._combat == null:
+					break
+				app._physics_process(1.0/60.0)
+			if full:
+				var report := app._last_stage_report
+				check(report.get("observed_ticks") == limit and report.get("unrequested") == 0 and report.get("expired") == 0 and report.get("requested") == report.get("entered"),"continuous campaign S%02d" % stage)
+				print("CAMPAIGN_TIMELINE stage=",stage," ticks=",report.get("observed_ticks")," entered=",report.get("entered"))
 			check(outcomes.size() == stage and outcomes[-1] and app._combat == null and model.snapshot().ended and app._last_stage_report.outcome == "survived","survival outcome S%02d" % stage)
 			if stage == 16:
 				check(app.current_screen_id() == "result" and app._session.outcome() == Session.Outcome.SUCCESS and app._next_stage == 0,"final campaign victory")
@@ -346,11 +475,11 @@ func _app() -> void:
 				var result := model.buy_rank("attack",int(model.snapshot().revision))
 				check(bool(result.ok) and model.rank("attack") == 1,"skill node purchased between stages")
 				saved_rank = model.rank("attack")
-				saved_coins = int(model.snapshot().coins)
 				var original_scene: Variant = app._router._scenes["battle"]
 				app._router._scenes["battle"] = "res://missing_campaign_test.tscn"
 				check(not app.request_session_screen("battle") and app._router.current == tree and app._next_stage == 2 and app._combat == null,"failed next screen preserves pending stage")
 				app._router._scenes["battle"] = original_scene
+			saved_coins = int(model.snapshot().coins)
 			app._physics_process(1.0)
 			check(app._combat == null and app._next_stage == stage+1,"between-stage tree does not tick")
 			done.emit_signal("pressed")
@@ -374,6 +503,13 @@ func _app() -> void:
 		world = app._combat
 		if world != null:
 			app._physics_process(1.0/60.0)
+			check(model.snapshot().coins == 0,"new campaign resets coins to zero")
+			# Earn the retry upgrade before defeat; pending lethal-tick rewards still discard.
+			for enemy_id in world.sim.unit_ids().slice(0,24):
+				world.sim.hit(enemy_id,10000.0,"physical",true)
+			for frame in range(80):
+				app._physics_process(1.0/60.0)
+			check(model.snapshot().coins >= 20,"earned retry purchase funds")
 			var melee: int = -1
 			for id in world.sim.unit_ids():
 				var u := world.sim.unit(id)
@@ -455,6 +591,7 @@ func _player_index() -> void:
 func _checkpoint_roundtrip() -> void:
 	var model := Model.new()
 	model.activate("skill_tree")
+	model.credit_coins(300) # Explicit existing-growth checkpoint fixture.
 	check(bool(model.buy_rank("attack",int(model.snapshot().revision)).ok),"checkpoint buy attack")
 	check(bool(model.buy_rank("crit",int(model.snapshot().revision)).ok),"checkpoint buy crit")
 	check(bool(model.equip_first("crit",int(model.snapshot().revision)).ok),"checkpoint equip")
@@ -553,19 +690,21 @@ func _full_s01() -> void:
 	var steps := 0
 	var healthy := true
 	var limit := int(world.sim.profile.duration_ticks)
-	while not world.sim.ended and steps < limit:
-		model.tick(1.0/60.0)
-		if not world.step(model.shield_reflection_half_width(float(world.sim.profile.field_width))):
-			healthy = false
-			break
+	var status := "running"
+	while status == "running" and steps < limit+90:
+		status = world.advance_battle(model)
 		steps += 1
+		healthy = status != "error"
+	steps = world.sim.now_tick
 	var report := world.sim.balance_report()
 	var state := model.snapshot()
 	check(healthy and world.sim.ended and report.outcome in ["survived","defeat"],"full S01 reaches genuine terminal outcome")
 	check((report.outcome == "survived" and steps == limit and float(state.hp) > 0.0) or (report.outcome == "defeat" and float(state.hp) == 0.0),"full S01 terminal time and health")
 	check(int(report.requested) == int(report.entered)+int(report.expired) and int(report.terminal_alive_cells) == int(report.entered_cells)-int(report.removed_cells)+int(report.split_child_cells),"full S01 request and area accounting")
-	check(state.ranks.is_empty() and int(state.coins) == 300,"full S01 node-zero no drop economy")
-	print("BALANCE_PILOT ",JSON.stringify({"stage":1,"seed":1234,"policy":"node_zero_center_aim_no_drops","steps":steps,"wall_hp":state.hp,"max_hp":state.max_hp,"report":report}))
+	var drops := world.drops.accounting()
+	check(state.ranks.is_empty() and int(state.coins) == int(drops.paid_coins) and int(drops.paid_coins) > 0,"full S01 node-zero actual drop economy from zero")
+	check(int(drops.generated_coins) == int(drops.paid_coins)+int(drops.discarded_coins) and not world.drops.pending(),"full S01 coin conservation")
+	print("BALANCE_PILOT ",JSON.stringify({"stage":1,"seed":1234,"policy":"node_zero_center_aim_drops","drops":drops,"settlement_ticks":world.settlement_ticks,"steps":steps,"wall_hp":state.hp,"max_hp":state.max_hp,"report":report}))
 	model.set_world_adapter(Callable())
 	world.clear()
 

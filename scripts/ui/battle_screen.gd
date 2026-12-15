@@ -74,7 +74,8 @@ func bind_combat(value: Combat) -> void:
 
 func _on_combat_pointer(point: Vector2) -> void:
 	if is_instance_valid(_combat_view) and _combat_view.combat != null and _combat_view.combat.matches_field(_battlefield.definition.id):
-		_combat_view.combat.player.set_aim(point)
+		if not _combat_view.combat.commands_locked():
+			_combat_view.combat.player.set_aim(point)
 
 func _exit_tree() -> void:
 	if is_instance_valid(_world):
@@ -237,7 +238,7 @@ func field_point_at(local_point: Vector2) -> Variant:
 	return _battlefield.view_to_field(view_point)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not prepared or not is_visible_in_tree() or not can_process() or not bool(_display.get("interactive", false)):
+	if not prepared or not is_visible_in_tree() or not can_process() or not bool(_display.get("interactive", false)) or bool(_display.get("settling", false)):
 		return
 	var point: Vector2
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != -1:
@@ -260,6 +261,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	_display = model.snapshot()
+	if is_instance_valid(_first_focus):
+		(_first_focus as Button).disabled = bool(_display.get("settling",false))
 	for i in range(6):
 		var id: String = _display.slots[i]
 		_cards[i].visible = true

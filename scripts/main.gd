@@ -27,6 +27,7 @@ var _next_stage := 0
 var _retry_stage := false
 var _last_stage_report: Dictionary = {}
 var _combat_accumulator := 0.0
+var _combat_failed := false
 var _modals: Array[Overlay] = []
 var _focus_stack: Array[Dictionary] = []
 var _initial_notice: StringName = &""
@@ -136,6 +137,8 @@ func _go_menu() -> bool:
 func _on_screen_intent(action: StringName, source: Screen) -> void:
 	if not _initialized or _handling or _router.busy or not _modals.is_empty() or source != _router.current:
 		return
+	if (_combat_failed or (_combat != null and _combat.commands_locked())) and action != &"pause":
+		return
 	_handling = true
 	match action:
 		&"start":
@@ -207,6 +210,7 @@ func _new_game(overwrite: bool) -> bool:
 	_retry_stage = false
 	_last_stage_report.clear()
 	_session = candidate
+	_combat_failed = false
 	_temporary_session = temporary
 	_router.commit()
 	_session.ui_model().activate(Session.BATTLE)
@@ -246,6 +250,7 @@ func _continue_game() -> bool:
 	_retry_stage = retry
 	_last_stage_report.clear()
 	_session = candidate
+	_combat_failed = false
 	_temporary_session = false
 	_router.commit()
 	_session.ui_model().activate(candidate.resume_point())
@@ -400,7 +405,7 @@ func save_checkpoint() -> String:
 	return _progress.write(_session.snapshot())
 
 func _can_command_session() -> bool:
-	return _initialized and not _handling and not _router.busy and _modals.is_empty() and _session != null and current_screen_id() in Session.RESUME_IDS
+	return _initialized and not _handling and not _router.busy and _modals.is_empty() and _session != null and current_screen_id() in Session.RESUME_IDS and not _combat_failed and (_combat == null or not _combat.commands_locked())
 
 func _top_modal() -> Overlay:
 	return _modals.back() if not _modals.is_empty() else null
@@ -611,18 +616,21 @@ func _physics_process(delta: float) -> void:
 	_combat_accumulator += delta
 	while _combat_accumulator + 0.000001 >= 1.0/60.0:
 		_combat_accumulator -= 1.0/60.0
-		model.tick(1.0/60.0)
-		var ok := _combat.step(model.shield_reflection_half_width(float(_combat.sim.profile.field_width)))
+		var status := _combat.advance_battle(model)
 		var seconds := _combat.seconds_left()
 		var kills: int = _combat.sim.metrics.kills
-		if not ok:
-			push_error("Combat simulation failed: "+_combat.sim.fault)
+		if status == "error":
+			_combat_failed = true
+			push_error("Combat simulation failed: "+_combat.fault)
+			_notice(&"UI_SCREEN_FAILED")
 			model.set_combat_status(kills,seconds,true)
 			_stop_combat()
 			return
-		if _combat.sim.ended:
-			var won := _combat.sim.outcome == "survived" and float(model.snapshot().hp) > 0.0
+		if status in ["settled","defeat"]:
+			var won := status == "settled"
 			_last_stage_report = _combat.sim.balance_report()
+			_last_stage_report["drops"] = _combat.drops.accounting()
+			_last_stage_report["settlement_ticks"] = _combat.settlement_ticks
 			model.set_combat_status(kills,seconds,true)
 			_stop_combat()
 			# Only a real world outcome drives campaign progression. The legacy
