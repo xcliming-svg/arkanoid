@@ -10,6 +10,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const project = resolve(fileURLToPath(new URL('..', import.meta.url)));
 // Explicit baseline and V5 local QA builds may override the usual export root.
 const webTag = process.env.ARKANOID_UI_WEB_BUILD ?? 'web';
+const dropProbe=process.env.ARKANOID_DROP_PROBE ?? '';
+if(dropProbe&&!['deployed','restored'].includes(dropProbe))throw Error('Invalid drop probe mode');
 const renderingTag = ['ui_rendering_quality/before/export','ui_rendering_quality/after/export','ui_rendering_quality/after_retry1/export'].includes(webTag);
 const combatTag = /^combat_rework\/\d{8}_\d{6}_\d{3}\/web$/.test(webTag);
 if (!renderingTag && !combatTag && !['web','web_guiassets_before','web_guiassets_after','web_v5'].includes(webTag)) throw Error('Invalid Web QA build tag');
@@ -230,6 +232,106 @@ async function seedExistingCheckpoint(data) {
     return false;
   })()`);
 }
+// Targeted release smoke: inspect falling sprites in actual browser pixels,
+// not only the balance HUD. Use an isolated profile and normal gameplay.
+async function visibleDrops(frame) {
+  const references=Object.fromEntries(['coin','heart'].map(kind=>[kind,readFileSync(join(project,'local','drop_economy',kind+'.png')).toString('base64')]));
+  return evaluate(`(async()=>{
+    const refs=${JSON.stringify(references)};
+    const decode=async base64=>{
+      const img=new Image();img.src='data:image/png;base64,'+base64;await img.decode();
+      const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+      const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+      return {w:c.width,h:c.height,d:ctx.getImageData(0,0,c.width,c.height).data};
+    };
+    const f=await decode(${JSON.stringify(frame.toString('base64'))});
+    if(f.w!==1024||f.h!==576)throw Error('Unexpected probe viewport');
+    const results={coin:[],heart:[],fallback_coin:[],fallback_heart:[]};
+    const near=(i,r,g,b)=>Math.abs(f.d[i]-r)<=8&&Math.abs(f.d[i+1]-g)<=8&&Math.abs(f.d[i+2]-b)<=8;
+    for(const kind of ['coin','heart']){
+      const t=await decode(refs[kind]);
+      const opaque=[];
+      for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){
+        const i=4*(y*t.w+x);
+        if(t.d[i+3]>=250)opaque.push({x,y,r:t.d[i],g:t.d[i+1],b:t.d[i+2]});
+      }
+      const score=p=>Math.max(p.r,p.g,p.b)-Math.min(p.r,p.g,p.b)+Math.max(p.r,p.g,p.b)*0.25;
+      const anchor=opaque.reduce((a,b)=>score(a)>score(b)?a:b);
+      const expected=Math.ceil(opaque.length*0.9);
+      const fallback=kind==='coin'?[250,210,70]:[220,60,70];
+      for(let y=10;y<470-t.h;y++)for(let x=0;x<=f.w-t.w;x++){
+        const i=4*((y+anchor.y)*f.w+x+anchor.x);
+        if(near(i,anchor.r,anchor.g,anchor.b)){
+          let matches=0;
+          for(const p of opaque)if(near(4*((y+p.y)*f.w+x+p.x),p.r,p.g,p.b))matches++;
+          if(matches>=expected&&results[kind].length<64)results[kind].push([x,y]);
+        }
+        // Old release used a flat rectangle when the private sprite was absent.
+        const j=4*(y*f.w+x);
+        if(results['fallback_'+kind].length<64&&near(j,...fallback)&&
+           (x===0||!near(j-4,...fallback))&&!near(j-f.w*4,...fallback)){
+          let n=0;for(let dy=0;dy<t.h;dy++)for(let dx=0;dx<t.w;dx++)if(near(4*((y+dy)*f.w+x+dx),...fallback))n++;
+          if(n>=Math.ceil(t.w*t.h*0.8))results['fallback_'+kind].push([x,y]);
+        }
+      }
+    }
+    return results;
+  })()`);
+}
+async function runDropProbe(firstFrame,balance) {
+  const start=Date.now(), observed={coin:0,heart:0,fallback_coin:0,fallback_heart:0};
+  let paid=await balance(firstFrame), samples=0;
+  const duration=process.env.ARKANOID_DROP_PROBE_SESSION?75000:(dropProbe==='deployed'?90000:180000);
+  const previous={};
+  const evidence={};
+  const motion={coin:false,heart:false,fallback_coin:false,fallback_heart:false};
+  const writeReport=()=>writeFileSync(join(qa,'drop_probe.json'),JSON.stringify({mode:dropProbe,elapsed_ms:Date.now()-start,samples,observed,motion,evidence,paid,errors},null,2));
+  while(Date.now()-start<duration){
+    const shot=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    const frame=Buffer.from(shot.data,'base64');
+    const captured=Date.now();
+    const detections=await visibleDrops(frame);
+    for(const [kind,points] of Object.entries(detections)){
+      if(points.length){
+        if(!observed[kind])writeFileSync(join(qa,'actual_'+kind+'_first.png'),frame);
+        observed[kind]+=points.length;
+        // Compare consecutive screenshots within one token lifetime. The old
+        // fixed 180px limit was smaller than a real half-second fall. Bound
+        // vertical displacement by elapsed wall time and the 480px field.
+        const prior=previous[kind];
+        if(!motion[kind]&&prior&&prior.points.length===1&&points.length===1){
+          const dt=captured-prior.captured;
+          const a=prior.points[0], b=points[0];
+          const dx=Math.abs(a[0]-b[0]),dy=b[1]-a[1];
+          if(dt>0&&dt<=1250&&dx<=14&&dy>2&&dy<=Math.min(470,dt*2.2+8)){
+            motion[kind]=true;
+            evidence[kind]={dt_ms:dt,from:a,to:b};
+            writeFileSync(join(qa,'actual_'+kind+'_falling_start.png'),prior.frame);
+            writeFileSync(join(qa,'actual_'+kind+'_falling.png'),frame);
+          }
+        }
+      }
+      previous[kind]={points,captured,frame:points.length?frame:null};
+    }
+    if(samples++%5===0)paid=await balance(frame);
+    writeReport();
+    if(paid>0&&motion.coin&&motion.heart)break;
+    if(dropProbe==='deployed'&&paid>0&&motion.fallback_coin&&motion.fallback_heart)break;
+    if(errors.length)break;
+    await sleep(80);
+  }
+  await capture('actual_drop_probe_end');
+  writeReport();
+  check(paid>0,'actual fresh Web combat collected coin');
+  check(motion.coin,'approved coin sprite observed falling in release pixels');
+  check(motion.heart,'approved heart sprite observed falling in release pixels');
+  check(!observed.fallback_coin&&!observed.fallback_heart,'no flat fallback drop rectangles');
+  check(!errors.length,'browser console and runtime errors absent');
+  // No heart sighting is evidence of missing coverage, not proof of no spawn:
+  // the ordinary-enemy heart probability is only 5%.
+  console.log('DROP_PROBE_REPORT '+JSON.stringify({samples,observed,motion,evidence,paid}));
+}
+
 const progress = () => stored('progress_v1.json');
 const settingsFile = () => stored('settings_v1.json');
 const readyCount = () => logs.filter(line => line.includes('ARKANOID_SETUP_READY')).length;
@@ -237,8 +339,12 @@ try {
   if (typeof WebSocket !== 'function') throw new Error('Installed Node does not provide global WebSocket');
   if (!browser) throw new Error('No installed Edge/Chrome in standard locations');
   console.log('WEB_QA_BROWSER ' + browser);
-  await new Promise((ok,bad) => { server.once('error',bad); server.listen(0,'127.0.0.1',ok); });
-  const origin = 'http://127.0.0.1:' + server.address().port;
+  let origin;
+  if(dropProbe==='deployed')origin='https://xcliming-svg.github.io/arkanoid';
+  else {
+    await new Promise((ok,bad) => { server.once('error',bad); server.listen(0,'127.0.0.1',ok); });
+    origin = 'http://127.0.0.1:' + server.address().port;
+  }
   child = spawn(browser, ['--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+profile,'--window-size=1024,576','about:blank'], { stdio: 'ignore', windowsHide: true });
   child.on('error', e => errors.push(String(e)));
   const port = await until(() => { const path = join(profile,'DevToolsActivePort'); return existsSync(path) && Number(readFileSync(path,'utf8').split(/\r?\n/)[0]); });
@@ -287,6 +393,25 @@ try {
   const balance = (frame=null) => coinValue(geometry.battle_coin,digits,frame);
   const initialBattleCoin=await balance(battle);
   check(initialBattleCoin===0,'new Web campaign starts at zero coins');
+  if(dropProbe){
+    let probeFrame=battle;
+    const probeSession=process.env.ARKANOID_DROP_PROBE_SESSION;
+    if(probeSession){
+      if(!/^drop_browser_fixture_[0-9]+$/.test(probeSession))throw Error('Invalid isolated drop probe session');
+      const saved=await until(async()=>{const s=await progress();return s?.schema_version===1&&s?.resume_point_id==='battle'&&s;});
+      await key('Escape');
+      const checkpoint={...saved,session_id:probeSession,growth:{...saved.growth,campaign_version:1,campaign_stage:1,campaign_coins:0}};
+      if(!await seedExistingCheckpoint(checkpoint))throw Error('Could not write isolated drop probe checkpoint');
+      const priorReady=readyCount();
+      await cdp('Page.reload',{ignoreCache:true});
+      await until(()=>readyCount()>priorReady,30000);
+      await until(()=>evaluate("!document.getElementById('status')"));
+      await key('Enter');await key('Tab');await key('Enter');
+      probeFrame=await capture('drop_probe_zero_checkpoint');
+      check((await progress())?.session_id===probeSession&&await balance(probeFrame)===0,'isolated deterministic ST01 checkpoint restores zero coins');
+    }
+    await runDropProbe(probeFrame,balance);
+  }else{
   const initialBuy=await region(geometry.battle_buy);
   const sameBuy=async()=>await region(geometry.battle_buy)===initialBuy;
   let before = await until(async () => { const data = await progress(); return data?.schema_version === 1 && data?.session_id && data?.resume_point_id === 'battle' && data; }, 15000);
@@ -490,6 +615,7 @@ try {
     await key('Escape');
   }
   check(!errors.length, 'browser console and runtime errors absent');
+  }
 } catch (e) {
   failures++;
   assertions.push({ name: 'runner exception: ' + e.message, passed: false });
@@ -501,7 +627,7 @@ try {
   for (const error of errors) console.log('WEB_QA_CONSOLE_ERROR ' + error);
   if (socket) socket.close();
   if (child) child.kill();
-  server.close();
+  if(server.listening)server.close();
   console.log('ARKANOID_WEB_QA_CHECKS '+checks+' failed='+failures);
   if (!failures) console.log('ARKANOID_WEB_QA_OK');
   process.exitCode = failures ? 1 : 0;
