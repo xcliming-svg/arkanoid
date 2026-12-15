@@ -127,6 +127,7 @@ func _start_stage(value: int) -> bool:
 		return _error("Battlefield setup failed")
 	if not combat.start(value, SEED, _wall_sink):
 		return _error("Combat setup failed")
+	combat.sim.exit_after_wall_attack = true
 	stage_id = value
 	stages.select(value - 1)
 	view.configure(combat, id)
@@ -172,9 +173,9 @@ func _single_step() -> void:
 		_update_status()
 
 func _update_status() -> void:
-	status.text = "%6.1f / %ds | Enemies %d | Shots %d | Wall hits %d / %.1f%s" % [
+	status.text = "%6.1f / %ds | Enemies %d | Shots %d | Exits %d | Wall hits %d / %.1f%s" % [
 		float(combat.sim.now_tick) * DT, int(combat.sim.profile.duration),
-		combat.sim.active_count(), combat.sim.projectile_count(), wall_hits, wall_damage,
+		combat.sim.active_count(), combat.sim.projectile_count(), combat.sim.wall_exits, wall_hits, wall_damage,
 		" | End" if combat.sim.ended else ""
 	]
 
@@ -190,6 +191,17 @@ func _smoke() -> void:
 		if combat.sim.now_tick != 60 or not combat.matches_field(field.definition.id) or viewport.size != Vector2i(1024, 576):
 			ok = false
 			break
+	# Natural movement through the wall: check repeated waves and no player kills.
+	if ok and _start_stage(1):
+		_set_paused(true)
+		for tick in range(60 * 45):
+			if not combat.step(0.0):
+				ok = false
+				break
+		ok = ok and combat.sim.wall_exits > 0 and wall_hits == combat.sim.wall_exits
+		ok = ok and int(combat.sim.metrics.entered) >= 2 and int(combat.sim.metrics.kills) == 0
+	else:
+		ok = false
 	for i in range(SPEEDS.size()):
 		_set_speed(i)
 		ok = ok and is_equal_approx(Engine.time_scale, SPEEDS[i])

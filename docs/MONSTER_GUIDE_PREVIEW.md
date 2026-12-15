@@ -12,3 +12,5 @@ Select any stage, set playback speed (0.25x–8x), pause, advance one 60 Hz simu
 The existing CombatWorld, stage profile, CombatView and battlefield environment are reused. New monster behavior added to those shared components will be displayed after rebuilding the viewer. Separate animations that bypass shared simulation/rendering or use real-clock timers need explicit integration.
 
 The debug scene is excluded from the product Web preset. CI builds a separate Web export with the debug scene as its entry point, and includes it under `monster-guide/` in the main Pages deployment. The production game entry point is unchanged. Published URL after successful deployment: https://xcliming-svg.github.io/arkanoid/monster-guide/.
+
+In the guide only, enemies advance to the actual wall collision line. Attack-capable enemies use their existing windup and one attack action, then exit without kill rewards; support-only enemies exit without damage. The normal campaign retains its original attack range and repeated attacks.

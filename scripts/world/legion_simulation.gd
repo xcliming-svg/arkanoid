@@ -16,6 +16,9 @@ var ended := true
 var fault := ""
 var outcome := ""
 var metrics: Dictionary = {}
+## Opt-in observation rule; normal campaign retains its original combat balance.
+var exit_after_wall_attack := false
+var wall_exits := 0
 var _wall_sink: Callable
 var _schedule: Array[Dictionary] = []
 var _queue: Array[Dictionary] = []
@@ -69,6 +72,8 @@ func clear() -> void:
 	_deaths.clear()
 	_layout_cache.clear()
 	_wall_sink = Callable()
+	exit_after_wall_attack = false
+	wall_exits = 0
 	_schedule.clear()
 	_cursor = 0
 	_next_id = 1
@@ -330,9 +335,12 @@ func activate_blockade(seconds: float) -> bool:
 			_blockade_passed[id] = true
 	return true
 
+func _front_limit() -> float:
+	return float(profile.wall_top) if exit_after_wall_attack else float(profile.stop_y)
+
 func _cap(u: Runtime, front_limit: float) -> float:
-	var limit := float(profile.stop_y)
-	if u.definition.attack_mode == "ranged":
+	var limit := _front_limit()
+	if not exit_after_wall_attack and u.definition.attack_mode == "ranged":
 		limit = minf(limit,float(profile.wall_top) - u.attack_range(profile.wall_top,profile.season))
 	if blockade_active() and not _blockade_passed.has(u.instance_id):
 		limit = minf(limit,float(profile.blockade_y))
@@ -537,7 +545,7 @@ func _squad_speed(legion: Dictionary, squad: int) -> float:
 	return speed
 
 func _advance() -> void:
-	var front := float(profile.stop_y)
+	var front := _front_limit()
 	for i in range(_legions.size()):
 		var legion := _legions[i]
 		var live := _live(legion)
@@ -637,7 +645,7 @@ func _advance() -> void:
 						u.reform_y = INF
 					else:
 						reform = true
-				engaged = engaged or u.rect.end.y >= _cap(u,float(profile.stop_y))-EPS
+				engaged = engaged or u.rect.end.y >= _cap(u,_front_limit())-EPS
 		legion.state = "BROKEN" if broken else ("REFORM" if reform else ("ENGAGE" if engaged else "ADVANCE"))
 		var bounds := _bounds(legion)
 		if bounds.x != INF:
@@ -646,9 +654,9 @@ func _advance() -> void:
 func _eligible(u: Runtime) -> bool:
 	if u.stopped(now_tick) or u.definition.attack_mode == "support":
 		return false
-	if u.definition.attack_mode == "ranged":
+	if not exit_after_wall_attack and u.definition.attack_mode == "ranged":
 		return float(profile.wall_top) - u.rect.end.y <= u.attack_range(profile.wall_top,profile.season) + EPS
-	if u.rect.end.y < float(profile.stop_y)-EPS:
+	if u.rect.end.y < _front_limit()-EPS:
 		return false
 	for other_id in _units:
 		var other := unit(other_id)
@@ -686,7 +694,35 @@ func _attack(u: Runtime) -> void:
 		_projectiles.append({"id":_next_projectile,"owner":u.instance_id,"launch_tick":now_tick,"position":Vector2(u.center().x,u.rect.end.y+radius),"velocity":v,"radius":radius,"damage":damage*float(p.damage_mult),"element":p.element,"expires":now_tick+ceili(((float(profile.wall_top)+64.0)/velocity+1.0)*60.0)})
 		_next_projectile += 1
 
+## A wall exit is not a player kill: no coins, split children or boss reward.
+func _exit_at_wall(u: Runtime) -> void:
+	if not _units.has(u.instance_id):
+		return
+	_record_front_vacancy(u)
+	for key in _contacts.keys():
+		if _contacts[key] == u.instance_id:
+			_contacts.erase(key)
+	_blockade_passed.erase(u.instance_id)
+	var cells := floori(float(u.size)/32.0)
+	metrics.removed_cells += cells*cells
+	wall_exits += 1
+	if u.parent_id == 0:
+		for legion in _legions:
+			if legion.request.sequence == u.legion_id:
+				legion.original_losses += 1
+				break
+	_units.erase(u.instance_id)
+	_cleanup_needed = true
+	if u.definition.ability_profile.get("kind","") in ["attack_aura","defense_aura","speed_aura"]:
+		_refresh_auras()
+
 func _attacks() -> void:
+	if exit_after_wall_attack:
+		# Support-only units have no attack damage or windup in the catalog.
+		for id in unit_ids():
+			var support := unit(id)
+			if support.definition.attack_mode == "support" and support.rect.end.y >= _front_limit()-EPS:
+				_exit_at_wall(support)
 	var lanes: Dictionary = {}
 	for id in unit_ids():
 		var u := unit(id)
@@ -699,6 +735,8 @@ func _attacks() -> void:
 			_attack(u)
 			if ended:
 				return
+			if exit_after_wall_attack:
+				_exit_at_wall(u)
 		elif u.definition.attack_mode == "ranged":
 			lanes[_lane(u)] = true
 	var ready: Array[Runtime] = []
