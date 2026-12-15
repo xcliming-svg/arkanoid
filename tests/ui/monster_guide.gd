@@ -101,6 +101,7 @@ func _set_speed(index: int) -> void:
 func _set_paused(value: bool) -> void:
 	get_tree().paused = value
 	pause_button.text = "Resume" if value else "Pause"
+	pause_button.disabled = not ready_to_run or combat.sim.ended
 	step_button.disabled = not value or not ready_to_run or combat.sim.ended
 
 func _wall_sink(amount: float) -> bool:
@@ -142,7 +143,7 @@ func _error(message: String) -> bool:
 	return false
 
 func _process(delta: float) -> void:
-	if not ready_to_run or get_tree().paused:
+	if not ready_to_run or get_tree().paused or combat.sim.ended:
 		return
 	accumulator += delta
 	var ticks := 0
