@@ -1,6 +1,7 @@
 extends RefCounted
 const Store = preload("res://scripts/persistence/json_store.gd")
 const Session = preload("res://scripts/session/game_session.gd")
+const Model = preload("res://scripts/session/phase6_model.gd")
 const BUSES: Array[String] = ["Master", "BGM", "SFX"]
 
 static func _number(value: Variant) -> bool:
@@ -35,6 +36,10 @@ static func progress(data: Dictionary, normalize: bool = false) -> String:
 		return Store.INVALID
 	for key in growth:
 		if not _id(key) or not _integer(growth[key], 0, 2147483647):
+			return Store.INVALID
+	if growth.has("campaign_version"):
+		var model := Model.new()
+		if not model.restore_campaign_growth(growth) or (data.resume_point_id == Session.SKILL_TREE and int(growth.campaign_stage) < 2):
 			return Store.INVALID
 	if normalize:
 		data.schema_version = int(data.schema_version)

@@ -1,0 +1,73 @@
+extends Node2D
+## Draw from the real world snapshot inside the existing battlefield camera.
+const Combat = preload("res://scripts/world/combat_world.gd")
+const SHEET_PATH := "res://local/legion/spritesheet.png"
+var combat: Combat
+var field_id: StringName
+var sheet: Texture2D
+
+func configure(value: Combat, id: StringName) -> void:
+	combat = value
+	field_id = id
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if sheet == null and ResourceLoader.exists(SHEET_PATH,"Texture2D"):
+		sheet = ResourceLoader.load(SHEET_PATH,"Texture2D") as Texture2D
+	queue_redraw()
+
+func _process(_delta: float) -> void:
+	if combat != null and combat.matches_field(field_id):
+		queue_redraw()
+
+func _draw() -> void:
+	if combat == null or not combat.matches_field(field_id) or combat.sim.ended:
+		return
+	var data := combat.snapshot()
+	var p: Dictionary = combat.sim.profile
+	draw_rect(Rect2(0,0,float(p.field_width),float(p.wall_top)),Color("#19232c"))
+	draw_rect(Rect2(0,float(p.stop_y),float(p.field_width),64),Color("#25323d"))
+	for x in range(0,int(p.field_width),32):
+		draw_line(Vector2(x,0),Vector2(x,p.stop_y),Color(0.26,0.34,0.40,0.17))
+	for y in range(0,int(p.stop_y),32):
+		draw_line(Vector2(0,y),Vector2(p.field_width,y),Color(0.26,0.34,0.40,0.17))
+	draw_line(Vector2(0,p.wall_top),Vector2(p.field_width,p.wall_top),Color("#79848e"),2.0)
+	for f in data.player.fields:
+		var tint := Color(0.95,0.35,0.10,0.20) if f.kind == "field" else Color(0.32,0.75,1.0,0.20)
+		draw_circle(f.position,f.radius,tint)
+	for u in data.enemy.units:
+		var r: Rect2 = u.rect
+		if sheet != null:
+			var modulate_color := Color(1.0,0.70,0.70) if u.hit_flash else Color.WHITE
+			draw_texture_rect_region(sheet,r,Rect2(u.atlas),modulate_color)
+		else:
+			# Missing private local asset is visible, never an invalid preload.
+			draw_rect(r.grow(-2),Color("#722f41"))
+		if u.variant == "E":
+			draw_rect(r.grow(-1),Color("#eacb6a"),false,2.0)
+		elif u.variant == "S":
+			draw_line(r.position,r.position+Vector2(r.size.x,0),Color("#bde596"),2.0)
+		elif u.variant == "B":
+			draw_rect(r.grow(-1),Color("#d67be9") if u.boss_phase_two else Color("#ca9fdf"),false,3.0)
+			var hp_bar := Rect2(r.position+Vector2(0,2),Vector2(r.size.x,5))
+			draw_rect(hp_bar,Color("#322638"))
+			draw_rect(Rect2(hp_bar.position,Vector2(hp_bar.size.x*float(u.hp)/float(u.max_hp),5)),Color("#ed7388"))
+		if u.barrier > 0:
+			if u.front_shield:
+				draw_line(Vector2(r.position.x,r.end.y-1),r.end-Vector2(0,1),Color("#d6bc70"),2.0)
+			else:
+				draw_rect(r.grow(-2),Color("#77abef"),false,2.0)
+		if u.temp_barrier > 0:
+			draw_rect(r.grow(-4),Color("#6fd9ce"),false,1.0)
+		if u.windup:
+			draw_circle(r.get_center(),minf(r.size.x,r.size.y)*0.38,Color(1.0,0.35,0.23,0.25))
+		if u.attack_aura or u.defense_aura or u.speed_aura:
+			draw_circle(r.get_center(),3.0,Color("#a7d693"))
+	for projectile in data.enemy.projectiles:
+		var color: Color = {"fire":Color("#ff9955"),"ice":Color("#7ed9ff"),"magic":Color("#c09aff"),"siege":Color("#e9a6c0")}.get(projectile.element,Color.WHITE)
+		draw_circle(projectile.position,projectile.radius,color)
+	for ball in data.player.balls:
+		var color: Color = {"fire":Color("#ff9c55"),"ice":Color("#8be3ff")}.get(ball.element,Color("#f3f4ee"))
+		draw_circle(ball.position,ball.radius,color)
+	var half_width: float = data.player.shield_half_width
+	if half_width > 0:
+		var center := float(p.field_width)*0.5
+		draw_line(Vector2(maxf(0,center-half_width),p.wall_top-1),Vector2(minf(p.field_width,center+half_width),p.wall_top-1),Color("#91daf0"),3.0)

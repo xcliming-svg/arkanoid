@@ -1,9 +1,12 @@
 extends "res://scripts/ui/phase6_screen.gd"
 const Face = preload("res://scripts/ui/components/phase6_slot_face.gd")
 const Health = preload("res://scripts/ui/components/phase6_health.gd")
+const Combat = preload("res://scripts/world/combat_world.gd")
+const CombatView = preload("res://scripts/world/combat_view.gd")
 const WALL_EDGE := T.TIGHT
 signal field_pointer(point: Vector2)
 var _battlefield: Battlefield
+var _combat_view: CombatView
 var _world_viewport: SubViewport
 var _view_rect := Rect2()
 var _price_icon: Texture2D
@@ -16,6 +19,7 @@ var _kills: Label
 var _time: Label
 var _health: Health
 var _header: HBoxContainer
+var _stage_label: Label
 var _cards: Array[VBoxContainer] = []
 var _faces: Array[Face] = []
 var _casts: Array[Button] = []
@@ -45,10 +49,32 @@ func apply_battlefield(value: Variant) -> bool:
 	if not _battlefield.configure(BattlefieldDefinition.load_definition(value)):
 		return false
 	if _try_relayout():
+		if is_instance_valid(_combat_view):
+			_combat_view.configure(_combat_view.combat,_battlefield.definition.id)
 		return true
 	# The session only commits on success. Keep the previous camera and HUD paired.
 	_battlefield.configure(previous)
 	return false
+
+func bind_combat(value: Combat) -> void:
+	if not is_instance_valid(_battlefield):
+		return
+	if value == null:
+		if is_instance_valid(_combat_view):
+			_combat_view.configure(null,_battlefield.definition.id)
+		return
+	if not is_instance_valid(_combat_view):
+		_combat_view = CombatView.new()
+		_combat_view.name = "CombatView"
+		_battlefield.add_child(_combat_view)
+		field_pointer.connect(_on_combat_pointer)
+	_combat_view.configure(value,_battlefield.definition.id)
+	_stage_label.text = "ST %02d" % value.stage
+	_relayout()
+
+func _on_combat_pointer(point: Vector2) -> void:
+	if is_instance_valid(_combat_view) and _combat_view.combat != null and _combat_view.combat.matches_field(_battlefield.definition.id):
+		_combat_view.combat.player.set_aim(point)
 
 func _exit_tree() -> void:
 	if is_instance_valid(_world):
@@ -63,6 +89,7 @@ func _build() -> void:
 	_price_icon = _hud.get_theme_icon("coin", &"Phase6Resources")
 	_header = $Hud/Navigation
 	_header.add_theme_constant_override("separation", T.GAP)
+	_stage_label = UI.label(_header, "ST 01")
 	_first_focus = UI.role_button(_header, Text.get_text(&"UI_TREE"), func() -> void: intent.emit(&"skill_tree"), Vector2(T.BUTTON_MIN_WIDTH, T.BUTTON_HEIGHT), &"Phase6Command")
 	UI.role_button(_header, Text.get_text(&"UI_PAUSE"), func() -> void: intent.emit(&"pause"), Vector2(T.BUTTON_MIN_WIDTH, T.BUTTON_HEIGHT), &"Phase6Command")
 	_group = $Hud/Arsenal
@@ -134,10 +161,18 @@ func set_geometry(value: Dictionary) -> bool:
 	var group := Rect2(Vector2(group_x, baseline - group_height), group_size)
 	var status_size := _status.get_combined_minimum_size().max(Vector2(T.STATUS_WIDTH, group_height))
 	var header := Rect2(Vector2.ZERO, _header.get_combined_minimum_size())
-	header.position = Vector2(safe.end.x - header.size.x, safe.position.y)
+	# Keep navigation out of the enemy field whenever the left castle bay fits.
+	var wall_y := _view_to_local_rect(_battlefield.get_hud_geometry().wall).position.y
+	var caption_top := hp.position.y-_health.get_theme_default_font_size()-T.TIGHT
+	var header_bottom := minf(minf(baseline,safe.end.y),caption_top)
+	var lower_header := Rect2(Vector2(safe.position.x,maxf(wall_y,header_bottom-header.size.y)),header.size)
+	if safe.encloses(lower_header) and not lower_header.intersects(group) and not lower_header.intersects(hp):
+		header = lower_header
+	else:
+		header.position = Vector2(safe.end.x-header.size.x,safe.position.y)
 	if bay.size.x < status_size.x or bay.size.y < status_size.y or bay.intersects(group) or bay.intersects(hp) or bay.intersects(header):
 		bay = Rect2(Vector2(safe.end.x - status_size.x, group.position.y - status_size.y - T.GAP), status_size)
-		if not safe.encloses(bay) or bay.position.y < header.end.y + T.GROUP_GAP:
+		if not safe.encloses(bay) or bay.intersects(header.grow(T.GAP)):
 			return false
 	if not field.encloses(header) or bay.intersects(header) or group.intersects(header) or hp.intersects(header):
 		return false

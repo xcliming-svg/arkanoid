@@ -32,6 +32,11 @@ func _initialize() -> void:
 		_out = "res://build/ui_standard_final"
 	elif loop == "v5":
 		_out = "res://build/v5_acceptance"
+	elif loop == "combat":
+		var run_dir := OS.get_environment("ARKANOID_COMBAT_RUN_DIR")
+		if not run_dir.begins_with("res://build/combat_rework/"):
+			run_dir = "res://build/combat_rework/manual_" + str(Time.get_ticks_msec())
+		_out = run_dir.path_join("ui_regression")
 	elif loop in ["guiassets_before", "guiassets_after"]:
 		_out = "res://build/ui_" + loop
 	elif loop in ["rendering_before", "rendering_after", "rendering_after_retry1"]:
@@ -1242,6 +1247,9 @@ func _integration() -> void:
 	if app.current_screen_id() != "battle":
 		app.queue_free()
 		return
+	# Freeze autonomous physics only in this UI fixture so input assertions do not race the combat clock.
+	# Real ticking and lifecycle are independently checked by combat_integration_runner.gd.
+	app.set_physics_process(false)
 	var saved: Dictionary = app.session_snapshot()
 	var model = app._session.ui_model()
 	var battle: BattleScreen = app._router.current as BattleScreen
@@ -1336,8 +1344,10 @@ func _integration() -> void:
 	check(is_equal_approx(battle._group.get_rect().end.y, minf(roundf(battle._view_to_local_rect(battle._battlefield.get_hud_geometry().wall).end.y), battle._health.position.y - T.HP_BORDER) - T.TIGHT), "V04 actual slot relationship to projected wall baseline")
 	check(not battle._group.get_rect().intersects(battle._status.get_rect()), "V10 arsenal and status separate")
 	var before_cast: Dictionary = model.snapshot()
+	var queued_before: int = app._combat.player._queued.size()
 	await _key(KEY_1)
-	check(model.snapshot() == before_cast, "V5 actual key missing adapter no upgrade")
+	var after_cast: Dictionary = model.snapshot()
+	check(after_cast.bonus == before_cast.bonus and after_cast.coins == before_cast.coins and after_cast.ranks == before_cast.ranks and float(after_cast.cooldowns.get("crit",0.0)) > 0.0 and app._combat.player._queued.size() == queued_before+1, "V5 actual key sends one real ball, no upgrade or charge")
 	await _click(battle._buys[0])
 	check(model.snapshot().bonus.get("crit", 0) == 1, "V5 actual purchase button upgrade")
 	var before_echo: Dictionary = model.snapshot()

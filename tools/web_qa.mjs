@@ -11,7 +11,8 @@ const project = resolve(fileURLToPath(new URL('..', import.meta.url)));
 // Explicit baseline and V5 local QA builds may override the usual export root.
 const webTag = process.env.ARKANOID_UI_WEB_BUILD ?? 'web';
 const renderingTag = ['ui_rendering_quality/before/export','ui_rendering_quality/after/export','ui_rendering_quality/after_retry1/export'].includes(webTag);
-if (!renderingTag && !['web','web_guiassets_before','web_guiassets_after','web_v5'].includes(webTag)) throw Error('Invalid Web QA build tag');
+const combatTag = /^combat_rework\/\d{8}_\d{6}_\d{3}\/web$/.test(webTag);
+if (!renderingTag && !combatTag && !['web','web_guiassets_before','web_guiassets_after','web_v5'].includes(webTag)) throw Error('Invalid Web QA build tag');
 const web = join(project, 'build', webTag);
 const qaParent = renderingTag ? resolve(web, '..', 'web') : join(project, 'build');
 if (renderingTag) mkdirSync(qaParent, { recursive: true });
@@ -199,12 +200,16 @@ try {
   await key('Enter');
   const battle = await capture('web_battle');
   check(!menu.equals(battle), 'new game changes rendered screen');
+  const geometry = loadGeometry();
+  // Moving enemies, balls and the clock make whole-frame identity invalid.
+  // Retain the exact static HUD comparison on independent controls.
+  const initialBattleHud = [await region(geometry.battle_coin),await region(geometry.battle_buy)];
+  const sameBattleHud = async () => (await region(geometry.battle_coin)) === initialBattleHud[0] && (await region(geometry.battle_buy)) === initialBattleHud[1];
   const before = await until(async () => { const data = await progress(); return data?.schema_version === 1 && data?.session_id && data?.resume_point_id === 'battle' && data; }, 15000);
   check(!!before, 'initial checkpoint persisted to IndexedDB');
   await key('Escape');
   const pause = await capture('web_pause');
   check(!battle.equals(pause), 'ESC changes rendered screen');
-  const geometry = loadGeometry();
   await clickRect(geometry.pause_settings);
   const settings = await capture('web_settings');
   check(!pause.equals(settings), 'mouse settings changes rendered screen');
@@ -231,7 +236,7 @@ try {
   await key('Tab');
   await key('Enter');
   const continued = await capture('web_continue');
-  check(continued.equals(battle), 'Continue returns to the same rendered battle screen');
+  check(await sameBattleHud(), 'Continue restores the same static battle HUD');
   await key('Escape');
   await capture('web_exit_disabled_before');
   // Compare stable UI regions, excluding the previously focused Resume button.
@@ -245,7 +250,7 @@ try {
   check(beforeExit === afterExit && await evaluate("!document.getElementById('status')"), 'Web Exit disabled and page remains open');
   await key('Escape');
   const resumedAfterExit = await capture('web_resume_after_exit');
-  check(resumedAfterExit.equals(battle), 'ESC still resumes battle after disabled Exit click');
+  check(await sameBattleHud(), 'ESC still resumes battle after disabled Exit click');
   // Phase 6 product navigation: the focused battle action opens the tree;
   // the tree's default action returns to the same session without changing v1.
   await key('Enter');
@@ -253,7 +258,7 @@ try {
   check(!tree.equals(battle), 'Phase 6 Battle to Tree rendered transition');
   await key('Enter');
   const returned = await capture('web_phase6_return');
-  check(returned.equals(battle), 'Phase 6 Tree to Battle returns to prior HUD');
+  check(await sameBattleHud(), 'Phase 6 Tree to Battle returns to prior HUD');
   check(JSON.stringify(await progress()) === JSON.stringify(before), 'Phase 6 UI navigation preserves stored v1');
   for (const [width,height] of [[1280,720],[1920,1080],[2048,1152],[853,480],[1024,768]]) {
     await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});

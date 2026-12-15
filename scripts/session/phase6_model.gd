@@ -119,6 +119,103 @@ func value(id: String, permanent: int = -1, extra: int = -1) -> float:
 func snapshot() -> Dictionary:
 	return {"revision": _revision, "ranks": _ranks.duplicate(true), "paid": _paid.duplicate(true), "discovered": _discovered.duplicate(), "seen": _seen.duplicate(), "slots": _slots.duplicate(), "bonus": _bonus.duplicate(), "coins": _coins, "capacity": capacity(), "active_count": active_count(), "hp": _hp, "max_hp": _max_hp, "kills": _kills, "seconds": _seconds, "ended": _ended, "cooldowns": _cooldowns.duplicate(), "battle_active": _battle_active, "interactive": _interactive, "shield_hp": _shield_hp, "shield_time": _shield_time, "defense_times": _defense_times.duplicate(), "wall_requests": _wall_requests.duplicate(true)}
 
+## v1 growth extension: only durable skill-node state. Temporary combat
+## upgrades, cooldowns, projectiles and HP are intentionally not persisted.
+func campaign_growth(stage: int) -> Dictionary:
+	var out := {"campaign_version":1,"campaign_stage":stage,"campaign_coins":_coins}
+	for id in _defs:
+		if rank(id) > 0:
+			out["campaign_rank_"+id] = rank(id)
+		if _seen.has(id):
+			out["campaign_seen_"+id] = 1
+		if _discovered.has(id):
+			out["campaign_discovered_"+id] = 1
+		var slot := _slots.find(id)
+		if slot >= 0:
+			out["campaign_slot_"+id] = slot+1
+	return out
+
+## Restore only into a fresh, inactive provider. Validate completely before
+## applying; rank prices are reconstructed using the unchanged V5 schedule.
+func restore_campaign_growth(data: Dictionary) -> bool:
+	if _battle_started or _interactive or _publishing or _requesting:
+		return false
+	if not _checkpoint_integer(data.get("campaign_version"),1,1):
+		return false
+	var stage: Variant = data.get("campaign_stage")
+	var coins: Variant = data.get("campaign_coins")
+	if not _checkpoint_integer(stage,1,16) or not _checkpoint_integer(coins,0,2147483647):
+		return false
+	var ranks: Dictionary = {}
+	var paid: Dictionary = {}
+	var discovered: Dictionary = {}
+	var seen: Dictionary = {}
+	var slots: Array[String] = ["","","","","",""]
+	for key in data:
+		if not key is String:
+			return false
+		if not key.begins_with("campaign_") or key in ["campaign_version","campaign_stage","campaign_coins"]:
+			continue
+		var matched := false
+		for kind in ["rank","seen","discovered","slot"]:
+			var prefix: String = "campaign_"+kind+"_"
+			if not key.begins_with(prefix):
+				continue
+			matched = true
+			var id: String = key.trim_prefix(prefix)
+			if not _defs.has(id):
+				return false
+			var v: Variant = data[key]
+			match kind:
+				"rank":
+					if not _checkpoint_integer(v,1,int(_defs[id].max)):
+						return false
+					ranks[id] = int(v)
+					var history: Array = []
+					for level in range(int(v)):
+						history.append(price(id,level))
+					paid[id] = history
+				"seen","discovered":
+					if not _checkpoint_integer(v,1,1):
+						return false
+					if kind == "seen":
+						seen[id] = true
+					else:
+						discovered[id] = true
+				"slot":
+					if not _checkpoint_integer(v,1,6) or _defs[id].type != "A" or not slots[int(v)-1].is_empty():
+						return false
+					slots[int(v)-1] = id
+			break
+		if not matched:
+			return false
+	var acquired := 0
+	for id in ranks:
+		if not prerequisites_met(_defs[id],ranks):
+			return false
+		if _defs[id].type == "A":
+			acquired += 1
+	var limit := 0
+	for threshold in THRESHOLDS:
+		if acquired >= threshold:
+			limit += 1
+	for i in range(slots.size()):
+		if not slots[i].is_empty() and (i >= limit or not ranks.has(slots[i])):
+			return false
+	_ranks = ranks
+	_paid = paid
+	_discovered = discovered
+	_seen = seen
+	_slots = slots
+	_coins = int(coins)
+	_discover()
+	_max_hp = value("castleHP")
+	_hp = _max_hp
+	return true
+
+static func _checkpoint_integer(value: Variant, low: int, high: int) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and float(value) >= low and float(value) <= high and floor(float(value)) == float(value)
+
 func _result(ok: bool, reason: StringName = &"") -> Dictionary:
 	return {"ok": ok, "reason": reason}
 

@@ -106,6 +106,23 @@ func _initialize() -> void:
 			print("PACK_SKILL_FORBIDDEN " + path)
 			failed = true
 	print("PACK_SKILL_TEXTURES ", skill_count, "/41")
+	# The runtime atlas must survive export; individual comparison PNGs and
+	# test runners are not release assets.
+	var legion_sheet := "res://local/legion/spritesheet.png"
+	var atlas: Texture2D = load(legion_sheet) as Texture2D if ResourceLoader.exists(legion_sheet) else null
+	if atlas == null or atlas.get_size() != Vector2(224,224):
+		print("PACK_LEGION_ATLAS_MISSING_OR_SIZE")
+		failed = true
+	for i in range(1,50):
+		var raw := "res://local/legion/sprites/sprite%d.png" % i
+		if FileAccess.file_exists(raw) or FileAccess.file_exists(raw+".import") or ResourceLoader.exists(raw):
+			print("PACK_LEGION_RAW_FORBIDDEN "+raw)
+			failed = true
+	for runner in ["combat_integration_runner","enemy_catalog_runner","legion_runtime_runner","combat_balance_runner"]:
+		var test_path: String = "res://tests/"+String(runner)+".gd"
+		if FileAccess.file_exists(test_path) or FileAccess.file_exists(test_path+".remap") or ResourceLoader.exists(test_path):
+			print("PACK_COMBAT_TEST_FORBIDDEN "+test_path)
+			failed = true
 	if not failed:
 		print("ARKANOID_PACK_ISOLATION_OK")
 	quit(1 if failed else 0)
