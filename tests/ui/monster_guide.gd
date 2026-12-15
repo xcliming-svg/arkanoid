@@ -27,6 +27,9 @@ var accumulator := 0.0
 var wall_damage := 0.0
 var wall_hits := 0
 var reported_exit := false
+var browser_qa: JavaScriptObject
+var browser_qa_departed: Dictionary = {}
+var browser_qa_contact := true
 var ready_to_run := false
 var previous_time_scale := 1.0
 var previous_pause := false
@@ -44,6 +47,12 @@ func _ready() -> void:
 	_build_controls()
 	_set_speed(2)
 	_start_stage(1)
+	if OS.has_feature("web"):
+		var window := JavaScriptBridge.get_interface("window")
+		if window != null and window.monsterGuideQA == true:
+			browser_qa = window
+			speeds.select(5)
+			_set_speed(5)
 	if "--monster-guide-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
 
@@ -117,6 +126,8 @@ func _start_stage(value: int) -> bool:
 	wall_damage = 0.0
 	wall_hits = 0
 	reported_exit = false
+	browser_qa_departed.clear()
+	browser_qa_contact = true
 	view.configure(null, field.definition.id if field.definition != null else &"spring")
 	combat.clear()
 	var profile := Profile.get_stage(value)
@@ -157,10 +168,22 @@ func _process(delta: float) -> void:
 		if not _tick_once():
 			return
 	_update_status()
+	if browser_qa != null:
+		_report_browser_frame.call_deferred()
 
 func _tick_once() -> bool:
+	var before: Dictionary = {}
+	if browser_qa != null:
+		for id in combat.sim.unit_ids():
+			var unit := combat.sim.unit(id)
+			before[id] = unit.rect.end.y
 	if not combat.step(0.0):
 		return _error("Simulation failed: " + combat.sim.fault)
+	if browser_qa != null:
+		for id in before:
+			if combat.sim.unit(id) == null:
+				browser_qa_departed[id] = true
+				browser_qa_contact = browser_qa_contact and float(before[id]) >= float(combat.sim.profile.wall_top) - 2.0
 	if not reported_exit and combat.sim.wall_exits > 0:
 		reported_exit = true
 		print("MONSTER_GUIDE_FIRST_EXIT ", BUILD_ID, " stage=", stage_id, " tick=", combat.sim.now_tick, " exits=", combat.sim.wall_exits, " hits=", wall_hits)
@@ -169,6 +192,26 @@ func _tick_once() -> bool:
 		view.configure(combat, field.definition.id)
 		_set_paused(true)
 	return true
+
+# Only enabled by the isolated browser acceptance runner. Inspect the real
+# renderer's frame snapshot rather than constructing a second drawing model.
+func _report_browser_frame() -> void:
+	if browser_qa == null or view._snapshot.is_empty():
+		return
+	var rendered: Array = []
+	var still_rendered := 0
+	for u in view._snapshot.enemy.units:
+		rendered.append(int(u.instance_id))
+		if browser_qa_departed.has(int(u.instance_id)):
+			still_rendered += 1
+	browser_qa.monsterGuideReport = JSON.stringify({
+		"build": BUILD_ID, "tick": combat.sim.now_tick, "exits": combat.sim.wall_exits,
+		"hits": wall_hits, "departed": browser_qa_departed.size(),
+		"contact": browser_qa_contact, "still_rendered": still_rendered,
+		"rendered": rendered, "active": combat.sim.active_count(),
+		"entered": int(combat.sim.metrics.entered),
+		"width": viewport.size.x, "height": viewport.size.y
+	})
 
 func _single_step() -> void:
 	if not get_tree().paused or not ready_to_run or combat.sim.ended:

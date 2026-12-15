@@ -136,6 +136,17 @@ jobs:
           timeout 120 godot --headless --main-pack "$output.pck" -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
+      - name: Verify enemy exits in real Web browser
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser" "${GITHUB_SHA:0:10}"
+      - uses: actions/upload-artifact@v4
+        if: always() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'))
+        with:
+          name: arkanoid-monster-guide-browser
+          path: ${{ runner.temp }}/monster-guide-browser
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         with:
