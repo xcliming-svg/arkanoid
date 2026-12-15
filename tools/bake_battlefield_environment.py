@@ -270,7 +270,8 @@ def save(name, image, fields, output):
     lines.extend(f"{key} = {value}" for key,value in fields.items())
     path = output / (name+".tres")
     temp = path.with_suffix(".tmp")
-    temp.write_text("\n".join(lines)+"\n", encoding="utf8")
+    # Match the repository LF contract on every platform, including Windows.
+    temp.write_text("\n".join(lines)+"\n", encoding="utf8", newline="\n")
     temp.replace(path)
 
 

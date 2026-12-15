@@ -24,6 +24,9 @@ func _ready() -> void:
 	var disable_picking := OS.has_feature("web") and bool(JavaScriptBridge.eval("window.__arkanoidExitTraceDisablePicking===true",true))
 	if disable_picking:
 		get_tree().root.physics_object_picking = false
+	else:
+		check(ProjectSettings.get_setting("physics/common/enable_object_picking") == false, "product project disables physics picking")
+		check(not get_tree().root.physics_object_picking, "root picking disabled without QA override")
 	TRACE.mark(get_tree(),"product.ready",{"picking_disabled_by_control":disable_picking,"root_physics_picking":get_tree().root.physics_object_picking},trace_mode)
 	_run.call_deferred()
 

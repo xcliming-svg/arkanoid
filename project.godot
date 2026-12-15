@@ -53,6 +53,9 @@ skill_cast_6={
 locale/translations=PackedStringArray("res://assets/i18n/ko.po")
 locale/fallback="ko"
 
+[physics]
+common/enable_object_picking=false
+
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
