@@ -14,3 +14,5 @@ The existing CombatWorld, stage profile, CombatView and battlefield environment 
 The debug scene is excluded from the product Web preset. CI builds a separate Web export with the debug scene as its entry point, and includes it under `monster-guide/` in the main Pages deployment. The production game entry point is unchanged. Published URL after successful deployment: https://xcliming-svg.github.io/arkanoid/monster-guide/.
 
 In the guide only, enemies advance to the actual wall collision line. Attack-capable enemies use their existing windup and one attack action, then exit without kill rewards; support-only enemies exit without damage. The normal campaign retains its original attack range and repeated attacks.
+
+Web export filenames include the commit ID to prevent stale executable or PCK caching. The control strip displays the build ID and cumulative exits; `MONSTER_GUIDE_FIRST_EXIT` identifies the first real wall exit. The stage 1 smoke test compares every disappeared unit ID against the wall-exit and damage-event increments.

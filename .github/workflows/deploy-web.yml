@@ -122,14 +122,18 @@ jobs:
           cd "$preview"
           mkdir -p scenes/debug
           cp tests/ui/monster_guide.gd scenes/debug/monster_guide.gd
+          version="${GITHUB_SHA:0:10}"
+          sed -i "s/const BUILD_ID := \"local\"/const BUILD_ID := \"$version\"/" scenes/debug/monster_guide.gd
           sed 's@res://tests/ui/monster_guide.gd@res://scenes/debug/monster_guide.gd@' tests/ui/monster_guide.tscn > scenes/debug/monster_guide.tscn
           sed -i 's@run/main_scene="res://scenes/main.tscn"@run/main_scene="res://scenes/debug/monster_guide.tscn"@' project.godot
           godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/monster-guide-import.log"
-          godot --headless --path . --export-release Web "$RUNNER_TEMP/monster-guide-web/index.html" 2>&1 | tee "$RUNNER_TEMP/monster-guide-export.log"
-          test -s "$RUNNER_TEMP/monster-guide-web/index.html"
-          test -s "$RUNNER_TEMP/monster-guide-web/index.wasm"
-          test -s "$RUNNER_TEMP/monster-guide-web/index.pck"
-          timeout 120 godot --headless --main-pack "$RUNNER_TEMP/monster-guide-web/index.pck" -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
+          output="$RUNNER_TEMP/monster-guide-web/guide-$version"
+          godot --headless --path . --export-release Web "$output.html" 2>&1 | tee "$RUNNER_TEMP/monster-guide-export.log"
+          test -s "$output.html"
+          test -s "$output.wasm"
+          test -s "$output.pck"
+          cp "$output.html" "$RUNNER_TEMP/monster-guide-web/index.html"
+          timeout 120 godot --headless --main-pack "$output.pck" -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
       - uses: actions/upload-artifact@v4

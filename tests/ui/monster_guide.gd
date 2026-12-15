@@ -6,6 +6,7 @@ const CombatView = preload("res://scripts/world/combat_view.gd")
 const Profile = preload("res://scripts/world/stage_enemy_profile.gd")
 const SPEEDS: Array[float] = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
 const SEED := 0
+const BUILD_ID := "local"
 const DT := 1.0 / 60.0
 const MAX_TICKS_PER_FRAME := 24
 
@@ -25,6 +26,7 @@ var speed := 1.0
 var accumulator := 0.0
 var wall_damage := 0.0
 var wall_hits := 0
+var reported_exit := false
 var ready_to_run := false
 var previous_time_scale := 1.0
 var previous_pause := false
@@ -114,6 +116,7 @@ func _start_stage(value: int) -> bool:
 	accumulator = 0.0
 	wall_damage = 0.0
 	wall_hits = 0
+	reported_exit = false
 	view.configure(null, field.definition.id if field.definition != null else &"spring")
 	combat.clear()
 	var profile := Profile.get_stage(value)
@@ -158,6 +161,9 @@ func _process(delta: float) -> void:
 func _tick_once() -> bool:
 	if not combat.step(0.0):
 		return _error("Simulation failed: " + combat.sim.fault)
+	if not reported_exit and combat.sim.wall_exits > 0:
+		reported_exit = true
+		print("MONSTER_GUIDE_FIRST_EXIT ", BUILD_ID, " stage=", stage_id, " tick=", combat.sim.now_tick, " exits=", combat.sim.wall_exits, " hits=", wall_hits)
 	if combat.sim.ended:
 		accumulator = 0.0
 		view.configure(combat, field.definition.id)
@@ -173,10 +179,10 @@ func _single_step() -> void:
 		_update_status()
 
 func _update_status() -> void:
-	status.text = "%6.1f / %ds | Enemies %d | Shots %d | Exits %d | Wall hits %d / %.1f%s" % [
+	status.text = "%5.1f/%ds | Enemies %d | Shots %d | Exits %d | Hits %d / %.1f | %s%s" % [
 		float(combat.sim.now_tick) * DT, int(combat.sim.profile.duration),
 		combat.sim.active_count(), combat.sim.projectile_count(), combat.sim.wall_exits, wall_hits, wall_damage,
-		" | End" if combat.sim.ended else ""
+		BUILD_ID, " | End" if combat.sim.ended else ""
 	]
 
 func _smoke() -> void:
@@ -194,9 +200,22 @@ func _smoke() -> void:
 	# Natural movement through the wall: check repeated waves and no player kills.
 	if ok and _start_stage(1):
 		_set_paused(true)
+		var departed: Dictionary = {}
 		for tick in range(60 * 45):
-			if not combat.step(0.0):
+			var before: Array = combat.sim.unit_ids()
+			var prior_exits: int = combat.sim.wall_exits
+			var prior_hits: int = wall_hits
+			if not _tick_once():
 				ok = false
+				break
+			var removed := 0
+			for id in before:
+				if combat.sim.unit(id) == null:
+					removed += 1
+					ok = ok and not departed.has(id)
+					departed[id] = true
+			ok = ok and removed == combat.sim.wall_exits - prior_exits and removed == wall_hits - prior_hits
+			if not ok:
 				break
 		ok = ok and combat.sim.wall_exits > 0 and wall_hits == combat.sim.wall_exits
 		ok = ok and int(combat.sim.metrics.entered) >= 2 and int(combat.sim.metrics.kills) == 0
