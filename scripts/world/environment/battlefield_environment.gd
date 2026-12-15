@@ -124,7 +124,10 @@ func set_show_stones(value: bool) -> void:
 	ground.show_stones = value
 	_generation += 1
 
-func clear_dynamic() -> void:
+func clear_dynamic(owner_node: Node = null) -> void:
+	if owner_node != null and _dynamic_owner != owner_node:
+		return
+	_dynamic_owner = null
 	for caster: Sprite2D in _dynamic.values():
 		cast_shadows.remove_caster(caster)
 	_dynamic.clear()
@@ -161,17 +164,24 @@ static func footprint(image: Image, region: Rect2i) -> Dictionary:
 	return {"bottom":bottom,"left":left,"right":right,"spans":spans}
 
 func submit_monsters(owner_node: Node, sheet: Texture2D, units: Array) -> void:
-	if definition == null or sheet == null or not is_instance_valid(owner_node):
-		clear_dynamic()
+	if not is_instance_valid(owner_node):
 		return
-	if _dynamic_owner != owner_node:
+	if definition == null or sheet == null or not owner_node.is_inside_tree() or units.is_empty():
+		clear_dynamic(owner_node)
+		return
+	if _dynamic_owner != owner_node or _foot_sheet != sheet:
 		clear_dynamic()
 		_dynamic_owner = owner_node
 	if _foot_sheet != sheet:
-		clear_dynamic()
 		_foot_sheet = sheet
 		_foot_image = sheet.get_image()
 		_foot_cache.clear()
+		if _foot_image != null and _foot_image.is_compressed() and _foot_image.decompress() != OK:
+			_foot_image = null
+		if _foot_image == null or _foot_image.is_empty():
+			push_warning("Monster atlas pixels unavailable, skipping monster shadows")
+	if _foot_image == null or _foot_image.is_empty():
+		return
 	var seen: Dictionary = {}
 	var bands: Array[Dictionary] = []
 	for unit: Dictionary in units:
@@ -185,7 +195,6 @@ func submit_monsters(owner_node: Node, sheet: Texture2D, units: Array) -> void:
 		var feet: Dictionary = _foot_cache[region]
 		if feet.is_empty():
 			continue
-		seen[id] = true
 		var scale_factor := rect.size / Vector2(region.size)
 		var base_y: float = rect.position.y + float(feet.bottom)*scale_factor.y
 		var pose := WorldShadowLayer.projection(rect.position,base_y)
@@ -194,8 +203,12 @@ func submit_monsters(owner_node: Node, sheet: Texture2D, units: Array) -> void:
 		var caster: Sprite2D = _dynamic.get(id)
 		if not is_instance_valid(caster):
 			caster = cast_shadows.add_caster(owner_node)
+			if caster == null:
+				continue
 			_dynamic[id] = caster
-		cast_shadows.update_caster(caster,sheet,Rect2(region),pose)
+		if not cast_shadows.update_caster(caster,sheet,Rect2(region),pose):
+			continue
+		seen[id] = true
 		var core := ceili(definition.world_size.x/1024.0)
 		for span: Vector2i in feet.spans:
 			var x := roundi(rect.position.x + span.x*scale_factor.x)

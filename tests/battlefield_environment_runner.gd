@@ -6,6 +6,7 @@ const STORE := preload("res://scripts/persistence/json_store.gd")
 const SCHEMAS := preload("res://scripts/persistence/schemas.gd")
 const FAULT := preload("res://tests/fault_environment_battle.gd")
 const WORLD := preload("res://scripts/world/combat_world.gd")
+const COMBAT_VIEW := preload("res://scripts/world/combat_view.gd")
 const EXPECTED := {"spring":[1024,576,480,569,6], "summer":[1280,720,608,711,6], "autumn":[1536,866,736,855,10], "winter":[2048,1158,992,1144,18]}
 const PILLARS: Array[int] = [5,2,8,3,6]
 var failures: int = 0
@@ -121,6 +122,11 @@ func _shadow_tests(env: BattlefieldEnvironment) -> void:
 	check(not layer.set_extent(Vector2i.ZERO),"reject extent")
 	var previous := layer.update_count
 	check(layer.update_caster(caster,tex,Rect2(0,0,8,8),pose) and layer.update_count == previous,"unchanged caster")
+	var flipped := pose
+	flipped.x = -pose.x
+	flipped.origin.x += 8.0
+	check(layer.update_caster(caster,tex,Rect2(0,0,8,8),flipped,0.7) and caster.transform == flipped,"flipped virtual caster")
+	check(not layer.update_caster(caster,tex,Rect2(0,0,8,8),flipped,1.1) and is_equal_approx(caster.self_modulate.a,0.7),"invalid alpha preserves caster")
 	layer.remove_caster(caster)
 	layer.remove_caster(caster)
 	check(not layer.update_caster(caster,tex,Rect2(0,0,8,8),pose),"removed handle")
@@ -137,6 +143,11 @@ func _monster_tests(env: BattlefieldEnvironment) -> void:
 	var info := BattlefieldEnvironment.footprint(fixture,Rect2i(0,0,10,12))
 	check(info.bottom == 7 and info.left == 1 and info.right == 8 and info.spans == [Vector2i(1,2),Vector2i(7,1)],"independent foot spans")
 	check(BattlefieldEnvironment.footprint(fixture,Rect2i(0,8,10,4)).is_empty(),"empty frame")
+	var scaled := {"instance_id":42,"rect":Rect2(100,120,20,24),"atlas":Rect2i(0,0,10,12)}
+	env.submit_monsters(env,ImageTexture.create_from_image(fixture),[scaled])
+	var bands := env.contact_shadows._feet.bands
+	check(bands.size() == 4 and bands[0].rect == Rect2(101,132,7,3) and bands[1].rect == Rect2(102,132,5,2) and bands[3].rect == Rect2(114,132,3,2),"scaled winter contacts use opaque feet")
+	env.clear_dynamic()
 	var sheet := load("res://local/legion/spritesheet.png") as Texture2D
 	check(sheet != null,"real atlas required")
 	if sheet == null:
@@ -161,6 +172,23 @@ func _monster_tests(env: BattlefieldEnvironment) -> void:
 		check(caster.transform != original and caster == env._dynamic[first.instance_id],"move same handle")
 	env.submit_monsters(env,sheet,[])
 	check(env._dynamic.is_empty() and env.contact_shadows._feet.bands.is_empty(),"empty clears")
+	var view := COMBAT_VIEW.new()
+	view.environment = env
+	env.get_parent().add_child(view)
+	view.configure(world,&"winter")
+	check(not env._dynamic.is_empty(),"bound view submits shadows")
+	view.hide()
+	check(env._dynamic.is_empty() and env.contact_shadows._feet.bands.is_empty(),"hide clears both masks immediately")
+	view._prepare_frame()
+	check(env._dynamic.is_empty(),"hidden view stays clear")
+	view.show()
+	check(not env._dynamic.is_empty() and not env.contact_shadows._feet.bands.is_empty(),"show resubmits current pose")
+	env.clear_dynamic(env)
+	check(not env._dynamic.is_empty(),"stale owner cannot clear new view")
+	view.configure(world,&"spring")
+	check(env._dynamic.is_empty() and env.contact_shadows._feet.bands.is_empty(),"field mismatch clears both masks")
+	view.configure(null,&"spring")
+	view.queue_free()
 	world.clear()
 
 func _transaction() -> void:
@@ -190,11 +218,18 @@ func _transaction() -> void:
 		var controls: Array[Rect2] = [battle._header.get_rect(),battle._group.get_rect(),battle._status.get_rect(),battle._health.get_rect()]
 		var castle_texture := env.castle.texture
 		var saved: Dictionary = progress.read().data
+		var extent := env.cast_shadows._mask.size
+		var ground_texture := env.ground.texture
+		var castle_pose := env._static_caster.transform
+		battle.reject_layout = true
+		check(not app.request_battlefield("winter"),"HUD relayout rejects")
+		check(battle._battlefield.definition == previous and env.definition == previous and app._session.battlefield_id == previous.id and battle._geometry == geometry and battle._world_viewport.get_canvas_transform() == camera,"HUD rejection preserves projection and session")
 		battle.reject_late = true
 		check(not app.request_battlefield("winter"),"late commit rejects")
 		for frame in range(2):
 			check(battle._battlefield.definition == previous and env.definition == previous and app._session.battlefield_id == previous.id and env.castle.texture == castle_texture and battle._geometry == geometry and battle._world.get_rect() == world_rect and battle._world_viewport.get_canvas_transform() == camera,"late failure preserves field frame "+str(frame))
 			check(controls == [battle._header.get_rect(),battle._group.get_rect(),battle._status.get_rect(),battle._health.get_rect()] and progress.read().data == saved,"late failure preserves controls/V1")
+			check(env.ground.texture == ground_texture and env._static_caster.transform == castle_pose and env.cast_shadows._mask.size == extent and env.contact_shadows._mask.size == extent,"late failure preserves ground and masks")
 			await process_frame
 		check(app.request_battlefield("winter"),"recovery after late fault")
 	app.queue_free()

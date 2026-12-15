@@ -75,14 +75,16 @@ func update_caster(caster: Sprite2D, source: Texture2D, region: Rect2, pose: Tra
 		return false
 	if not region.position.is_finite() or not region.size.is_finite() or not region.has_area() or not Rect2(Vector2.ZERO, source.get_size()).encloses(region):
 		return false
-	if caster.texture == source and caster.transform == pose and caster.region_rect == region and caster.self_modulate.a == alpha:
+	# Color channels use float32, while the caller's alpha is a float64.
+	var modulation := Color(1,1,1,alpha)
+	if caster.texture == source and caster.transform == pose and caster.region_rect == region and caster.self_modulate == modulation:
 		return true
 	caster.texture = source
 	caster.region_enabled = true
 	caster.region_rect = region
 	caster.region_filter_clip_enabled = true
 	caster.transform = pose
-	caster.self_modulate = Color(1,1,1,alpha)
+	caster.self_modulate = modulation
 	invalidate()
 	return true
 

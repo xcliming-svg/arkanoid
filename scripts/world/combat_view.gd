@@ -16,15 +16,18 @@ func _ready() -> void:
 	_overlay.z_index = 2 # Relative to CombatView (world z=3).
 	add_child(_overlay)
 	_overlay.draw.connect(_draw_overlay)
+	visibility_changed.connect(_prepare_frame)
 
 func configure(value: Combat, id: StringName) -> void:
 	if combat != value and is_instance_valid(environment):
-		environment.clear_dynamic()
+		environment.clear_dynamic(self)
 	combat = value
 	field_id = id
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if sheet == null and ResourceLoader.exists(SHEET_PATH,"Texture2D"):
 		sheet = ResourceLoader.load(SHEET_PATH,"Texture2D") as Texture2D
+	if sheet == null and value != null:
+		push_warning("Monster atlas unavailable, using fallback and skipping shadows: " + SHEET_PATH)
 	if drop_textures.is_empty():
 		for key in ["normal","fire","ice","explosion","coin","heart"]:
 			var path := "res://local/drop_economy/"+String(key)+".png"
@@ -36,10 +39,12 @@ func _process(_delta: float) -> void:
 	_prepare_frame()
 
 func _prepare_frame() -> void:
-	if combat == null or not combat.matches_field(field_id):
+	if not is_visible_in_tree() or combat == null or not combat.matches_field(field_id):
+		if _snapshot.is_empty():
+			return
 		_snapshot = {}
 		if is_instance_valid(environment):
-			environment.clear_dynamic()
+			environment.clear_dynamic(self)
 	else:
 		_snapshot = combat.snapshot()
 		if is_instance_valid(environment):
@@ -50,7 +55,7 @@ func _prepare_frame() -> void:
 
 func _exit_tree() -> void:
 	if is_instance_valid(environment) and environment.is_node_ready():
-		environment.clear_dynamic()
+		environment.clear_dynamic(self)
 
 func _draw() -> void:
 	if _snapshot.is_empty() or combat == null:

@@ -176,8 +176,13 @@ func _initialize() -> void:
 			else:
 				var dimensions: Dictionary = {"spring":[1024,608],"summer":[1280,752],"autumn":[1536,898],"winter":[2048,1190]}
 				var expected: Array = dimensions[required.get_file().get_basename()]
+				var definition_path := "res://data/battlefields/" + required.get_file()
+				var definition: Resource = load(definition_path) if ResourceLoader.exists(definition_path) else null
 				if image.get_size() != Vector2i(expected[0],expected[1]):
 					print("PACK_ENV_INVALID_SIZE ",required)
+					failed = true
+				elif definition == null or not art.has_method("valid_ground") or not bool(art.call("valid_ground",definition,image)):
+					print("PACK_ENV_INVALID_GROUND ",required)
 					failed = true
 		for suffix in [".remap",".import"]:
 			if FileAccess.file_exists(required+suffix):
@@ -201,10 +206,10 @@ func _initialize() -> void:
 			if not normalized in environment_files:
 				print("PACK_ENV_UNAPPROVED ",path)
 				failed = true
-		elif path.begins_with("res://demo/") or path.begins_with("res://reference/") or path.get_file() in ["1. Medieval Terrain & Cobblestone Ground.png","3. Medieval Castles & Royal Architecture.png","9. Medieval Nature, Forest Edges & Farmland.png","source.png","battlefield_environment_sources.json","bake_battlefield_environment.py"]:
+		elif path.begins_with("res://demo/") or path.begins_with("res://reference/") or normalized.get_file() in ["1. Medieval Terrain & Cobblestone Ground.png","3. Medieval Castles & Royal Architecture.png","9. Medieval Nature, Forest Edges & Farmland.png","source.png","battlefield_environment_sources.json","bake_battlefield_environment.py"]:
 			print("PACK_ENV_FORBIDDEN ",path)
 			failed = true
-		elif path.begins_with("res://.godot/") and ("battlefield_environment" in path or "battlefield_artwork" in path or "battlefield_ground" in path or "battlefield_castle" in path or "shadow_mask" in path):
+		elif path.begins_with("res://.godot/") and ("battlefield_environment" in path or "battlefield_artwork" in path or "battlefield_ground" in path or "battlefield_castle" in path or "world_shadow_layer" in path or "shadow_mask" in path):
 			if not path in env_internal:
 				print("PACK_ENV_INTERNAL_UNAPPROVED ",path)
 				failed = true

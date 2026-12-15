@@ -319,7 +319,10 @@ def generate(folder, parts):
 def publish(candidate, target, inject=False):
     if target.is_symlink() or target.parent.is_symlink():
         raise ValueError("Symlink output forbidden")
-    backup = candidate.parent / "previous"
+    # A failed restore must survive cleanup of the temporary bake directory.
+    backup = target.with_name("." + target.name + ".previous")
+    if backup.exists() or backup.is_symlink():
+        raise FileExistsError(f"Previous art awaits recovery: {backup}")
     had_previous = target.exists()
     if had_previous:
         if not target.is_dir() or {p.name for p in target.iterdir()} != {n+".tres" for n in NAMES}:
@@ -331,8 +334,13 @@ def publish(candidate, target, inject=False):
         candidate.rename(target)
     except BaseException:
         if had_previous:
-            backup.rename(target)
+            try:
+                backup.rename(target)
+            except OSError as error:
+                raise RuntimeError(f"Restore failed, previous art retained at {backup}") from error
         raise
+    if had_previous:
+        shutil.rmtree(backup)
 
 def main():
     global SOURCE
