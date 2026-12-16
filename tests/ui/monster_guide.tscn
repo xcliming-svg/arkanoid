@@ -25,6 +25,6 @@ expand_mode = 1
 size = Vector2i(1024, 576)
 disable_3d = true
 gui_disable_input = true
-render_target_update_mode = 4
+render_target_update_mode = 0
 
 [node name="Battlefield" parent="World/WorldViewport" instance=ExtResource("2")]

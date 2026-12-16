@@ -8,8 +8,10 @@ const SPEEDS: Array[float] = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
 const SEED := 0
 const BUILD_ID := "local"
 const DT := 1.0 / 60.0
-## Allow three nominal 60 Hz frames of simulation at 32x without dropping ticks.
-const MAX_TICKS_PER_FRAME := 96
+const MAX_TICKS_PER_FRAME := 256
+const SIM_BUDGET_US := 18000
+const RENDER_FPS: Array[int] = [60, 30, 15]
+const METRIC_INTERVAL_US := 500000
 
 @onready var world: TextureRect = $World
 @onready var viewport: SubViewport = $World/WorldViewport
@@ -22,6 +24,24 @@ var pause_button: Button
 var step_button: Button
 var status: Label
 var toolbar: PanelContainer
+var render_options: OptionButton
+var shadow_toggle: CheckButton
+var detail_toggle: CheckButton
+var performance_label: Label
+var render_fps := 30
+var shadows_enabled := false
+var detail_enabled := true
+var render_dirty := true
+var last_render_us := 0
+var metric_start_us := 0
+var metric_start_tick := 0
+var metric_frames := 0
+var metric_sim_us := 0
+var metric_render_us := 0
+var metric_ticks := 0
+var actual_speed := 0.0
+var actual_render_fps := 0.0
+var last_clock_us := 0
 var stage_id := 1
 var speed := 1.0
 var accumulator := 0.0
@@ -43,9 +63,12 @@ func _ready() -> void:
 	world.texture = viewport.get_texture()
 	view = CombatView.new()
 	view.z_index = 1
-	view.environment = field.environment
 	field.add_child(view)
+	# The original renderer stays intact; only this viewer schedules its updates.
+	view.set_process(false)
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_build_controls()
+	_set_shadows(false)
 	_set_speed(2)
 	_start_stage(1)
 	if OS.has_feature("web"):
@@ -54,6 +77,8 @@ func _ready() -> void:
 			browser_qa = window
 			speeds.select(SPEEDS.size() - 1)
 			_set_speed(SPEEDS.size() - 1)
+			render_options.select(2)
+			_set_render_fps(2)
 	if "--monster-guide-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
 
@@ -63,11 +88,13 @@ func _build_controls() -> void:
 	toolbar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	toolbar.offset_left = 8
 	toolbar.offset_right = -8
-	toolbar.offset_top = -42
+	toolbar.offset_top = -78
 	toolbar.offset_bottom = -4
+	var columns := VBoxContainer.new()
+	toolbar.add_child(columns)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	toolbar.add_child(row)
+	row.add_theme_constant_override("separation", 6)
+	columns.add_child(row)
 	stages = OptionButton.new()
 	for i in range(1, Profile.DATA.size() + 1):
 		stages.add_item("Stage %02d" % i, i)
@@ -98,6 +125,29 @@ func _build_controls() -> void:
 	hide.text = "Hide (H)"
 	row.add_child(hide)
 	hide.pressed.connect(func() -> void: toolbar.hide())
+	var settings := HBoxContainer.new()
+	settings.add_theme_constant_override("separation", 6)
+	columns.add_child(settings)
+	render_options = OptionButton.new()
+	for fps in RENDER_FPS:
+		render_options.add_item("%d FPS" % fps)
+	render_options.select(1)
+	settings.add_child(render_options)
+	render_options.item_selected.connect(_set_render_fps)
+	shadow_toggle = CheckButton.new()
+	shadow_toggle.text = "Shadows"
+	shadow_toggle.button_pressed = shadows_enabled
+	settings.add_child(shadow_toggle)
+	shadow_toggle.toggled.connect(_set_shadows)
+	detail_toggle = CheckButton.new()
+	detail_toggle.text = "Stones"
+	detail_toggle.button_pressed = detail_enabled
+	settings.add_child(detail_toggle)
+	detail_toggle.toggled.connect(_set_detail)
+	performance_label = Label.new()
+	performance_label.add_theme_font_size_override("font_size", 12)
+	performance_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings.add_child(performance_label)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H:
@@ -109,9 +159,50 @@ func _set_speed(index: int) -> void:
 	# The engine scales animation delta; fixed simulation ticks retain their
 	# original 60 Hz step. Do not multiply delta again in _process.
 	Engine.time_scale = speed
+	# Avoid carrying a backlog from a previously selected speed.
+	accumulator = 0.0
+	last_clock_us = Time.get_ticks_usec()
+	_reset_metrics()
+
+func _set_render_fps(index: int) -> void:
+	render_fps = RENDER_FPS[index]
+	render_dirty = true
+	if ready_to_run:
+		_render_frame(true)
+
+func _set_shadows(value: bool) -> void:
+	shadows_enabled = value
+	var environment := field.environment
+	if not value:
+		environment.clear_dynamic(view)
+	view.environment = environment if value else null
+	environment.cast_shadows.visible = value
+	environment.contact_shadows.visible = value
+	render_dirty = true
+	if ready_to_run:
+		_render_frame(true)
+
+func _set_detail(value: bool) -> void:
+	detail_enabled = value
+	field.environment.set_show_stones(value)
+	render_dirty = true
+	if ready_to_run:
+		_render_frame(true)
+
+func _reset_metrics() -> void:
+	metric_start_us = Time.get_ticks_usec()
+	metric_start_tick = combat.sim.now_tick
+	metric_frames = 0
+	metric_sim_us = 0
+	metric_render_us = 0
+	metric_ticks = 0
+	actual_speed = 0.0
+	actual_render_fps = 0.0
 
 func _set_paused(value: bool) -> void:
 	get_tree().paused = value
+	last_clock_us = Time.get_ticks_usec()
+	_reset_metrics()
 	pause_button.text = "Resume" if value else "Pause"
 	pause_button.disabled = not ready_to_run or combat.sim.ended
 	step_button.disabled = not value or not ready_to_run or combat.sim.ended
@@ -137,7 +228,7 @@ func _start_stage(value: int) -> bool:
 	var id: StringName = Combat.SEASONS[int(profile.season) - 1]
 	var definition := BattlefieldDefinition.load_definition(id)
 	var environment := field.environment
-	var candidate := environment.prepare_environment(definition, environment.pillar_id, environment.show_stones)
+	var candidate := environment.prepare_environment(definition, environment.pillar_id, detail_enabled)
 	if candidate == null or not field.configure(definition) or not environment.commit_environment(candidate):
 		return _error("Battlefield setup failed")
 	if not combat.start(value, SEED, _wall_sink):
@@ -148,6 +239,7 @@ func _start_stage(value: int) -> bool:
 	view.configure(combat, id)
 	ready_to_run = true
 	_set_paused(false)
+	_render_frame(true)
 	_update_status()
 	return true
 
@@ -158,19 +250,70 @@ func _error(message: String) -> bool:
 	push_error("Monster guide: " + message)
 	return false
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if not ready_to_run or get_tree().paused or combat.sim.ended:
 		return
-	accumulator += delta
+
+	# Real elapsed time is independent of Godot's capped/scaled frame delta.
+	var now := Time.get_ticks_usec()
+	var elapsed := float(now - last_clock_us) / 1000000.0
+	last_clock_us = now
+	# A suspended browser tab is not an instruction to simulate hours of combat.
+	var scaled_delta := minf(elapsed, 0.25) * speed
+	if not _advance_ticks(scaled_delta, SIM_BUDGET_US):
+		return
+	_render_frame()
+	_update_metrics()
+
+func _advance_ticks(scaled_delta: float, budget_us: int = 0) -> bool:
+	accumulator += scaled_delta
+	var start_us := Time.get_ticks_usec()
 	var ticks := 0
 	while accumulator >= DT and ticks < MAX_TICKS_PER_FRAME and not combat.sim.ended:
+		if ticks > 0 and budget_us > 0 and Time.get_ticks_usec() - start_us >= budget_us:
+			break
 		accumulator -= DT
 		ticks += 1
 		if not _tick_once():
-			return
-	_update_status()
+			return false
+	metric_sim_us += Time.get_ticks_usec() - start_us
+	metric_ticks += ticks
+	render_dirty = render_dirty or ticks > 0
+	return true
+
+func _render_frame(force: bool = false) -> void:
+	var now := Time.get_ticks_usec()
+	if not force and (not render_dirty or now - last_render_us < 1000000 / render_fps):
+		return
+	last_render_us = now
+	render_dirty = false
+	view._prepare_frame()
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	metric_frames += 1
+	metric_render_us += Time.get_ticks_usec() - now
 	if browser_qa != null:
 		_report_browser_frame.call_deferred()
+
+func _update_metrics() -> void:
+	var now := Time.get_ticks_usec()
+	var elapsed_us := now - metric_start_us
+	if elapsed_us < METRIC_INTERVAL_US:
+		return
+	var seconds := float(elapsed_us) / 1000000.0
+	actual_speed = float(combat.sim.now_tick - metric_start_tick) * DT / seconds
+	actual_render_fps = float(metric_frames) / seconds
+	performance_label.text = "Actual %.1fx | Draw %.0f FPS | Sim %.1f ms/100 ticks | Prep %.1f ms/frame | Debt %.1fs" % [
+		actual_speed, actual_render_fps,
+		float(metric_sim_us) * 0.1 / maxf(1.0, metric_ticks),
+		float(metric_render_us) * 0.001 / maxf(1.0, metric_frames),
+		accumulator]
+	metric_start_us = now
+	metric_start_tick = combat.sim.now_tick
+	metric_frames = 0
+	metric_sim_us = 0
+	metric_render_us = 0
+	metric_ticks = 0
+	_update_status()
 
 func _tick_once() -> bool:
 	var before: Dictionary = {}
@@ -190,8 +333,9 @@ func _tick_once() -> bool:
 		print("MONSTER_GUIDE_FIRST_EXIT ", BUILD_ID, " stage=", stage_id, " tick=", combat.sim.now_tick, " exits=", combat.sim.wall_exits, " hits=", wall_hits)
 	if combat.sim.ended:
 		accumulator = 0.0
-		view.configure(combat, field.definition.id)
+		_render_frame(true)
 		_set_paused(true)
+		_update_status()
 	return true
 
 # Only enabled by the isolated browser acceptance runner. Inspect the real
@@ -211,7 +355,9 @@ func _report_browser_frame() -> void:
 		"contact": browser_qa_contact, "still_rendered": still_rendered,
 		"rendered": rendered, "active": combat.sim.active_count(),
 		"entered": int(combat.sim.metrics.entered),
-		"width": viewport.size.x, "height": viewport.size.y
+		"width": viewport.size.x, "height": viewport.size.y,
+		"speed": speed, "render_fps": render_fps, "shadows": shadows_enabled,
+		"actual_speed": actual_speed, "actual_render_fps": actual_render_fps
 	})
 
 func _single_step() -> void:
@@ -219,7 +365,7 @@ func _single_step() -> void:
 		return
 	if _tick_once():
 		# Explicitly refresh the production snapshot while its viewport is paused.
-		view.configure(combat, field.definition.id)
+		_render_frame(true)
 		_update_status()
 
 func _update_status() -> void:
@@ -274,10 +420,22 @@ func _smoke() -> void:
 			ok = false
 			break
 		_set_speed(i)
-		_process((SPEEDS[i] + 0.5) * DT)
+		ok = _advance_ticks((SPEEDS[i] + 0.5) * DT) and ok
 		ok = ok and combat.sim.now_tick == int(SPEEDS[i])
 		ok = ok and accumulator >= 0.0 and accumulator < DT
+	# Viewer-only quality switches preserve the actual combat snapshot.
 	_set_paused(true)
+	for index in range(RENDER_FPS.size()):
+		_set_render_fps(index)
+		ok = ok and render_fps == RENDER_FPS[index]
+	_set_shadows(true)
+	ok = ok and view.environment == field.environment
+	_set_shadows(false)
+	ok = ok and view.environment == null and field.environment._dynamic.is_empty()
+	_set_detail(false)
+	ok = ok and not field.environment.show_stones
+	_set_detail(true)
+	ok = ok and field.environment.show_stones
 	if ok:
 		print("ARKANOID_MONSTER_GUIDE_OK")
 	get_tree().quit(0 if ok else 1)

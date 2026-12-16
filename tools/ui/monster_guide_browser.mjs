@@ -70,6 +70,7 @@ try {
     if(!raw)return false;
     const r=JSON.parse(raw);
     if(r.build!==version)throw Error('Wrong build '+r.build);
+    if(r.speed!==32 || r.render_fps!==15 || r.shadows!==false)throw Error('Wrong performance settings '+raw);
     if(r.exits===0 && r.rendered.length) before=r;
     if(r.exits>0 && (r.still_rendered!==0 || !r.contact || r.exits!==r.departed || r.hits!==r.exits))throw Error('Wall exit mismatch '+raw);
     return before&&r.exits>=1&&r.entered>=2&&r.active===r.rendered.length&&r.width===1024&&r.height===576&&before.rendered.some(id=>!r.rendered.includes(id))?r:false;
