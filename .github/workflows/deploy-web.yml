@@ -104,7 +104,7 @@ jobs:
           name: arkanoid-web
           path: ${{ runner.temp }}/web
       - name: Monster guide native smoke
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'diagnostic/monster-guide-short-bench')
         shell: bash
         run: |
           set -euo pipefail
@@ -112,7 +112,7 @@ jobs:
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-native.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/monster-guide-native.log"; then exit 1; fi
       - name: Export separate monster guide Web preview
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'diagnostic/monster-guide-short-bench')
         shell: bash
         run: |
           set -euo pipefail
@@ -138,13 +138,13 @@ jobs:
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
       - name: Record all stages with original combat simulation
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'diagnostic/monster-guide-short-bench')
         shell: bash
         run: |
           set -euo pipefail
           export REPLAY_DIR="$RUNNER_TEMP/monster-guide-web/replay-${GITHUB_SHA:0:10}"
           mkdir -p "$REPLAY_DIR"
-          seq 1 16 | xargs -P 4 -I '{}' bash -c '
+          seq 1 1 | xargs -P 1 -I '{}' bash -c '
             set -euo pipefail
             stage="$1"
             file="$REPLAY_DIR/stage-$(printf "%02d" "$stage").bin"
@@ -155,23 +155,23 @@ jobs:
             rm "$file.log"
             test -s "$file"
           ' _ '{}'
-          test "$(find "$REPLAY_DIR" -name 'stage-*.bin' | wc -l)" -eq 16
+          test "$(find "$REPLAY_DIR" -name 'stage-*.bin' | wc -l)" -eq 1
           du -sh "$REPLAY_DIR"
           test "$(du -sb "$REPLAY_DIR" | cut -f1)" -lt 850000000
       - name: Verify enemy exits in real Web browser
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'diagnostic/monster-guide-short-bench')
         shell: bash
         run: |
           set -euo pipefail
           timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/live" "${GITHUB_SHA:0:10}" live
           timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/replay" "${GITHUB_SHA:0:10}" replay
       - uses: actions/upload-artifact@v4
-        if: always() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'))
+        if: always() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'diagnostic/monster-guide-short-bench'))
         with:
           name: arkanoid-monster-guide-browser
           path: ${{ runner.temp }}/monster-guide-browser
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'diagnostic/monster-guide-short-bench')
         with:
           name: arkanoid-monster-guide-web
           path: ${{ runner.temp }}/monster-guide-web

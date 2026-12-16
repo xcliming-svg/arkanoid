@@ -64,6 +64,10 @@ try {
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'window.monsterGuideQA=true;window.monsterGuideReplayQA='+String(mode==='replay')+';'});
   await cdp('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/index.html'});
   let before=null;
+  let begin=null;
+  let last=null;
+  const measurements=[];
+  const benchmarkStart=Date.now();
   const report=await until(async()=>{
     if(errors.length)throw Error(errors.join('\n'));
     const raw=await evaluate('window.monsterGuideReport || ""');
@@ -72,9 +76,20 @@ try {
     if(r.build!==version)throw Error('Wrong build '+r.build);
     if(r.mode!==mode || r.speed!==32 || r.render_fps!==15 || r.shadows!==false)throw Error('Wrong performance settings '+raw);
     if(r.exits===0 && r.rendered.length) before=r;
+    if(!begin && r.tick>=720) begin={t:performance.now(),tick:r.tick};
+    if(begin && (!last || r.tick!==last.tick)){
+      last={t:performance.now(),tick:r.tick,active:r.active,actualSpeed:r.actual_speed,renderFps:r.actual_render_fps};
+      measurements.push(last);
+    }
     if(r.exits>0 && (r.still_rendered!==0 || !r.contact || (mode==='live' && r.exits!==r.departed) || r.hits!==r.exits))throw Error('Wall exit mismatch '+raw);
     return before&&r.exits>=1&&r.entered>=2&&r.active===r.rendered.length&&r.width===1024&&r.height===576&&before.rendered.some(id=>!r.rendered.includes(id))?r:false;
   },120000);
+  if(!begin || !last || last.t<=begin.t)throw Error('Insufficient benchmark samples');
+  const summary={mode,seconds:(last.t-begin.t)/1000,ticks:last.tick-begin.tick,
+    observedSpeed:(last.tick-begin.tick)/60/((last.t-begin.t)/1000),
+    samples:measurements,wallSeconds:(Date.now()-benchmarkStart)/1000};
+  writeFileSync(join(out,'benchmark.json'),JSON.stringify(summary,null,2));
+  console.log('MONSTER_GUIDE_BENCHMARK',JSON.stringify({mode,seconds:summary.seconds,ticks:summary.ticks,observedSpeed:summary.observedSpeed}));
   const shot=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
   writeFileSync(join(out,'after-exit.png'),Buffer.from(shot.data,'base64'));
   writeFileSync(join(out,'report.json'),JSON.stringify({before,after:report,errors},null,2));
