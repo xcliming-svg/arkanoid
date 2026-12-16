@@ -1,0 +1,84 @@
+extends SceneTree
+## Record the original production simulation, never a parallel approximation.
+const Combat = preload("res://scripts/world/combat_world.gd")
+const STRIDE := 4
+const CHUNK_FRAMES := 30
+const MAGIC := 0x4D475231
+var hits := 0
+var damage := 0.0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _sink(amount: float) -> bool:
+	hits += 1
+	damage += amount
+	return true
+
+func _capture(world: Combat) -> Array:
+	# Keep the complete production snapshot, including new renderer fields.
+	return [world.snapshot(), hits, damage, world.sim.wall_exits]
+
+func _flush(file: FileAccess, frames: Array) -> bool:
+	var raw := var_to_bytes(frames)
+	var packed := raw.compress(FileAccess.COMPRESSION_ZSTD)
+	if packed.is_empty() or raw.size() > 64 * 1024 * 1024:
+		return false
+	file.store_32(packed.size())
+	file.store_32(raw.size())
+	file.store_buffer(packed)
+	frames.clear()
+	return file.get_error() == OK
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 2 or not args[1].is_valid_int():
+		push_error("Expected output file and stage")
+		quit(1)
+		return
+	var stage := int(args[1])
+	var world := Combat.new()
+	if not world.start(stage, 0, _sink):
+		push_error("Replay start failed")
+		quit(1)
+		return
+	world.sim.exit_after_wall_attack = true
+	var duration: int = int(world.sim.profile.duration_ticks)
+	var file := FileAccess.open(args[0], FileAccess.WRITE)
+	if file == null or duration % STRIDE != 0:
+		push_error("Replay file or duration invalid")
+		quit(1)
+		return
+	file.store_32(MAGIC)
+	file.store_32(stage)
+	file.store_32(STRIDE)
+	file.store_32(CHUNK_FRAMES)
+	file.store_32(duration)
+	var frames: Array = [_capture(world)]
+	var count := 1
+	var start_us := Time.get_ticks_usec()
+	while not world.sim.ended:
+		if not world.step(0.0):
+			push_error("Replay simulation failed: " + world.sim.fault)
+			quit(1)
+			return
+		if world.sim.now_tick % STRIDE == 0:
+			frames.append(_capture(world))
+			count += 1
+			if frames.size() == CHUNK_FRAMES and not _flush(file, frames):
+				push_error("Replay chunk failed")
+				quit(1)
+				return
+	if not frames.is_empty() and not _flush(file, frames):
+		push_error("Replay final chunk failed")
+		quit(1)
+		return
+	var length := file.get_position()
+	file.close()
+	if world.sim.now_tick != duration or count != duration / STRIDE + 1 or world.sim.outcome != "survived":
+		push_error("Replay recording incomplete")
+		quit(1)
+		return
+	print("ARKANOID_MONSTER_REPLAY_OK stage=%d frames=%d bytes=%d exits=%d seconds=%.2f" % [stage,count,length,world.sim.wall_exits,float(Time.get_ticks_usec()-start_us)/1000000.0])
+	world.clear()
+	quit(0)

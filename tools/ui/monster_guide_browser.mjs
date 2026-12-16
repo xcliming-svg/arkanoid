@@ -6,7 +6,7 @@ import { join, resolve, extname, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const [rootArg, outArg, version] = process.argv.slice(2);
+const [rootArg, outArg, version, mode = 'live'] = process.argv.slice(2);
 if (!rootArg || !outArg || !version) throw Error('Usage: root output version');
 const root = resolve(rootArg), out = resolve(outArg);
 mkdirSync(out, {recursive:true});
@@ -61,7 +61,7 @@ try {
   });
   await cdp('Page.enable'); await cdp('Runtime.enable');
   await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:576,deviceScaleFactor:1,mobile:false});
-  await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'window.monsterGuideQA=true;'});
+  await cdp('Page.addScriptToEvaluateOnNewDocument',{source:'window.monsterGuideQA=true;window.monsterGuideReplayQA='+String(mode==='replay')+';'});
   await cdp('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/index.html'});
   let before=null;
   const report=await until(async()=>{
@@ -70,9 +70,9 @@ try {
     if(!raw)return false;
     const r=JSON.parse(raw);
     if(r.build!==version)throw Error('Wrong build '+r.build);
-    if(r.speed!==32 || r.render_fps!==15 || r.shadows!==false)throw Error('Wrong performance settings '+raw);
+    if(r.mode!==mode || r.speed!==32 || r.render_fps!==15 || r.shadows!==false)throw Error('Wrong performance settings '+raw);
     if(r.exits===0 && r.rendered.length) before=r;
-    if(r.exits>0 && (r.still_rendered!==0 || !r.contact || r.exits!==r.departed || r.hits!==r.exits))throw Error('Wall exit mismatch '+raw);
+    if(r.exits>0 && (r.still_rendered!==0 || !r.contact || (mode==='live' && r.exits!==r.departed) || r.hits!==r.exits))throw Error('Wall exit mismatch '+raw);
     return before&&r.exits>=1&&r.entered>=2&&r.active===r.rendered.length&&r.width===1024&&r.height===576&&before.rendered.some(id=>!r.rendered.includes(id))?r:false;
   },120000);
   const shot=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});

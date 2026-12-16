@@ -1,0 +1,60 @@
+extends RefCounted
+## Chunked, random-access replay file. Only one chunk is decoded at a time.
+const MAGIC := 0x4D475231
+const MAX_RAW := 64 * 1024 * 1024
+var stride := 0
+var chunk_frames := 0
+var duration := 0
+var frame_count := 0
+var bytes := PackedByteArray()
+var offsets: Array[Vector3i] = []
+var cached_index := -1
+var cached_frames: Array = []
+
+func open(data: PackedByteArray, stage: int, expected_duration: int) -> bool:
+	if data.size() < 20 or data.decode_u32(0) != MAGIC or data.decode_u32(4) != stage:
+		return false
+	stride = data.decode_u32(8)
+	chunk_frames = data.decode_u32(12)
+	duration = data.decode_u32(16)
+	if stride != 4 or chunk_frames != 30 or duration != expected_duration or duration % stride != 0:
+		return false
+	frame_count = int(duration / stride) + 1
+	offsets.clear()
+	cached_index = -1
+	cached_frames.clear()
+	var pos := 20
+	while pos + 8 <= data.size():
+		var size := data.decode_u32(pos)
+		var raw := data.decode_u32(pos + 4)
+		pos += 8
+		if size <= 0 or raw <= 0 or raw > MAX_RAW or size > data.size() - pos:
+			return false
+		offsets.append(Vector3i(pos, size, raw))
+		pos += size
+	if pos != data.size() or offsets.size() != ceili(float(frame_count) / chunk_frames):
+		return false
+	bytes = data
+	return true
+
+func frame(index: int) -> Array:
+	if index < 0 or index >= frame_count:
+		return []
+	var chunk := int(index / chunk_frames)
+	if cached_index != chunk:
+		var entry := offsets[chunk]
+		var raw := bytes.slice(entry.x, entry.x + entry.y).decompress(entry.z, FileAccess.COMPRESSION_ZSTD)
+		if raw.size() != entry.z:
+			return []
+		var decoded: Variant = bytes_to_var(raw)
+		if not decoded is Array or decoded.size() != mini(chunk_frames, frame_count - chunk * chunk_frames):
+			return []
+		cached_frames = decoded
+		cached_index = chunk
+	var result: Variant = cached_frames[index % chunk_frames]
+	if not result is Array or result.size() != 4 or not result[0] is Dictionary:
+		return []
+	var snap: Dictionary = result[0]
+	if not snap.get("enemy") is Dictionary or int(snap.enemy.get("tick", -1)) != index * stride:
+		return []
+	return result

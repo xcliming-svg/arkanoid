@@ -15,7 +15,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
       - name: Install Godot
@@ -121,7 +121,8 @@ jobs:
           rsync -a --exclude=.git --exclude=.godot --exclude=build ./ "$preview/"
           cd "$preview"
           mkdir -p scenes/debug
-          cp tests/ui/monster_guide.gd scenes/debug/monster_guide.gd
+          cp tests/ui/monster_guide*.gd scenes/debug/
+          sed -i 's@res://tests/ui/monster_guide_replay_@res://scenes/debug/monster_guide_replay_@g' scenes/debug/monster_guide.gd
           version="${GITHUB_SHA:0:10}"
           sed -i "s/const BUILD_ID := \"local\"/const BUILD_ID := \"$version\"/" scenes/debug/monster_guide.gd
           sed 's@res://tests/ui/monster_guide.gd@res://scenes/debug/monster_guide.gd@' tests/ui/monster_guide.tscn > scenes/debug/monster_guide.tscn
@@ -136,12 +137,34 @@ jobs:
           timeout 120 godot --headless --main-pack "$output.pck" -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
+      - name: Record all stages with original combat simulation
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        shell: bash
+        run: |
+          set -euo pipefail
+          export REPLAY_DIR="$RUNNER_TEMP/monster-guide-web/replay-${GITHUB_SHA:0:10}"
+          mkdir -p "$REPLAY_DIR"
+          seq 1 16 | xargs -P 4 -I '{}' bash -c '
+            set -euo pipefail
+            stage="$1"
+            file="$REPLAY_DIR/stage-$(printf "%02d" "$stage").bin"
+            godot --headless --path . --script res://tools/ui/monster_guide_record.gd -- "$file" "$stage" > "$file.log" 2>&1 || { cat "$file.log"; exit 1; }
+            cat "$file.log"
+            grep -q ARKANOID_MONSTER_REPLAY_OK "$file.log"
+            if grep -Eq "SCRIPT ERROR:|^ERROR:" "$file.log"; then exit 1; fi
+            rm "$file.log"
+            test -s "$file"
+          ' _ '{}'
+          test "$(find "$REPLAY_DIR" -name 'stage-*.bin' | wc -l)" -eq 16
+          du -sh "$REPLAY_DIR"
+          test "$(du -sb "$REPLAY_DIR" | cut -f1)" -lt 850000000
       - name: Verify enemy exits in real Web browser
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         shell: bash
         run: |
           set -euo pipefail
-          timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser" "${GITHUB_SHA:0:10}"
+          timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/live" "${GITHUB_SHA:0:10}" live
+          timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/replay" "${GITHUB_SHA:0:10}" replay
       - uses: actions/upload-artifact@v4
         if: always() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'))
         with:

@@ -2,6 +2,8 @@ extends Control
 ## Isolated enemy viewer. Uses the real battle world, stage schedule and renderer.
 ## No campaign model, save files, player casts or rewards.
 const Combat = preload("res://scripts/world/combat_world.gd")
+const ReplayCombat = preload("res://tests/ui/monster_guide_replay_world.gd")
+const ReplayReader = preload("res://tests/ui/monster_guide_replay_reader.gd")
 const CombatView = preload("res://scripts/world/combat_view.gd")
 const Profile = preload("res://scripts/world/stage_enemy_profile.gd")
 const SPEEDS: Array[float] = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
@@ -16,7 +18,15 @@ const METRIC_INTERVAL_US := 500000
 @onready var world: TextureRect = $World
 @onready var viewport: SubViewport = $World/WorldViewport
 @onready var field: Battlefield = $World/WorldViewport/Battlefield
-var combat := Combat.new()
+var combat := ReplayCombat.new()
+var replay_mode := false
+var mode_options: OptionButton
+var replay := ReplayReader.new()
+var replay_cursor := 0.0
+var replay_index := -1
+var replay_request: HTTPRequest
+var replay_qa := false
+var replay_dir := ""
 var view: CombatView
 var stages: OptionButton
 var speeds: OptionButton
@@ -70,15 +80,22 @@ func _ready() -> void:
 	_build_controls()
 	_set_shadows(false)
 	_set_speed(2)
-	_start_stage(1)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--monster-guide-replay-dir="):
+			replay_dir = arg.trim_prefix("--monster-guide-replay-dir=")
+	replay_mode = OS.has_feature("web") or not replay_dir.is_empty()
 	if OS.has_feature("web"):
 		var window := JavaScriptBridge.get_interface("window")
 		if window != null and window.monsterGuideQA == true:
 			browser_qa = window
+			replay_qa = window.monsterGuideReplayQA == true
+			replay_mode = replay_qa
 			speeds.select(SPEEDS.size() - 1)
 			_set_speed(SPEEDS.size() - 1)
 			render_options.select(2)
 			_set_render_fps(2)
+	mode_options.select(0 if replay_mode else 1)
+	_start_stage(1)
 	if "--monster-guide-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
 
@@ -128,6 +145,11 @@ func _build_controls() -> void:
 	var settings := HBoxContainer.new()
 	settings.add_theme_constant_override("separation", 6)
 	columns.add_child(settings)
+	mode_options = OptionButton.new()
+	mode_options.add_item("Replay")
+	mode_options.add_item("Live")
+	settings.add_child(mode_options)
+	mode_options.item_selected.connect(_set_mode)
 	render_options = OptionButton.new()
 	for fps in RENDER_FPS:
 		render_options.add_item("%d FPS" % fps)
@@ -163,6 +185,10 @@ func _set_speed(index: int) -> void:
 	accumulator = 0.0
 	last_clock_us = Time.get_ticks_usec()
 	_reset_metrics()
+
+func _set_mode(index: int) -> void:
+	replay_mode = index == 0
+	_start_stage(stage_id)
 
 func _set_render_fps(index: int) -> void:
 	render_fps = RENDER_FPS[index]
@@ -205,6 +231,7 @@ func _set_paused(value: bool) -> void:
 	_reset_metrics()
 	pause_button.text = "Resume" if value else "Pause"
 	pause_button.disabled = not ready_to_run or combat.sim.ended
+	step_button.text = "1 frame" if replay_mode else "1 tick"
 	step_button.disabled = not value or not ready_to_run or combat.sim.ended
 
 func _wall_sink(amount: float) -> bool:
@@ -214,6 +241,11 @@ func _wall_sink(amount: float) -> bool:
 
 func _start_stage(value: int) -> bool:
 	ready_to_run = false
+	_cancel_replay_request()
+	combat.recorded = {}
+	replay = ReplayReader.new()
+	replay_cursor = 0.0
+	replay_index = -1
 	accumulator = 0.0
 	wall_damage = 0.0
 	wall_hits = 0
@@ -237,11 +269,101 @@ func _start_stage(value: int) -> bool:
 	stage_id = value
 	stages.select(value - 1)
 	view.configure(combat, id)
+	if replay_mode:
+		return _load_replay()
 	ready_to_run = true
 	_set_paused(false)
 	_render_frame(true)
 	_update_status()
 	return true
+
+func _cancel_replay_request() -> void:
+	if is_instance_valid(replay_request):
+		replay_request.cancel_request()
+		replay_request.queue_free()
+	replay_request = null
+
+func _load_replay() -> bool:
+	_set_paused(true)
+	status.text = "Loading replay Stage %02d..." % stage_id
+	var filename := "stage-%02d.bin" % stage_id
+	if not OS.has_feature("web"):
+		if replay_dir.is_empty():
+			return _replay_error("No local replay directory")
+		return _accept_replay(FileAccess.get_file_as_bytes(replay_dir.path_join(filename)))
+	var base_url := str(JavaScriptBridge.eval("new URL('.', window.location.href).href"))
+	replay_request = HTTPRequest.new()
+	replay_request.timeout = 90.0
+	replay_request.body_size_limit = 256 * 1024 * 1024
+	add_child(replay_request)
+	replay_request.request_completed.connect(_replay_response.bind(replay_request))
+	var err := replay_request.request(base_url + "replay-" + BUILD_ID + "/" + filename)
+	if err != OK:
+		_cancel_replay_request()
+		return _replay_error("Replay request failed")
+	return true
+
+func _replay_response(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray, request: HTTPRequest) -> void:
+	if request != replay_request:
+		return
+	_cancel_replay_request()
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		_replay_error("Replay download failed (%d); select Live or Restart" % code)
+		return
+	_accept_replay(body)
+
+func _replay_error(message: String) -> bool:
+	ready_to_run = false
+	status.text = message
+	_set_paused(true)
+	return false
+
+func _accept_replay(data: PackedByteArray) -> bool:
+	if not replay.open(data, stage_id, int(combat.sim.profile.duration_ticks)):
+		return _replay_error("Invalid replay; select Live or Restart")
+	ready_to_run = true
+	if not _apply_replay_frame(0):
+		return false
+	_set_paused(false)
+	_render_frame(true)
+	_update_status()
+	return true
+
+func _apply_replay_frame(index: int) -> bool:
+	if index == replay_index:
+		return true
+	var frame := replay.frame(index)
+	if frame.is_empty():
+		return _replay_error("Replay frame invalid; select Live")
+	var snap: Dictionary = frame[0]
+	if browser_qa != null and not combat.recorded.is_empty():
+		var current: Dictionary = {}
+		for u in snap.enemy.units:
+			current[int(u.instance_id)] = true
+		for u in combat.recorded.enemy.units:
+			if not current.has(int(u.instance_id)):
+				browser_qa_departed[int(u.instance_id)] = true
+	combat.recorded = snap
+	combat.sim.now_tick = int(snap.enemy.tick)
+	combat.sim.ended = bool(snap.enemy.ended)
+	combat.sim.wall_exits = int(frame[3])
+	wall_hits = int(frame[1])
+	wall_damage = float(frame[2])
+	replay_index = index
+	render_dirty = true
+	return true
+
+func _advance_replay(elapsed: float) -> void:
+	replay_cursor = minf(float(replay.duration), replay_cursor + elapsed * speed / DT)
+	var now := Time.get_ticks_usec()
+	if now - last_render_us >= 1000000 / render_fps or replay_cursor >= replay.duration:
+		if not _apply_replay_frame(mini(replay.frame_count - 1, floori(replay_cursor / replay.stride))):
+			return
+		_render_frame(combat.sim.ended)
+		if combat.sim.ended:
+			_set_paused(true)
+			_update_status()
+	_update_metrics()
 
 func _error(message: String) -> bool:
 	ready_to_run = false
@@ -259,6 +381,9 @@ func _process(_delta: float) -> void:
 	var elapsed := float(now - last_clock_us) / 1000000.0
 	last_clock_us = now
 	# A suspended browser tab is not an instruction to simulate hours of combat.
+	if replay_mode:
+		_advance_replay(minf(elapsed, 0.25))
+		return
 	var scaled_delta := minf(elapsed, 0.25) * speed
 	if not _advance_ticks(scaled_delta, SIM_BUDGET_US):
 		return
@@ -307,6 +432,8 @@ func _update_metrics() -> void:
 		float(metric_sim_us) * 0.1 / maxf(1.0, metric_ticks),
 		float(metric_render_us) * 0.001 / maxf(1.0, metric_frames),
 		accumulator]
+	if replay_mode:
+		performance_label.text = "Replay | Actual %.1fx | Draw %.0f FPS | Prep %.1f ms/frame | No live simulation" % [actual_speed, actual_render_fps, float(metric_render_us) * 0.001 / maxf(1.0, metric_frames)]
 	metric_start_us = now
 	metric_start_tick = combat.sim.now_tick
 	metric_frames = 0
@@ -353,8 +480,9 @@ func _report_browser_frame() -> void:
 		"build": BUILD_ID, "tick": combat.sim.now_tick, "exits": combat.sim.wall_exits,
 		"hits": wall_hits, "departed": browser_qa_departed.size(),
 		"contact": browser_qa_contact, "still_rendered": still_rendered,
-		"rendered": rendered, "active": combat.sim.active_count(),
-		"entered": int(combat.sim.metrics.entered),
+		"rendered": rendered, "active": combat.recorded.enemy.units.size() if replay_mode else combat.sim.active_count(),
+		"entered": int(combat.recorded.enemy.metrics.entered) if replay_mode else int(combat.sim.metrics.entered),
+		"mode": "replay" if replay_mode else "live",
 		"width": viewport.size.x, "height": viewport.size.y,
 		"speed": speed, "render_fps": render_fps, "shadows": shadows_enabled,
 		"actual_speed": actual_speed, "actual_render_fps": actual_render_fps
@@ -363,19 +491,30 @@ func _report_browser_frame() -> void:
 func _single_step() -> void:
 	if not get_tree().paused or not ready_to_run or combat.sim.ended:
 		return
+	if replay_mode:
+		var next := mini(replay.frame_count - 1, replay_index + 1)
+		replay_cursor = float(next * replay.stride)
+		if _apply_replay_frame(next):
+			_render_frame(true)
+			_set_paused(true)
+			_update_status()
+		return
 	if _tick_once():
 		# Explicitly refresh the production snapshot while its viewport is paused.
 		_render_frame(true)
 		_update_status()
 
 func _update_status() -> void:
+	var enemies: int = combat.recorded.enemy.units.size() if replay_mode and not combat.recorded.is_empty() else combat.sim.active_count()
+	var shots: int = combat.recorded.enemy.projectiles.size() if replay_mode and not combat.recorded.is_empty() else combat.sim.projectile_count()
 	status.text = "%5.1f/%ds | Enemies %d | Shots %d | Exits %d | Hits %d / %.1f | %s%s" % [
 		float(combat.sim.now_tick) * DT, int(combat.sim.profile.duration),
-		combat.sim.active_count(), combat.sim.projectile_count(), combat.sim.wall_exits, wall_hits, wall_damage,
+		enemies, shots, combat.sim.wall_exits, wall_hits, wall_damage,
 		BUILD_ID, " | End" if combat.sim.ended else ""
 	]
 
 func _smoke() -> void:
+	replay_mode = false
 	var ok := true
 	for i in range(1, Profile.DATA.size() + 1):
 		if not _start_stage(i):
@@ -441,6 +580,7 @@ func _smoke() -> void:
 	get_tree().quit(0 if ok else 1)
 
 func _exit_tree() -> void:
+	_cancel_replay_request()
 	Engine.time_scale = previous_time_scale
 	get_tree().paused = previous_pause
 	if is_instance_valid(world):
