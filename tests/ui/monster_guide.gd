@@ -87,6 +87,8 @@ func _ready() -> void:
 	replay_mode = OS.has_feature("web") or not replay_dir.is_empty()
 	if OS.has_feature("web"):
 		var window := JavaScriptBridge.get_interface("window")
+		if window != null and window.monsterGuideObserve == true:
+			browser_qa = window
 		if window != null and window.monsterGuideQA == true:
 			browser_qa = window
 			replay_qa = window.monsterGuideReplayQA == true
@@ -271,6 +273,8 @@ func _start_stage(value: int) -> bool:
 	stage_id = value
 	stages.select(value - 1)
 	view.configure(combat, id)
+	# Paint the battlefield even before a replay is accepted.
+	_render_frame(true)
 	if replay_mode:
 		return _load_replay()
 	ready_to_run = true
@@ -289,32 +293,26 @@ func _load_replay() -> bool:
 	_set_paused(true)
 	status.text = "Loading replay Stage %02d..." % stage_id
 	var filename := "stage-%02d.bin" % stage_id
+	var embedded := "res://scenes/debug/replays/" + filename
+	if FileAccess.file_exists(embedded):
+		return _accept_replay(FileAccess.get_file_as_bytes(embedded))
+	if OS.has_feature("web"):
+		return _replay_error("Embedded replay missing")
 	if not OS.has_feature("web"):
 		if replay_dir.is_empty():
 			return _replay_error("No local replay directory")
 		return _accept_replay(FileAccess.get_file_as_bytes(replay_dir.path_join(filename)))
-	var base_url := str(JavaScriptBridge.eval("new URL('.', window.location.href).href"))
-	replay_request = HTTPRequest.new()
-	replay_request.timeout = 90.0
-	replay_request.body_size_limit = 256 * 1024 * 1024
-	add_child(replay_request)
-	replay_request.request_completed.connect(_replay_response.bind(replay_request))
-	var err := replay_request.request(base_url + "replay-" + BUILD_ID + "/" + filename)
-	if err != OK:
-		_cancel_replay_request()
-		return _replay_error("Replay request failed")
-	return true
-
-func _replay_response(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray, request: HTTPRequest) -> void:
-	if request != replay_request:
-		return
-	_cancel_replay_request()
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
-		_replay_error("Replay download failed (%d); select Live or Restart" % code)
-		return
-	_accept_replay(body)
+	return _replay_error("Replay unavailable")
 
 func _replay_error(message: String) -> bool:
+	# Always recover to a functioning battlefield if a replay is unavailable.
+	if replay_mode:
+		replay_mode = false
+		mode_options.select(1)
+		var ok := _start_stage(stage_id)
+		if ok:
+			performance_label.text = message + " | Live fallback"
+		return ok
 	ready_to_run = false
 	status.text = message
 	_set_paused(true)
@@ -471,7 +469,7 @@ func _tick_once() -> bool:
 # Only enabled by the isolated browser acceptance runner. Inspect the real
 # renderer's frame snapshot rather than constructing a second drawing model.
 func _report_browser_frame() -> void:
-	if browser_qa == null or view._snapshot.is_empty():
+	if browser_qa == null or view._snapshot.is_empty() or (replay_mode and combat.recorded.is_empty()):
 		return
 	var rendered: Array = []
 	var still_rendered := 0

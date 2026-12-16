@@ -111,38 +111,12 @@ jobs:
           timeout 120 godot --headless --path . res://tests/ui/monster_guide.tscn -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-native.log"
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-native.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/monster-guide-native.log"; then exit 1; fi
-      - name: Export separate monster guide Web preview
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
-        shell: bash
-        run: |
-          set -euo pipefail
-          preview="$RUNNER_TEMP/monster-guide-project"
-          mkdir -p "$preview" "$RUNNER_TEMP/monster-guide-web"
-          rsync -a --exclude=.git --exclude=.godot --exclude=build ./ "$preview/"
-          cd "$preview"
-          mkdir -p scenes/debug
-          cp tests/ui/monster_guide*.gd scenes/debug/
-          sed -i 's@res://tests/ui/monster_guide_replay_@res://scenes/debug/monster_guide_replay_@g' scenes/debug/monster_guide.gd
-          version="${GITHUB_SHA:0:10}"
-          sed -i "s/const BUILD_ID := \"local\"/const BUILD_ID := \"$version\"/" scenes/debug/monster_guide.gd
-          sed 's@res://tests/ui/monster_guide.gd@res://scenes/debug/monster_guide.gd@' tests/ui/monster_guide.tscn > scenes/debug/monster_guide.tscn
-          sed -i 's@run/main_scene="res://scenes/main.tscn"@run/main_scene="res://scenes/debug/monster_guide.tscn"@' project.godot
-          godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/monster-guide-import.log"
-          output="$RUNNER_TEMP/monster-guide-web/guide-$version"
-          godot --headless --path . --export-release Web "$output.html" 2>&1 | tee "$RUNNER_TEMP/monster-guide-export.log"
-          test -s "$output.html"
-          test -s "$output.wasm"
-          test -s "$output.pck"
-          cp "$output.html" "$RUNNER_TEMP/monster-guide-web/index.html"
-          timeout 120 godot --headless --main-pack "$output.pck" -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
-          grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
-          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
       - name: Record bounded stage replays with original combat simulation
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         shell: bash
         run: |
           set -euo pipefail
-          export REPLAY_DIR="$RUNNER_TEMP/monster-guide-web/replay-${GITHUB_SHA:0:10}"
+          export REPLAY_DIR="$RUNNER_TEMP/monster-guide-recordings"
           mkdir -p "$REPLAY_DIR"
           seq 1 16 | xargs -P 4 -I '{}' bash -c '
             set -euo pipefail
@@ -160,6 +134,34 @@ jobs:
           test "$(find "$REPLAY_DIR" -name 'stage-*.bin' | wc -l)" -eq 16
           du -sh "$REPLAY_DIR"
           test "$(du -sb "$REPLAY_DIR" | cut -f1)" -lt 850000000
+      - name: Export separate monster guide Web preview
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview="$RUNNER_TEMP/monster-guide-project"
+          mkdir -p "$preview" "$RUNNER_TEMP/monster-guide-web"
+          rsync -a --exclude=.git --exclude=.godot --exclude=build ./ "$preview/"
+          cd "$preview"
+          mkdir -p scenes/debug/replays
+          cp "$RUNNER_TEMP/monster-guide-recordings/"stage-*.bin scenes/debug/replays/
+          sed -i 's@^include_filter="@include_filter="scenes/debug/replays/*.bin,@' export_presets.cfg
+          cp tests/ui/monster_guide*.gd scenes/debug/
+          sed -i 's@res://tests/ui/monster_guide_replay_@res://scenes/debug/monster_guide_replay_@g' scenes/debug/monster_guide.gd
+          version="${GITHUB_SHA:0:10}"
+          sed -i "s/const BUILD_ID := \"local\"/const BUILD_ID := \"$version\"/" scenes/debug/monster_guide.gd
+          sed 's@res://tests/ui/monster_guide.gd@res://scenes/debug/monster_guide.gd@' tests/ui/monster_guide.tscn > scenes/debug/monster_guide.tscn
+          sed -i 's@run/main_scene="res://scenes/main.tscn"@run/main_scene="res://scenes/debug/monster_guide.tscn"@' project.godot
+          godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/monster-guide-import.log"
+          output="$RUNNER_TEMP/monster-guide-web/guide-$version"
+          godot --headless --path . --export-release Web "$output.html" 2>&1 | tee "$RUNNER_TEMP/monster-guide-export.log"
+          test -s "$output.html"
+          test -s "$output.wasm"
+          test -s "$output.pck"
+          cp "$output.html" "$RUNNER_TEMP/monster-guide-web/index.html"
+          timeout 120 godot --headless --main-pack "$output.pck" -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
+          grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
       - name: Verify enemy exits in real Web browser
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         shell: bash
@@ -167,6 +169,7 @@ jobs:
           set -euo pipefail
           timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/live" "${GITHUB_SHA:0:10}" live
           timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/replay" "${GITHUB_SHA:0:10}" replay
+          timeout 90 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/normal" "${GITHUB_SHA:0:10}" normal
       - uses: actions/upload-artifact@v4
         if: always() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'))
         with:
