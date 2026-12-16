@@ -15,7 +15,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
       - name: Install Godot
@@ -137,7 +137,7 @@ jobs:
           timeout 120 godot --headless --main-pack "$output.pck" -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
-      - name: Record all stages with original combat simulation
+      - name: Record bounded stage replays with original combat simulation
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         shell: bash
         run: |
@@ -148,7 +148,9 @@ jobs:
             set -euo pipefail
             stage="$1"
             file="$REPLAY_DIR/stage-$(printf "%02d" "$stage").bin"
-            godot --headless --path . --script res://tools/ui/monster_guide_record.gd -- "$file" "$stage" > "$file.log" 2>&1 || { cat "$file.log"; exit 1; }
+            budget=60
+            if [ "$stage" -eq 1 ]; then budget=180; fi
+            timeout "$((budget + 30))" godot --headless --path . --script res://tools/ui/monster_guide_record.gd -- "$file" "$stage" "$budget" > "$file.log" 2>&1 || { cat "$file.log"; exit 1; }
             cat "$file.log"
             grep -q ARKANOID_MONSTER_REPLAY_OK "$file.log"
             if grep -Eq "SCRIPT ERROR:|^ERROR:" "$file.log"; then exit 1; fi

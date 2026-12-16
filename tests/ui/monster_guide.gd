@@ -24,6 +24,7 @@ var mode_options: OptionButton
 var replay := ReplayReader.new()
 var replay_cursor := 0.0
 var replay_index := -1
+var replay_finished := false
 var replay_request: HTTPRequest
 var replay_qa := false
 var replay_dir := ""
@@ -230,9 +231,9 @@ func _set_paused(value: bool) -> void:
 	last_clock_us = Time.get_ticks_usec()
 	_reset_metrics()
 	pause_button.text = "Resume" if value else "Pause"
-	pause_button.disabled = not ready_to_run or combat.sim.ended
+	pause_button.disabled = not ready_to_run or combat.sim.ended or replay_finished
 	step_button.text = "1 frame" if replay_mode else "1 tick"
-	step_button.disabled = not value or not ready_to_run or combat.sim.ended
+	step_button.disabled = not value or not ready_to_run or combat.sim.ended or replay_finished
 
 func _wall_sink(amount: float) -> bool:
 	wall_damage += amount
@@ -246,6 +247,7 @@ func _start_stage(value: int) -> bool:
 	replay = ReplayReader.new()
 	replay_cursor = 0.0
 	replay_index = -1
+	replay_finished = false
 	accumulator = 0.0
 	wall_damage = 0.0
 	wall_hits = 0
@@ -360,7 +362,8 @@ func _advance_replay(elapsed: float) -> void:
 		if not _apply_replay_frame(mini(replay.frame_count - 1, floori(replay_cursor / replay.stride))):
 			return
 		_render_frame(combat.sim.ended)
-		if combat.sim.ended:
+		if replay_index == replay.frame_count - 1:
+			replay_finished = true
 			_set_paused(true)
 			_update_status()
 	_update_metrics()
@@ -496,6 +499,7 @@ func _single_step() -> void:
 		replay_cursor = float(next * replay.stride)
 		if _apply_replay_frame(next):
 			_render_frame(true)
+			replay_finished = next == replay.frame_count - 1
 			_set_paused(true)
 			_update_status()
 		return
@@ -512,6 +516,10 @@ func _update_status() -> void:
 		enemies, shots, combat.sim.wall_exits, wall_hits, wall_damage,
 		BUILD_ID, " | End" if combat.sim.ended else ""
 	]
+	if replay_mode and replay.duration > 0:
+		status.text += " | Rec %.1fs" % (float(replay.duration) * DT)
+		if replay_finished and not combat.sim.ended:
+			performance_label.text = "Recorded segment ended. Select Live for full stage."
 
 func _smoke() -> void:
 	replay_mode = false
