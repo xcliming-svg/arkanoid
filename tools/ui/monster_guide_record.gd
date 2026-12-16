@@ -32,12 +32,11 @@ func _flush(file: FileAccess, frames: Array) -> bool:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 3 or not args[1].is_valid_int() or not args[2].is_valid_int() or int(args[2]) <= 0:
-		push_error("Expected output file, stage and time budget in seconds")
+	if args.size() != 2 or not args[1].is_valid_int():
+		push_error("Expected output file and stage")
 		quit(1)
 		return
 	var stage := int(args[1])
-	var budget_us := int(args[2]) * 1000000
 	var world := Combat.new()
 	if not world.start(stage, 0, _sink):
 		push_error("Replay start failed")
@@ -66,12 +65,12 @@ func _run() -> void:
 		if world.sim.now_tick % STRIDE == 0:
 			frames.append(_capture(world))
 			count += 1
+			if world.sim.now_tick % 3600 == 0:
+				print("REPLAY_PROGRESS stage=%d ticks=%d/%d elapsed=%.1fs" % [stage, world.sim.now_tick, duration, float(Time.get_ticks_usec()-start_us)/1000000.0])
 			if frames.size() == CHUNK_FRAMES and not _flush(file, frames):
 				push_error("Replay chunk failed")
 				quit(1)
 				return
-			if Time.get_ticks_usec() - start_us >= budget_us and not world.sim.ended:
-				break
 	if not frames.is_empty() and not _flush(file, frames):
 		push_error("Replay final chunk failed")
 		quit(1)
@@ -82,7 +81,7 @@ func _run() -> void:
 	file.seek(16)
 	file.store_32(recorded_ticks)
 	file.close()
-	if recorded_ticks <= 0 or recorded_ticks > duration or count != recorded_ticks / STRIDE + 1 or (world.sim.ended and world.sim.outcome != "survived"):
+	if recorded_ticks != duration or count != duration / STRIDE + 1 or not world.sim.ended or world.sim.outcome != "survived":
 		push_error("Replay recording invalid")
 		quit(1)
 		return

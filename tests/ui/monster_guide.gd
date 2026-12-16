@@ -568,6 +568,20 @@ func _smoke() -> void:
 		ok = _advance_ticks((SPEEDS[i] + 0.5) * DT) and ok
 		ok = ok and combat.sim.now_tick == int(SPEEDS[i])
 		ok = ok and accumulator >= 0.0 and accumulator < DT
+	# Verify every embedded recording extends through the real stage end.
+	if FileAccess.file_exists("res://scenes/debug/replays/stage-01.bin"):
+		for i in range(1, Profile.DATA.size() + 1):
+			var stage_profile := Profile.get_stage(i)
+			var reader := ReplayReader.new()
+			var data := FileAccess.get_file_as_bytes("res://scenes/debug/replays/stage-%02d.bin" % i)
+			if not reader.open(data, i, int(stage_profile.duration_ticks)):
+				ok = false
+				break
+			var final_frame := reader.frame(reader.frame_count - 1)
+			if final_frame.is_empty() or not bool(final_frame[0].enemy.ended) or str(final_frame[0].enemy.outcome) != "survived":
+				ok = false
+				break
+			print("MONSTER_GUIDE_FULL_REPLAY_OK stage=%d ticks=%d" % [i, reader.duration])
 	# Viewer-only quality switches preserve the actual combat snapshot.
 	_set_paused(true)
 	for index in range(RENDER_FPS.size()):

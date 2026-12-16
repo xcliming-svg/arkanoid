@@ -17,7 +17,7 @@ func open(data: PackedByteArray, stage: int, expected_duration: int) -> bool:
 	stride = data.decode_u32(8)
 	chunk_frames = data.decode_u32(12)
 	duration = data.decode_u32(16)
-	if stride != 4 or chunk_frames != 30 or duration <= 0 or duration > expected_duration or duration % stride != 0:
+	if stride != 4 or chunk_frames != 30 or duration != expected_duration or duration % stride != 0:
 		return false
 	frame_count = int(duration / stride) + 1
 	offsets.clear()

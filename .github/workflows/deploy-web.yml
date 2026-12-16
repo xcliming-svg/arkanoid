@@ -13,7 +13,58 @@ concurrency:
 env:
   GODOT_VERSION: "4.7.2"
 jobs:
+  record_replays:
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        stage: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Restore complete stage recording
+        id: replay_cache
+        uses: actions/cache@v4
+        with:
+          path: replay-cache
+          key: full-replay-v1-godot-${{ env.GODOT_VERSION }}-stage-${{ matrix.stage }}-${{ hashFiles('scripts/**', 'data/**', 'project.godot', 'tools/ui/monster_guide_record.gd') }}
+      - name: Install Godot for recording
+        if: steps.replay_cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GODOT_VERSION}-stable"
+          curl -fL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$tag/Godot_v${tag}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          mkdir -p "$HOME/.local/bin"
+          install -m 755 "$RUNNER_TEMP/godot/Godot_v${tag}_linux.x86_64" "$HOME/.local/bin/godot"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Record entire stage without truncation
+        if: steps.replay_cache.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          STAGE: ${{ matrix.stage }}
+        run: |
+          set -euo pipefail
+          godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/record-import.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/record-import.log"; then exit 1; fi
+          mkdir -p replay-cache
+          file="replay-cache/stage-$(printf "%02d" "$STAGE").bin"
+          timeout 18000 godot --headless --path . --script res://tools/ui/monster_guide_record.gd -- "$file" "$STAGE" 2>&1 | tee "$RUNNER_TEMP/record.log"
+          grep -q ARKANOID_MONSTER_REPLAY_OK "$RUNNER_TEMP/record.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/record.log"; then exit 1; fi
+          test -s "$file"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monster-replay-stage-${{ matrix.stage }}
+          path: replay-cache/stage-*.bin
+          if-no-files-found: error
+          compression-level: 0
   build:
+    needs: record_replays
+    if: ${{ always() && (needs.record_replays.result == 'success' || needs.record_replays.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -111,29 +162,21 @@ jobs:
           timeout 120 godot --headless --path . res://tests/ui/monster_guide.tscn -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-native.log"
           grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-native.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/monster-guide-native.log"; then exit 1; fi
-      - name: Record bounded stage replays with original combat simulation
+      - name: Download complete stage replays
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        uses: actions/download-artifact@v4
+        with:
+          pattern: monster-replay-stage-*
+          path: ${{ runner.temp }}/monster-guide-recordings
+          merge-multiple: true
+      - name: Validate complete stage recording set
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         shell: bash
         run: |
           set -euo pipefail
-          export REPLAY_DIR="$RUNNER_TEMP/monster-guide-recordings"
-          mkdir -p "$REPLAY_DIR"
-          seq 1 16 | xargs -P 4 -I '{}' bash -c '
-            set -euo pipefail
-            stage="$1"
-            file="$REPLAY_DIR/stage-$(printf "%02d" "$stage").bin"
-            budget=60
-            if [ "$stage" -eq 1 ]; then budget=180; fi
-            timeout "$((budget + 30))" godot --headless --path . --script res://tools/ui/monster_guide_record.gd -- "$file" "$stage" "$budget" > "$file.log" 2>&1 || { cat "$file.log"; exit 1; }
-            cat "$file.log"
-            grep -q ARKANOID_MONSTER_REPLAY_OK "$file.log"
-            if grep -Eq "SCRIPT ERROR:|^ERROR:" "$file.log"; then exit 1; fi
-            rm "$file.log"
-            test -s "$file"
-          ' _ '{}'
-          test "$(find "$REPLAY_DIR" -name 'stage-*.bin' | wc -l)" -eq 16
-          du -sh "$REPLAY_DIR"
-          test "$(du -sb "$REPLAY_DIR" | cut -f1)" -lt 850000000
+          test "$(find "$RUNNER_TEMP/monster-guide-recordings" -name 'stage-*.bin' | wc -l)" -eq 16
+          du -sh "$RUNNER_TEMP/monster-guide-recordings"
+          test "$(du -sb "$RUNNER_TEMP/monster-guide-recordings" | cut -f1)" -lt 850000000
       - name: Export separate monster guide Web preview
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         shell: bash
