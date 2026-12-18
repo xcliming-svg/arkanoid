@@ -65,6 +65,15 @@ func _draw() -> void:
 	if data.enemy.blockade_active:
 		var line_y: float = data.enemy.blockade_y
 		draw_line(Vector2(0,line_y),Vector2(p.field_width,line_y),Color("#80e6ff"),3.0)
+	for warning in data.enemy.warnings:
+		var origin: Vector2 = warning.origin
+		var ray := Vector2.DOWN.rotated(deg_to_rad(warning.angle))
+		var length := (float(p.wall_top)-origin.y)/ray.y
+		if not is_zero_approx(ray.x):
+			length = minf(length,((float(p.field_width) if ray.x>0 else 0.0)-origin.x)/ray.x)
+		var color := Color("#ffd078") if warning.ticks>15 else Color("#ff7956")
+		draw_line(origin,origin+ray*length,Color(color,0.52),2.0)
+		draw_arc(origin,6,0,TAU,12,color,2)
 	for f in data.player.fields:
 		if combat.sim.ended:
 			break
@@ -87,7 +96,7 @@ func _draw() -> void:
 			var hp_bar := Rect2(r.position+Vector2(0,2),Vector2(r.size.x,5))
 			draw_rect(hp_bar,Color("#322638"))
 			draw_rect(Rect2(hp_bar.position,Vector2(hp_bar.size.x*float(u.hp)/float(u.max_hp),5)),Color("#ed7388"))
-		if u.barrier > 0:
+		if u.barrier > 0 or u.front_active:
 			if u.front_shield:
 				draw_line(Vector2(r.position.x,r.end.y-1),r.end-Vector2(0,1),Color("#d6bc70"),2.0)
 			else:
@@ -147,7 +156,15 @@ func _draw_effects(u: Dictionary, r: Rect2) -> void:
 		var edge := c + facing * (r.size.x*0.5 - 4)
 		var side := facing.orthogonal()*2.5
 		draw_colored_polygon(PackedVector2Array([edge,edge-facing*3+side,edge-facing*3-side]),Color(1,1,1,0.75))
-	if u.healing:
+	if u.exposed:
+		draw_line(r.position,r.end,Color("#ffae65"),2)
+		draw_line(Vector2(r.end.x,r.position.y),Vector2(r.position.x,r.end.y),Color("#ffae65"),2)
+	if u.effect in ["공격력 증가","양옆 공격 강화","속도 증가","양옆 가속"]:
+		var direction := Vector2.RIGHT if u.effect in ["속도 증가","양옆 가속"] else Vector2.UP
+		draw_polyline(PackedVector2Array([c-direction*5+direction.orthogonal()*6,c+direction*5,c-direction*5-direction.orthogonal()*6]),Color("#fff5bb"),3)
+	if u.effect in ["피해 감소","3초 보호막"]:
+		draw_rect(Rect2(c-Vector2(6,6),Vector2(12,12)),Color("#afeaff"),false,2)
+	if u.healing or u.effect in ["치유","자기 회복"]:
 		draw_rect(Rect2(c-Vector2(7,2),Vector2(14,4)),Color("#68ffae"))
 		draw_rect(Rect2(c-Vector2(2,7),Vector2(4,14)),Color("#68ffae"))
 	var mark := r.position + Vector2(5,6)

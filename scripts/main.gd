@@ -183,7 +183,19 @@ func _request_new() -> void:
 		_:
 			_notice(&"UI_SAVE_FAILED")
 
+func _campaign_ready() -> bool:
+	if not Combat.Profile.Data.ensure():
+		_notice(&"UI_SCREEN_FAILED")
+		return false
+	for stage in range(1,17):
+		if Combat.Profile.get_stage(stage).is_empty():
+			_notice(&"UI_SCREEN_FAILED")
+			return false
+	return true
+
 func _new_game(overwrite: bool) -> bool:
+	if not _campaign_ready():
+		return false
 	var saved: Dictionary = _progress.read()
 	if saved.status == Store.OK_STATUS and not overwrite:
 		return false
@@ -219,6 +231,8 @@ func _new_game(overwrite: bool) -> bool:
 	return true
 
 func _continue_game() -> bool:
+	if not _campaign_ready():
+		return false
 	var saved: Dictionary = _progress.read()
 	if saved.status != Store.OK_STATUS:
 		_router.current.update_menu(false, &"UI_INVALID_SAVE")
@@ -279,7 +293,7 @@ func _transition_session_screen(target: String) -> bool:
 	var next_world: Combat = null
 	if advancing:
 		next_world = Combat.new()
-		if not candidate is BattleScreen or not next_world.start(_next_stage,hash(_session.session_id()),_wall_damage):
+		if not candidate is BattleScreen or not next_world.start(_next_stage,_session.layout_seed(),_wall_damage):
 			_router.abort()
 			_notice(&"UI_SCREEN_FAILED")
 			return false
@@ -383,7 +397,7 @@ func _set_next_stage_label(screen: Screen, stage: int, retry: bool) -> void:
 	var done := screen._first_focus as Button
 	if done != null:
 		done.text = ("ST %02d 재도전" if retry else "ST %02d 시작") % stage
-		done.tooltip_text = ("ST %02d 재도전 · 스킬과 슬롯을 정비하세요" % stage) if retry else ("ST %02d 생존 완료 · 스킬 노드 정비 후 다음 전투" % (stage-1))
+		done.tooltip_text = ("ST %02d 재도전 · 스킬과 슬롯을 정비하세요" % stage) if retry else ("ST %02d 보스 처치 · 스킬 노드 정비 후 다음 전투" % (stage-1))
 
 func _write_campaign_checkpoint(stage: int, point: String) -> bool:
 	if _temporary_session:
@@ -565,7 +579,7 @@ func _ensure_combat() -> bool:
 		return false
 	if _combat == null:
 		var candidate := Combat.new()
-		if not candidate.start(_battle_stage,hash(_session.session_id()),_wall_damage):
+		if not candidate.start(_battle_stage,_session.layout_seed(),_wall_damage):
 			push_error("Combat stage failed to start")
 			return false
 		_combat = candidate

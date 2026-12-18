@@ -52,9 +52,7 @@ func _all_stages() -> void:
 		check(profile.blockade_y == [192,256,320,448][season] and int(profile.blockade_y)%32 == 0,"grid midpoint S"+str(stage))
 		check(world.step(0),"tick S"+str(stage))
 		var request: Dictionary = world.sim._schedule[0]
-		var count := 0
-		for spec in request.unit_specs:
-			count += int(spec[3])
+		var count := int(request.initial_count)
 		check(world.sim.active_count() == count and world.sim.metrics.entered == 1,"actual atomic first legion S"+str(stage))
 		check(is_equal_approx(float(world.sim.metrics.coverage),float(request.nominal_cells)*1024.0/(float(profile.field_width)*float(profile.stop_y))),"coverage excludes clearance S"+str(stage))
 		check(world.seconds_left() == int(world.sim.profile.duration),"time S"+str(stage))
@@ -230,7 +228,7 @@ func _capture(name: String) -> void:
 func _actual_drop(app: App, world: World, model: Model) -> void:
 	var id: int = world.sim.unit_ids()[0]
 	var victim := world.sim.unit(id)
-	var event := {"stage":victim.stage,"variant":victim.variant,"hp_hits":victim.stats.hp_hits,"instance_id":id,"center":victim.center()}
+	var event := {"stage":victim.stage,"variant":victim.variant,"coin":int(victim.stats.coin),"instance_id":id,"center":victim.center()}
 	var before: int = int(model.snapshot().coins)
 	var prior_paid: int = int(world.drops.stats.paid_coins)
 	var prior_heal: float = float(world.drops.stats.effective_heal)
@@ -263,7 +261,7 @@ func _actual_drop(app: App, world: World, model: Model) -> void:
 		app._physics_process(1.0/60.0)
 	var state := model.snapshot()
 	var earned := int(world.drops.stats.paid_coins)-prior_paid
-	check(earned>=int(event.hp_hits) and int(state.coins)==before+earned and float(world.drops.stats.effective_heal)>prior_heal,"actual app coins and HP credited on arrival")
+	check(earned>=int(event.coin) and int(state.coins)==before+earned and float(world.drops.stats.effective_heal)>prior_heal,"actual app coins and HP credited on arrival")
 	var battle := app._router.current as BattleScreen
 	check(battle._coin.text==str(state.coins),"actual landed income HUD")
 	await _capture("s01_drop_landed")
@@ -275,7 +273,7 @@ func _winter_drop_capture(world: World) -> void:
 	world.drops = World.Drops.new()
 	world.drops.reset()
 	var center := Vector2(float(world.sim.profile.field_width)*0.5,float(world.sim.profile.wall_top)*0.25)
-	var event := {"stage":16,"variant":"B","hp_hits":1,"instance_id":-1,"center":center}
+	var event := {"stage":16,"variant":"B","coin":184,"instance_id":-1,"center":center}
 	var economy := {"coin_multiplier":1.5,"fountain_chance":0.3,"fountain_extra":2,"heart_count":6}
 	var seed := 0
 	while seed<10000 and DropRules.roll(event,economy,seed).coins.size()!=22:
@@ -314,7 +312,7 @@ func _native_drop_load(world: World) -> void:
 		while world.drops.tokens.size() < count:
 			var i := world.drops.tokens.size()
 			var origin := Vector2((float(i % 32)+0.5)*width/32.0,(floorf(float(i)/32.0)+1.0)*wall/18.0)
-			var death := {"stage":16,"variant":"N","hp_hits":1,"instance_id":id,"center":origin}
+			var death := {"stage":16,"variant":"N","coin":1,"instance_id":id,"center":origin}
 			id += 1
 			if DropRules.roll(death,rules,1234).hearts != 0:
 				continue
@@ -414,7 +412,7 @@ func _app() -> void:
 			if stage == 16:
 				battle = app._router.current as BattleScreen
 				var front_rect := battle._view_to_local_rect(battle._battlefield.get_hud_geometry().front)
-				check(world.sim.active_count() == 300 and model.snapshot().seconds == 900,"S16 real first legion")
+				check(world.sim.active_count() == 50 and model.snapshot().seconds == 900,"S16 real first legion")
 				check(battle._stage_label.text == "ST 16" and not battle._header.get_rect().intersects(front_rect),"S16 header outside enemy field")
 				if "--capture" in OS.get_cmdline_user_args():
 					await _capture("s16_integration")
@@ -423,7 +421,7 @@ func _app() -> void:
 			if stage == 1 and not full:
 				for enemy_id in world.sim.unit_ids().slice(0,24):
 					world.sim.hit(enemy_id,10000.0,"physical",true)
-			var limit := int(world.sim.profile.duration_ticks)
+			var limit := int(world.sim.profile.boss_at_tick)
 			if full:
 				var remaining := limit - world.sim.now_tick
 				for frame in range(remaining):
@@ -434,22 +432,40 @@ func _app() -> void:
 					app._physics_process(1.0/60.0)
 				await process_frame
 			else:
-				world.sim.now_tick = int(world.sim.profile.duration_ticks)-1
+				world.sim.now_tick = int(world.sim.profile.boss_at_tick)-1
 				app._physics_process(1.0/60.0)
-				if stage == 1:
-					check(model.snapshot().settling and world.drops.pending(),"actual app settlement before result")
-					await _capture("s01_drop_settlement")
+			check(world.sim.now_tick == limit and world.sim.boss_id>0 and not model.snapshot().settling and model.snapshot().seconds==0,"V2 §2 transition S%d" % stage)
+			if stage in [1,5,8,9,16] and "--capture" in OS.get_cmdline_user_args():
+				await _capture("boss_%02d" % stage)
+				for frame in range(720):
+					app._physics_process(1.0/60)
+					if not world.sim.snapshot().warnings.is_empty():
+						break
+				check(not world.sim.snapshot().warnings.is_empty(),"boss telegraph S%d" % stage)
+				await _capture("warning_%02d" % stage)
+				for frame in range(200):
+					app._physics_process(1.0/60)
+					if world.sim.projectile_count()>0:
+						break
+				check(world.sim.projectile_count()>0,"projectile S%d" % stage)
+				await _capture("shot_%02d" % stage)
+			check(world.sim.hit(world.sim.boss_id,100000.0,"physical",false),"boss death S%d" % stage)
+			app._physics_process(1.0/60.0)
+			if stage == 1:
+				check(model.snapshot().settling and world.drops.pending(),"actual app settlement before result")
+				await _capture("s01_drop_settlement")
 			for settle_tick in range(90):
 				if app._combat == null:
 					break
 				app._physics_process(1.0/60.0)
 			if full:
 				var report := app._last_stage_report
-				check(report.get("observed_ticks") == limit and report.get("unrequested") == 0 and report.get("expired") == 0 and report.get("requested") == report.get("entered"),"continuous campaign S%02d" % stage)
+				check(report.get("observed_ticks") == limit+1 and report.get("unrequested") == 0 and report.get("expired") == 0 and report.get("requested") == report.get("entered"),"continuous campaign S%02d" % stage)
 				print("CAMPAIGN_TIMELINE stage=",stage," ticks=",report.get("observed_ticks")," entered=",report.get("entered"))
-			check(outcomes.size() == stage and outcomes[-1] and app._combat == null and model.snapshot().ended and app._last_stage_report.outcome == "survived","survival outcome S%02d" % stage)
+			check(outcomes.size() == stage and outcomes[-1] and app._combat == null and model.snapshot().ended and app._last_stage_report.outcome == "boss_defeated","boss outcome S%02d" % stage)
 			if stage == 16:
 				check(app.current_screen_id() == "result" and app._session.outcome() == Session.Outcome.SUCCESS and app._next_stage == 0,"final campaign victory")
+				await _capture("campaign_final")
 				break
 			var victory := app._router.current
 			check(victory.screen_id == "result" and victory._data.get("success") == true and victory._data.get("stage") == stage and app._next_stage == stage+1,"victory screen S%02d" % stage)
@@ -488,22 +504,24 @@ func _app() -> void:
 			var durable_growth: Dictionary = checkpoint.get("growth",{})
 			check(checkpoint.get("resume_point_id") == "battle" and int(durable_growth.get("campaign_stage",0)) == stage+1 and int(durable_growth.get("campaign_rank_attack",0)) == saved_rank and int(durable_growth.get("campaign_coins",-1)) == saved_coins,"battle start checkpoint S%02d" % (stage+1))
 		check(campaign_ok and outcomes.size() == 16,"all sixteen stage boundaries")
+		var old_seed := app._session.layout_seed()
 		var final_checkpoint: Dictionary = progress.read().data
 		check(final_checkpoint.get("schema_version") == 1 and final_checkpoint.get("growth",{}).get("campaign_stage") == 16,"campaign keeps v1 envelope and final retry checkpoint")
-		check(app._go_menu() and app._continue_game() and app._battle_stage == 16,"continue final stage checkpoint")
+		check(app._go_menu() and app._continue_game() and app._battle_stage == 16 and app._combat.battle_seed==old_seed,"continue final stage checkpoint")
 		app._stop_combat()
 		app._show_stage_result(false,0)
 		app._router.current._first_focus.emit_signal("pressed")
 		check(app.current_screen_id() == "skill_tree" and app._router.current._first_focus.text == "ST 16 재도전","last stage defeat offers retry")
 		app._router.current._first_focus.emit_signal("pressed")
-		check(app._combat != null and app._combat.stage == 16 and app._session.outcome() == Session.Outcome.NONE,"last stage retry does not complete campaign")
+		check(app._combat != null and app._combat.stage == 16 and app._combat.battle_seed==old_seed and app._session.outcome() == Session.Outcome.NONE,"last stage retry does not complete campaign")
 		# Defeat must keep the campaign open, including a retry on the first stage.
-		check(app._go_menu() and app._new_game(true),"new campaign after result")
+		check(app._go_menu() and app._new_game(true) and app._combat.battle_seed!=old_seed,"new campaign after result")
 		model = app._session.ui_model()
 		world = app._combat
 		if world != null:
 			app._physics_process(1.0/60.0)
 			check(model.snapshot().coins == 0,"new campaign resets coins to zero")
+			var retry_layout := world.sim._schedule.duplicate(true)
 			# Earn the retry upgrade before defeat; pending lethal-tick rewards still discard.
 			for enemy_id in world.sim.unit_ids().slice(0,24):
 				world.sim.hit(enemy_id,10000.0,"physical",true)
@@ -546,7 +564,7 @@ func _app() -> void:
 				model = app._session.ui_model()
 				check(bool(model.buy_rank("attack",int(model.snapshot().revision)).ok),"edit growth before retry")
 				app._router.current._first_focus.emit_signal("pressed")
-				check(app._combat != null and app._combat.stage == 1 and app._combat.sim.now_tick == 0 and model.rank("attack") == 1 and model.snapshot().hp == model.snapshot().max_hp and not progress.read().data.growth.has("campaign_retry"),"retry starts fresh with growth")
+				check(app._combat != null and app._combat.stage == 1 and app._combat.sim.now_tick == 0 and app._combat.sim._schedule==retry_layout and model.rank("attack") == 1 and model.snapshot().hp == model.snapshot().max_hp and not progress.read().data.growth.has("campaign_retry"),"retry starts fresh with growth")
 				app._router._scenes["result"] = "res://missing_result_test.tscn"
 				app._stop_combat()
 				app._show_stage_result(false,12)
@@ -695,18 +713,18 @@ func _full_s01() -> void:
 	model.set_world_adapter(world.player.accept)
 	var steps := 0
 	var healthy := true
-	var limit := int(world.sim.profile.duration_ticks)
+	var limit := int(world.sim.profile.boss_at_tick)
 	var status := "running"
-	while status == "running" and steps < limit+90:
+	while status == "running" and steps < limit+60*600+90:
 		status = world.advance_battle(model)
 		steps += 1
 		healthy = status != "error"
 	steps = world.sim.now_tick
 	var report := world.sim.balance_report()
 	var state := model.snapshot()
-	check(healthy and world.sim.ended and report.outcome in ["survived","defeat"],"full S01 reaches genuine terminal outcome")
-	check((report.outcome == "survived" and steps == limit and float(state.hp) > 0.0) or (report.outcome == "defeat" and float(state.hp) == 0.0),"full S01 terminal time and health")
-	check(int(report.requested) == int(report.entered)+int(report.expired) and int(report.terminal_alive_cells) == int(report.entered_cells)-int(report.removed_cells)+int(report.split_child_cells),"full S01 request and area accounting")
+	check(healthy and world.sim.ended and report.outcome in ["boss_defeated","defeat"],"full S01 reaches genuine terminal outcome")
+	check((report.outcome == "boss_defeated" and steps > limit and status=="settled" and float(state.hp) > 0.0) or (report.outcome == "defeat" and float(state.hp) == 0.0),"full S01 terminal time and health")
+	check(int(report.requested) == int(report.entered)+int(report.expired) and int(report.terminal_alive_cells) == int(report.entered_cells)-int(report.removed_cells)+int(report.split_child_cells)+int(report.boss_cells)-int(report.transition_cells),"full S01 request and area accounting")
 	var drops := world.drops.accounting()
 	check(state.ranks.is_empty() and int(state.coins) == int(drops.paid_coins) and int(drops.paid_coins) > 0,"full S01 node-zero actual drop economy from zero")
 	check(int(drops.generated_coins) == int(drops.paid_coins)+int(drops.discarded_coins) and not world.drops.pending(),"full S01 coin conservation")

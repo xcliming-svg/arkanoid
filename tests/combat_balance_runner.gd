@@ -76,10 +76,10 @@ func _run() -> void:
 	model.set_world_adapter(world.player.accept)
 	var start_usec := Time.get_ticks_usec()
 	var ticks := 0
-	var limit := int(world.sim.profile.duration_ticks)
+	var limit := int(world.sim.profile.boss_at_tick)
 	var status := "running"
 	var conserved := true
-	while status=="running" and ticks < limit+90:
+	while status=="running" and ticks < limit+60*600+90:
 		status = world.advance_battle(model)
 		if status=="error":
 			model.set_world_adapter(Callable())
@@ -110,12 +110,22 @@ func _run() -> void:
 		var accounting := world.drops.accounting()
 		conserved = conserved and int(accounting.generated_coins)==int(accounting.paid_coins)+int(accounting.pending_coins)+int(accounting.unapproved_coins)+int(accounting.discarded_coins)
 		conserved = conserved and is_equal_approx(float(accounting.generated_heal),float(accounting.effective_heal)+float(accounting.excess_heal)+float(accounting.pending_heal)+float(accounting.unapproved_heal)+float(accounting.discarded_heal))
+	if status=="running":
+		print("BALANCE_TIMEOUT ",stage," ",seed," ",policy," ",world.sim.now_tick)
+		model.set_world_adapter(Callable())
+		world.clear()
+		_reject("watchdog timeout, no game outcome")
+		return
 	ticks = world.sim.now_tick
 	var report := world.sim.balance_report()
 	var state := model.snapshot()
-	var valid: bool = world.sim.ended and int(report.requested) == int(report.entered)+int(report.expired) and int(report.terminal_alive_cells) == int(report.entered_cells)-int(report.removed_cells)+int(report.split_child_cells)
-	valid = valid and ((report.outcome == "survived" and ticks == limit and float(state.hp) > 0.0) or (report.outcome == "defeat" and float(state.hp) == 0.0))
+	var valid: bool = world.sim.ended and int(report.requested) == int(report.entered)+int(report.expired) and int(report.terminal_alive_cells) == int(report.entered_cells)-int(report.removed_cells)+int(report.split_child_cells)+int(report.boss_cells)-int(report.transition_cells)
+	valid = valid and ((report.outcome == "boss_defeated" and ticks > limit and status=="settled" and float(state.hp) > 0.0) or (report.outcome == "defeat" and float(state.hp) == 0.0))
 	var drops := world.drops.accounting()
+	report.kills_per_minute = float(report.kills)*3600.0/maxi(ticks,1)
+	report.collection_ratio = float(drops.paid_coins)/maxi(drops.generated_coins,1)
+	report.generated_per_minute = float(drops.generated_coins)*3600.0/maxi(ticks,1)
+	report.not_admitted = report.expired+report.unrequested
 	valid = valid and conserved and not world.drops.pending() and int(state.coins)==initial_budget-spent+int(drops.paid_coins)
 	valid = valid and (status=="defeat" or (status=="settled" and drops.discarded_coins==0 and drops.discarded_heal==0))
 	print("BALANCE_RUN ",JSON.stringify({"stage":stage,"seed":seed,"growth_source":growth_path if not growth_path.is_empty() else "independent_stage_budget_0_earned_only","policy":policy,"aim_policy":"fixed_center_no_manual_casts","temporary_upgrades":false,"purchase_priority":priorities[policy],"purchases":purchases,"purchase_count":purchases.size(),"spent":spent,"initial_budget":initial_budget,"coins":state.coins,"drops":drops,"conserved":conserved,"retry_required":status=="defeat","ticks":ticks,"settlement_ticks":world.settlement_ticks,"coins_per_hour":float(drops.paid_coins)*216000.0/maxf(1.0,float(ticks)),"boss_share":float(drops.boss_coins)/maxf(1.0,float(drops.paid_coins)),"elapsed_ms":float(Time.get_ticks_usec()-start_usec)/1000.0,"ranks":state.ranks,"slots":state.slots,"wall_hp":state.hp,"max_hp":state.max_hp,"report":report}))

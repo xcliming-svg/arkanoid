@@ -18,12 +18,25 @@ var rect: Rect2
 var index_rect: Rect2
 var index_cells: Rect2i
 var slot_x: float
-var reform_x := INF
-var reform_y := INF
+const Data = preload("res://scripts/world/campaign_data.gd")
+var side := 0
+var role_slot := ""
+var pair := 0
+var counter_pending := false
+var triggered := false
+var exposed_until := 0
+var opening_mult := 1.0
+var hit_chain := 0
+var shield_generation := 0
+var attack_buff := 0.0
+var speed_buff := 0.0
+var defense_buff := 0.0
+var follow_tick := -1
+var volley: Array = []
+var hit_count := 0
 var charge_lead := 0.0
 var motion := Vector2.ZERO
 var heal_flash_until := 0
-var evade_phase := 0.0
 var stats: Dictionary
 var hp: float
 var innate_barrier_hp: float
@@ -47,9 +60,6 @@ var entered_tick: int
 var seed: int
 var charge_until := -1
 var charge_start := -1
-var attack_aura := false
-var defense_aura := false
-var speed_aura := false
 
 func configure(id: int, parent: int, request: Dictionary, placement: Dictionary, now: int) -> bool:
 	instance_id = id
@@ -71,10 +81,20 @@ func configure(id: int, parent: int, request: Dictionary, placement: Dictionary,
 	innate_barrier_hp = float(stats.innate_barrier_hp)
 	entered_tick = now
 	seed = request.seed
-	evade_phase = TAU * float(hash([seed,instance_id]) & 0xffff) / 65536.0
+	side = placement.get("side",0)
+	role_slot = placement.get("role_slot","")
+	pair = placement.get("pair",instance_id)
+	definition.attack_mode = {"지원":"support","근접":"melee","원거리":"ranged"}[stats.mode]
+	if variant in ["B","E","S","C"]:
+		definition.resist_ratio = 0.0
+		definition.barrier = "none"
 	next_attack_tick = now
-	var ability: Dictionary = definition.ability_profile
-	next_ability_tick = now + ceili(float(ability.get("period",3.0)) * 60.0)
+	next_ability_tick = now + Data.ticks(stats.get("interval_s",0.0))
+	if stats.has("dash_px"):
+		next_ability_tick = now + (48 if request.get("formation")=="V" and rect.end.y < request.depth_px else 0)
+	if variant=="B" and stage==7:
+		innate_barrier_hp = hp*stats.params.shield_pct/100.0
+		shield_generation = 1
 	return true
 
 func center() -> Vector2:
@@ -113,18 +133,23 @@ func apply_stop(ticks: int, now: int) -> bool:
 	return true
 
 ## Damage is already scaled by the calling skill. Directionless effects pass frontal=false.
-func receive_damage(amount: float, element: String, frontal: bool) -> float:
+func receive_damage(amount: float, element: String, frontal: bool, now: int = 0) -> float:
 	if dead or not is_finite(amount) or amount < 0.0:
 		return 0.0
 	var damage := amount
 	if definition.resist_element != "none" and element == definition.resist_element:
 		damage *= 1.0 - definition.resist_ratio
-	if defense_aura:
-		damage *= 0.85
+	damage *= 1.0-defense_buff
+	if now < exposed_until:
+		damage *= opening_mult
+	elif frontal:
+		damage *= 1.0-front_reduction()
+	var prior_temp := temp_barrier_hp
+	var prior_shield := innate_barrier_hp
 	var shielded := minf(temp_barrier_hp,damage)
 	temp_barrier_hp -= shielded
 	damage -= shielded
-	if frontal or not definition.id in Catalog.SHIELDS:
+	if frontal or definition.barrier != "front":
 		shielded = minf(innate_barrier_hp,damage)
 		innate_barrier_hp -= shielded
 		damage -= shielded
@@ -134,8 +159,30 @@ func receive_damage(amount: float, element: String, frontal: bool) -> float:
 	if hp < 1e-9:
 		hp = 0.0
 	dead = hp <= 0.0
-	if variant == "B" and hp <= float(stats.max_hp) * 0.5:
-		boss_phase_two = true
+	if not dead and amount > 0:
+		if variant == "E":
+			if stats.effect == "피격 3회 뒤 약점 노출" and now >= exposed_until:
+				hit_chain += 1
+				if hit_chain == 3:
+					expose(now,stats.window_s,stats.incoming_mult)
+					hit_chain = 0
+			if not triggered and stats.has("on_hp_pct") and hp*100 <= stats.max_hp*stats.on_hp_pct:
+				triggered = true
+				if stats.has("shield_pct"):
+					innate_barrier_hp = stats.max_hp*stats.shield_pct/100.0
+				else:
+					counter_pending = true
+		if variant == "B":
+			var p: Dictionary = stats.params
+			if stage == 7 and shield_generation == 2 and prior_shield > 0 and innate_barrier_hp <= 0:
+				expose(now,p.open_s,p.incoming_mult)
+			if stage == 12 and prior_temp > 0 and temp_barrier_hp <= 0 and hp <= stats.max_hp*0.5:
+				expose(now,p.open_s,p.incoming_mult)
+			if hp*100 <= stats.max_hp*stats.trigger_hp_pct:
+				boss_phase_two = true
+			if stage==7 and shield_generation==1 and hp*100 <= stats.max_hp*p.refresh_pct:
+				innate_barrier_hp = stats.max_hp*p.shield_pct/100.0
+				shield_generation = 2
 	return prior - hp
 
 func heal(ratio: float, external: bool) -> void:
@@ -149,16 +196,21 @@ func grant_barrier(ratio: float, now: int, duration: int) -> void:
 	temp_barrier_hp = maxf(temp_barrier_hp,float(stats.max_hp) * ratio * float(stats.support_receive_mult))
 	barrier_expiry = now + duration
 
-func attack_range(wall_top: float, season: int) -> float:
-	return clampf(definition.range_base * sqrt(float(season)),64.0,wall_top * 0.65)
+func front_reduction() -> float:
+	if variant == "B":
+		return float(stats.params.get("front_reduction_pct",0))/100.0
+	return float(stats.get("front_hit_reduction_pct",0))/100.0
+
+func expose(now: int, duration: float, mult: float) -> void:
+	exposed_until = now+Data.ticks(duration)
+	opening_mult = mult
+
+func attack_range(_wall_top: float, _season: int) -> float:
+	return stats.attack_range_px
 
 func period_ticks() -> int:
-	return ceili(definition.attack_period * (0.85 if boss_phase_two else 1.0) * 60.0)
+	var factor := float(stats.params.period_mult) if variant=="B" and stage==8 and boss_phase_two else 1.0
+	return Data.ticks(stats.period_s*factor)
 
 func windup_ticks() -> int:
-	var seconds := definition.windup
-	if variant == "B" and definition.attack_mode == "melee":
-		seconds = 0.9
-	if boss_phase_two:
-		seconds = maxf(0.4,seconds * 0.85)
-	return ceili(seconds * 60.0)
+	return Data.ticks(stats.windup_s)

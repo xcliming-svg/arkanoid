@@ -16,6 +16,7 @@ function Invoke-CheckedGodot {
     if ($exit -ne 0 -or $log -match '(?m)SCRIPT ERROR:|^ERROR:|instances were leaked') { throw "Godot failed: $exit" }
     if ($Ready -and $log -notmatch 'ARKANOID_SETUP_READY') { throw "Startup marker missing" }
 }
+Invoke-CheckedGodot -Arguments @('--headless','--path','.','--script','res://tools/generate_campaign.gd')
 Invoke-CheckedGodot -Arguments @('--headless','--path','.','--import')
 Invoke-CheckedGodot -Arguments @('--headless','--path','.','--quit-after','10') -Ready
 if ($Export) {

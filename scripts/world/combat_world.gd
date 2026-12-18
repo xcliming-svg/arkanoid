@@ -42,7 +42,10 @@ func matches_field(id: StringName) -> bool:
 # Empty rules are reserved for standalone physics fixtures.
 func step(shield_width: float, rules: Dictionary = {}) -> bool:
 	player.shield_half_width = maxf(0.0,shield_width)
+	var previous := sim.boss_id
 	var ok := sim.step([],[],player.tick,player.apply_frontstop)
+	if previous==0 and sim.boss_id!=0:
+		player.clear_target_marks()
 	if rules.is_empty():
 		return ok
 	var deaths := sim.drain_deaths()
@@ -50,7 +53,7 @@ func step(shield_width: float, rules: Dictionary = {}) -> bool:
 		fault = sim.fault if not ok else "unapproved drop batch"
 		return false
 	for death in deaths:
-		if not drops.spawn(death,rules,battle_seed,float(sim.profile.field_width),float(sim.profile.wall_top)):
+		if not drops.spawn(death,rules,battle_seed,float(sim.profile.field_width),float(sim.profile.wall_top),sim.profile.coin_scale):
 			fault = "duplicate death"
 			return false
 	return true
@@ -61,8 +64,11 @@ func advance_battle(model: Model) -> String:
 		return "error"
 	if not model.can_advance_battle():
 		return "running"
+	if float(model.snapshot().hp)<=0:
+		drops.discard()
+		return "defeat"
 	if sim.ended:
-		if sim.outcome != "survived" or float(model.snapshot().hp) <= 0.0:
+		if sim.outcome != "boss_defeated" or float(model.snapshot().hp) <= 0.0:
 			drops.discard()
 			return "defeat"
 		if not drops.pending():
@@ -74,6 +80,9 @@ func advance_battle(model: Model) -> String:
 		model.tick(1.0/60.0)
 		if not step(model.shield_reflection_half_width(float(sim.profile.field_width)),model.economy_rules()):
 			fault = "combat/drop step failed: "+fault
+	if sim._basic_delay>0:
+		model.delay_main(sim._basic_delay)
+		sim._basic_delay = 0
 	if not fault.is_empty():
 		drops.discard()
 		return "error"
@@ -104,4 +113,4 @@ func snapshot() -> Dictionary:
 	return {"enemy":sim.snapshot(),"player":player.snapshot(),"stage":stage,"drops":drops.visible_tokens(),"effects":drops.effects.duplicate(true)}
 
 func seconds_left() -> int:
-	return maxi(0,ceili(float(int(sim.profile.get("duration_ticks",0))-sim.now_tick)/60.0))
+	return sim.display_seconds()

@@ -24,6 +24,10 @@ func _init(id: String, resume: String = BATTLE, growth: Dictionary = {}) -> void
 func session_id() -> String:
 	return _id
 
+# The existing durable random campaign identity survives retry and reload.
+func layout_seed() -> int:
+	return hash(_id)
+
 func resume_point() -> String:
 	return _resume
 

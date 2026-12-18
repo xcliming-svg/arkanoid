@@ -1,5 +1,6 @@
 extends RefCounted
 const Rules = preload("res://scripts/world/drop_rules.gd")
+var coin_remainder := 0
 var tick := 0
 var tokens: Array[Dictionary] = []
 var effects: Array[Dictionary] = []
@@ -10,6 +11,7 @@ var _next_batch := 1
 var _seen: Dictionary = {}
 
 func reset() -> void:
+	coin_remainder = 0
 	tick = 0
 	tokens.clear()
 	effects.clear()
@@ -19,12 +21,22 @@ func reset() -> void:
 	_next_batch = 1
 	stats = {"generated_coins":0,"generated_heal":0,"generated_coin_tokens":0,"generated_heart_tokens":0,"paid_coins":0,"effective_heal":0.0,"excess_heal":0.0,"discarded_coins":0,"discarded_heal":0,"discarded_coin_tokens":0,"discarded_heart_tokens":0,"peak_tokens":0,"paid_coin_tokens":0,"paid_heart_tokens":0,"boss_coins":0}
 
-func spawn(death: Dictionary, rules: Dictionary, seed: int, width: float, wall: float) -> bool:
+@warning_ignore("integer_division")
+func spawn(death: Dictionary, rules: Dictionary, seed: int, width: float, wall: float, scale: int = 10000) -> bool:
+	if not death.get("eligible",true) or death.variant in ["G","A"]:
+		return true
+	if not death.get("coin") is int or death.coin<0 or scale<0:
+		return false
 	var death_id := int(death.instance_id)
 	if _seen.has(death_id):
 		return false
 	_seen[death_id] = true
-	var reward := Rules.roll(death,rules,seed)
+	var event := death.duplicate()
+	if event.variant != "B":
+		var scaled := coin_remainder+int(event.coin)*scale
+		event.coin = scaled/10000
+		coin_remainder = scaled%10000
+	var reward := Rules.roll(event,rules,seed)
 	var rng := Rules.stream(death,seed,"visual")
 	var boss: bool = death.variant == "B"
 	var count: int = reward.coins.size()+int(reward.hearts)

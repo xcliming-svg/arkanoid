@@ -123,9 +123,9 @@ function Generate-Assets {
 # HEAD alone cannot identify uncommitted changes made between balance runs.
 function Get-BalanceSourceHash {
     $files = @(
-        Get-Item -LiteralPath 'project.godot','tools\verify_drop_economy.ps1','tests\combat_balance_runner.gd'
+        Get-Item -LiteralPath 'project.godot','docs/arkanoid_campaign.json','tools\verify_drop_economy.ps1','tests\combat_balance_runner.gd'
         Get-ChildItem -LiteralPath 'scripts','data','assets\ui\data','scenes' -File -Recurse |
-            Where-Object { $_.Extension -in '.gd','.tscn','.tres','.json','.csv','.cfg' }
+            Where-Object { $_.Name -ne 'arkanoid_campaign.json' -and $_.Extension -in '.gd','.tscn','.tres','.json','.csv','.cfg' }
     )
     $entries = foreach ($file in ($files | Sort-Object FullName)) {
         $relative = $file.FullName.Substring($root.Length + 1)
@@ -152,7 +152,7 @@ try {
     if ($ResumeRowsFrom -and -not $ResumeBalance) { throw 'ResumeRowsFrom requires ResumeBalance' }
     if ((& git branch --show-current) -cne 'main') { throw 'Expected main' }
     $head=(& git rev-parse HEAD)
-    $docNames=@('docs/ARKANOID_DROP_ECONOMY_IMPLEMENTATION_PLAN.md','docs/ARKANOID_DROP_ECONOMY_DEVELOPMENT_SPEC.md')
+    $docNames=@('docs/ARKANOID_DROP_ECONOMY_IMPLEMENTATION_PLAN.md','docs/ARKANOID_DROP_ECONOMY_DEVELOPMENT_SPEC.md','docs/ARKANOID_CAMPAIGN_V2_SPEC.md','docs/ARKANOID_CAMPAIGN_V2_IMPLEMENTATION_PLAN.md','docs/arkanoid_campaign.json')
     $docHashes=@{}
     foreach ($doc in $docNames) { $docHashes[$doc]=(Get-FileHash -LiteralPath $doc).Hash }
     & git status --porcelain=v1 --untracked-files=all | Set-Content -LiteralPath (Join-Path $out 'git_before.txt') -Encoding UTF8
@@ -195,6 +195,9 @@ try {
         }
     }
     if (-not $exe) { throw 'Godot 4.7.2 stable console executable missing' }
+    $templateCandidates=@((Join-Path $env:APPDATA 'Godot/export_templates/4.7.2.stable/web_nothreads_release.zip'),(Join-Path (Split-Path -Parent $exe) 'editor_data/export_templates/4.7.2.stable/web_nothreads_release.zip'))
+    $template=$templateCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if (!$template) { Record 'templates' 'FAIL' "Missing single-thread release template: $templateCandidates" } else { Record 'templates' 'PASS' "$template SHA256=$((Get-FileHash -LiteralPath $template).Hash)" }
     Record 'engine' 'PASS' "$exe $version"
     $env:ARKANOID_UI_QA_LOOP='combat'
     $env:ARKANOID_COMBAT_RUN_DIR="res://build/combat_rework/$run"
@@ -260,6 +263,7 @@ try {
             $isolated=Join-Path $out 'pack_probe'
             New-Item -ItemType Directory -Path $isolated -Force | Out-Null
             Copy-Item -LiteralPath 'tools\check_pack.gd' -Destination (Join-Path $isolated 'check_pack.gd')
+        Copy-Item 'docs/arkanoid_campaign.json' (Join-Path $isolated 'source.json')
             [IO.File]::WriteAllText((Join-Path $isolated 'project.godot'),'config_version=5',$utf8)
             $null=Run-Check 'pack_isolation' $exe @('--headless','--path',$isolated,'--script','res://check_pack.gd','--',$pack) 'ARKANOID_PACK_ISOLATION_OK' 180
             $geometry=Join-Path $out 'ui_regression\assertions.json'
@@ -282,6 +286,8 @@ try {
         if ($imported) { $null=Run-Check 'startup_recovery' $exe @('--headless','--path','.','--quit-after','10') 'ARKANOID_SETUP_READY' 120 }
     }
     $testNames=[ordered]@{
+        campaign_v2=@('campaign_v2_runner','ARKANOID_CAMPAIGN_V2_OK')
+        environment=@('battlefield_environment_runner','ARKANOID_BATTLEFIELD_ENVIRONMENT_OK')
         foundation=@('foundation_runner','ARKANOID_FOUNDATION_OK')
         phase6_model=@('ui/phase6_model_runner','ARKANOID_PHASE6_MODEL_OK')
         battlefield=@('battlefield_runner','ARKANOID_BATTLEFIELD_OK')
@@ -295,6 +301,8 @@ try {
         $spec=$testNames[$name]
         $testsOK[$name]=Run-Check $name $exe @('--headless','--path','.','--script',("res://tests/"+$spec[0]+'.gd')) $spec[1] 1800
     }
+    # All 506 scheduled waves, full 9,420 seconds, actual app transitions.
+    $null=Run-Check 'campaign_timeline' $exe @('--headless','--path','.','--script','res://tests/combat_integration_runner.gd','--','--full-campaign') 'ARKANOID_COMBAT_INTEGRATION_OK' 3600
     $null=Run-Check 'native_ui' $exe @('--path','.','--script','res://tests/native_ui_runner.gd') 'ARKANOID_NATIVE_UI_OK' 900
     $native=Run-Check 'phase6_native' $exe @('--path','.','--script','res://tests/ui/phase6_native_runner.gd') 'ARKANOID_PHASE6_NATIVE_OK' 900
     $null=Run-Check 'native_combat' $exe @('--path','.','--script','res://tests/combat_integration_runner.gd','--','--capture') 'ARKANOID_COMBAT_INTEGRATION_OK' 900
@@ -305,9 +313,24 @@ try {
         if (-not $item -or $item.Length -le 0 -or $item.LastWriteTimeUtc -lt $verifyStart.AddSeconds(-2)) { $fresh=$false }
     }
     if ($fresh) {
+        if ($template) {
+            try {
+                Add-Type -AssemblyName System.IO.Compression.FileSystem
+                $zip=[IO.Compression.ZipFile]::OpenRead($template)
+                try {
+                    $wasmEntry=$zip.Entries | Where-Object { $_.Name -like '*.wasm' } | Select-Object -First 1
+                    if (!$wasmEntry) { throw 'WASM entry missing from template' }
+                    $stream=$wasmEntry.Open()
+                    try { $expected=(Get-FileHash -InputStream $stream -Algorithm SHA256).Hash } finally { $stream.Dispose() }
+                } finally { $zip.Dispose() }
+                $actual=(Get-FileHash -LiteralPath (Join-Path $root 'build/web/index.wasm')).Hash
+                if ($actual -ceq $expected) { Record 'web_template_wasm' 'PASS' "WASM matches 4.7.2 template $actual" } else { Record 'web_template_wasm' 'FAIL' "Template=$expected output=$actual" }
+            } catch { Record 'web_template_wasm' 'FAIL' $_.Exception.Message }
+        } else { Record 'web_template_wasm' 'NOT_RUN' 'template missing' }
         $isolated=Join-Path $out 'pack_probe'
         New-Item -ItemType Directory -Path $isolated -Force | Out-Null
         Copy-Item -LiteralPath 'tools\check_pack.gd' -Destination (Join-Path $isolated 'check_pack.gd')
+        Copy-Item 'docs/arkanoid_campaign.json' (Join-Path $isolated 'source.json')
         [IO.File]::WriteAllText((Join-Path $isolated 'project.godot'),'config_version=5',$utf8)
         $null=Run-Check 'pack_isolation' $exe @('--headless','--path',$isolated,'--script','res://check_pack.gd','--',(Join-Path $root 'build\web\index.pck')) 'ARKANOID_PACK_ISOLATION_OK' 180
         $node=Get-Command node -ErrorAction SilentlyContinue
@@ -319,6 +342,38 @@ try {
         Record 'pack_isolation' 'NOT_RUN' 'fresh export not confirmed'
         Record 'browser_qa' 'NOT_RUN' 'fresh export not confirmed'
     }
+    }
+    if (-not $ResumeBalance -and -not $QaRetryFrom) {
+        # Test-only export, separate from build/web, with the exact production code/data/art.
+        # No test scene or browser bridge is added to the release pack.
+        try {
+            $node=Get-Command node -ErrorAction SilentlyContinue
+            if (-not $verified -or -not $node) { Record 'campaign_web_qa' 'NOT_RUN' 'production export or Node missing' }
+            else {
+                $probe=Join-Path $out 'campaign_probe_project'
+                New-Item -ItemType Directory -Path $probe -Force | Out-Null
+                foreach ($dir in @('assets','data','scenes','scripts','local')) {
+                    Copy-Item -LiteralPath (Join-Path $root $dir) -Destination $probe -Recurse
+                }
+                Copy-Item -LiteralPath 'default_bus_layout.tres' -Destination $probe
+                New-Item -ItemType Directory -Path (Join-Path $probe 'tests') -Force | Out-Null
+                foreach ($name in @('campaign_web_qa.gd','campaign_web_qa.tscn')) {
+                    Copy-Item -LiteralPath (Join-Path $root "tests/$name") -Destination (Join-Path $probe 'tests')
+                }
+                $project=(Get-Content -LiteralPath 'project.godot' -Raw).Replace('res://scenes/main.tscn','res://tests/campaign_web_qa.tscn')
+                [IO.File]::WriteAllText((Join-Path $probe 'project.godot'),$project,$utf8)
+                $preset=(Get-Content -LiteralPath 'export_presets.cfg' -Raw).Replace('tests/*,tests/**/*,','')
+                [IO.File]::WriteAllText((Join-Path $probe 'export_presets.cfg'),$preset,$utf8)
+                $qaWeb=Join-Path $out 'campaign_web'
+                New-Item -ItemType Directory -Path $qaWeb -Force | Out-Null
+                $probeImported=Run-Check 'campaign_web_import' $exe @('--headless','--path',$probe,'--import') '' 600
+                if ($probeImported -and (Run-Check 'campaign_web_export' $exe @('--headless','--path',$probe,'--export-release','Web',(Join-Path $qaWeb 'index.html')) '' 900)) {
+                    $env:ARKANOID_UI_WEB_BUILD="combat_rework/$run/campaign_web"
+                    $null=Run-Check 'campaign_web_qa' $node.Source @('tools/web_qa.mjs') 'ARKANOID_WEB_QA_OK' 900
+                    $env:ARKANOID_UI_WEB_BUILD='web'
+                } else { Record 'campaign_web_qa' 'NOT_RUN' 'probe import/export failed' }
+            }
+        } catch { Record 'campaign_web_qa' 'FAIL' $_.Exception.Message }
     }
     if ($ResumeBalance -or (-not $QaRetryFrom -and $testsOK['drop_economy'] -and $testsOK['combat_integration'])) {
         $queue=[System.Collections.Generic.Queue[object]]::new()
@@ -397,7 +452,7 @@ try {
         $summary=@()
         foreach ($group in ($rows | Group-Object stage,policy)) {
             $measurements=@($group.Group)
-            $item=[ordered]@{stage=$measurements[0].stage;policy=$measurements[0].policy;n=$measurements.Count;wins=@($measurements|Where-Object {$_.report.outcome -eq 'survived'}).Count;retry=@($measurements|Where-Object {$_.retry_required}).Count}
+            $item=[ordered]@{stage=$measurements[0].stage;policy=$measurements[0].policy;n=$measurements.Count;wins=@($measurements|Where-Object {$_.report.outcome -eq 'boss_defeated'}).Count;retry=@($measurements|Where-Object {$_.retry_required}).Count}
             foreach ($field in @('coins','coins_per_hour','purchase_count','spent','wall_hp','settlement_ticks','boss_share')) {
                 $values=@($measurements | ForEach-Object { $_.$field })
                 $item[$field]=@{p10=(Quantile $values 0.1);median=(Quantile $values 0.5);p90=(Quantile $values 0.9)}
@@ -406,7 +461,7 @@ try {
                 $values=@($measurements | ForEach-Object { $_.drops.$field })
                 $item[$field]=@{p10=(Quantile $values 0.1);median=(Quantile $values 0.5);p90=(Quantile $values 0.9)}
             }
-            foreach ($field in @('kills','entered')) {
+            foreach ($field in @('kills','entered','requested','entry_delay_ticks','max_entry_delay_ticks','not_admitted','wall_damage','kills_per_minute','boss_fight_ticks','generated_per_minute','collection_ratio')) {
                 $values=@($measurements | ForEach-Object { $_.report.$field })
                 $item[$field]=@{p10=(Quantile $values 0.1);median=(Quantile $values 0.5);p90=(Quantile $values 0.9)}
             }
@@ -416,7 +471,7 @@ try {
         if ($rows.Count -eq 240 -and $summary.Count -eq 80) { Record 'balance_matrix' 'PASS' '240 raw rows, 80 stage/policy groups' (Join-Path $out 'balance_summary.json') }
         else { Record 'balance_matrix' 'FAIL' "$($rows.Count)/240 raw rows; $($summary.Count)/80 groups" }
     } elseif (-not $QaRetryFrom) { Record 'balance_matrix' 'NOT_RUN' 'dependent drop or integration tests failed' }
-    $diff=& git diff --check 2>&1
+    $diff=& git -c core.safecrlf=false diff --check 2>&1
     $diffExit=$LASTEXITCODE
     $diff | Set-Content -LiteralPath (Join-Path $out 'git_diff_check.log') -Encoding UTF8
     if ($diffExit -eq 0) { Record 'git_diff_check' 'PASS' 'no whitespace errors' } else { Record 'git_diff_check' 'FAIL' 'git diff --check failed' }

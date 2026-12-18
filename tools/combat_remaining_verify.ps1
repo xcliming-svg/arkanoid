@@ -117,6 +117,7 @@ try {
             $isolated = Join-Path $out 'pack_probe'
             New-Item -ItemType Directory -Path $isolated | Out-Null
             Copy-Item -LiteralPath 'tools\check_pack.gd' -Destination (Join-Path $isolated 'check_pack.gd')
+    Copy-Item 'docs/arkanoid_campaign.json' (Join-Path $isolated 'source.json')
             Set-Content -LiteralPath (Join-Path $isolated 'project.godot') -Encoding ASCII -Value 'config_version=5'
             Run-Check pack $exe @('--headless','--path',$isolated,'--script','res://check_pack.gd','--',$pack) 'ARKANOID_PACK_ISOLATION_OK'
         }

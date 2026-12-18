@@ -17,6 +17,7 @@ var _status: PanelContainer
 var _coin: Label
 var _kills: Label
 var _time: Label
+var _boss_panel: Control
 var _health: Health
 var _header: HBoxContainer
 var _stage_label: Label
@@ -108,6 +109,11 @@ func _exit_tree() -> void:
 func _build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud = $Hud
+	_boss_panel = Control.new()
+	_boss_panel.name = "BossStatus"
+	_boss_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(_boss_panel)
+	_boss_panel.draw.connect(_draw_boss)
 	_price_icon = _hud.get_theme_icon("coin", &"Phase6Resources")
 	_header = $Hud/Navigation
 	_header.add_theme_constant_override("separation", T.GAP)
@@ -344,3 +350,37 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_cast(i)
 			get_viewport().set_input_as_handled()
 			return
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(_boss_panel):
+		var active := is_instance_valid(_combat_view) and _combat_view.combat != null and _combat_view.combat.matches_field(_battlefield.definition.id) and _combat_view.combat.sim.boss_id != 0
+		_boss_panel.visible = active
+		(_time.get_parent().get_child(1) as Label).text = Text.get_text(&"P6_ELAPSED_TIME" if active else &"P6_TIME")
+		if active:
+			_boss_panel.queue_redraw()
+
+func _draw_boss() -> void:
+	if not is_instance_valid(_combat_view) or _combat_view.combat == null:
+		return
+	var sim := _combat_view.combat.sim
+	var b := sim.boss_status()
+	if b.is_empty():
+		return
+	var field := _view_to_local_rect(_battlefield.display)
+	var origin := field.position+Vector2(12,10)
+	var width := minf(340,field.size.x*0.39)
+	var panel := _boss_panel
+	var font := _time.get_theme_font("font")
+	var seconds := sim.display_seconds()
+	panel.draw_rect(Rect2(origin,Vector2(width,58)),Color("#17192aec"))
+	panel.draw_rect(Rect2(origin,Vector2(3,58)),Color("#f59b75"))
+	var title := "%s   %d / %d" % [b.name,ceili(b.hp),b.max_hp]
+	panel.draw_string(font,origin+Vector2(10,17),title,HORIZONTAL_ALIGNMENT_LEFT,width-18,14,Color("#ffe8c6"))
+	var bar := Rect2(origin+Vector2(10,23),Vector2(width-20,9))
+	panel.draw_rect(bar,Color("#413043"))
+	panel.draw_rect(Rect2(bar.position,Vector2(bar.size.x*b.hp/b.max_hp,9)),Color("#ef6377"))
+	for pct: float in b.thresholds:
+		var tick := bar.position+Vector2(bar.size.x*pct/100.0,0)
+		panel.draw_line(tick,tick+Vector2(0,9),Color.WHITE,2)
+	var info := Text.get_text(&"UI_BOSS_STATUS") % [b.guards,ceili(b.shield),floori(seconds/60.0),seconds%60]
+	panel.draw_string(font,origin+Vector2(10,50),info,HORIZONTAL_ALIGNMENT_LEFT,width-18,13,Color("#aeeaff"))

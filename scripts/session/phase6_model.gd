@@ -21,6 +21,7 @@ var _battle_active: bool = false
 var _battle_started: bool = false
 var _world_request: Callable
 var _requesting: bool = false
+var _main_delayed := false
 var _basic_time: float = 0.0
 var _aux_time: float = 0.0
 var _repair_time: float = 0.0
@@ -301,6 +302,7 @@ func _reset_battle_state() -> void:
 	_cooldowns.clear()
 	_defense_times.clear()
 	_ui_tick = 0.0
+	_main_delayed = false
 	_basic_time = 0.0
 	_aux_time = 0.0
 	_repair_time = 0.0
@@ -564,7 +566,8 @@ func tick(delta: float) -> void:
 	_emergency_cd = maxf(0.0, _emergency_cd - delta)
 	_basic_time += delta
 	var interval: float = value("rate")
-	while _basic_time >= interval:
+	while _basic_time+1e-9 >= interval:
+		_main_delayed = false
 		_basic_time -= interval
 		_submit(_ball_request("main", "", int(value("count")), 1.0, 14.0))
 	if rank("aux") > 0:
@@ -590,6 +593,11 @@ func tick(delta: float) -> void:
 		_publishing = true
 		changed.emit()
 		_publishing = false
+
+func delay_main(ticks: int) -> void:
+	if ticks > 0 and not _main_delayed and can_advance_battle():
+		_basic_time -= ticks/60.0
+		_main_delayed = true
 
 func _try_emergency() -> bool:
 	if rank("emergency") == 0 or _hp <= 0.0 or _hp > _max_hp * float(_defs.emergency.effect.threshold) or _emergency_cd > 0.0:

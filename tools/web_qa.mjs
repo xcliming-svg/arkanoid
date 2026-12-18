@@ -14,7 +14,8 @@ const dropProbe=process.env.ARKANOID_DROP_PROBE ?? '';
 if(dropProbe&&!['deployed','restored'].includes(dropProbe))throw Error('Invalid drop probe mode');
 const renderingTag = ['ui_rendering_quality/before/export','ui_rendering_quality/after/export','ui_rendering_quality/after_retry1/export'].includes(webTag);
 const combatTag = /^combat_rework\/\d{8}_\d{6}_\d{3}\/web$/.test(webTag);
-if (!renderingTag && !combatTag && !['web','web_guiassets_before','web_guiassets_after','web_v5'].includes(webTag)) throw Error('Invalid Web QA build tag');
+const campaignTag = /^combat_rework\/\d{8}_\d{6}_\d{3}\/campaign_web$/.test(webTag);
+if (!renderingTag && !combatTag && !campaignTag && !['web','web_guiassets_before','web_guiassets_after','web_v5'].includes(webTag)) throw Error('Invalid Web QA build tag');
 const web = join(project, 'build', webTag);
 const dropQaDir = process.env.ARKANOID_DROP_QA_DIR;
 const allowedDropDir = dropQaDir && /^\d{8}_\d{6}_\d{3}$/.test(resolve(dropQaDir).split(sep).pop()) && resolve(dropQaDir).startsWith(join(project,'build','combat_rework')+sep);
@@ -378,6 +379,29 @@ try {
   check(logs.some(line => line.includes('ARKANOID_UI_FONT_READY ko')), 'Bundled Korean Fusion Pixel font loaded');
   check(await evaluate("document.activeElement?.id === 'canvas'"), 'Canvas focused on startup');
   check(await evaluate("typeof GODOT_THREADS_ENABLED !== 'undefined' && GODOT_THREADS_ENABLED === false && !crossOriginIsolated"), 'single thread without isolation headers');
+  if (campaignTag) {
+    let previous=null;
+    async function campaignCapture(name) {
+      await until(()=>logs.some(line=>line.includes('CAMPAIGN_WEB_CAPTURE '+name)),60000);
+      await until(()=>evaluate("window.arkanoidQaState==="+JSON.stringify(name)),10000);
+      const png=await capture(name);
+      check(await evaluate("window.arkanoidQaState==="+JSON.stringify(name)), 'live scene held for '+name);
+      check(png.readUInt32BE(16)===1024 && png.readUInt32BE(20)===576, 'actual campaign Web capture '+name);
+      if(previous)check(!png.equals(previous),'distinct scene '+name);
+      previous=png;
+      await evaluate("window.arkanoidQaNext="+JSON.stringify(name));
+      await until(()=>logs.some(line=>line.includes('CAMPAIGN_WEB_ACK '+name)),10000);
+    }
+    for (const stage of ['01','08','09','16']) {
+      for (const state of ['normal','boss','warning','shot']) await campaignCapture(state+'_'+stage);
+      const extras=stage==='01'?['clock_60min']:stage==='16'?['defeat_16','retry_16']:[];
+      for(const name of extras) await campaignCapture(name);
+    }
+    await campaignCapture('final_result');
+    await until(()=>logs.some(line=>line.includes('ARKANOID_CAMPAIGN_WEB_OK') || line.includes('CAMPAIGN_WEB_CHECKS')),60000);
+    check(logs.some(line=>line.includes('ARKANOID_CAMPAIGN_WEB_OK')) && !logs.some(line=>line.includes('CAMPAIGN_WEB_FAIL')), 'production campaign lifecycle checks');
+    check(!errors.length,'campaign Web console clean');
+  } else {
   const title = await capture('web_title');
   await key('Enter');
   const menu = await capture('web_menu_empty');
@@ -615,6 +639,7 @@ try {
     await key('Escape');
   }
   check(!errors.length, 'browser console and runtime errors absent');
+  }
   }
 } catch (e) {
   failures++;

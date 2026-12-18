@@ -47,7 +47,7 @@ msgid "UI_STAGE_NUMBER"
 msgstr "ST %02d"
 
 msgid "UI_VICTORY"
-msgstr "승리"
+msgstr "보스 처치"
 
 msgid "UI_DEFEAT"
 msgstr "패배"
@@ -573,6 +573,9 @@ msgstr "코인"
 msgid "P6_KILLS"
 msgstr "처치 수"
 
+msgid "P6_ELAPSED_TIME"
+msgstr "경과 시간"
+
 msgid "P6_TIME"
 msgstr "남은 시간"
 
@@ -886,3 +889,6 @@ msgstr "단위/초"
 
 msgid "P6_UNIT_multiplier"
 msgstr "배"
+
+msgid "UI_BOSS_STATUS"
+msgstr "호위 %d    보호막 %d    경과 %02d:%02d"

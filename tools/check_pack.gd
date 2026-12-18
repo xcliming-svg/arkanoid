@@ -11,6 +11,7 @@ func _initialize() -> void:
 	var forbidden: Array[String] = [
 		"res://tests", "res://tests/foundation_runner.gd", "res://tests/fault_store.gd",
 		"res://tests/foundation_runner.gdc", "res://tests/fault_store.gdc",
+		"res://tests/campaign_web_qa.tscn", "res://tests/campaign_web_qa.tscn.remap",
 		"res://tests/native_ui_runner.gd", "res://tests/native_ui_runner.gdc",
 		"res://tests/foundation_runner.gd.remap", "res://tests/fault_store.gd.remap",
 		"res://tests/native_ui_runner.gd.remap",
@@ -23,6 +24,16 @@ func _initialize() -> void:
 		"res://tools", "res://docs", "res://build"
 	]
 	var failed: bool = false
+	var packed := "res://data/campaign/arkanoid_campaign.json"
+	var source := "res://source.json"
+	if not FileAccess.file_exists(source) or not FileAccess.file_exists(packed) or FileAccess.get_sha256(source) != FileAccess.get_sha256(packed):
+		print("PACK_CAMPAIGN_MISMATCH")
+		failed = true
+	else:
+		var campaign: Variant = JSON.parse_string(FileAccess.get_file_as_string(packed))
+		if not campaign is Dictionary or campaign.get("version") != 2 or not campaign.get("stages") is Array or campaign.stages.size()!=16 or campaign.stages[0].stage != 1 or campaign.stages[15].stage != 16:
+			print("PACK_CAMPAIGN_INVALID")
+			failed = true
 	for path in forbidden:
 		if DirAccess.dir_exists_absolute(path) or FileAccess.file_exists(path) or ResourceLoader.exists(path):
 			print("PACK_FORBIDDEN " + path)
@@ -120,7 +131,7 @@ func _initialize() -> void:
 		if FileAccess.file_exists(raw) or FileAccess.file_exists(raw+".import") or ResourceLoader.exists(raw):
 			print("PACK_LEGION_RAW_FORBIDDEN "+raw)
 			failed = true
-	for runner in ["combat_integration_runner","enemy_catalog_runner","legion_runtime_runner","combat_balance_runner","drop_economy_runner","drop_probe_session_runner"]:
+	for runner in ["combat_integration_runner","enemy_catalog_runner","legion_runtime_runner","combat_balance_runner","drop_economy_runner","drop_probe_session_runner","campaign_v2_runner","campaign_web_qa"]:
 		var test_path: String = "res://tests/"+String(runner)+".gd"
 		if FileAccess.file_exists(test_path) or FileAccess.file_exists(test_path+"c") or FileAccess.file_exists(test_path+".remap") or ResourceLoader.exists(test_path):
 			print("PACK_COMBAT_TEST_FORBIDDEN "+test_path)

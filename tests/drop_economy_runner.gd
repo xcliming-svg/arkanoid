@@ -16,7 +16,7 @@ func check(ok: bool, label: String) -> void:
 		printerr("DROP_ECONOMY_FAIL ",label)
 
 func death(variant: String, stage: int, hp: int, id: int = 1, center: Vector2 = Vector2(50,50)) -> Dictionary:
-	return {"variant":variant,"stage":stage,"hp_hits":hp,"instance_id":id,"center":center,"death_tick":0}
+	return {"variant":variant,"stage":stage,"coin":int(World.Profile.Data.stage(stage).boss.coin) if variant=="B" else hp,"instance_id":id,"center":center,"death_tick":0}
 
 func rules(rank: int) -> Dictionary:
 	return {"coin_multiplier":1.0+0.1*rank,"fountain_chance":0.06*rank,"fountain_extra":2,"heart_count":1+rank}
@@ -31,24 +31,24 @@ func _boundaries() -> void:
 	var cases: Array = []
 	for hp in range(1,6):
 		cases.append(["N",1,hp,hp,1,0.05])
-	cases.append_array([["E",4,1,10,1,0.10],["E",7,5,10,1,0.10],["E",8,5,14,1,0.10],["E",12,5,14,1,0.10],["E",13,5,20,1,0.10],["E",16,5,20,1,0.10],["S",5,5,2,1,0.05],["C",5,5,1,1,0.03],["B",8,5,60,12,1.0],["B",12,5,112,16,1.0],["B",16,5,180,20,1.0]])
+	cases.append_array([["E",4,1,10,1,0.10],["E",7,5,10,1,0.10],["E",8,5,14,1,0.10],["E",12,5,14,1,0.10],["E",13,5,20,1,0.10],["E",16,5,20,1,0.10],["S",5,5,2,1,0.05],["C",5,5,1,1,0.03],["B",8,5,64,12,1.0],["B",12,5,116,16,1.0],["B",16,5,184,20,1.0]])
 	for row in cases:
-		var d := death(row[0],row[1],row[2])
+		var d := death(row[0],row[1],row[3])
 		for rank in range(6):
 			for forced in [false,true]:
 				var extra := 2 if forced and rank > 0 else 0
 				for rounding in range(10):
 					var res := Rules.calculate(d,rules(rank),0.0,0.0 if forced else 1.0,rounding)
-					var scaled := (int(row[3])+extra*roundi(float(row[3])/float(row[4])))*(10+rank)
+					var scaled := (int(row[3])+extra*floori(float(row[3])/float(row[4])))*(10+rank)
 					var expected := floori(float(scaled)/10.0)+int(rounding < scaled%10)
 					check(res.coins.size()==int(row[4])+extra and total(res.coins)==expected and int(res.coins.min())>=1,"coin arithmetic "+str(row)+" rank="+str(rank))
 					check(int(res.hearts)==1+rank+(2 if row[0]=="B" else 0),"heart success count")
 				var miss := Rules.calculate(d,rules(rank),float(row[5]),1.0,9)
 				check(int(miss.hearts)==(3+rank if row[0]=="B" else 0),"heart probability boundary")
-	var elite := Rules.calculate(death("E",4,1),rules(5),0.0,0.0,0)
+	var elite := Rules.calculate(death("E",4,10),rules(5),0.0,0.0,0)
 	check(elite.coins == [15,15,15],"ST04 example")
 	var boss := Rules.calculate(death("B",8,1),rules(5),0.0,0.0,0)
-	check(boss.coins == [8,8,8,8,8,8,8,7,7,7,7,7,7,7] and boss.hearts==8,"ST08 example")
+	check(boss.coins == [8,8,8,8,8,8,8,8,8,8,8,8,8,7] and boss.hearts==8,"ST08 example")
 	for i in range(10):
 		var result := Rules.calculate(death("N",1,1),rules(1),1.0,1.0,i)
 		check(total(result.coins)==(2 if i==0 else 1),"rounding 0-9")
@@ -188,11 +188,13 @@ func _model_world() -> void:
 	var id: int = world.sim.unit_ids()[0]
 	var victim := world.sim.unit(id)
 	var center := victim.center()
-	var hp: int = victim.stats.hp_hits
+	var hp: int = victim.stats.coin
 	var before := int(model.snapshot().coins)
-	world.sim.now_tick = int(world.sim.profile.duration_ticks)-1
+	world.sim.now_tick = int(world.sim.profile.boss_at_tick)-1
 	check(world.sim.hit(id,100000.0,"physical",true),"actual death event")
 	check(not world.sim.hit(id,100000.0,"physical",true),"dead unit cannot hit twice")
+	check(world.advance_battle(model)=="running" and not world.sim.ended and world.sim.boss_id>0,"V2 transition preserves drop")
+	check(world.sim.hit(world.sim.boss_id,10000,"physical",false),"V2 boss kill")
 	check(world.advance_battle(model)=="running" and world.sim.ended and model.snapshot().settling,"last tick death enters settlement")
 	check(world.drops.tokens[0].start_pos==center and int(world.drops.tokens[0].amount)==hp and model.snapshot().coins==before,"actual death copied and not paid immediately")
 	var elapsed := world.drops.tick
@@ -205,8 +207,8 @@ func _model_world() -> void:
 		status = world.advance_battle(model)
 		if status!="running":
 			break
-	check(status=="settled" and model.snapshot().coins==before+hp and not world.drops.pending(),"settlement pays real kill")
-	check(world.drops.stats.paid_coins==hp,"settlement accounting")
+	check(status=="settled" and model.snapshot().coins==before+hp+12 and not world.drops.pending(),"settlement pays real kill")
+	check(world.drops.stats.paid_coins==hp+12,"settlement accounting")
 	model.set_world_adapter(Callable())
 	world.clear()
 	check(not world.drops.pending() and world.drops.stats.paid_coins==0,"world reset")
@@ -232,7 +234,7 @@ func _defeat_on_arrival() -> void:
 	var state := model.snapshot()
 	var ledger := world.drops.accounting()
 	check(state.hp==0.0 and state.coins==7,"no revival or lethal-tick credit")
-	check(not world.drops.pending() and ledger.discarded_coins==60 and ledger.discarded_heal==6,"discard both arrived and airborne rewards")
+	check(not world.drops.pending() and ledger.discarded_coins==64 and ledger.discarded_heal==6,"discard both arrived and airborne rewards")
 	model.set_world_adapter(Callable())
 	world.clear()
 

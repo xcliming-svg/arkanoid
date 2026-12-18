@@ -3,7 +3,7 @@ extends RefCounted
 ## The caller owns wall HP and collision events. wall_sink(damage: float) -> bool
 ## returns false immediately when the wall dies. This model stops at that event.
 const Profile = preload("res://scripts/world/stage_enemy_profile.gd")
-const Layout = preload("res://scripts/world/legion_layout.gd")
+const Data = preload("res://scripts/world/campaign_data.gd")
 const Runtime = preload("res://scripts/world/enemy_runtime.gd")
 const Catalog = preload("res://scripts/world/enemy_catalog.gd")
 const DT := 1.0 / 60.0
@@ -16,11 +16,20 @@ var ended := true
 var fault := ""
 var outcome := ""
 var metrics: Dictionary = {}
+var boss_id := 0
+var _candidate: Runtime
+var _boss_events: Array[Dictionary] = []
+var _guards: Array[int] = []
+var _adds := 0
+var _thresholds := 0
+var _cycle := 0
+var _motion := {}
+var _support_used := false
+var _basic_delay := 0
 var _wall_sink: Callable
 var _schedule: Array[Dictionary] = []
 var _queue: Array[Dictionary] = []
 var _cursor := 0
-var _layout_cache: Dictionary = {}
 var _legions: Array[Dictionary] = []
 var _units: Dictionary = {}
 var _projectiles: Array[Dictionary] = []
@@ -29,6 +38,7 @@ var _deaths: Array[Dictionary] = []
 var _contacts: Dictionary = {}
 var _next_id := 1
 var _next_projectile := 1
+var _next_pair_tick := 0
 var _stepping := false
 var _in_sink := false
 var _cleanup_needed := false
@@ -48,7 +58,7 @@ func start(stage: int, seed: int, wall_sink: Callable) -> bool:
 	profile = next
 	_wall_sink = wall_sink
 	_schedule = Profile.requests(stage,seed)
-	metrics = {"requested":0,"entered":0,"requested_cells":0,"entered_cells":0,"expired":0,"expired_cells":0,"kills":0,"split_children":0,"expired_split_parents":0,"peak_cells":0,"alive_cells":0,"coverage":0.0,"front":0.0,"wall_damage_events":0,"intercepted":0,"boss_kills":0,"entry_delay_ticks":0,
+	metrics = {"boss_cells":0,"transition_cells":0,"damage_by_source":{},"wall_damage":0.0,"requested":0,"entered":0,"requested_cells":0,"entered_cells":0,"expired":0,"expired_cells":0,"kills":0,"split_children":0,"expired_split_parents":0,"peak_cells":0,"alive_cells":0,"coverage":0.0,"front":0.0,"wall_damage_events":0,"intercepted":0,"boss_kills":0,"entry_delay_ticks":0,
 		"removed_cells":0,"split_child_cells":0,"peak_pending":0,"max_entry_delay_ticks":0,"peak_coverage":0.0,"peak_front":0.0,
 		"tstar_tick":floori(2.0*float(profile.duration)/3.0)*60,"tstar_coverage":-1.0,"tstar_front":-1.0,"tstar_alive_cells":-1,"tstar_requested_cells":-1,
 		"window_coverage_sum":0.0,"window_samples":0,"first_wall_damage_event_tick":-1,"boss_entry_tick":-1,"boss_death_tick":-1,
@@ -57,25 +67,37 @@ func start(stage: int, seed: int, wall_sink: Callable) -> bool:
 	ended = false
 	fault = ""
 	outcome = ""
+	_reserve_due()
 	return true
 
 func clear() -> void:
 	if _stepping:
 		return
 	_release()
+	boss_id = 0
+	_basic_delay = 0
+	_thresholds = 0
+	_cycle = 0
+	_late_turns = 0
+	_support_used = false
 	profile.clear()
 	metrics.clear()
 	tick_costs.clear()
 	_deaths.clear()
-	_layout_cache.clear()
 	_wall_sink = Callable()
 	_schedule.clear()
 	_cursor = 0
 	_next_id = 1
 	_next_projectile = 1
+	_next_pair_tick = 0
 	ended = true
 
 func _release() -> void:
+	_candidate = null
+	_guards.clear()
+	_boss_events.clear()
+	_motion.clear()
+	_adds = 0
 	_cleanup_needed = false
 	_blockade_until = 0
 	_blockade_passed.clear()
@@ -93,8 +115,8 @@ func _finish(reason: String) -> void:
 	metrics.terminal_coverage = metrics.coverage
 	metrics.terminal_front = metrics.front
 	metrics.unrequested = _schedule.size()-_cursor
-	metrics.expired = _queue.size()
-	metrics.expired_split_parents = _splits.size()
+	metrics.expired += _queue.size()
+	metrics.expired_split_parents += _splits.size()
 	for request in _queue:
 		metrics.expired_cells += int(request.nominal_cells)
 	ended = true
@@ -132,16 +154,39 @@ func unit(id: int) -> Runtime:
 ## Snapshot for renderer/diagnostics. No references to mutable internal containers.
 func snapshot() -> Dictionary:
 	var values: Array[Dictionary] = []
+	var warnings: Array[Dictionary] = []
+	for event in _boss_events:
+		_preview(warnings,event.shots,event.due,event.get("fixed_origin",false))
+		if event.has("follow"):
+			_preview(warnings,event.follow,int(event.due)+Data.ticks(profile.boss.params.get("volley_gap_s",0.0)))
 	for id in unit_ids():
 		var u := unit(id)
-		values.append({"instance_id":id,"id":u.definition.id,"variant":u.variant,"legion":u.legion_id,"squad":u.squad,"rect":u.rect,"atlas":u.definition.atlas_rect(),"hp":u.hp,"max_hp":u.stats.max_hp,"barrier":u.innate_barrier_hp,"temp_barrier":u.temp_barrier_hp,"windup":u.windup_end >= 0,
-			"charge_warning":u.charge_start >= 0 and now_tick <= u.charge_start and u.charge_until > u.charge_start,
+		_preview(warnings,u.volley,u.windup_end)
+		values.append({"effect":u.stats.effect,"front_active":u.front_reduction()>0 and now_tick>=u.exposed_until,"exposed":now_tick<u.exposed_until,"instance_id":id,"id":u.definition.id,"variant":u.variant,"legion":u.legion_id,"squad":u.squad,"rect":u.rect,"atlas":u.definition.atlas_rect(),"hp":u.hp,"max_hp":u.stats.max_hp,"barrier":u.innate_barrier_hp,"temp_barrier":u.temp_barrier_hp,"windup":u.windup_end >= 0,
+			"charge_warning":(u.variant=="B" and not _motion.is_empty() and now_tick<=_motion.start) or u.charge_start >= 0 and now_tick <= u.charge_start and u.charge_until > u.charge_start,
 			"motion":u.motion,"healing":now_tick < u.heal_flash_until,
-			"boss_phase_two":u.boss_phase_two,"hit_flash":now_tick < u.hit_flash_until,"front_shield":u.definition.id in Catalog.SHIELDS,"attack_aura":u.attack_aura,"defense_aura":u.defense_aura,"speed_aura":u.speed_aura})
+			"boss_phase_two":u.boss_phase_two,"hit_flash":now_tick < u.hit_flash_until,"front_shield":u.definition.barrier=="front" or u.front_reduction()>0,"attack_aura":u.attack_buff>0,"defense_aura":u.defense_buff>0,"speed_aura":u.speed_buff>0})
 	var groups: Array[Dictionary] = []
 	for legion in _legions:
 		groups.append({"id":legion.request.sequence,"state":legion.state,"strips":legion.strips.duplicate(),"bounds":_bounds(legion)})
-	return {"tick":now_tick,"blockade_active":blockade_active(),"blockade_y":profile.get("blockade_y",0),"ended":ended,"outcome":outcome,"metrics":metrics.duplicate(true),"units":values,"legions":groups,"projectiles":_projectiles.duplicate(true),"pending":_queue.size(),"pending_split_parents":_splits.size()}
+	return {"phase":"boss" if boss_id else "normal","seconds":display_seconds(),"boss":boss_status(),"warnings":warnings,"tick":now_tick,"blockade_active":blockade_active(),"blockade_y":profile.get("blockade_y",0),"ended":ended,"outcome":outcome,"metrics":metrics.duplicate(true),"units":values,"legions":groups,"projectiles":_projectiles.duplicate(true),"pending":_queue.size(),"pending_split_parents":_splits.size()}
+
+func _preview(out: Array[Dictionary], shots: Array, due: int, fixed: bool = false) -> void:
+	for shot: Dictionary in shots:
+		var u := unit(shot.owner)
+		if u != null and not u.stopped(now_tick):
+			out.append({"owner":shot.owner,"origin":shot.position if fixed else _shot_origin(u,shot),"angle":shot.angle,"ticks":maxi(0,due-now_tick)})
+
+func boss_status() -> Dictionary:
+	if not boss_id:
+		return {}
+	var u := unit(boss_id)
+	var b: Dictionary = profile.boss
+	var marks: Array = b.params.get("thresholds_pct",[b.trigger_hp_pct]).duplicate()
+	if b.params.has("extra_at_pct"):
+		marks.append(b.params.extra_at_pct)
+	return {"instance_id":boss_id,"id":b.id,"name":b.name,"hp":u.hp if u else 0.0,"max_hp":b.hp,
+		"shield":u.temp_barrier_hp+u.innate_barrier_hp if u else 0.0,"guards":_guards.size(),"thresholds":marks}
 
 func drain_deaths() -> Array[Dictionary]:
 	var result := _deaths.duplicate(true)
@@ -159,7 +204,14 @@ func stop(id: int, ticks: int) -> bool:
 	u.windup_end = -1
 	u.charge_start = -1
 	u.charge_until = -1
-	if u.definition.ability_profile.get("kind","") in ["attack_aura","defense_aura","speed_aura"]:
+	if u.variant=="B":
+		_cancel_body()
+	elif u.variant=="G":
+		_cancel_guard(u.instance_id)
+	u.counter_pending = false
+	u.follow_tick = -1
+	u.volley.clear()
+	if _aura(u) or u.variant=="G":
 		_refresh_auras()
 	return true
 
@@ -175,17 +227,22 @@ func release_contact(contact: String) -> void:
 ## independent hit (e.g. periodic skill). Actual collision detection is external.
 func hit(id: int, amount: float, element: String, frontal: bool, contact: String = "") -> bool:
 	var u := unit(id)
-	if ended or _in_sink or u == null or not is_finite(amount) or amount < 0.0:
+	if ended or _candidate != null or _in_sink or u == null or not is_finite(amount) or amount < 0.0:
 		return false
 	if not contact.is_empty():
 		if _contacts.has(contact):
 			return false
 		_contacts[contact] = id
-	u.receive_damage(amount,element,frontal)
+	u.receive_damage(amount,element,frontal,now_tick)
 	if amount > 0.0:
 		u.hit_flash_until = now_tick + 6
 	if u.dead:
-		_kill(u,element)
+		if u.instance_id == boss_id:
+			_candidate = u
+		else:
+			_kill(u,element)
+	elif u.instance_id == boss_id:
+		_threshold_events(u)
 	return true
 
 func _kill(u: Runtime, cause: String) -> void:
@@ -198,7 +255,7 @@ func _kill(u: Runtime, cause: String) -> void:
 	if u.variant == "B":
 		metrics.boss_kills += 1
 		metrics.boss_death_tick = now_tick
-	_deaths.append({"instance_id":u.instance_id,"parent_id":u.parent_id,"id":u.definition.id,"variant":u.variant,"size":u.size,"stage":u.stage,"phase":u.phase,"cause":cause,"center":u.center(),"hp_hits":u.stats.hp_hits,"death_tick":now_tick})
+	_deaths.append({"instance_id":u.instance_id,"parent_id":u.parent_id,"id":u.definition.id,"variant":u.variant,"size":u.size,"stage":u.stage,"phase":u.phase,"cause":cause,"center":u.center(),"coin":int(u.stats.coin),"eligible":not u.variant in ["G","A"],"death_tick":now_tick})
 	for key in _contacts.keys():
 		if _contacts[key] == u.instance_id:
 			_contacts.erase(key)
@@ -209,11 +266,16 @@ func _kill(u: Runtime, cause: String) -> void:
 				break
 	if u.variant == "S":
 		_splits.append({"legion":u.legion_id,"squad":u.squad,"parent":u.instance_id,"id":u.definition.id,"rect":u.rect,"slot":u.slot})
-	else:
-		_record_front_vacancy(u)
 	_units.erase(u.instance_id)
+	if u.variant=="G":
+		_guards.erase(u.instance_id)
+		_cancel_guard(u.instance_id)
+		var body := unit(boss_id)
+		if profile.stage==10 and body != null and body.boss_phase_two:
+			body.stop_expiry = maxi(body.stop_expiry,now_tick+Data.ticks(profile.boss.params.stun_s))
+			_cancel_body()
 	_cleanup_needed = true
-	if u.definition.ability_profile.get("kind","") in ["attack_aura","defense_aura","speed_aura"]:
+	if _aura(u) or u.variant=="G":
 		_refresh_auras()
 
 func _live(legion: Dictionary) -> Array[Runtime]:
@@ -254,6 +316,52 @@ func _cleanup() -> void:
 		if live.is_empty() and _bounds(legion).x == INF:
 			_legions.remove_at(i)
 
+func display_seconds() -> int:
+	var delta := now_tick-int(profile.get("boss_at_tick",0))
+	return floori(delta/60.0) if boss_id != 0 else ceili(-delta/60.0)
+
+func _spawn_special(id: int, variant: String, size: int, center: Vector2, side: int) -> Runtime:
+	var u := Runtime.new()
+	var request := {"stage":profile.stage,"phase":1,"sequence":-1,"seed":_schedule[0].seed}
+	var r := Rect2(center-Vector2.ONE*size*0.5,Vector2.ONE*size)
+	var placement := {"id":id,"variant":variant,"size":size,"rect":r,"x":r.position.x,"y":r.position.y,"side":side,"squad":0}
+	if not u.configure(_next_id,0,request,placement,now_tick):
+		_fail("bad boss or escort configuration")
+		return null
+	_units[_next_id] = u
+	_next_id += 1
+	metrics.boss_cells += roundi(size*size/1024.0)
+	return u
+
+func _enter_boss() -> void:
+	metrics.expired = _queue.size()
+	metrics.expired_split_parents = _splits.size()
+	for request in _queue:
+		metrics.expired_cells += int(request.nominal_cells)
+	metrics.transition_cells = metrics.alive_cells
+	_queue.clear()
+	_splits.clear()
+	_units.clear()
+	_contacts.clear()
+	_legions.clear()
+	_projectiles.clear()
+	_blockade_passed.clear()
+	_cleanup_needed = false
+	var b: Dictionary = profile.boss
+	var body := _spawn_special(b.id,"B",b.size_px,Vector2(profile.field_width*0.5,b.size_px*0.5),0)
+	if ended:
+		return
+	boss_id = body.instance_id
+	metrics.boss_entry_tick = now_tick
+	if b.params.has("guard_id"):
+		for side: int in [-1,1]:
+			var guard := _spawn_special(b.params.guard_id,"G",32,body.center()+Vector2(side*b.params.guard_dx_px,0),side)
+			if ended:
+				return
+			_guards.append(guard.instance_id)
+	_refresh_auras()
+	_sample(false)
+
 func _reserve_due() -> void:
 	while _cursor < _schedule.size() and int(_schedule[_cursor].scheduled_tick) <= now_tick:
 		var request := _schedule[_cursor]
@@ -267,7 +375,7 @@ func _admit() -> void:
 	if _queue.is_empty():
 		return
 	var request := _queue[0]
-	var depth := float(request.depth) * 32.0
+	var depth := float(request.depth_px)
 	if depth > float(profile.stop_y):
 		_fail("legion deeper than enemy field")
 		return
@@ -277,14 +385,7 @@ func _admit() -> void:
 	for legion in _legions:
 		if _bounds(legion).x < depth + GAP - EPS:
 			return
-	var key := "%d:%s:%d" % [request.phase,str(request.special_once),int(request.seed)&1]
-	if not _layout_cache.has(key):
-		var layout := Layout.build(request,profile.field_width)
-		if layout.is_empty():
-			_fail("invalid layout for request %s" % str(request.sequence))
-			return
-		_layout_cache[key] = layout
-	var layout: Dictionary = _layout_cache[key]
+	var layout := request
 	var fresh: Array[Runtime] = []
 	for placement in layout.units:
 		var u := Runtime.new()
@@ -298,17 +399,11 @@ func _admit() -> void:
 		ids.append(u.instance_id)
 		if u.variant == "B":
 			metrics.boss_entry_tick = now_tick
-	# Record the original front of each strip, not the currently exposed
-	# row. Collapse is assessed against this immutable reference.
-	var fronts: Array[float] = [-INF,-INF,-INF]
-	for u in fresh:
-		fronts[u.squad] = maxf(fronts[u.squad],u.rect.end.y)
 	var front_ids: Array[int] = []
-	for u in fresh:
-		if absf(u.rect.end.y-fronts[u.squad]) <= EPS:
-			front_ids.append(u.instance_id)
+	for index: int in request.front_indices:
+		front_ids.append(ids[index])
 	_next_id += fresh.size()
-	_legions.append({"request":request,"entered_tick":now_tick,"ids":ids,"initial_count":ids.size(),"original_losses":0,"front_ids":front_ids,"strips":layout.strips,"state":"ADVANCE","grids":[],"vacancies":[]})
+	_legions.append({"request":request,"entered_tick":now_tick,"ids":ids,"initial_count":ids.size(),"original_losses":0,"front_ids":front_ids,"strips":layout.strips,"state":"ADVANCE","grids":[]})
 	_queue.pop_front()
 	metrics.entered += 1
 	metrics.entered_cells += int(request.nominal_cells)
@@ -326,13 +421,13 @@ func activate_blockade(seconds: float) -> bool:
 	_blockade_passed.clear()
 	# A unit already crossing the line is exempt for this entire activation.
 	for id in _units:
-		if unit(id).rect.end.y > float(profile.blockade_y) + EPS:
+		if unit(id).rect.end.y > float(profile.blockade_y):
 			_blockade_passed[id] = true
 	return true
 
 func _cap(u: Runtime, front_limit: float) -> float:
 	var limit := float(profile.stop_y)
-	if u.definition.attack_mode == "ranged":
+	if u.definition.attack_mode == "ranged" and not u.variant in ["B","G"]:
 		limit = minf(limit,float(profile.wall_top) - u.attack_range(profile.wall_top,profile.season))
 	if blockade_active() and not _blockade_passed.has(u.instance_id):
 		limit = minf(limit,float(profile.blockade_y))
@@ -426,99 +521,6 @@ func _move_axis(u: Runtime, delta: float, axis: int, grid: Dictionary, strip: Re
 	u.index_rect = next
 	u.index_cells = next_cells
 
-## Front casualties open one or more local columns. Split parents retain
-## their reserved area until their two children can enter.
-func _record_front_vacancy(dead: Runtime) -> void:
-	for legion in _legions:
-		if legion.request.sequence != dead.legion_id:
-			continue
-		var live := _live(legion)
-		for dx in range(0,dead.size,32):
-			var lane := Rect2(dead.rect.position+Vector2(dx,0),Vector2(32,dead.size))
-			var front_free := true
-			for other in live:
-				if other != dead and other.squad == dead.squad and other.rect.end.y > lane.end.y+EPS and _x_overlap(other.rect,lane):
-					front_free = false
-					break
-			if front_free:
-				legion.vacancies.append({"squad":dead.squad,"rect":lane})
-		return
-
-static func _x_overlap(a: Rect2,b: Rect2) -> bool:
-	return a.position.x < b.end.x-EPS and a.end.x > b.position.x+EPS
-
-## Local deterministic assignment: existing lane first, then a reachable
-## melee unit in the same strip. A shield already screening support does not leave it.
-## No teleportation, no crossing strip borders, no change to unit statistics.
-func _assign_reform(legion: Dictionary, live: Array[Runtime], broken: bool) -> void:
-	if broken:
-		legion.vacancies.clear()
-		for u in live:
-			u.reform_x = INF
-			u.reform_y = INF
-			u.charge_lead = 0.0
-		return
-	if legion.vacancies.is_empty():
-		return
-	for vacancy in legion.vacancies:
-		var target: Rect2 = vacancy.rect
-		var squad: int = vacancy.squad
-		var strip: Rect2 = legion.strips[squad]
-		var assigned := false
-		for other in live:
-			if other.squad == squad and other.reform_y != INF and absf((other.reform_x if other.reform_x != INF else other.slot_x)-target.position.x) < 32.0-EPS:
-				assigned = true
-				break
-		if assigned:
-			continue
-		var chosen: Runtime = null
-		var chosen_key: Array = []
-		for u in live:
-			if u.squad != squad or u.size != 32 or u.definition.attack_mode != "melee" or u.reform_y != INF or u.stopped(now_tick) or not u.knock_remaining.is_zero_approx() or u.windup_end >= 0:
-				continue
-			if u.rect.end.y > target.end.y+EPS:
-				continue
-			var dest := Rect2(Vector2(target.position.x,u.rect.position.y),u.rect.size)
-			if dest.position.x < strip.position.x-EPS or dest.end.x > strip.end.x+EPS:
-				continue
-			var distance := absf(dest.position.x-u.rect.position.x)
-			var sweep := u.rect.merge(dest).grow(-EPS)
-			var shield := u.definition.id in Catalog.SHIELDS
-			var free := true
-			for other in live:
-				if other == u or other.squad != squad:
-					continue
-				# The chosen unit must have access to the vacant lane and may
-				# not abandon an existing support screen.
-				if sweep.intersects(other.rect) or (other.rect.end.y > u.rect.end.y+EPS and _x_overlap(other.rect,dest)):
-					free = false
-					break
-				if distance > EPS and shield and other.definition.attack_mode == "support" and other.rect.end.y <= u.rect.position.y+EPS and _x_overlap(other.rect,u.rect):
-					free = false
-					break
-			if not free:
-				continue
-			for split in _splits:
-				if split.legion == legion.request.sequence and split.squad == squad and sweep.intersects(split.rect):
-					free = false
-					break
-			if not free:
-				continue
-			var key := [0 if distance <= EPS else 1,0 if shield else 1,distance,-u.rect.end.y,u.instance_id]
-			if chosen == null or _reform_less(key,chosen_key):
-				chosen = u
-				chosen_key = key
-		if chosen != null:
-			chosen.reform_x = target.position.x
-			chosen.reform_y = target.end.y - chosen.size
-	legion.vacancies.clear()
-
-static func _reform_less(a: Array,b: Array) -> bool:
-	for i in range(a.size()):
-		if a[i] != b[i]:
-			return a[i] < b[i]
-	return false
-
 func _front_collapsed(legion: Dictionary) -> bool:
 	if legion.front_ids.is_empty() or int(legion.original_losses) == 0:
 		return false
@@ -527,128 +529,98 @@ func _front_collapsed(legion: Dictionary) -> bool:
 			return false
 	return true
 
-# A cosine speed variation produces opposite sine offsets around the
-# centre anchor. One full wave per request interval, no backwards motion.
-func _squad_speed(legion: Dictionary, squad: int) -> float:
-	var speed := float(profile.anchor_speed)
-	if legion.request.formation == "X" and squad != 1:
-		var phase := TAU * (float(now_tick - int(legion.entered_tick)) + 0.5) / (60.0 * float(profile.cadence))
-		speed *= 1.0 + (0.5 if squad == 0 else -0.5) * cos(phase)
-	return speed
-
 func _advance() -> void:
 	var front := float(profile.stop_y)
 	for i in range(_legions.size()):
 		var legion := _legions[i]
 		var live := _live(legion)
-		var rear := 0.0
-		if i+1 < _legions.size():
-			rear = maxf(0.0,_bounds(_legions[i+1]).y + GAP)
-		var broken: bool = legion.state == "BROKEN" or int(legion.original_losses)*2 >= int(legion.initial_count) or live.size()*2 <= int(legion.initial_count) or _front_collapsed(legion)
-		var reform := false
-		_assign_reform(legion,live,broken)
-		var engaged := false
+		var rear := 0.0 if i+1 == _legions.size() else maxf(0.0,_bounds(_legions[i+1]).y+GAP)
+		if int(legion.original_losses)*2 >= int(legion.initial_count) or _front_collapsed(legion):
+			legion.state = "BROKEN"
 		var rebuild: bool = legion.grids.is_empty()
 		if rebuild:
-			legion.grids = [{},{},{}]
-		for squad in range(3):
-			var peers: Array[Runtime] = []
-			for u in live:
-				if u.squad == squad:
-					peers.append(u)
-			peers.sort_custom(func(a: Runtime,b: Runtime) -> bool: return a.instance_id < b.instance_id if is_equal_approx(a.rect.end.y,b.rect.end.y) else a.rect.end.y > b.rect.end.y)
-			var strip: Rect2 = legion.strips[squad]
-			var grid: Dictionary = legion.grids[squad]
-			for u in peers:
-				if rebuild:
-					_grid_put(grid,u,_grid_rect(u.rect))
-				elif u.index_rect != u.rect:
-					var cells := _grid_rect(u.rect)
-					if cells != u.index_cells:
-						_grid_erase(grid,u.instance_id,u.index_cells)
-						_grid_put(grid,u,cells)
-					u.index_rect = u.rect
-			var anchor := _squad_speed(legion,squad)
-			for u in peers:
-				u.motion = Vector2.ZERO
-				var prior := u.rect.position
-				var cap := _cap(u,front)
-				var personal := float(u.stats.individual_speed) * (1.15 if u.speed_aura else 1.0)
-				var ability: Dictionary = u.definition.ability_profile
-				if ability.get("kind","") == "frenzy" and u.hp <= float(u.stats.max_hp)*0.5:
-					personal *= 1.2
-				if u.stopped(now_tick):
-					reform = reform or u.reform_y != INF
-					continue
-				if not u.knock_remaining.is_zero_approx():
-					var displacement := u.knock_remaining.limit_length(personal * DT)
-					_move_axis(u,displacement.x,0,grid,strip,rear,cap,legion.request.sequence)
-					_move_axis(u,displacement.y,1,grid,strip,rear,cap,legion.request.sequence)
-					u.knock_remaining -= displacement
-					u.motion = u.rect.position - prior
-					reform = reform or u.reform_y != INF
-					continue
-				var slow := maxf(0.1,1.0-u.slow_strength)
-				var speed := personal if broken or u.reform_y != INF else anchor
-				if u.slow_strength > 0.0:
-					speed = minf(speed,personal * slow)
-				var charging := false
-				if ability.get("kind","") == "charge":
-					if now_tick >= u.next_ability_tick:
-						u.charge_start = now_tick + ceili(float(ability.windup)*60)
-						u.charge_until = u.charge_start + ceili(float(ability.duration)*60)
-						u.next_ability_tick = now_tick + ceili(float(ability.period)*60)
-					if u.charge_start >= 0 and now_tick >= u.charge_start and now_tick < u.charge_until:
-						charging = true
-						speed = personal * float(ability.speed_mult) * slow
-				if u.reform_x != INF:
-					var before_x := u.rect.position.x
-					var lateral := personal*DT*slow
-					_move_axis(u,clampf(u.reform_x-before_x,-lateral,lateral),0,grid,strip,rear,cap,legion.request.sequence)
-					if absf(u.rect.position.x-u.reform_x) <= EPS:
-						u.slot_x = u.rect.position.x
-						u.slot.x = roundi((u.slot_x-strip.position.x)/32.0)
-						u.reform_x = INF
-					# A temporarily blocked lateral route is retried on later ticks.
-				elif ability.get("kind","") == "evade":
-					var angle := TAU * float(now_tick-u.entered_tick) / (float(ability.period)*60.0) + u.evade_phase
-					var desired := u.slot_x + float(ability.amplitude)*sin(angle)
-					_move_axis(u,clampf(desired-u.rect.position.x,-personal*DT*slow,personal*DT*slow),0,grid,strip,rear,cap,legion.request.sequence)
-				# Recover the distance actually gained during a charge by letting
-				# the formation catch up without retreating through another unit.
-				var travel := speed * DT
-				if not charging and u.charge_lead > 0.0:
-					var wait := minf(travel,u.charge_lead)
-					travel -= wait
-					u.charge_lead -= wait
-				_move_axis(u,travel,1,grid,strip,rear,cap,legion.request.sequence)
-				u.motion = u.rect.position - prior
-				if charging:
-					if not broken:
-						u.charge_lead += maxf(0.0,u.motion.y-anchor*DT)
-					if u.motion.y < travel-EPS:
-						u.charge_until = now_tick
-				if u.reform_y != INF:
-					if u.reform_x == INF and (u.rect.position.y >= u.reform_y-EPS or u.rect.end.y >= cap-EPS):
-						u.reform_y = INF
-					elif u.reform_x != INF and absf(u.motion.x) <= EPS and u.motion.y <= EPS and travel > EPS:
-						# A new occupant blocked this route. Keep the current slot.
-						u.reform_x = INF
-						u.reform_y = INF
-					else:
-						reform = true
-				engaged = engaged or u.rect.end.y >= _cap(u,float(profile.stop_y))-EPS
-		legion.state = "BROKEN" if broken else ("REFORM" if reform else ("ENGAGE" if engaged else "ADVANCE"))
+			legion.grids = [{}]
+		var grid: Dictionary = legion.grids[0]
+		for u in live:
+			if rebuild or u.index_rect != u.rect:
+				if not rebuild:
+					_grid_erase(grid,u.instance_id,u.index_cells)
+				_grid_put(grid,u,_grid_rect(u.rect))
+		live.sort_custom(func(a: Runtime,b: Runtime) -> bool:
+			if a.rect.end.y == b.rect.end.y:
+				return a.instance_id < b.instance_id
+			return a.rect.end.y > b.rect.end.y)
+		for u in live:
+			u.motion = Vector2.ZERO
+			if u.stopped(now_tick):
+				continue
+			var prior := u.rect.position
+			var cap := _cap(u,front)
+			var speed := float(u.stats.individual_speed if legion.state=="BROKEN" else legion.request.speed_px_s)
+			var slow := maxf(0.1,1.0-u.slow_strength)
+			speed *= (1.0+u.speed_buff)*slow
+			var a := u.stats
+			if a.effect=="광폭" and u.hp*100 < a.max_hp*a.below_hp_pct:
+				speed *= a.speed_mult
+			var strip: Rect2 = legion.strips[0]
+			var wing: bool = legion.request.formation=="X" and u.role_slot in ["a","b"] and u.side!=0
+			# Half-field limits apply to skill knockback as well as normal wing motion.
+			if wing:
+				var middle := float(profile.field_width)*0.5
+				strip = Rect2(0 if u.side<0 else middle,strip.position.y,middle,strip.size.y)
+			if not u.knock_remaining.is_zero_approx():
+				var move := u.knock_remaining.limit_length(float(a.individual_speed)*DT)
+				_move_axis(u,move.x,0,grid,strip,rear,cap,u.legion_id)
+				_move_axis(u,move.y,1,grid,strip,rear,cap,u.legion_id)
+				u.knock_remaining -= move
+				u.motion = u.rect.position-prior
+				continue
+			if a.effect=="좌우 이동" or wing:
+				var cycle: float = legion.request.wing_cycle_s if wing else a.cycle_s
+				var amplitude: float = a.get("amplitude_px",legion.request.get("wing_amplitude_px",12))
+				var angle := TAU*float(now_tick-u.entered_tick+1)/float(Data.ticks(cycle))
+				var desired := u.slot_x + u.side*amplitude*sin(angle)*slow
+				if wing:
+					var middle := float(profile.field_width)*0.5
+					desired = minf(desired,middle-u.size) if u.side<0 else maxf(desired,middle)
+				_move_axis(u,desired-prior.x,0,grid,strip,rear,cap,u.legion_id)
+			var travel := speed*DT
+			var charging := false
+			if a.has("dash_px") and u.variant != "B":
+				if now_tick >= u.next_ability_tick:
+					u.charge_start = now_tick+Data.ticks(a.get("warning_s",a.windup_s))
+					u.charge_until = u.charge_start+Data.ticks(a.get("dash_s",1.1))
+					u.next_ability_tick = now_tick+Data.ticks(a.interval_s) if a.has("interval_s") else 0x7fffffff
+				if u.charge_start >= 0 and now_tick < u.charge_until:
+					charging = now_tick >= u.charge_start
+					travel = float(a.dash_px)*slow/(u.charge_until-u.charge_start) if charging else 0.0
+			if not charging and u.charge_lead > 0.0:
+				var wait := minf(travel,u.charge_lead)
+				travel -= wait
+				u.charge_lead -= wait
+			_move_axis(u,travel,1,grid,strip,rear,cap,u.legion_id)
+			u.motion = u.rect.position-prior
+			if charging:
+				if legion.state != "BROKEN":
+					u.charge_lead += maxf(0.0,u.motion.y-speed*DT)
+				if now_tick+1 == u.charge_until and a.effect=="돌격 뒤 1발":
+					u.counter_pending = true
 		var bounds := _bounds(legion)
 		if bounds.x != INF:
-			front = bounds.x - GAP
+			front = bounds.x-GAP
 
 func _eligible(u: Runtime) -> bool:
 	if u.stopped(now_tick) or u.definition.attack_mode == "support":
 		return false
 	if u.definition.attack_mode == "ranged":
 		return float(profile.wall_top) - u.rect.end.y <= u.attack_range(profile.wall_top,profile.season) + EPS
-	if u.rect.end.y < float(profile.stop_y)-EPS:
+	if u.variant=="G":
+		var body := unit(boss_id)
+		if profile.stage!=8 or body==null or body.dead or body.rect.end.y+EPS<profile.wall_top-body.stats.attack_range_px:
+			return false
+		if absf(u.center().y-body.center().y)>EPS:
+			return false
+	elif u.rect.end.y < float(profile.stop_y)-EPS:
 		return false
 	for other_id in _units:
 		var other := unit(other_id)
@@ -656,13 +628,12 @@ func _eligible(u: Runtime) -> bool:
 			return false
 	return true
 
-func _lane(u: Runtime) -> int:
-	return -u.instance_id if u.variant == "B" else floori(u.center().x/32.0)
-
-func _deliver(amount: float) -> void:
+func _deliver(amount: float, source: String = "melee") -> void:
 	if ended or amount <= 0.0:
 		return
 	metrics.wall_damage_events += 1
+	metrics.wall_damage += amount
+	metrics.damage_by_source[source] = float(metrics.damage_by_source.get(source,0))+amount
 	if int(metrics.first_wall_damage_event_tick) < 0:
 		metrics.first_wall_damage_event_tick = now_tick
 	_in_sink = true
@@ -673,54 +644,382 @@ func _deliver(amount: float) -> void:
 	elif not alive:
 		_finish("defeat")
 
-func _attack(u: Runtime) -> void:
-	var damage := float(u.stats.damage) * (1.15 if u.attack_aura else 1.0)
-	if u.definition.attack_mode == "melee":
-		_deliver(damage)
+# A telegraph owns its phase and shots until the entire volley can launch.
+func _cancel_body() -> void:
+	# Cancel the body-owned windup and follow-ups. A guard volley whose link
+	# has already begun remains its own attack; only its owner can cancel it.
+	var pending: Array[Dictionary] = []
+	for event in _boss_events:
+		if event.kind=="guard":
+			pending.append(event)
+		elif event.kind=="main" and event.get("guards_first",false) and not event.shots.is_empty():
+			pending.append({"kind":"guard","due":event.due,"shots":event.shots})
+		elif event.kind=="main" and profile.stage==14 and not event.follow.is_empty():
+			pending.append({"kind":"guard","due":event.due,"shots":event.follow})
+	_boss_events = pending
+	_motion.clear()
+	var b := unit(boss_id)
+	if b != null:
+		b.windup_end = -1
+
+func _cancel_guard(id: int) -> void:
+	for event in _boss_events:
+		for key in ["shots","follow"]:
+			if event.has(key):
+				event[key] = event[key].filter(func(item: Dictionary) -> bool: return item.owner!=id)
+
+func _threshold_events(body: Runtime) -> void:
+	var p: Dictionary = body.stats.params
+	match body.stage:
+		5:
+			while _thresholds < p.thresholds_pct.size() and body.hp*100 <= body.stats.max_hp*p.thresholds_pct[_thresholds]:
+				_thresholds += 1
+				_adds += 1
+		8:
+			if body.boss_phase_two and not body.triggered:
+				body.triggered = true
+				_motion = {"start":now_tick+60,"from":body.rect.position.y,"length":Data.ticks(p.dash_s),"distance":p.dash_px,"back":0}
+		16:
+			if body.hp*100 <= body.stats.max_hp*p.extra_at_pct and not body.triggered:
+				body.triggered = true
+				_boss_events.append({"due":now_tick+Data.ticks(p.extra_delay_s),"kind":"extra","shots":_shots(body,body.stats.angles_deg)})
+
+func _pair_active() -> bool:
+	return _guards.size()==2 and not unit(_guards[0]).stopped(now_tick) and not unit(_guards[1]).stopped(now_tick)
+
+func _advance_boss() -> void:
+	var b := unit(boss_id)
+	var p: Dictionary = b.stats.params
+	var base := float(profile.wall_top)-float(b.stats.attack_range_px)-b.size
+	var before := b.rect.position
+	var age := now_tick-b.entered_tick+1
+	var moving: bool = not _motion.is_empty() and now_tick>=_motion.start
+	var cap := _cap(b,profile.stop_y)-b.size
+	if not b.stopped(now_tick):
+		if not b.knock_remaining.is_zero_approx():
+			var knock := b.knock_remaining.limit_length(b.stats.individual_speed*DT)
+			b.rect.position.y = clampf(before.y+knock.y,0,cap)
+			b.knock_remaining -= knock
+		elif moving:
+			var elapsed := now_tick-int(_motion.start)+1
+			var length := int(_motion.length)
+			var back := int(_motion.back)
+			if elapsed <= length:
+				var speed := float(_motion.distance)/length
+				b.rect.position.y = minf(cap,before.y+speed*(1.0-b.slow_strength))
+				_motion.peak = b.rect.position.y
+			elif back>0:
+				b.rect.position.y = minf(cap,lerpf(_motion.get("peak",before.y),_motion.from,clampf(float(elapsed-length)/back,0,1)))
+			if elapsed >= length+back:
+				_motion.clear()
+		elif before.y < base:
+			b.rect.position.y = minf(minf(cap,base),before.y+float(b.stats.speed_px_s)*DT*(1.0-b.slow_strength))
+	b.motion = b.rect.position-before
+	var offset := float(p.get("guard_dx_px",0))
+	var guard_return := false
+	if b.stage==11:
+		var cycle := Data.ticks(p.cycle_s)
+		offset += p.move_px*0.5*(1.0-cos(TAU*float(age%cycle)/cycle))
+		guard_return = age%cycle==0
+	if b.stage==12 and age%Data.ticks(p.interval_s)==0 and _pair_active():
+		b.temp_barrier_hp = b.stats.max_hp*p.barrier_pct/100.0
+		b.barrier_expiry = now_tick+Data.ticks(p.interval_s)
+	for id in _guards:
+		var guard := unit(id)
+		var origin := guard.rect.position
+		if not guard.stopped(now_tick):
+			var target := b.center()+Vector2(guard.side*offset,0)-guard.rect.size*0.5
+			if not guard.knock_remaining.is_zero_approx():
+				var knock := guard.knock_remaining.limit_length(guard.stats.individual_speed*DT)
+				guard.knock_remaining -= knock
+				target = origin+knock
+			elif guard.slow_strength>0.0 or origin.distance_to(target)>maxf(4.0,b.motion.length()+2.0):
+				var speed := maxf(float(guard.stats.individual_speed),b.motion.length()/DT)
+				target = origin.move_toward(target,speed*DT*(1.0-guard.slow_strength))
+			target.x = clampf(target.x,0,profile.field_width-guard.size)
+			target.y = clampf(target.y,0,maxf(0,_cap(guard,profile.stop_y)-guard.size))
+			# Never overlap the body, even when a guard is knocked toward it.
+			target.x = minf(target.x,b.rect.position.x-guard.size) if guard.side<0 else maxf(target.x,b.rect.end.x)
+			guard.rect.position = target
+		guard.motion = guard.rect.position-origin
+	if guard_return and b.boss_phase_two and not _support_used and _pair_active():
+		var returned := true
+		for id in _guards:
+			var guard := unit(id)
+			returned = returned and guard.center().distance_to(b.center()+Vector2(guard.side*p.guard_dx_px,0))<=EPS
+		if returned:
+			b.innate_barrier_hp = b.stats.max_hp*p.shield_pct/100.0
+			_support_used = true
+	if b.stage==5:
+		_advance_adds(b,p)
+
+func _advance_adds(b: Runtime, p: Dictionary) -> void:
+	var grid := {}
+	var adds: Array[Runtime] = []
+	for id in _units:
+		var u := unit(id)
+		_grid_put(grid,u,_grid_rect(u.rect))
+		if u.variant=="A":
+			adds.append(u)
+	for u in adds:
+		if u.stopped(now_tick):
+			continue
+		var origin := u.rect.position
+		var field := Rect2(0,0,profile.field_width,profile.stop_y)
+		var cap := _cap(u,profile.stop_y)
+		var move: float = u.stats.speed_px_s*DT*(1.0-u.slow_strength)
+		var x := origin.x
+		if not u.knock_remaining.is_zero_approx():
+			var delta := u.knock_remaining.limit_length(move)
+			x += delta.x
+			move = delta.y
+			u.knock_remaining -= delta
+		elif u.stats.effect=="좌우 이동":
+			x = u.slot_x + u.side*float(u.stats.amplitude_px)*sin(TAU*(now_tick-u.entered_tick)/Data.ticks(u.stats.cycle_s))
+		_move_axis(u,x-origin.x,0,grid,field,0,cap,-1)
+		_move_axis(u,move,1,grid,field,0,cap,-1)
+		u.motion = u.rect.position-origin
+	if _adds<=0 or b.dead:
 		return
-	var p := u.definition.projectile_profile
-	var velocity := float(p.speed_base) * sqrt(float(profile.season))
-	var radius := float(p.radius)
-	for angle: Variant in p.angles_deg:
-		var v := Vector2.DOWN.rotated(deg_to_rad(float(angle))) * velocity
-		_projectiles.append({"id":_next_projectile,"owner":u.instance_id,"launch_tick":now_tick,"position":Vector2(u.center().x,u.rect.end.y+radius),"velocity":v,"radius":radius,"damage":damage*float(p.damage_mult),"element":p.element,"expires":now_tick+ceili(((float(profile.wall_top)+64.0)/velocity+1.0)*60.0)})
+	var places: Array[Vector2] = []
+	for side: int in [-1,1]:
+		var center := b.center()+Vector2(side*p.pair_dx_px,0)
+		var rect := Rect2(center-Vector2(16,16),Vector2(32,32))
+		if blockade_active() and rect.end.y > profile.blockade_y:
+			return
+		for u in adds:
+			if rect.intersects(u.rect):
+				return
+		places.append(center)
+	for i in range(2):
+		_spawn_special(p.add_id,"A",32,places[i],i*2-1)
+	_adds -= 1
+
+func _guard_shots() -> Array:
+	var result := []
+	for id in _guards:
+		var u := unit(id)
+		if not u.stopped(now_tick) and u.stats.has("angles_deg"):
+			result.append_array(_shots(u,u.stats.angles_deg))
+	return result
+
+func _telegraph(b: Runtime) -> void:
+	var p: Dictionary = b.stats.params
+	var late := b.boss_phase_two
+	var phase := int(late)
+	var turn := _cycle+1
+	var shots := _shots(b,b.stats.angles_deg)
+	var extra := false
+	var due := now_tick+maxi(Data.ticks(Data.rules().fire.boss_warning_min_s),b.windup_ticks())
+	if b.stage==2 or (b.stage==13 and turn%int(p.every)==0):
+		var times := 2 if b.stage==2 and late else 1
+		var length := Data.ticks(p.dash_s)*times
+		_motion = {"start":due,"from":b.rect.position.y,"length":length,"distance":p.dash_px*times,"back":Data.ticks(p.return_s)}
+		due += length-1
+		if b.stage==13 and late:
+			shots.append_array(_shots(b,p.extra_deg))
+	match b.stage:
+		4:
+			extra = turn%int(p.every[phase])==0
+			if extra:
+				shots.append_array(_shots(b,p.extra_deg))
+		6:
+			if turn%int(p.every[phase])==0:
+				shots[0].split = true
+		9:
+			shots.clear()
+			var outward := late and _late_turns%2==1
+			for side: int in [-1,1]:
+				shots.append(_shot(b,side*float(p.angle_deg)*(-1 if outward else 1),side*p.origin_dx_px))
+		15:
+			if turn%int(p.every[phase])==0:
+				for shot: Dictionary in shots:
+					if shot.angle==0:
+						shot.delay = Data.ticks(p.delay_s)
+	var guards := _guard_shots() if b.stage in [14,16] else []
+	var first_guards := b.stage==16 and not late and not guards.is_empty()
+	if first_guards:
+		var swap := shots
+		shots = guards
+		guards = swap
+	b.windup_end = due
+	_boss_events.append({"kind":"main","due":due,"shots":shots,"late":late,"extra":extra,"follow":guards,"guards_first":first_guards})
+
+var _late_turns := 0
+
+func _boss_attacks() -> void:
+	var b := unit(boss_id)
+	var p: Dictionary = b.stats.params
+	var linked := _boss_events.any(func(e: Dictionary) -> bool: return e.kind in ["guard","main_body"] or e.kind=="extra" and b.stage==1)
+	if not b.stopped(now_tick) and not linked and b.windup_end<0 and now_tick>=b.next_attack_tick and b.rect.end.y+EPS>=profile.wall_top-b.stats.attack_range_px and _motion.is_empty():
+		_telegraph(b)
+	var events := _boss_events.duplicate()
+	events.sort_custom(func(x: Dictionary,y: Dictionary) -> bool:
+		var x_body: bool = x.shots.any(func(shot: Dictionary) -> bool: return shot.owner==boss_id)
+		var y_body: bool = y.shots.any(func(shot: Dictionary) -> bool: return shot.owner==boss_id)
+		return x_body and not y_body)
+	for event: Dictionary in events:
+		var shots: Array = event.shots
+		for i in range(shots.size()-1,-1,-1):
+			var owner := unit(shots[i].owner)
+			if owner==null or owner.stopped(now_tick):
+				shots.remove_at(i)
+			elif not event.get("fixed_origin",false):
+				shots[i].position = _shot_origin(owner,shots[i])
+		if now_tick < event.due:
+			continue
+		# If all pre-launch guards vanished, launch the already-telegraphed body now.
+		if event.kind=="main" and event.guards_first:
+			if shots.is_empty():
+				shots = event.follow
+				event.guards_first = false
+				event.follow = []
+				for shot in shots:
+					shot.position = _shot_origin(b,shot)
+			else:
+				if not _fire(shots):
+					return
+				_boss_events.erase(event)
+				_boss_events.append({"kind":"main_body","due":now_tick+Data.ticks(p.volley_gap_s),"shots":event.follow,"late":event.late,"extra":event.extra,"follow":[],"guards_first":false})
+				continue
+		if not _fire(shots):
+			return
+		_boss_events.erase(event)
+		if not event.kind in ["main","main_body"]:
+			continue
+		b.windup_end = -1
+		b.next_attack_tick = now_tick+b.period_ticks()
+		_cycle += 1
+		_late_turns += int(event.late)
+		if event.late:
+			match b.stage:
+				1:
+					_boss_events.append({"kind":"extra","due":now_tick+Data.ticks(p.extra_delay_s),"shots":shots.duplicate(true),"fixed_origin":true})
+				3,14:
+					b.expose(now_tick,p.open_s,1.0)
+				4:
+					if event.extra:
+						b.expose(now_tick,p.exposed_s,p.incoming_mult)
+		if not event.follow.is_empty():
+			var follow: Array = event.follow.filter(func(item: Dictionary) -> bool: return unit(item.owner)!=null and not unit(item.owner).stopped(now_tick))
+			for shot in follow:
+				shot.position = _shot_origin(unit(shot.owner),shot)
+			if b.stage==14 and _fire(follow):
+				continue
+			_boss_events.append({"kind":"extra" if event.guards_first else "guard","due":now_tick+Data.ticks(p.get("volley_gap_s",0)),"shots":follow})
+
+func _capacity() -> int:
+	var count := _projectiles.size()
+	for shot in _projectiles:
+		count += int(shot.get("split",false))
+	return int(profile.bullet_limit)-count
+
+func _shot(u: Runtime, angle: float, dx: float = 0.0) -> Dictionary:
+	var body := u.variant=="B"
+	var radius := float(u.stats.projectile_radius_px if body else Data.rules().fire.bullet_radius_px)
+	var origin := Vector2(u.center().x+dx,u.rect.end.y+radius)
+	return {"owner":u.instance_id,"position":origin,"origin_dx":dx,"angle":angle,"radius":radius,"split":false,
+		"velocity":Vector2.DOWN.rotated(deg_to_rad(angle))*float(u.stats.projectile_speed_px_s),
+		"damage":float(u.stats.damage),"element":"siege" if body else "magic"}
+
+func _shot_origin(u: Runtime, shot: Dictionary) -> Vector2:
+	return Vector2(u.center().x+float(shot.get("origin_dx",0)),u.rect.end.y+float(shot.radius))
+
+func _shots(u: Runtime, angles: Array) -> Array:
+	var result := []
+	for angle: float in angles:
+		result.append(_shot(u,angle))
+	return result
+
+func _fire(batch: Array) -> bool:
+	var needed := 0
+	for shot: Dictionary in batch:
+		needed += 1+int(shot.split)
+	if needed > _capacity():
+		return false
+	for item: Dictionary in batch:
+		var shot := item.duplicate(true)
+		var owner := unit(shot.owner)
+		shot.damage *= 1.0+owner.attack_buff
+		if shot.split:
+			shot.split_y = lerpf(shot.position.y,float(profile.wall_top)-shot.radius,profile.boss.params.split_at_fraction)
+		shot.id = _next_projectile
+		shot.launch_tick = now_tick
+		shot.expires = now_tick+Data.ticks((float(profile.wall_top)+64.0)/shot.velocity.y+1)
+		_projectiles.append(shot)
 		_next_projectile += 1
+	return true
 
 func _attacks() -> void:
-	var lanes: Dictionary = {}
+	var ready: Array[Runtime] = []
+	var volleys := {}
 	for id in unit_ids():
 		var u := unit(id)
-		if u.windup_end < 0:
+		if u.variant=="B" or (u.variant=="G" and profile.stage!=8) or u.stopped(now_tick):
 			continue
+		if u.counter_pending and _fire(_shots(u,u.stats.angles_deg)):
+			u.counter_pending = false
 		if not _eligible(u):
 			u.windup_end = -1
-		elif now_tick >= u.windup_end:
-			u.windup_end = -1
-			_attack(u)
+			u.volley.clear()
+			continue
+		if u.follow_tick >= 0 and now_tick >= u.follow_tick:
+			u.follow_tick = -1
+			_deliver(u.stats.damage*u.stats.damage_mult*(1.0+u.attack_buff))
 			if ended:
 				return
-		elif u.definition.attack_mode == "ranged":
-			lanes[_lane(u)] = true
-	var ready: Array[Runtime] = []
-	for id in unit_ids():
-		var u := unit(id)
-		if u.windup_end >= 0 or not _eligible(u):
-			continue
-		if not u.first_attack_scheduled:
-			u.first_attack_scheduled = true
-			u.next_attack_tick = now_tick + absi(hash([u.instance_id,u.seed])) % 25
-		if now_tick >= u.next_attack_tick:
-			ready.append(u)
-	ready.sort_custom(func(a: Runtime,b: Runtime) -> bool: return a.instance_id < b.instance_id if a.next_attack_tick == b.next_attack_tick else a.next_attack_tick < b.next_attack_tick)
-	for u in ready:
-		var lane := _lane(u)
-		if u.definition.attack_mode == "ranged":
-			if lanes.has(lane):
+		if u.windup_end < 0 and now_tick >= u.next_attack_tick:
+			if u.definition.attack_mode=="ranged":
+				ready.append(u)
 				continue
-			lanes[lane] = true
-		u.last_attack_start = now_tick
-		u.next_attack_tick = now_tick + u.period_ticks()
-		u.windup_end = now_tick + u.windup_ticks()
+			u.windup_end = now_tick+u.windup_ticks()
+			u.last_attack_start = now_tick
+		if u.windup_end < 0 or now_tick < u.windup_end:
+			continue
+		if u.definition.attack_mode=="ranged":
+			var pair_key := Vector2i(u.legion_id,u.pair)
+			if not volleys.has(pair_key):
+				volleys[pair_key] = []
+			volleys[pair_key].append(u)
+			continue
+		u.windup_end = -1
+		u.next_attack_tick = now_tick+u.period_ticks()
+		var damage := float(u.stats.damage)*(1.0+u.attack_buff)
+		if u.stats.effect=="충돌 후 정지":
+			damage *= u.stats.damage_mult
+			u.stop_expiry = now_tick+Data.ticks(u.stats.pause_s)
+		if u.stats.effect=="두 번째 타격" and not u.triggered:
+			u.triggered = true
+			u.follow_tick = now_tick+Data.ticks(u.stats.delay_s)
+		_deliver(damage)
+		if ended:
+			return
+	for group: Array in volleys.values():
+		var batch := []
+		for u: Runtime in group:
+			for shot in u.volley:
+				shot.position = _shot_origin(u,shot)
+			batch.append_array(u.volley)
+		if _fire(batch):
+			for u: Runtime in group:
+				u.volley.clear()
+				u.windup_end = -1
+				u.next_attack_tick = now_tick+u.period_ticks()
+	if now_tick < _next_pair_tick or ready.is_empty():
+		return
+	var center := float(profile.field_width)*0.5
+	ready.sort_custom(func(a: Runtime,b: Runtime) -> bool:
+		if a.last_attack_start != b.last_attack_start:
+			return a.last_attack_start < b.last_attack_start
+		var diff := absf(a.center().x-center)-absf(b.center().x-center)
+		return a.instance_id < b.instance_id if diff==0 else diff<0)
+	var first := ready[0]
+	for u in ready:
+		if u.legion_id==first.legion_id and u.pair==first.pair:
+			u.volley = _shots(u,u.stats.angles_deg)
+			u.last_attack_start = now_tick
+			u.windup_end = now_tick+u.windup_ticks()
+	_next_pair_tick = now_tick+Data.ticks(Data.rules().fire.pair_delay_s)
 
 ## Point grid for support radii; rebuilt from the current world positions.
 ## Radius tests remain exact, so bucket size does not change targeting.
@@ -750,88 +1049,82 @@ func _near_centers(grid: Dictionary, center: Vector2, radius: float) -> Array[Ru
 					out.append(u)
 	return out
 
+func _aura(u: Runtime) -> bool:
+	return u.stats.effect in ["공격력 증가","피해 감소","속도 증가","양옆 공격 강화","양옆 가속"]
+
+func _targets(grid: Dictionary, caster: Runtime) -> Array[Runtime]:
+	var a := caster.stats
+	var targets := _near_centers(grid,caster.center(),a.get("radius_px",a.heal_range_px))
+	targets.erase(caster)
+	targets.sort_custom(func(x: Runtime,y: Runtime) -> bool:
+		var diff := x.hp*float(y.stats.max_hp)-y.hp*float(x.stats.max_hp)
+		return x.instance_id<y.instance_id if diff==0 else diff<0)
+	targets.resize(mini(targets.size(),a.get("max_targets",targets.size())))
+	return targets
+
 func _refresh_auras() -> void:
-	var ids := unit_ids()
 	var casters: Array[Runtime] = []
-	for id in ids:
+	for id in _units:
 		var u := unit(id)
-		u.attack_aura = false
-		u.defense_aura = false
-		u.speed_aura = false
-		if not u.stopped(now_tick) and u.stats.support_enabled and u.definition.ability_profile.get("kind","") in ["attack_aura","defense_aura","speed_aura"]:
+		u.attack_buff = 0
+		u.defense_buff = 0
+		u.speed_buff = 0
+		if u.variant!="G" and not u.stopped(now_tick) and _aura(u):
 			casters.append(u)
+	if boss_id and profile.stage==10 and _pair_active():
+		unit(boss_id).attack_buff = float(unit(_guards[0]).stats.effect_pct)/100.0
 	if casters.is_empty():
 		return
-	var grid := _center_grid(ids)
+	var grid := _center_grid(unit_ids())
 	for caster in casters:
-		var ability := caster.definition.ability_profile
-		var kind: String = ability.kind
-		for target in _near_centers(grid,caster.center(),float(ability.radius)):
-			if target == caster:
-				continue
-			match kind:
-				"attack_aura": target.attack_aura = true
-				"defense_aura": target.defense_aura = true
-				"speed_aura": target.speed_aura = true
+		var a := caster.stats
+		var ratio := float(a.get("effect_pct",a.get("buff_pct",0)))/100.0
+		for target in _targets(grid,caster):
+			match a.effect:
+				"공격력 증가","양옆 공격 강화": target.attack_buff = maxf(target.attack_buff,ratio)
+				"피해 감소": target.defense_buff = maxf(target.defense_buff,ratio)
+				"속도 증가","양옆 가속": target.speed_buff = maxf(target.speed_buff,ratio)
 
 func _support() -> void:
-	var ids := unit_ids()
-	var heal_proposals: Dictionary = {}
-	var barrier_proposals: Dictionary = {}
-	var grid: Dictionary = {}
-	var grid_ready := false
-	for id in ids:
+	var grid := {}
+	var healed := {}
+	var heal_intervals := {}
+	var protected := {}
+	for id in unit_ids():
 		var caster := unit(id)
-		var ability := caster.definition.ability_profile
-		var kind: String = ability.get("kind","")
-		if not caster.stats.support_enabled or not kind in ["heal","self_heal","temp_barrier"] or now_tick < caster.next_ability_tick:
+		var a := caster.stats
+		if caster.variant=="G" or not a.effect in ["치유","자기 회복","3초 보호막"] or now_tick < caster.next_ability_tick:
 			continue
-		caster.next_ability_tick = now_tick + 180
+		caster.next_ability_tick = now_tick+Data.ticks(a.interval_s)
 		if caster.stopped(now_tick):
 			continue
-		if kind == "self_heal":
-			var prior_hp := caster.hp
-			caster.heal(ability.ratio,false)
-			if caster.hp > prior_hp:
-				caster.heal_flash_until = now_tick + 18
+		var ratio := float(a.effect_pct)/100.0
+		if a.effect=="자기 회복":
+			var prior := caster.hp
+			caster.heal(ratio,false)
+			if caster.hp > prior:
+				caster.heal_flash_until = now_tick+18
 			continue
-		var candidates: Array[Dictionary] = []
-		if not grid_ready:
-			grid = _center_grid(ids)
-			grid_ready = true
-		for target in _near_centers(grid,caster.center(),float(ability.radius)):
+		if grid.is_empty():
+			grid = _center_grid(unit_ids())
+		var proposals := healed if a.effect=="치유" else protected
+		for target in _targets(grid,caster):
 			var target_id := target.instance_id
-			if id == target_id:
-				continue
-			var distance := caster.center().distance_squared_to(target.center())
-			var ratio := target.hp/float(target.stats.max_hp)
-			var goal := float(target.stats.max_hp)*float(ability.ratio)*float(target.stats.support_receive_mult)
-			if kind == "heal" and (ratio >= 1.0 or now_tick-target.external_heal_tick < 180):
-				continue
-			if kind == "temp_barrier" and target.temp_barrier_hp >= goal:
-				continue
-			candidates.append({"id":target_id,"hp":ratio,"barrier":target.temp_barrier_hp/goal,"distance":distance,"amount":goal})
-		candidates.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
-			if kind == "temp_barrier" and a.barrier != b.barrier:
-				return a.barrier < b.barrier
-			if a.hp != b.hp:
-				return a.hp < b.hp
-			if a.distance != b.distance:
-				return a.distance < b.distance
-			return a.id < b.id)
-		var proposals: Dictionary = barrier_proposals if kind == "temp_barrier" else heal_proposals
-		for i in range(mini(candidates.size(),ability.max_targets)):
-			var c := candidates[i]
-			if not proposals.has(c.id) or c.amount > proposals[c.id].amount:
-				proposals[c.id] = {"amount":c.amount,"ratio":ability.ratio,"source":id}
-	for id in heal_proposals:
+			if a.effect=="치유":
+				var ticks := Data.ticks(a.interval_s)
+				if ratio>proposals.get(target_id,0.0):
+					heal_intervals[target_id] = ticks
+				elif ratio==proposals.get(target_id,0.0):
+					heal_intervals[target_id] = mini(int(heal_intervals[target_id]),ticks)
+			proposals[target_id] = maxf(proposals.get(target_id,0),ratio)
+	for id in healed:
 		var target := unit(id)
-		target.heal(heal_proposals[id].ratio,true)
-		target.external_heal_tick = now_tick
-		target.heal_flash_until = now_tick + 18
-		unit(heal_proposals[id].source).heal_flash_until = now_tick + 18
-	for id in barrier_proposals:
-		unit(id).grant_barrier(barrier_proposals[id].ratio,now_tick,180)
+		if target.hp < target.stats.max_hp and now_tick-target.external_heal_tick >= int(heal_intervals[id]):
+			target.heal(healed[id],true)
+			target.external_heal_tick = now_tick
+			target.heal_flash_until = now_tick+18
+	for id in protected:
+		unit(id).grant_barrier(protected[id],now_tick,180)
 
 ## Continuous relative circle collision, including initial overlap.
 static func swept_circle(start: Vector2, finish: Vector2, other_start: Vector2, other_finish: Vector2, radius: float) -> float:
@@ -882,10 +1175,25 @@ func _advance_projectiles(balls: Array) -> void:
 			var local_t := swept_circle(start.lerp(end,t0),start.lerp(end,t1),b.from,b.to,float(p.radius)+radius)
 			if local_t != INF:
 				ball_t = minf(ball_t,lerpf(t0,t1,local_t))
-		if ball_t != INF and ball_t <= minf(wall_t,edge_t)+EPS:
+		var split_t := INF
+		if p.get("split",false) and end.y>=p.split_y:
+			split_t = clampf((float(p.split_y)-start.y)/(end.y-start.y),0,1)
+		if ball_t != INF and ball_t <= minf(minf(wall_t,edge_t),split_t)+EPS:
 			impacts.append({"t":ball_t,"id":p.id,"kind":"ball","damage":0.0})
+		elif split_t != INF and split_t <= minf(wall_t,edge_t):
+			for angle: float in profile.boss.params.child_angles_deg:
+				var child := p.duplicate()
+				child.id = _next_projectile
+				_next_projectile += 1
+				child.position = start.lerp(end,split_t)
+				child.velocity = Vector2.DOWN.rotated(deg_to_rad(angle))*velocity.length()
+				child.angle = angle
+				child.split = false
+				child.damage *= profile.boss.params.child_damage_mult
+				child.launch_tick = now_tick
+				remaining.append(child)
 		elif wall_t != INF and wall_t <= edge_t+EPS:
-			impacts.append({"t":wall_t,"id":p.id,"kind":"wall","damage":p.damage})
+			impacts.append({"t":wall_t,"id":p.id,"kind":"wall","damage":p.damage,"delay":p.get("delay",0),"owner":p.get("owner",0)})
 		elif edge_t == INF:
 			p.position = end
 			remaining.append(p)
@@ -894,7 +1202,8 @@ func _advance_projectiles(balls: Array) -> void:
 		if impact.kind == "ball":
 			metrics.intercepted += 1
 		else:
-			_deliver(impact.damage)
+			_deliver(impact.damage,"boss" if boss_id and impact.owner==boss_id else "projectile")
+			_basic_delay = maxi(_basic_delay,impact.delay)
 			if ended:
 				return
 	_projectiles = remaining
@@ -915,7 +1224,7 @@ func _enter_splits() -> void:
 		var free: Array[Rect2] = []
 		for offset: Vector2 in [Vector2(0,0),Vector2(32,0),Vector2(0,32),Vector2(32,32)]:
 			var r := Rect2(base.position+offset,Vector2(32,32))
-			if blockade_active() and base.end.y <= float(profile.blockade_y)+EPS and r.end.y > float(profile.blockade_y)+EPS:
+			if blockade_active() and r.end.y > float(profile.blockade_y)+EPS:
 				continue
 			if r.position.x < strip.position.x-EPS or r.end.x > strip.end.x+EPS or r.position.y < 0 or r.end.y > float(profile.stop_y)+EPS:
 				continue
@@ -926,22 +1235,28 @@ func _enter_splits() -> void:
 					break
 			if not blocked:
 				free.append(r)
-		if free.size() < 2:
+		var pair: Array[Rect2] = []
+		for left in free:
+			for right in free:
+				if left.position.y==right.position.y and right.position.x-left.position.x==32:
+					pair = [left,right]
+					break
+			if not pair.is_empty():
+				break
+		if pair.is_empty():
 			waiting.append(split)
 			continue
 		var children: Array[Runtime] = []
 		for i in range(2):
 			var u := Runtime.new()
-			var position := free[i].position
-			var placement := {"id":split.id,"variant":"C","size":32,"squad":split.squad,"x":floori((position.x-strip.position.x)/32.0),"y":int(split.slot.y)+floori((position.y-base.position.y)/32.0),"rect":free[i]}
+			var position := pair[i].position
+			var placement := {"id":split.id,"variant":"C","size":32,"squad":split.squad,"x":floori((position.x-strip.position.x)/32.0),"y":int(split.slot.y)+floori((position.y-base.position.y)/32.0),"rect":pair[i],"side":i*2-1,"pair":split.parent}
 			if not u.configure(_next_id+i,split.parent,legion.request,placement,now_tick):
 				_fail("invalid split child")
 				return
 			children.append(u)
 		for child in children:
 			_units[child.instance_id] = child
-			if blockade_active() and base.end.y > float(profile.blockade_y)+EPS:
-				_blockade_passed[child.instance_id] = true
 			legion.ids.append(child.instance_id)
 		legion.grids = []
 		_next_id += 2
@@ -1013,7 +1328,11 @@ func step(hits: Array = [], balls: Array = [], player_step: Callable = Callable(
 		since = _record_cost("admission_expiry",since)
 		_refresh_auras()
 		since = _record_cost("auras_before",since)
-		_advance()
+		if boss_id:
+			if _candidate==null:
+				_advance_boss()
+		else:
+			_advance()
 		since = _record_cost("movement",since)
 		_refresh_auras()
 		since = _record_cost("auras_after",since)
@@ -1028,13 +1347,25 @@ func step(hits: Array = [], balls: Array = [], player_step: Callable = Callable(
 			else:
 				trajectories = result
 		since = _record_cost("player",since)
-		if not ended:
+		if not ended and _candidate == null:
 			# Movement already refreshed effects. Public hit/stop methods also
 			# refresh immediately when a caster dies or is disabled.
-			_attacks()
+			if boss_id:
+				_boss_attacks()
+			if not ended:
+				_attacks()
+		elif not ended:
+			# Already-due melee damage can still defeat the castle in the winning tick.
+			for id in unit_ids():
+				var u := unit(id)
+				if u.variant!="B" and u.definition.attack_mode=="melee" and not u.stopped(now_tick) and u.windup_end>=0 and u.windup_end<=now_tick:
+					_deliver(float(u.stats.damage)*(1.0+u.attack_buff))
+					if ended:
+						break
 		since = _record_cost("attacks",since)
 		if not ended:
-			_support()
+			if _candidate == null:
+				_support()
 			_advance_projectiles(trajectories)
 		since = _record_cost("support_projectiles",since)
 		if not ended:
@@ -1043,8 +1374,11 @@ func step(hits: Array = [], balls: Array = [], player_step: Callable = Callable(
 			_cleanup()
 			_sample()
 			now_tick += 1
-			if now_tick >= int(profile.duration_ticks):
-				_finish("survived")
+			if _candidate != null:
+				_kill(_candidate,"boss_defeated")
+				_finish("boss_defeated")
+			elif boss_id==0 and now_tick==int(profile.boss_at_tick):
+				_enter_boss()
 	_record_cost("cleanup_sample",since)
 	_stepping = false
 	return fault.is_empty()

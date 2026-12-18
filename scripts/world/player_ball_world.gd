@@ -383,3 +383,11 @@ func tick() -> Array[Dictionary]:
 
 func snapshot() -> Dictionary:
 	return {"balls":balls.duplicate(true),"fields":fields.duplicate(true),"aim":aim,"shield_half_width":shield_half_width}
+
+func clear_target_marks() -> void:
+	burns.clear()
+	_frozen.clear()
+	_query_grid.clear()
+	_query_ready = false
+	for ball in balls:
+		ball.contacts.clear()
