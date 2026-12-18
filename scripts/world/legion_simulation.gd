@@ -16,6 +16,9 @@ var ended := true
 var fault := ""
 var outcome := ""
 var metrics: Dictionary = {}
+## Opt-in observation rule: never changes the normal campaign or a boss battle.
+var exit_after_wall_attack := false
+var wall_exits := 0
 var boss_id := 0
 var _candidate: Runtime
 var _boss_events: Array[Dictionary] = []
@@ -85,6 +88,8 @@ func clear() -> void:
 	tick_costs.clear()
 	_deaths.clear()
 	_wall_sink = Callable()
+	exit_after_wall_attack = false
+	wall_exits = 0
 	_schedule.clear()
 	_cursor = 0
 	_next_id = 1
@@ -425,9 +430,15 @@ func activate_blockade(seconds: float) -> bool:
 			_blockade_passed[id] = true
 	return true
 
+func _guide_exits_enabled() -> bool:
+	return exit_after_wall_attack and boss_id == 0
+
+func _front_limit() -> float:
+	return float(profile.wall_top) if _guide_exits_enabled() else float(profile.stop_y)
+
 func _cap(u: Runtime, front_limit: float) -> float:
-	var limit := float(profile.stop_y)
-	if u.definition.attack_mode == "ranged" and not u.variant in ["B","G"]:
+	var limit := _front_limit()
+	if not _guide_exits_enabled() and u.definition.attack_mode == "ranged" and not u.variant in ["B","G"]:
 		limit = minf(limit,float(profile.wall_top) - u.attack_range(profile.wall_top,profile.season))
 	if blockade_active() and not _blockade_passed.has(u.instance_id):
 		limit = minf(limit,float(profile.blockade_y))
@@ -530,7 +541,7 @@ func _front_collapsed(legion: Dictionary) -> bool:
 	return true
 
 func _advance() -> void:
-	var front := float(profile.stop_y)
+	var front := _front_limit()
 	for i in range(_legions.size()):
 		var legion := _legions[i]
 		var live := _live(legion)
@@ -612,7 +623,7 @@ func _advance() -> void:
 func _eligible(u: Runtime) -> bool:
 	if u.stopped(now_tick) or u.definition.attack_mode == "support":
 		return false
-	if u.definition.attack_mode == "ranged":
+	if not _guide_exits_enabled() and u.definition.attack_mode == "ranged":
 		return float(profile.wall_top) - u.rect.end.y <= u.attack_range(profile.wall_top,profile.season) + EPS
 	if u.variant=="G":
 		var body := unit(boss_id)
@@ -620,7 +631,7 @@ func _eligible(u: Runtime) -> bool:
 			return false
 		if absf(u.center().y-body.center().y)>EPS:
 			return false
-	elif u.rect.end.y < float(profile.stop_y)-EPS:
+	elif u.rect.end.y < _front_limit()-EPS:
 		return false
 	for other_id in _units:
 		var other := unit(other_id)
@@ -950,7 +961,33 @@ func _fire(batch: Array) -> bool:
 		_next_projectile += 1
 	return true
 
+## Guide-only departures: no death event, currency, split children, or boss rewards.
+func _exit_at_wall(u: Runtime) -> void:
+	if not _guide_exits_enabled() or not _units.has(u.instance_id) or u.rect.end.y < _front_limit()-EPS:
+		return
+	for key in _contacts.keys():
+		if _contacts[key] == u.instance_id:
+			_contacts.erase(key)
+	_blockade_passed.erase(u.instance_id)
+	var cells := floori(float(u.size)/32.0)
+	metrics.removed_cells += cells*cells
+	wall_exits += 1
+	if u.parent_id == 0:
+		for legion in _legions:
+			if legion.request.sequence == u.legion_id:
+				legion.original_losses += 1
+				break
+	_units.erase(u.instance_id)
+	_cleanup_needed = true
+	if _aura(u):
+		_refresh_auras()
+
 func _attacks() -> void:
+	if _guide_exits_enabled():
+		for id in unit_ids():
+			var support := unit(id)
+			if support.definition.attack_mode == "support" and support.rect.end.y >= _front_limit()-EPS:
+				_exit_at_wall(support)
 	var ready: Array[Runtime] = []
 	var volleys := {}
 	for id in unit_ids():
@@ -994,6 +1031,8 @@ func _attacks() -> void:
 		_deliver(damage)
 		if ended:
 			return
+		if _guide_exits_enabled():
+			_exit_at_wall(u)
 	for group: Array in volleys.values():
 		var batch := []
 		for u: Runtime in group:
@@ -1005,6 +1044,8 @@ func _attacks() -> void:
 				u.volley.clear()
 				u.windup_end = -1
 				u.next_attack_tick = now_tick+u.period_ticks()
+				if _guide_exits_enabled():
+					_exit_at_wall(u)
 	if now_tick < _next_pair_tick or ready.is_empty():
 		return
 	var center := float(profile.field_width)*0.5

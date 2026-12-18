@@ -301,6 +301,19 @@ try {
         $spec=$testNames[$name]
         $testsOK[$name]=Run-Check $name $exe @('--headless','--path','.','--script',("res://tests/"+$spec[0]+'.gd')) $spec[1] 1800
     }
+    # The isolated monster guide now shares V2 data and world behavior. Record a
+    # complete S01 normal phase, validate every frame and exercise native replay.
+    $guideDir=Join-Path $out 'monster_guide'
+    New-Item -ItemType Directory -Force $guideDir | Out-Null
+    $guideFile=Join-Path $guideDir 'stage-01.bin'
+    $guideRecorded=Run-Check 'monster_guide_record_s01' $exe @('--headless','--path','.','--script','res://tools/ui/monster_guide_record.gd','--',$guideFile,'1') 'ARKANOID_MONSTER_REPLAY_OK' 3600
+    if ($guideRecorded) {
+        $null=Run-Check 'monster_guide_replay_s01' $exe @('--headless','--path','.','--script','res://tests/monster_guide_replay_runner.gd','--',$guideFile,'1') 'ARKANOID_MONSTER_GUIDE_REPLAY_VERIFY_OK' 600
+        $null=Run-Check 'monster_guide_native' $exe @('--path','.','res://tests/ui/monster_guide.tscn','--','--monster-guide-smoke',("--monster-guide-replay-dir="+$guideDir)) 'ARKANOID_MONSTER_GUIDE_OK' 900
+    } else {
+        Record 'monster_guide_replay_s01' 'NOT_RUN' 'complete S01 recording failed'
+        $null=Run-Check 'monster_guide_native' $exe @('--path','.','res://tests/ui/monster_guide.tscn','--','--monster-guide-smoke') 'ARKANOID_MONSTER_GUIDE_OK' 900
+    }
     # All 506 scheduled waves, full 9,420 seconds, actual app transitions.
     $null=Run-Check 'campaign_timeline' $exe @('--headless','--path','.','--script','res://tests/combat_integration_runner.gd','--','--full-campaign') 'ARKANOID_COMBAT_INTEGRATION_OK' 3600
     $null=Run-Check 'native_ui' $exe @('--path','.','--script','res://tests/native_ui_runner.gd') 'ARKANOID_NATIVE_UI_OK' 900

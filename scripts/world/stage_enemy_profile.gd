@@ -3,6 +3,7 @@ const Data = preload("res://scripts/world/campaign_data.gd")
 const Layout = preload("res://scripts/world/legion_layout.gd")
 const Field = preload("res://scripts/world/battlefield_definition.gd")
 const TICKS_PER_SECOND := 60
+const STAGE_COUNT := 16
 
 static func get_stage(stage: int) -> Dictionary:
 	var s := Data.stage(stage)

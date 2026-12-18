@@ -13,9 +13,60 @@ concurrency:
 env:
   GODOT_VERSION: "4.7.2"
 jobs:
-  build:
+  record_replays:
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        stage: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Restore complete stage recording
+        id: replay_cache
+        uses: actions/cache@v4
+        with:
+          path: replay-cache
+          key: full-replay-v2-boss-entry-godot-${{ env.GODOT_VERSION }}-stage-${{ matrix.stage }}-${{ hashFiles('scripts/**', 'docs/arkanoid_campaign.json', 'data/**', 'project.godot', 'tools/ui/monster_guide_record.gd', 'tests/ui/monster_guide_replay_reader.gd') }}
+      - name: Install Godot for recording
+        if: steps.replay_cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GODOT_VERSION}-stable"
+          curl -fL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$tag/Godot_v${tag}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          mkdir -p "$HOME/.local/bin"
+          install -m 755 "$RUNNER_TEMP/godot/Godot_v${tag}_linux.x86_64" "$HOME/.local/bin/godot"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Record entire normal phase through V2 boss entry
+        if: steps.replay_cache.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          STAGE: ${{ matrix.stage }}
+        run: |
+          set -euo pipefail
+          godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/record-import.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/record-import.log"; then exit 1; fi
+          mkdir -p replay-cache
+          file="replay-cache/stage-$(printf "%02d" "$STAGE").bin"
+          timeout 18000 godot --headless --path . --script res://tools/ui/monster_guide_record.gd -- "$file" "$STAGE" 2>&1 | tee "$RUNNER_TEMP/record.log"
+          grep -q ARKANOID_MONSTER_REPLAY_OK "$RUNNER_TEMP/record.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/record.log"; then exit 1; fi
+          test -s "$file"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monster-replay-stage-${{ matrix.stage }}
+          path: replay-cache/stage-*.bin
+          if-no-files-found: error
+          compression-level: 0
+  build:
+    needs: record_replays
+    if: ${{ always() && (needs.record_replays.result == 'success' || needs.record_replays.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
       - name: Install Godot
@@ -109,6 +160,82 @@ jobs:
         with:
           name: arkanoid-web
           path: ${{ runner.temp }}/web
+      - name: Monster guide native smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 120 godot --headless --path . res://tests/ui/monster_guide.tscn -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-native.log"
+          grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-native.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/monster-guide-native.log"; then exit 1; fi
+      - name: Download complete stage replays
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        uses: actions/download-artifact@v4
+        with:
+          pattern: monster-replay-stage-*
+          path: ${{ runner.temp }}/monster-guide-recordings
+          merge-multiple: true
+      - name: Validate complete stage recording set
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(find "$RUNNER_TEMP/monster-guide-recordings" -name 'stage-*.bin' | wc -l)" -eq 16
+          du -sh "$RUNNER_TEMP/monster-guide-recordings"
+          test "$(du -sb "$RUNNER_TEMP/monster-guide-recordings" | cut -f1)" -lt 850000000
+      - name: Export separate monster guide Web preview
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview="$RUNNER_TEMP/monster-guide-project"
+          mkdir -p "$preview" "$RUNNER_TEMP/monster-guide-web"
+          rsync -a --exclude=.git --exclude=.godot --exclude=build ./ "$preview/"
+          cd "$preview"
+          mkdir -p scenes/debug/replays
+          cp "$RUNNER_TEMP/monster-guide-recordings/"stage-*.bin scenes/debug/replays/
+          sed -i 's@^include_filter="@include_filter="scenes/debug/replays/*.bin,@' export_presets.cfg
+          cp tests/ui/monster_guide*.gd scenes/debug/
+          sed -i 's@res://tests/ui/monster_guide_replay_@res://scenes/debug/monster_guide_replay_@g' scenes/debug/monster_guide.gd
+          version="${GITHUB_SHA:0:10}"
+          sed -i "s/const BUILD_ID := \"local\"/const BUILD_ID := \"$version\"/" scenes/debug/monster_guide.gd
+          sed 's@res://tests/ui/monster_guide.gd@res://scenes/debug/monster_guide.gd@' tests/ui/monster_guide.tscn > scenes/debug/monster_guide.tscn
+          sed -i 's@run/main_scene="res://scenes/main.tscn"@run/main_scene="res://scenes/debug/monster_guide.tscn"@' project.godot
+          godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/monster-guide-import.log"
+          output="$RUNNER_TEMP/monster-guide-web/guide-$version"
+          godot --headless --path . --export-release Web "$output.html" 2>&1 | tee "$RUNNER_TEMP/monster-guide-export.log"
+          test -s "$output.html"
+          test -s "$output.wasm"
+          test -s "$output.pck"
+          cp "$output.html" "$RUNNER_TEMP/monster-guide-web/index.html"
+          timeout 120 godot --headless --main-pack "$output.pck" -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
+          grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
+      - name: Verify enemy exits in real Web browser
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/live" "${GITHUB_SHA:0:10}" live
+          timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/replay" "${GITHUB_SHA:0:10}" replay
+          timeout 90 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/normal" "${GITHUB_SHA:0:10}" normal
+      - uses: actions/upload-artifact@v4
+        if: always() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'))
+        with:
+          name: arkanoid-monster-guide-browser
+          path: ${{ runner.temp }}/monster-guide-browser
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        with:
+          name: arkanoid-monster-guide-web
+          path: ${{ runner.temp }}/monster-guide-web
+      - name: Include guide under a separate Pages path
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/web/monster-guide"
+          cp -a "$RUNNER_TEMP/monster-guide-web/." "$RUNNER_TEMP/web/monster-guide/"
+          test -s "$RUNNER_TEMP/web/monster-guide/index.html"
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
