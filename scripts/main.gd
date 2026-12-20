@@ -76,33 +76,54 @@ func _ready() -> void:
 	_initialized = true
 	print("ARKANOID_SETUP_READY")
 
-## Candidate-only opt-in. Validate before even opening progress/settings.
-## Default production retains the V2 path. The hash namespace prevents a
-## candidate from loading or overwriting normal progress or another revision.
+## The active campaign is selected by JSON. A candidate still uses its own
+## save/settings namespace and the same strict runtime data loader.
 func _select_candidate() -> bool:
 	var path := ""
-	var schema_path:=CampaignV3.SCHEMA_SOURCE
+	var schema_path := CampaignV3.SCHEMA_SOURCE
+	var legacy := false
 	if OS.has_feature("campaign_v3_candidate"):
-		path="res://data/campaign/arkanoid_campaign_v3.candidate.json"
-		schema_path="res://data/campaign/arkanoid_campaign_v3.schema.json"
+		path = CampaignV3.CANDIDATE_PACKED
+		schema_path = CampaignV3.SCHEMA_PACKED
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--campaign-v3-data="):
-			if not path.is_empty():
-				push_error("Duplicate V3 candidate source")
+		if arg == "--campaign-v2":
+			if legacy or not path.is_empty():
+				push_error("Conflicting campaign selection")
 				return false
-			path=arg.trim_prefix("--campaign-v3-data=")
+			legacy = true
+		elif arg.begins_with("--campaign-v3-data="):
+			if legacy or not path.is_empty():
+				push_error("Conflicting campaign selection")
+				return false
+			path = arg.trim_prefix("--campaign-v3-data=")
 			if path.is_empty():
 				push_error("Empty V3 candidate source")
 				return false
-	if path.is_empty():
+	if legacy:
 		return true
-	var r:=CampaignV3.load_file(path,schema_path,true)
+	if path.is_empty():
+		var selection: Variant = JSON.parse_string(FileAccess.get_file_as_string(CampaignV3.ACTIVE_CAMPAIGN))
+		if not selection is Dictionary:
+			push_error("Missing or invalid active campaign JSON")
+			return false
+		var version: Variant = selection.get("version")
+		if version == 2:
+			return true
+		if version != 3:
+			push_error("Unsupported active campaign version")
+			return false
+		if OS.has_feature("editor"):
+			path = CampaignV3.CANDIDATE_SOURCE
+		else:
+			path = CampaignV3.CANDIDATE_PACKED
+			schema_path = CampaignV3.SCHEMA_PACKED
+	var r := CampaignV3.load_file(path, schema_path, true)
 	if not r.error.is_empty():
-		push_error("V3 candidate rejected: "+r.error)
+		push_error("V3 candidate rejected: " + r.error)
 		return false
-	_campaign_v3_database=r.database
-	_campaign_v3_hash=_campaign_v3_database.source_hash
-	print("ARKANOID_V3_CANDIDATE_READY ",_campaign_v3_hash)
+	_campaign_v3_database = r.database
+	_campaign_v3_hash = _campaign_v3_database.source_hash
+	print("ARKANOID_V3_CANDIDATE_READY ", _campaign_v3_hash)
 	return true
 
 func _configure_ui_font() -> bool:

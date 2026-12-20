@@ -673,3 +673,11 @@ godot --path . res://tests/ui/monster_guide.tscn -- --monster-guide-v3-data=res:
 - 기존 V2 default 및 저장 경로 보존. V3는 위 실행 옵션으로 실제 플레이할 수 있는 후보이며 production 기본값·배포 대상으로 승격하지 않았다.
 - 기존 V2 보호 SHA `415DB435AB5E2470D95D5EA11E6FF7B032D9FECEF40DBB61FAC1FDA200370580`, P0 archive SHA `66FDE4E4CC86244A4FE6780F19C2B00773773BC371BF5249786FC11DFE67BBC9`, 기준 HEAD `7ed0922418bcf05d09625dc1c068783ac97329f5`. Git 스테이징/커밋/푸시/배포/브랜치 변경 없음.
 
+
+
+## Phase 16 — 사용자 요청에 따른 기본 실행 데이터 전환 (2026-12-20 KST)
+
+- 사용자 지시에 따라 `data/campaign/active_campaign.json`의 `version`을 3으로 설정하고, 기본 게임 실행 경로에서 기존 V3 후보 JSON을 읽도록 연결했다. 새 캠페인 데이터를 다시 작성하거나 V2 원본을 덮어쓰지 않았다. 예시 JSON은 사용하지 않는다.
+- `scripts/main.gd`는 기존 엄격한 V3 loader 및 별도 저장 namespace를 유지한다. `--campaign-v2` 또는 selector version 2로 기존 V2 경로를 사용할 수 있다. `--campaign-v3-data=...` override도 유지한다.
+- Web export preset 및 기존 `tools/generate_campaign.gd`에서 실제 V3 JSON/schema를 pack 경로에 포함하도록 연결했다. 로컬 pack 경로에 동일 원본을 복사했다. 별도 가이드 뷰어는 기존 V2 기본값과 V3 명시 옵션을 유지한다.
+- V3 후보의 콘텐츠와 profile은 그대로 유지했다. 사용자 요청으로 게임 실행·전체 검증·밸런스·성능 재검증 및 추가 배포를 실행하지 않았다. 이전 인수 판정과 측정값을 변경하지 않는다. 이 전환은 production acceptance를 뜻하지 않는다.

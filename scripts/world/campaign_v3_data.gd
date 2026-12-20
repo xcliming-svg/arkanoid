@@ -1,9 +1,12 @@
 extends RefCounted
-## V3 validation/resolution boundary. The active V2 campaign is not switched
-## until the V3 runtime and production data are both connected and verified.
+## V3 validation/resolution boundary. Candidate/default selection is separate
+## from production acceptance and strict data validation.
 const Schema = preload("res://scripts/world/campaign_v3_schema.gd")
 const SCHEMA_SOURCE := "res://docs/arkanoid_campaign_v3.schema.json"
 const SCHEMA_PACKED := "res://data/campaign/arkanoid_campaign_v3.schema.json"
+const ACTIVE_CAMPAIGN := "res://data/campaign/active_campaign.json"
+const CANDIDATE_SOURCE := "res://docs/arkanoid_campaign_v3.candidate.json"
+const CANDIDATE_PACKED := "res://data/campaign/arkanoid_campaign_v3.candidate.json"
 const SOURCE := "res://docs/arkanoid_campaign.json"
 const PACKED := "res://data/campaign/arkanoid_campaign.json"
 const REF_FIELDS := {

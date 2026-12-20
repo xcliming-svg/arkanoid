@@ -32,3 +32,5 @@ __pycache__/
 Thumbs.db
 
 /data/campaign/arkanoid_campaign.json
+/data/campaign/arkanoid_campaign_v3.candidate.json
+/data/campaign/arkanoid_campaign_v3.schema.json

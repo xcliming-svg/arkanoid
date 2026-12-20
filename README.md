@@ -50,18 +50,23 @@ then import and export using the Web preset. The ignored data/campaign copy is
 generated from validated source bytes. For isolated pack checks place a copy
 of the original next to check_pack.gd as source.json.
 
-## Campaign V3 — development candidate (not production)
+## Campaign V3 — active development candidate (not production-accepted)
 
-- The default launch/export still uses Campaign V2. The V3 candidate is
-  independently editable in [arkanoid_campaign_v3.candidate.json](docs/arkanoid_campaign_v3.candidate.json)
-  and validated against [arkanoid_campaign_v3.schema.json](docs/arkanoid_campaign_v3.schema.json).
-  The example JSON is a validation fixture, not the campaign. Candidate data
-  remains explicitly marked fixture/non-production until all acceptance checks pass.
-- Local opt-in candidate (Godot 4.7.2):
+- The default game launch selects V3 through [active_campaign.json](data/campaign/active_campaign.json) (`version: 3`).
+  Replace/edit [arkanoid_campaign_v3.candidate.json](docs/arkanoid_campaign_v3.candidate.json)
+  to change the active V3 content; it uses [arkanoid_campaign_v3.schema.json](docs/arkanoid_campaign_v3.schema.json).
+  The example JSON is a validation fixture, not the active campaign. Current
+  content retains its fixture profile; activation is not full acceptance.
+- Local default launch (Godot 4.7.2): `godot --path .`.
+  For the preserved V2 path, use `godot --path . -- --campaign-v2` or change
+  the selector version to 2. An explicit V3 data override remains supported:
   `godot --path . -- --campaign-v3-data=res://docs/arkanoid_campaign_v3.candidate.json`.
-  Omit the argument to play the unchanged V2 path. The candidate namespaces
-  progress/settings by JSON SHA-256; modifying the data selects a separate
-  candidate save. Do not manually replace V2 progress with candidate progress.
+  V3 namespaces progress/settings by JSON SHA-256; modifying the data selects
+  a separate candidate save. V2 progress is not overwritten.
+- Before Web export, run the existing `godot --headless --path . --script res://tools/generate_campaign.gd`
+  command to refresh the packed V2/V3 JSON and schema copies from the source.
+  The default game pack includes the same selector. The separate monster-guide
+  replay viewer keeps its existing V2 default until explicitly switched.
 - Native Guide candidate (live):
   `godot --path . res://tests/ui/monster_guide.tscn -- --monster-guide-v3-data=res://docs/arkanoid_campaign_v3.candidate.json`.
   Add `--monster-guide-replay-dir=<directory>` for complete matching MGR3 replay
