@@ -303,7 +303,7 @@ func _draw_corpses() -> void:
 	for corpse: Dictionary in combat.fx.corpses:
 		var clock := combat.fx.clock
 		var u := clampf(float(clock-corpse.start)/float(corpse.settle-corpse.start),0,1)
-		var fade := clampf(float(corpse.end-clock)/48.0,0,1)
+		var fade := clampf(float(corpse.end-clock)/float(corpse.get("fade_ticks",48)),0,1)
 		for piece: Dictionary in corpse.pieces:
 			if u>=1.0 and not piece.settle:
 				continue
@@ -312,7 +312,7 @@ func _draw_corpses() -> void:
 			position = position.clamp(combat.fx.field.position,combat.fx.field.end-Vector2.ONE*3)
 			var tint: Color = piece.tint
 			if u>=1.0:
-				tint = tint.darkened(0.45)
+				tint = tint.darkened(0.36 if corpse.get("enhanced",false) else 0.45)
 			tint.a = fade if piece.settle else 1.0-u*0.95
 			draw_rect(Rect2(position.round(),Vector2.ONE*float(piece.size)),tint)
 

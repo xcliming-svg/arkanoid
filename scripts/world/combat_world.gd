@@ -31,10 +31,10 @@ func start(stage_id: int, seed: int, wall_sink: Callable) -> bool:
 
 ## Explicit verified-data entry for V3. Production activation remains
 ## gated until official content and acceptance checks are complete.
-func start_v3(stage_id: int, seed: int, wall_sink: Callable, database: RefCounted) -> bool:
+func start_v3(stage_id: int, seed: int, wall_sink: Callable, database: RefCounted, stage_combat: Dictionary = {}) -> bool:
 	clear()
 	var next := SimV3.new()
-	if not next.set_database(database) or not next.start(stage_id, seed, wall_sink):
+	if not next.set_database(database) or not next.start_campaign(stage_id, seed, wall_sink, stage_combat):
 		return false
 	sim = next
 	drops.dense = bool(sim.profile.get("early_density",false))
@@ -46,6 +46,7 @@ func start_v3(stage_id: int, seed: int, wall_sink: Callable, database: RefCounte
 func enable_fx() -> void:
 	fx.enabled = true
 	fx.dense = bool(sim.profile.get("early_density",false))
+	fx.enhanced_debris = bool(sim.profile.get("enhanced_debris",false))
 	fx.field = Rect2(0,0,float(sim.profile.field_width),float(sim.profile.wall_top))
 	sim.fx_sink = fx.event
 
@@ -76,6 +77,7 @@ func step(shield_width: float, rules: Dictionary = {}) -> bool:
 	fx.capture(player.balls,sim._projectiles)
 	if previous==0 and sim.boss_id!=0:
 		player.clear_target_marks()
+		fx.enhanced_debris = false
 	if rules.is_empty():
 		return ok
 	var deaths := sim.drain_deaths()
@@ -108,7 +110,6 @@ func advance_battle(model: Model) -> String:
 		if not drops.advance():
 			fault = "unapproved settlement batch"
 	else:
-		model.early_rate_scale = [0.80,0.73,0.66,0.60][stage-1] if bool(sim.profile.get("early_density",false)) else 1.0
 		model.tick(1.0/60.0)
 		if not step(model.shield_reflection_half_width(float(sim.profile.field_width)),model.economy_rules()):
 			fault = "combat/drop step failed: "+fault

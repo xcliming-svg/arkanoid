@@ -7,6 +7,9 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	if "--swarm-smoke" in OS.get_cmdline_user_args():
+		_swarm_smoke()
+		return
 	for path: String in OS.get_cmdline_user_args():
 		if path == "--full":
 			continue
@@ -21,6 +24,95 @@ func _run() -> void:
 				return
 	print("EARLY_DENSITY_OK")
 	quit(0)
+
+## Short active-campaign smoke; no aim updates, purchases, artificial
+## kills, clock skips, guide runs or performance measurements.
+func _swarm_smoke() -> void:
+	var loaded := Data.load_file(Data.CANDIDATE_SOURCE,Data.SCHEMA_SOURCE,true)
+	if not loaded.error.is_empty():
+		printerr("SWARM_FAIL ",loaded.error)
+		quit(1)
+		return
+	var selection: Variant = JSON.parse_string(FileAccess.get_file_as_string(Data.ACTIVE_CAMPAIGN))
+	var rules := Data.load_stage_combat(selection,loaded.database)
+	if not rules.error.is_empty():
+		printerr("SWARM_FAIL ",rules.error)
+		quit(1)
+		return
+	var ok := true
+	var only_stage := 0
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--swarm-stage="):
+			only_stage = int(arg.trim_prefix("--swarm-stage="))
+			if only_stage<1 or only_stage>4:
+				printerr("SWARM_FAIL invalid stage selector")
+				quit(1)
+				return
+	for stage in range(1,5):
+		if only_stage!=0 and only_stage!=stage:
+			continue
+		var model := Model.new()
+		var world := World.new()
+		model.activate("battle")
+		var counts := {"wall":0}
+		var sink := func(amount: float) -> bool:
+			var result := model.apply_castle_damage(amount)
+			world.sim.fx_wall_result = result
+			counts.wall += 1
+			return bool(result.ok) and float(model.snapshot().hp)>0
+		if not world.start_v3(stage,1234,sink,loaded.database,rules.stages.get(stage,{})):
+			printerr("SWARM_FAIL start ",stage)
+			ok = false
+			continue
+		model.set_world_adapter(world.player.accept)
+		world.enable_fx()
+		var first_ball := false
+		var overlap := false
+		var cross_group := false
+		var overtake := false
+		var pair_order := {}
+		var varied := false
+		var debris := false
+		var status := "running"
+		for tick in range(6600 if stage==1 else 4500):
+			status = world.advance_battle(model)
+			if not first_ball and not world.player.balls.is_empty():
+				var ball: Dictionary = world.player.balls[0]
+				first_ball = is_equal_approx(float(ball.radius),7.0) and is_equal_approx(float(ball.damage),10.0) and is_equal_approx(Vector2(ball.velocity).length(),360.0) and int(ball.pierce)==0 and not ball.has("returns") and world.player._next_id==2 and int(ball.expires)-world.sim.now_tick in [479,480] and world.sim.now_tick in [50,51,52]
+			if not world.fx.corpses.is_empty():
+				var corpse: Dictionary = world.fx.corpses[-1]
+				debris = debris or (corpse.pieces.size()>=76 and int(corpse.end-corpse.start)>=720)
+			if tick%30==0 and (not cross_group or not overtake):
+				var speeds := {}
+				for id: int in world.sim.unit_ids():
+					var unit = world.sim.unit(id)
+					if not unit.free_movement:
+						continue
+					speeds[roundi(unit.swarm_speed()*10)]=true
+					for other_id: int in world.sim.call("query_enemy_ids",unit.rect.grow(16)):
+						var other = world.sim.unit(other_id)
+						if other_id<=id or not other.free_movement:
+							continue
+						if unit.rect.intersects(other.rect):
+							overlap = true
+							cross_group = cross_group or unit.squad_key!=other.squad_key
+						if not overtake and absf(unit.swarm_speed()-other.swarm_speed())>0.25:
+							var dy := float(unit.center().y-other.center().y)
+							if absf(dy)>1.0:
+								var pair := Vector2i(id,other_id)
+								var order := signf(dy)
+								overtake = pair_order.has(pair) and pair_order[pair]!=order
+								pair_order[pair] = order
+				varied = varied or speeds.size()>1
+			if status!="running":
+				break
+		var passed: bool = world.sim.profile.movement_mode=="swarm" and first_ball and overlap and varied and debris and status=="defeat" and counts.wall>0
+		print("SWARM_STAGE ",stage," mode=",world.sim.profile.movement_mode," ball=",first_ball," overlap=",overlap," group_overlap=",cross_group," overtake=",overtake," speeds=",varied," debris=",debris," idle=",status," hp=",model.snapshot().hp," wall_hits=",counts.wall," tick=",world.sim.now_tick," fault=",world.fault,"/",world.sim.fault)
+		ok = passed and ok
+		model.set_world_adapter(Callable())
+		world.clear()
+	print("ARKANOID_SWARM_SMOKE_OK" if ok else "ARKANOID_SWARM_SMOKE_FAIL")
+	quit(0 if ok else 1)
 
 func _case(db: RefCounted, stage: int, path: String) -> bool:
 	var model := Model.new()

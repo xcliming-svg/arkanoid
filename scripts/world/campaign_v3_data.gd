@@ -73,6 +73,51 @@ static func load_bytes(bytes: PackedByteArray, schema_bytes: PackedByteArray, al
 	_freeze(result._overrides)
 	return {"error": "", "database": result}
 
+## Campaign-only stage rules live in the active selector, not the shared
+## guide/replay database. Missing settings preserve the formation engine.
+static func load_stage_combat(selection: Dictionary, db: RefCounted) -> Dictionary:
+	var stages: Variant = selection.get("stage_combat", {})
+	if not stages is Dictionary:
+		return {"error":"stage_combat must be an object"}
+	var result := {}
+	var movement_defaults := {"mode":"formation","overlap_ratio":0.4,"separation_strength":0.9,"formation_strength":0.15,
+		"allow_group_overlap":true,"allow_overtake":true,"speed_variance":0.2,"path_variance_px":48.0,"goal_variance_px":80.0}
+	var movement_limits := {"overlap_ratio":Vector2(0,0.8),"separation_strength":Vector2(0.1,4),"formation_strength":Vector2(0,1),
+		"speed_variance":Vector2(0,0.75),"path_variance_px":Vector2(0,256),"goal_variance_px":Vector2(0,512)}
+	var wave_limits := {"hp_scale":Vector2(0.05,4),"speed_scale":Vector2(0.1,3),"repeat_interval_scale":Vector2(0.25,10),
+		"attack_period_scale":Vector2(0.25,5),"coin_scale":Vector2(0,10)}
+	for key: Variant in stages:
+		if not key is String or not key.is_valid_int() or int(key)<1 or int(key)>4 or db.stage(int(key)).is_empty():
+			return {"error":"stage_combat invalid stage: "+str(key)}
+		var entry: Variant = stages[key]
+		if not entry is Dictionary or not entry.get("movement",{}) is Dictionary or not entry.get("normal_wave",{}) is Dictionary or not entry.get("enhanced_debris",false) is bool:
+			return {"error":"stage_combat invalid entry: "+key}
+		var movement: Dictionary = movement_defaults.duplicate()
+		movement.merge(entry.get("movement",{}),true)
+		if not movement.mode in ["formation","swarm","independent"] or not movement.allow_group_overlap is bool or not movement.allow_overtake is bool:
+			return {"error":"stage_combat invalid movement mode/flags: "+key}
+		for field: String in movement:
+			if not movement_defaults.has(field):
+				return {"error":"unknown stage movement field: "+field}
+			if movement_limits.has(field) and not _bounded_number(movement[field],movement_limits[field]):
+				return {"error":"invalid stage movement value: "+field}
+		var wave: Dictionary = entry.get("normal_wave",{})
+		for field: String in wave:
+			if field=="hp_by_enemy":
+				if not wave[field] is Dictionary:
+					return {"error":"invalid hp_by_enemy"}
+				for enemy: String in wave[field]:
+					if db.definition("enemies",enemy).is_empty() or not _bounded_number(wave[field][enemy],Vector2(1,1000000)):
+						return {"error":"invalid hp_by_enemy entry: "+enemy}
+			elif not wave_limits.has(field) or not _bounded_number(wave[field],wave_limits[field]):
+				return {"error":"invalid normal_wave field: "+field}
+		result[int(key)] = {"movement":movement,"normal_wave":wave.duplicate(true),"enhanced_debris":entry.get("enhanced_debris",false)}
+	_freeze(result)
+	return {"error":"","stages":result}
+
+static func _bounded_number(value: Variant, bounds: Vector2) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and float(value)>=bounds.x and float(value)<=bounds.y
+
 static func _freeze(value: Variant) -> void:
 	if value is Dictionary:
 		for child: Variant in value.values():

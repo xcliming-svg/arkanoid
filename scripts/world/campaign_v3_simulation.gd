@@ -47,6 +47,10 @@ var enable_vertical_fast_path := true
 var vertical_fast_ticks := 0
 var _vertical_order: Array[Vector2] = []
 var _vertical_used := false
+var _campaign_combat: Dictionary = {}
+var _movement: Dictionary = {}
+var _wave: Dictionary = {}
+var _normal_units: Dictionary = {}
 
 func set_database(db: RefCounted) -> bool:
 	if not ended or db == null:
@@ -55,6 +59,9 @@ func set_database(db: RefCounted) -> bool:
 	return true
 
 func start(stage: int, seed: int, wall_sink: Callable) -> bool:
+	return start_campaign(stage,seed,wall_sink,{})
+
+func start_campaign(stage: int, seed: int, wall_sink: Callable, stage_combat: Dictionary) -> bool:
 	if database == null or _stepping or not wall_sink.is_valid():
 		return false
 	var next: Dictionary = database.stage(stage)
@@ -62,6 +69,9 @@ func start(stage: int, seed: int, wall_sink: Callable) -> bool:
 		return false
 	clear()
 	stage_data = next
+	_campaign_combat = stage_combat if stage<=4 else {}
+	_movement = _campaign_combat.get("movement",{})
+	_wave = _campaign_combat.get("normal_wave",{})
 	arena = database.definition("arena_profiles", stage_data.arena_profile_id)
 	boss_profile = database.definition("boss_profiles", stage_data.boss_profile_id)
 	var body: Dictionary = database.resolve_unit(stage, boss_profile.body.enemy_id, boss_profile.body.variant_id, "boss")
@@ -73,6 +83,11 @@ func start(stage: int, seed: int, wall_sink: Callable) -> bool:
 		"coin_scale": roundi(stage_data.normal_coin_scale * 10000),
 		"ref_attack": stage_data.reference.attack, "ref_castle_hp": stage_data.reference.castle_hp}
 	profile["early_density"] = stage <= 4 and database.root().meta.content_revision == "v3_early_density_1"
+	profile["movement_mode"] = _movement.get("mode","formation")
+	profile["enhanced_debris"] = _campaign_combat.get("enhanced_debris",false)
+	# Normal-wave economy is scoped separately; restore original scale at boss entry.
+	if _wave.has("coin_scale"):
+		profile.coin_scale = roundi(float(_wave.coin_scale)*10000)
 	_seed = seed
 	_wall_sink = wall_sink
 	_event_budget = int(database.root().rules.limits.max_events_per_tick)
@@ -96,7 +111,13 @@ func start(stage: int, seed: int, wall_sink: Callable) -> bool:
 					cells+=roundi(p.rect.get_area()/1024.0)
 				maximum=maxi(maximum,cells)
 			_required_plan[event.id]=maximum
-	timeline.start(stage_data.normal_events, seed, _event_budget, stage, "normal")
+	var normal_events: Array = stage_data.normal_events
+	if not _wave.is_empty():
+		normal_events = stage_data.normal_events.duplicate(true)
+		for event: Dictionary in normal_events:
+			if event.repeat_every_s!=null and event.overflow=="wait_then_expire" and event.learn_ids.is_empty():
+				event.repeat_every_s *= float(_wave.get("repeat_interval_scale",1.0))
+	timeline.start(normal_events, seed, _event_budget, stage, "normal")
 	metrics = {"boss_cells":0,"transition_cells":0,"damage_by_source":{},"wall_damage":0.0,"requested":0,"entered":0,"requested_cells":0,"entered_cells":0,"expired":0,"expired_cells":0,"kills":0,"split_children":0,"expired_split_parents":0,"peak_cells":0,"alive_cells":0,"coverage":0.0,"front":0.0,"wall_damage_events":0,"intercepted":0,"boss_kills":0,"entry_delay_ticks":0,
 		"removed_cells":0,"split_child_cells":0,"peak_pending":0,"max_entry_delay_ticks":0,"peak_coverage":0.0,"peak_front":0.0,
 		"tstar_tick":floori(2.0*float(profile.duration)/3.0)*60,"tstar_coverage":-1.0,"tstar_front":-1.0,"tstar_alive_cells":-1,"tstar_requested_cells":-1,
@@ -134,6 +155,7 @@ func _release() -> void:
 	vertical_fast_ticks=0
 	_vertical_order.clear()
 	_vertical_used=false
+	_normal_units.clear()
 
 func _finish(reason: String) -> void:
 	var remaining := timeline.remaining_finite() if boss_id==0 else 0
@@ -155,6 +177,9 @@ func clear() -> void:
 	arena = {}
 	boss_profile = {}
 	_context = {}
+	_campaign_combat = {}
+	_movement = {}
+	_wave = {}
 
 func _vunit(id: int) -> V3Unit:
 	return _units.get(id) as V3Unit
@@ -239,6 +264,7 @@ func _queue_encounter(event: Dictionary, combat_phase: String) -> void:
 		p.squad_key = key + ":" + p.squad_id
 		p.squad_def = inst.squad_id
 		p.side = -1 if p.rect.get_center().x < float(arena.width_px) * 0.5 else 1
+		_prepare_normal_placement(p, key, groups.size()+placement.rect.position.x+placement.rect.position.y*arena.width_px)
 		var group: String = p.admission_group
 		if not groups.has(group):
 			groups[group] = []
@@ -326,6 +352,67 @@ func query_enemy_ids(area: Rect2) -> Array:
 	ids.sort()
 	return ids
 
+func _free_mode() -> bool:
+	return boss_id==0 and _movement.get("mode","formation") in ["swarm","independent"]
+
+func _free_role(unit_data: Dictionary) -> bool:
+	return _free_mode() and unit_data.role in ["regular","elite"]
+
+## Cache private copies; never mutate the shared validated guide database.
+func _normal_unit(unit_data: Dictionary) -> Dictionary:
+	if _wave.is_empty() or boss_id!=0 or not unit_data.role in ["regular","elite"]:
+		return unit_data
+	var key: String = unit_data.enemy_id+":"+unit_data.variant_id
+	if _normal_units.has(key):
+		return _normal_units[key]
+	var result := unit_data.duplicate(true)
+	if unit_data.role=="regular" and unit_data.variant_id=="normal":
+		var hp_by_enemy: Dictionary = _wave.get("hp_by_enemy",{})
+		result.stats.hp = float(hp_by_enemy.get(unit_data.enemy_id,maxf(1.0,float(result.stats.hp)*float(_wave.get("hp_scale",1.0)))))
+	result.stats.move_speed_px_s *= float(_wave.get("speed_scale",1.0))
+	for attack_id: String in result.attack_records:
+		result.attack_records[attack_id].period_s *= float(_wave.get("attack_period_scale",1.0))
+	_normal_units[key] = result
+	return result
+
+func _prepare_normal_placement(p: Dictionary, key: String, salt: float) -> void:
+	p.unit = _normal_unit(p.unit)
+	if not _free_role(p.unit):
+		return
+	p.free_movement = true
+	p.lane = Rect2(0,0,float(arena.width_px),float(arena.stop_y_px))
+	# Deterministic free-coordinate offset per encounter/slot. Admission
+	# still rejects coincident centres, but no longer waits for full AABBs.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_seed,key,salt,p.unit.enemy_id])
+	var r: Rect2 = p.rect
+	var spread := minf(r.size.x*0.28,float(_movement.path_variance_px)*0.2)
+	r.position += Vector2(rng.randf_range(-spread,spread),rng.randf_range(0,spread))
+	r.position = r.position.clamp(Vector2.ZERO,Vector2(float(arena.width_px),float(arena.stop_y_px))-r.size)
+	p.rect = r
+
+func _soft_spawn_clear(p: Dictionary, other_rect: Rect2, other_free: bool, other_group: String) -> bool:
+	if not bool(p.get("free_movement",false)) or not other_free:
+		return not p.rect.intersects(other_rect)
+	var same: bool = p.get("squad_key","")==other_group
+	var overlap := float(_movement.overlap_ratio) if same or _movement.allow_group_overlap else 0.0
+	var radius := (float(p.rect.size.x)+other_rect.size.x)*0.5
+	return p.rect.get_center().distance_squared_to(other_rect.get_center()) >= pow(radius*(1.0-overlap),2)
+
+func _placement_free(p: Dictionary) -> bool:
+	if not p.get("free_movement",false):
+		return _space_free(p.rect)
+	var r: Rect2 = p.rect
+	if not Rect2(0,0,float(arena.width_px),float(arena.stop_y_px)).encloses(r):
+		return false
+	if blockade_active() and r.end.y>float(arena.blockade_y_px):
+		return false
+	for id: int in query_enemy_ids(r.grow(EPS)):
+		var other := _vunit(id)
+		if not _soft_spawn_clear(p,other.rect,other.free_movement,other.squad_key):
+			return false
+	return true
+
 func _space_free(r: Rect2) -> bool:
 	if not Rect2(0, 0, float(arena.width_px), float(arena.stop_y_px)).encloses(r):
 		return false
@@ -367,19 +454,25 @@ func _fits(placements: Array, cells: int, special: bool = false, required_reserv
 		var p: Dictionary = placements[i]
 		if p.unit.role == "miniboss":
 			mb += 1
-		if mb > 1 or not _space_free(p.rect):
+		if mb > 1 or not _placement_free(p):
 			return false
 		for r: Rect2 in reserved:
 			if r.intersects(p.rect):
 				return false
 		for j in range(i):
-			if p.rect.intersects(placements[j].rect):
+			var other: Dictionary = placements[j]
+			if not _soft_spawn_clear(p,other.rect,other.get("free_movement",false),other.get("squad_key","")):
 				return false
 	return true
 
 func _spawn_batch(placements: Array, parent: int = 0) -> bool:
 	var fresh: Array[V3Unit] = []
-	for p: Dictionary in placements:
+	for source: Dictionary in placements:
+		var p := source.duplicate()
+		if boss_id==0 and not _campaign_combat.is_empty():
+			p.legacy_density = false
+			if p.get("free_movement",false):
+				p.movement_config = _movement
 		var u := V3Unit.new()
 		if not u.configure_v3(database, _next_id + fresh.size(), parent, profile.stage, p.unit, p, now_tick, _seed):
 			_fail("V3 unit configuration failed")
@@ -474,6 +567,8 @@ func _special_placement(unit_data: Dictionary, center: Vector2, details: Diction
 
 func _enter_boss() -> void:
 	metrics.transition_cells = metrics.alive_cells
+	profile.movement_mode = "formation"
+	profile.coin_scale = roundi(float(stage_data.normal_coin_scale)*10000)
 	for request: Dictionary in _queue:
 		_expire_request(request, "transition")
 	_queue.clear()
@@ -565,7 +660,7 @@ func _v3_velocity(u: V3Unit) -> Vector2:
 			var correction := (target - u.center()).limit_length(speed*DT*maxf(0.1,1.0-u.slow_strength))*60.0
 			desired = correction if not oscillation.is_empty() else correction + Vector2(desired.x, 0)
 	if not u.knock_remaining.is_zero_approx():
-		var dense := bool(profile.get("early_density",false))
+		var dense := bool(profile.get("early_density",false)) and not u.free_movement
 		var speed := maxf(130.0,float(u.stats.individual_speed)) if dense else float(u.stats.individual_speed)
 		var move := u.knock_remaining.limit_length(speed * DT)
 		u.knock_remaining -= move
@@ -633,6 +728,9 @@ func _update_squads() -> void:
 
 func _advance() -> void:
 	_update_squads()
+	if _free_mode():
+		_advance_swarm()
+		return
 	# Sorting built-in vectors is deterministic by y then stable ID, without
 	# thousands of script callbacks and duplicate rectangle lookups.
 	var order: Array[Vector2] = []
@@ -669,6 +767,103 @@ func _advance() -> void:
 		if absf(movement.y)>EPS:
 			_move_axis(u, movement.y, 1, _world_grid, u.lane, 0.0, cap, u.legion_id)
 		u.motion = u.rect.position - prior
+
+## Free-coordinate crowd integration. Hit rectangles stay authoritative for
+## swept player hits; circular body spacing is only a movement preference.
+func _advance_swarm() -> void:
+	_vertical_used = false
+	_vertical_order.clear()
+	var front := _front_limit()
+	var block := blockade_active()
+	var ids := unit_ids()
+	var velocities := {}
+	var centroids := {}
+	var counts := {}
+	# Evaluate from the same pre-move positions; avoid front-first blocking.
+	for id: int in ids:
+		var u := _vunit(id)
+		if u.free_movement:
+			centroids[u.squad_key] = float(centroids.get(u.squad_key,0.0))+u.center().x
+			counts[u.squad_key] = int(counts.get(u.squad_key,0))+1
+	for id: int in ids:
+		var u := _vunit(id)
+		if u.stopped(now_tick):
+			velocities[id] = Vector2.ZERO
+			continue
+		var knocking := not u.knock_remaining.is_zero_approx()
+		var desired := _v3_velocity(u)
+		if not u.free_movement:
+			velocities[id] = desired
+			continue
+		# A single forward path can finish at the front; after knockback
+		# resume pressure rather than remain stranded behind the crowd.
+		if not knocking and u.path.single_forward and u.path.finished and u.rect.end.y<front-EPS and now_tick>=u.hold_until and now_tick>=u.reform_until:
+			desired = Vector2.DOWN*u.swarm_speed()*u.modifier("move_speed_mult")*maxf(0.1,1.0-u.slow_strength)
+		var speed := maxf(1.0,u.swarm_speed())
+		if not knocking and desired.y>0 and u.dash.is_empty():
+			var target := u.swarm_goal_x + sin(float(now_tick)*0.032+u.swarm_phase)*float(_movement.path_variance_px)
+			if _movement.mode=="swarm":
+				var group_x := float(centroids[u.squad_key])/float(counts[u.squad_key])
+				target = lerpf(target,group_x,float(_movement.formation_strength))
+			desired.x += clampf((target-u.center().x)*0.6,-speed*0.7,speed*0.7)
+		var separation := Vector2.ZERO
+		for other_id: int in query_enemy_ids(u.rect.grow(u.rect.size.x*0.6)):
+			if other_id==id:
+				continue
+			var other := _vunit(other_id)
+			var delta := u.center()-other.center()
+			var distance := delta.length()
+			var radius := u.swarm_body_radius + (other.swarm_body_radius if other.free_movement else float(other.size)*0.5)
+			var same := u.squad_key==other.squad_key
+			var overlap := float(_movement.overlap_ratio) if other.free_movement and (same or _movement.allow_group_overlap) else 0.0
+			var spacing := radius*(1.0-overlap)
+			if distance<radius and distance<spacing+radius*0.15:
+				var away := delta/distance if distance>EPS else Vector2.RIGHT*(1.0 if id>other_id else -1.0)
+				var pressure := clampf((spacing+radius*0.15-distance)/maxf(1.0,spacing),0.0,2.0)
+				separation += away*pressure*speed*float(_movement.separation_strength)
+			if not _movement.allow_overtake and delta.y<0 and absf(delta.x)<spacing and distance<radius*1.4:
+				desired.y = minf(desired.y,maxf(0.0,other.motion.y/DT))
+		# Forward velocity is never cancelled by a row of neighbours in
+		# overtaking mode. Near the wall, lateral separation redistributes.
+		var steering := separation.limit_length(speed*0.85)
+		if _movement.allow_overtake and desired.y>0 and not knocking:
+			steering.y = maxf(steering.y,-desired.y*0.35)
+		velocities[id] = desired+steering
+	for id: int in ids:
+		var u := _vunit(id)
+		if u.stopped(now_tick):
+			u.motion = Vector2.ZERO
+			continue
+		var cap := front
+		if block and not _blockade_passed.has(id):
+			cap = minf(cap,float(arena.blockade_y_px))
+		var prior := u.rect.position
+		var move: Vector2 = velocities[id]*DT
+		if not u.free_movement:
+			_move_axis(u,move.x,0,_world_grid,u.lane,0.0,cap,u.legion_id)
+			_move_axis(u,move.y,1,_world_grid,u.lane,0.0,cap,u.legion_id)
+		else:
+			var next := u.rect
+			next.position = (prior+move).clamp(Vector2.ZERO,Vector2(float(arena.width_px)-next.size.x,maxf(prior.y,cap-next.size.y)))
+			# Fixed minibosses and explicitly non-overlapping groups remain
+			# obstacles. Free peers are not clipped against sprite AABBs.
+			for other_id: int in query_enemy_ids(next.grow(EPS)):
+				if other_id==id:
+					continue
+				var other := _vunit(other_id)
+				if not other.free_movement and next.intersects(other.rect.grow(-EPS)):
+					next.position = prior
+					break
+				if other.free_movement and not _movement.allow_group_overlap and other.squad_key!=u.squad_key:
+					var radius := u.swarm_body_radius+other.swarm_body_radius
+					if next.get_center().distance_to(other.center())<radius and next.get_center().distance_to(other.center())<u.center().distance_to(other.center()):
+						next.position = prior
+						break
+			if next.position!=prior:
+				_grid_erase(_world_grid,id,u.index_cells)
+				u.rect = next
+				_grid_put(_world_grid,u,_grid_rect(next))
+		u.motion = u.rect.position-prior
 
 ## Exact fast path for a subset of the generic sweep: all bodies are one-cell
 ## wide, x-grid-aligned, and moving only forward. Stable front-to-back order
@@ -747,7 +942,10 @@ func _verify_geometry() -> bool:
 			for x in range(u.index_cells.position.x,u.index_cells.end.x):
 				var bucket:Dictionary=_world_grid.get(Vector2i(x,y),{})
 				for other_id:int in bucket:
-					if other_id>id and u.rect.intersects(bucket[other_id].rect.grow(-EPS)):
+					var other := bucket[other_id] as V3Unit
+					if u.free_movement and other.free_movement:
+						continue
+					if other_id>id and u.rect.intersects(other.rect.grow(-EPS)):
 						metrics.geometry_violations += 1
 						_fail("V3 unit collision overlap")
 						return false
@@ -857,7 +1055,9 @@ func _special_admit() -> void:
 			var child_size := float(target.stats.size_px)
 			for index in int(data.count):
 				var center := r.position + Vector2((float(index) + 0.5) * child_size, child_size * 0.5)
-				placements.append(_special_placement(target, center, {"lane":request.lane}))
+				var p := _special_placement(target, center, {"lane":request.lane})
+				_prepare_normal_placement(p,str(request.get("parent",0)),float(index))
+				placements.append(p)
 		var cells := 0
 		var dedicated := not placements.is_empty()
 		for p: Dictionary in placements:

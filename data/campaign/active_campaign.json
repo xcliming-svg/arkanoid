@@ -1,3 +1,129 @@
 {
-  "version": 3
+  "version": 3,
+  "stage_combat": {
+    "1": {
+      "movement": {
+        "mode": "swarm",
+        "overlap_ratio": 0.42,
+        "separation_strength": 0.85,
+        "formation_strength": 0.18,
+        "allow_group_overlap": true,
+        "allow_overtake": true,
+        "speed_variance": 0.16,
+        "path_variance_px": 36,
+        "goal_variance_px": 70
+      },
+      "normal_wave": {
+        "hp_by_enemy": {
+          "1": 10,
+          "2": 10,
+          "3": 20
+        },
+        "hp_scale": 0.6,
+        "speed_scale": 0.86,
+        "repeat_interval_scale": 1.8,
+        "attack_period_scale": 1.05,
+        "coin_scale": 0.5
+      },
+      "enhanced_debris": true
+    },
+    "2": {
+      "movement": {
+        "mode": "swarm",
+        "overlap_ratio": 0.44,
+        "separation_strength": 0.88,
+        "formation_strength": 0.13,
+        "allow_group_overlap": true,
+        "allow_overtake": true,
+        "speed_variance": 0.22,
+        "path_variance_px": 48,
+        "goal_variance_px": 90
+      },
+      "normal_wave": {
+        "hp_by_enemy": {
+          "1": 12,
+          "2": 12,
+          "3": 23,
+          "4": 34,
+          "5": 12,
+          "7": 23,
+          "10": 12
+        },
+        "hp_scale": 0.45,
+        "speed_scale": 0.91,
+        "repeat_interval_scale": 2,
+        "attack_period_scale": 1.1,
+        "coin_scale": 0.45
+      },
+      "enhanced_debris": true
+    },
+    "3": {
+      "movement": {
+        "mode": "swarm",
+        "overlap_ratio": 0.46,
+        "separation_strength": 0.9,
+        "formation_strength": 0.08,
+        "allow_group_overlap": true,
+        "allow_overtake": true,
+        "speed_variance": 0.3,
+        "path_variance_px": 60,
+        "goal_variance_px": 115
+      },
+      "normal_wave": {
+        "hp_by_enemy": {
+          "1": 13,
+          "2": 13,
+          "3": 24,
+          "4": 35,
+          "5": 13,
+          "7": 24,
+          "8": 57,
+          "10": 13,
+          "11": 13,
+          "14": 13
+        },
+        "hp_scale": 0.35,
+        "speed_scale": 1,
+        "repeat_interval_scale": 2,
+        "attack_period_scale": 1.12,
+        "coin_scale": 0.44
+      },
+      "enhanced_debris": true
+    },
+    "4": {
+      "movement": {
+        "mode": "swarm",
+        "overlap_ratio": 0.48,
+        "separation_strength": 0.92,
+        "formation_strength": 0.04,
+        "allow_group_overlap": true,
+        "allow_overtake": true,
+        "speed_variance": 0.32,
+        "path_variance_px": 72,
+        "goal_variance_px": 140
+      },
+      "normal_wave": {
+        "hp_by_enemy": {
+          "1": 14,
+          "2": 14,
+          "3": 25,
+          "4": 36,
+          "5": 14,
+          "6": 36,
+          "7": 25,
+          "8": 58,
+          "9": 36,
+          "10": 14,
+          "11": 14,
+          "12": 25
+        },
+        "hp_scale": 0.28,
+        "speed_scale": 1.04,
+        "repeat_interval_scale": 1.8,
+        "attack_period_scale": 1.12,
+        "coin_scale": 0.42
+      },
+      "enhanced_debris": true
+    }
+  }
 }

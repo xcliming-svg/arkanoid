@@ -36,6 +36,11 @@ var _melee_front_only := false
 var _attack_range_px := 64.0
 var _individual_speed := 0.0
 var _intrinsic_individual := false
+var free_movement := false
+var swarm_body_radius := 0.0
+var swarm_goal_x := 0.0
+var swarm_phase := 0.0
+var _swarm_speed_mult := 1.0
 # True when JSON can execute an ability, including a manual attack sequence.
 var program_potential:=false
 
@@ -103,6 +108,17 @@ func configure_v3(db: RefCounted, id: int, parent: int, stage_id: int, data: Dic
 	_attack_range_px=float(stats.attack_range_px)
 	_individual_speed=float(stats.individual_speed)
 	_intrinsic_individual=data.role in ["boss_body","dedicated_guard"]
+	free_movement = placement.get("free_movement",false)
+	if free_movement:
+		var movement: Dictionary = placement.movement_config
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([battle_seed,id,stage_id])
+		_swarm_speed_mult = rng.randf_range(1.0-float(movement.speed_variance),1.0+float(movement.speed_variance))
+		_individual_speed *= _swarm_speed_mult
+		swarm_body_radius = float(size)*0.5
+		swarm_goal_x = clampf(center().x+rng.randf_range(-float(movement.goal_variance_px),float(movement.goal_variance_px)),float(size)*0.5,lane.end.x-float(size)*0.5)
+		swarm_phase = rng.randf_range(0,TAU)
+		_intrinsic_individual = true
 	path.configure(db.definition("movements", movement_id), center(), 1.0 if side == 0 else side, phase_offset)
 	program_potential=not data.ability_ids.is_empty() or data.role=="boss_body"
 	for record:Dictionary in data.attack_records.values():
@@ -111,10 +127,15 @@ func configure_v3(db: RefCounted, id: int, parent: int, stage_id: int, data: Dic
 			break
 	program.configure(db, id, tick, data.ability_ids)
 	attack.configure(db, id, data.attack_records, data.attack_ids, tick)
-	if stage_id <= 4 and db.root().meta.content_revision == "v3_early_density_1" and data.role == "regular":
+	if placement.get("legacy_density",true) and stage_id <= 4 and db.root().meta.content_revision == "v3_early_density_1" and data.role == "regular":
 		attack._next_attack_tick += (id * 17) % 36
 		stats.knock_mult = 0.55 if "frontline" in data.tags else 1.0
+	if free_movement:
+		attack._next_attack_tick += (id * 17) % 36
 	return true
+
+func swarm_speed() -> float:
+	return _individual_speed
 
 func state(front: float, wall: float, now: int) -> Dictionary:
 	var s := {"id": instance_id, "enemy_id": resolved.enemy_id, "role": resolved.role,

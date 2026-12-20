@@ -2,6 +2,7 @@ extends RefCounted
 ## Purely visual, world-owned clock. Never writes simulation state.
 const MAX_BURSTS := 1024
 const MAX_CORPSES := 512
+const MAX_SWARM_PIECES := 12000
 const MAX_LABELS := 180
 var clock := 0
 var sequence := 0
@@ -17,6 +18,7 @@ var _atlas_cache: Dictionary = {}
 var field := Rect2()
 var enabled := false
 var dense := false
+var enhanced_debris := false
 var _corpse_pool: Array[Dictionary] = []
 
 func reset() -> void:
@@ -26,6 +28,7 @@ func reset() -> void:
 	corpses.clear()
 	_corpse_pool.clear()
 	dense = false
+	enhanced_debris = false
 	labels.clear()
 	player_trails.clear()
 	enemy_trails.clear()
@@ -45,7 +48,7 @@ func step() -> void:
 			bursts.remove_at(i)
 	for i in range(corpses.size()-1,-1,-1):
 		if clock >= int(corpses[i].end):
-			if dense and _corpse_pool.size()<160:
+			if (dense or enhanced_debris) and _corpse_pool.size()<160:
 				_corpse_pool.append(corpses[i])
 			corpses.remove_at(i)
 	for i in range(labels.size()-1,-1,-1):
@@ -170,8 +173,8 @@ func _corpse(data: Dictionary) -> void:
 	var samples := _samples(data)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([sequence,clock,data.get("target_id",0)])
-	var record: Dictionary = _corpse_pool.pop_back() if dense and not _corpse_pool.is_empty() else {}
-	if dense and corpses.size()>=160:
+	var record: Dictionary = _corpse_pool.pop_back() if (dense or enhanced_debris) and not _corpse_pool.is_empty() else {}
+	if (dense or enhanced_debris) and corpses.size()>=160:
 		record = corpses.pop_front()
 	var pieces: Array[Dictionary] = []
 	if record.has("pieces"):
@@ -179,19 +182,34 @@ func _corpse(data: Dictionary) -> void:
 		pieces.clear()
 	var count := 20 if rect.size.x <= 32 else (40 if rect.size.x <= 96 else 96)
 	var lifetime := 330 if count==20 else (450 if count==40 else 570)
-	if dense:
+	if enhanced_debris:
+		count = 76 if rect.size.x<=32 else (148 if rect.size.x<=96 else 260)
+		lifetime = 720 if rect.size.x<=32 else (900 if rect.size.x<=96 else 1080)
+		var total := count
+		for old: Dictionary in corpses:
+			total += old.pieces.size()
+		while total>MAX_SWARM_PIECES and not corpses.is_empty():
+			var expired: Dictionary = corpses.pop_front()
+			total -= expired.pieces.size()
+			if _corpse_pool.size()<160:
+				_corpse_pool.append(expired)
+	elif dense:
 		lifetime = 210 if count==20 else 360
 	var direction: Vector2 = data.get("velocity",Vector2.ZERO)
 	for i in range(count):
 		var sample: Dictionary = samples[rng.randi_range(0,samples.size()-1)] if not samples.is_empty() else {"uv":Vector2(rng.randf(),rng.randf()),"tint":_palette[i%_palette.size()]}
 		var origin := rect.position + Vector2(sample.uv)*rect.size
-		var offset := Vector2.from_angle(rng.randf_range(0,TAU))*rng.randf_range(5,rect.size.x*0.45) + direction.normalized()*4
+		var spread := rect.size.x*(1.08 if enhanced_debris else 0.45)
+		var impulse := rect.size.x*0.48 if enhanced_debris else 4.0
+		var offset := Vector2.from_angle(rng.randf_range(0,TAU))*rng.randf_range(5,spread) + direction.normalized()*impulse
 		var dest := origin+offset
 		dest = dest.clamp(field.position,field.end-Vector2.ONE*2)
-		pieces.append({"origin":origin,"dest":dest,"tint":sample.tint,"size":rng.randi_range(1,3),"settle":i%4==0})
+		var stays := i%3!=0 if enhanced_debris else i%4==0
+		pieces.append({"origin":origin,"dest":dest,"tint":sample.tint,"size":rng.randi_range(1,3),"settle":stays})
 	if corpses.size() >= MAX_CORPSES:
 		corpses.pop_front()
-	record.merge({"pieces":pieces,"start":clock,"settle":clock+30,"end":clock+lifetime},true)
+	record.merge({"pieces":pieces,"start":clock,"settle":clock+(48 if enhanced_debris else 30),"end":clock+lifetime,
+		"fade_ticks":180 if enhanced_debris else 48,"enhanced":enhanced_debris},true)
 	corpses.append(record)
 
 static func color_for(element: String) -> Color:

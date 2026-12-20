@@ -17,7 +17,6 @@ var _max_hp: float = 100.0
 var _kills: int = 0
 var _seconds: int = DEFAULT_BATTLE_SECONDS
 var _cooldowns: Dictionary = {}
-var early_rate_scale := 1.0
 var _battle_active: bool = false
 var _battle_started: bool = false
 var _world_request: Callable
@@ -566,7 +565,7 @@ func tick(delta: float) -> void:
 			boundary = true
 	_emergency_cd = maxf(0.0, _emergency_cd - delta)
 	_basic_time += delta
-	var interval: float = value("rate") * early_rate_scale
+	var interval: float = value("rate")
 	while _basic_time+1e-9 >= interval:
 		_main_delayed = false
 		_basic_time -= interval

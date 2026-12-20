@@ -89,16 +89,6 @@ func accept(request: Dictionary) -> bool:
 		x = float([288,736,32,992][int(index_text)])/1024.0*width
 	elif source != "main":
 		return false
-	var dense := bool(sim.profile.get("early_density",false))
-	var basic := dense and source == "main" and skill.is_empty()
-	var stage := int(sim.profile.stage)
-	if basic:
-		count += stage + 1
-		diameter = minf(26.0,diameter + 4.0 + stage)
-		pierce += 1 if stage < 3 else 2
-	if dense:
-		speed *= 1.25 + 0.04 * stage
-		life += 1.5
 	var radius := diameter*0.5
 	var y := float(sim.profile.wall_top)-radius-0.01
 	for i in range(count):
@@ -106,12 +96,7 @@ func accept(request: Dictionary) -> bool:
 		var direction := aim-origin
 		if direction.y >= -EPS:
 			direction.y = -maxf(1.0,absf(direction.y))
-		if basic:
-			var spread := (float(i) / maxf(1.0,float(count-1)) - 0.5) * deg_to_rad(26.0 + 4.0*stage)
-			direction = Vector2.UP.rotated(clampf(Vector2.UP.angle_to(direction)+spread,-1.28,1.28))
 		_add(origin,direction.normalized()*speed,radius,damage,life,pierce,skill,effect,0,source,"aux" if source.begins_with("aux_") else "main")
-		if basic:
-			_queued[-1]["returns"] = 2 + int(stage >= 3)
 	return true
 
 func _add(origin: Vector2, velocity: Vector2, radius: float, damage: float, life: float, pierce: int, skill: String, effect: Dictionary, generation: int, source: String = "main", role: String = "child") -> void:
@@ -259,14 +244,6 @@ func _advance_one(ball: Dictionary, paths: Array[Dictionary]) -> bool:
 			var frontal: bool = normal.y > 0.0 and ball.velocity.y < 0.0
 			var accepted := sim.hit(best_id,ball.damage,ball.element,frontal,"",{"position":end-normal*radius,"velocity":ball.velocity,"skill":ball.skill})
 			_on_hit(ball,best_id,accepted)
-			if accepted and bool(sim.profile.get("early_density",false)):
-				var target := sim.unit(best_id)
-				if target != null and ball.skill != "knock":
-					sim.knockback(best_id,Vector2(ball.velocity).normalized(),8.0 if target.size <= 32 else 4.0)
-				elif target == null and sim.boss_id == 0 and int(sim.profile.stage) >= 3 and ball.skill == "":
-					var blast := 36.0 + 4.0 * float(sim.profile.stage)
-					sim.fx_event("burst",{"position":end,"radius":blast,"element":"physical"})
-					_area_damage(end,blast,float(ball.damage)*0.38,"physical")
 			_on_collision(ball,end)
 			if int(ball.pierce) > 0:
 				ball.pierce -= 1
@@ -274,10 +251,8 @@ func _advance_one(ball: Dictionary, paths: Array[Dictionary]) -> bool:
 				continue
 		elif best.kind == "bottom":
 			if shield_half_width <= 0.0 or absf(end.x-float(sim.profile.field_width)*0.5) > shield_half_width:
-				if int(ball.get("returns",0)) <= 0:
-					sim.fx_event("expire",{"position":end,"velocity":ball.velocity,"element":ball.element,"radius":radius})
-					return false
-				ball.returns -= 1
+				sim.fx_event("expire",{"position":end,"velocity":ball.velocity,"element":ball.element,"radius":radius})
+				return false
 			_on_collision(ball,end)
 		else:
 			_on_collision(ball,end)

@@ -23,6 +23,7 @@ var _router: Router
 var _session: Session
 var _combat: Combat
 var _campaign_v3_database: RefCounted
+var _campaign_stage_combat: Dictionary = {}
 var _campaign_v3_hash := ""
 var _battle_stage := 1
 # Runtime campaign boundary. Zero means the tree is only a mid-battle visit.
@@ -122,6 +123,18 @@ func _select_candidate() -> bool:
 		push_error("V3 candidate rejected: " + r.error)
 		return false
 	_campaign_v3_database = r.database
+	_campaign_stage_combat = {}
+	# Only the active source/packed counterpart receives production overlays.
+	if path in [CampaignV3.CANDIDATE_SOURCE,CampaignV3.CANDIDATE_PACKED]:
+		var active: Variant = JSON.parse_string(FileAccess.get_file_as_string(CampaignV3.ACTIVE_CAMPAIGN))
+		if not active is Dictionary:
+			push_error("Invalid active campaign selector")
+			return false
+		var combat_rules := CampaignV3.load_stage_combat(active,_campaign_v3_database)
+		if not combat_rules.error.is_empty():
+			push_error(combat_rules.error)
+			return false
+		_campaign_stage_combat = combat_rules.stages
 	_campaign_v3_hash = _campaign_v3_database.source_hash
 	print("ARKANOID_V3_CANDIDATE_READY ", _campaign_v3_hash)
 	return true
@@ -634,7 +647,7 @@ func _notification(what: int) -> void:
 
 func _start_world(world: Combat, stage: int, seed: int) -> bool:
 	if _campaign_v3_database != null:
-		return world.start_v3(stage, seed, _wall_damage, _campaign_v3_database)
+		return world.start_v3(stage, seed, _wall_damage, _campaign_v3_database, _campaign_stage_combat.get(stage,{}))
 	return world.start(stage, seed, _wall_damage)
 
 func _ensure_combat() -> bool:
