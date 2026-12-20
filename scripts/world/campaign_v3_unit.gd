@@ -185,18 +185,26 @@ func front_reduction() -> float:
 	return clampf(1.0 - modifier("front_protection_mult"), -10.0, 1.0)
 
 func receive_damage(amount: float, element: String, frontal: bool, _now: int = 0) -> float:
+	last_absorbed = 0.0
+	last_barrier_broken = false
 	if dead or not is_finite(amount) or amount < 0:
 		return 0.0
 	var damage := amount * (1.0 - float(resolved.stats.resist_pct.get(element, 0.0)) / 100.0)
 	damage *= modifier("incoming_damage_mult")
 	if frontal:
 		damage *= modifier("front_protection_mult")
+	var initial_temp := effects.barrier_total()
+	var initial_shield := innate_barrier_hp
+	var before_effects := damage
 	damage = effects.consume_barrier(damage)
+	last_absorbed += before_effects - damage
 	temp_barrier_hp = effects.barrier_total()
 	if frontal or definition.barrier != "front":
 		var absorption := minf(innate_barrier_hp, damage)
+		last_absorbed += absorption
 		innate_barrier_hp -= absorption
 		damage -= absorption
+	last_barrier_broken = (initial_temp>0 and temp_barrier_hp<=0) or (initial_shield>0 and innate_barrier_hp<=0)
 	var before := hp
 	hp = maxf(0.0, hp - damage)
 	if hp < 0.000000001:

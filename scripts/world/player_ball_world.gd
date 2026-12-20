@@ -242,8 +242,8 @@ func _advance_one(ball: Dictionary, paths: Array[Dictionary]) -> bool:
 		if best_id >= 0:
 			ball.contacts[best_id] = true
 			var frontal: bool = normal.y > 0.0 and ball.velocity.y < 0.0
-			sim.hit(best_id,ball.damage,ball.element,frontal)
-			_on_hit(ball,best_id)
+			var accepted := sim.hit(best_id,ball.damage,ball.element,frontal,"",{"position":end-normal*radius,"velocity":ball.velocity,"skill":ball.skill})
+			_on_hit(ball,best_id,accepted)
 			_on_collision(ball,end)
 			if int(ball.pierce) > 0:
 				ball.pierce -= 1
@@ -251,12 +251,14 @@ func _advance_one(ball: Dictionary, paths: Array[Dictionary]) -> bool:
 				continue
 		elif best.kind == "bottom":
 			if shield_half_width <= 0.0 or absf(end.x-float(sim.profile.field_width)*0.5) > shield_half_width:
+				sim.fx_event("expire",{"position":end,"velocity":ball.velocity,"element":ball.element,"radius":radius})
 				return false
 			_on_collision(ball,end)
 		else:
 			_on_collision(ball,end)
 		var velocity: Vector2 = ball.velocity
 		ball.velocity = velocity.bounce(normal)
+		sim.fx_event("bounce",{"position":end-normal*radius,"velocity":ball.velocity,"element":ball.element,"radius":radius})
 		ball.position += normal*EPS
 		if sim.ended:
 			return false
@@ -275,11 +277,13 @@ func _burn(id: int, amount: float, duration: float, interval: float) -> void:
 	var prior: Dictionary = burns.get(id,{})
 	burns[id] = {"damage":amount,"period":ticks,"next":int(prior.get("next",sim.now_tick+ticks)),"end":maxi(int(prior.get("end",0)),sim.now_tick+ceili(duration*60.0))}
 
-func _on_hit(ball: Dictionary, id: int) -> void:
+func _on_hit(ball: Dictionary, id: int, accepted: bool = true) -> void:
 	var effect: Dictionary = ball.effect
 	match ball.skill:
 		"knock":
-			sim.knockback(id,Vector2.UP,float(effect.distance))
+			var incoming: Vector2 = ball.velocity
+			if accepted and incoming.is_finite() and not incoming.is_zero_approx():
+				sim.knockback(id,incoming.normalized(),float(effect.distance))
 		"ice":
 			sim.slow(id,effect.slow,ceili(float(effect.duration)*60.0))
 		"fire","fire_child":
@@ -309,8 +313,10 @@ func _on_collision(ball: Dictionary, point: Vector2) -> void:
 				if life > 0:
 					_radial(ball,point,e.child_count,ball.radius,e.damage_scale,life,0,"split",e,int(ball.generation)+1)
 		"bomb":
+			sim.fx_event("burst",{"position":point,"radius":e.radius,"element":"physical"})
 			_area_damage(point,e.radius,float(ball.damage)*float(e.damage_scale),"physical")
 		"field","frost":
+			sim.fx_event("burst",{"position":point,"radius":e.radius,"element":"fire" if ball.skill=="field" else "ice"})
 			fields.append({"position":point,"kind":ball.skill,"radius":e.radius,"end":sim.now_tick+ceili(float(e.duration)*60.0),"next":sim.now_tick+ceili(float(e.tick)*60.0),"period":ceili(float(e.tick)*60.0),"damage":float(ball.damage)*float(e.get("effective_tick_scale",0.0)),"slow":e.get("slow",0.0),"refresh":ceili(float(e.get("refresh_duration",0.0))*60.0)})
 		"icicle":
 			var radius := float(e.diameter)*0.5
@@ -336,6 +342,7 @@ func _periodic() -> void:
 			continue
 		if now >= int(f.next):
 			f.next += int(f.period)
+			sim.fx_event("burst",{"position":f.position,"radius":f.radius,"element":"fire" if f.kind=="field" else "ice"})
 			if f.kind == "field":
 				_area_damage(f.position,f.radius,f.damage,"fire")
 			else:
@@ -364,6 +371,9 @@ func tick() -> Array[Dictionary]:
 	_query_ready = false
 	_query_grid.clear()
 	_periodic()
+	if sim.fx_sink.is_valid():
+		for b in _queued:
+			sim.fx_event("launch",{"position":b.position,"velocity":b.velocity,"element":b.element,"radius":b.radius})
 	balls.append_array(_queued)
 	_queued.clear()
 	var next: Array[Dictionary] = []
@@ -371,9 +381,11 @@ func tick() -> Array[Dictionary]:
 		if sim.ended:
 			break
 		if sim.now_tick >= int(b.expires):
+			sim.fx_event("expire",{"position":b.position,"velocity":b.velocity,"element":b.element,"radius":b.radius})
 			continue
 		if b.skill == "chainbomb" and sim.now_tick >= int(b.next_pulse):
 			b.next_pulse += ceili(float(b.effect.interval)*60.0)
+			sim.fx_event("burst",{"position":b.position,"radius":b.effect.radius,"element":"physical"})
 			_area_damage(b.position,b.effect.radius,float(b.damage)*float(b.effect.damage_scale),"physical")
 		if _advance_one(b,paths):
 			next.append(b)
@@ -384,7 +396,7 @@ func tick() -> Array[Dictionary]:
 	return paths
 
 func snapshot() -> Dictionary:
-	return {"balls":balls.duplicate(true),"fields":fields.duplicate(true),"aim":aim,"shield_half_width":shield_half_width}
+	return {"balls":balls.duplicate(true),"fields":fields.duplicate(true),"aim":aim,"shield_half_width":shield_half_width,"burns":burns.duplicate(true),"freeze_until":freeze_until}
 
 func clear_target_marks() -> void:
 	burns.clear()

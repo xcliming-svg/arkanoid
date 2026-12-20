@@ -1,0 +1,149 @@
+{
+  "source_sha": "5294518ce7c72e48b6100a744596e0acf57f2826",
+  "effects": {
+    "hit": {
+      "id": "impacts/hit-spark",
+      "w": 68,
+      "h": 40,
+      "cols": 8,
+      "frames": 13,
+      "pivot": [
+        22,
+        32
+      ],
+      "fps": 30,
+      "sha256": "7e834d9e2de8d57f0388d780e98d1e4ce7586ebcbfce625b3fd731964f035dca",
+      "source_window": [
+        0,
+        0.4
+      ],
+      "downsample": 2
+    },
+    "crit": {
+      "id": "impacts/crit-hit",
+      "w": 72,
+      "h": 46,
+      "cols": 8,
+      "frames": 14,
+      "pivot": [
+        28,
+        35.333333333333336
+      ],
+      "fps": 30,
+      "sha256": "576119134f3f55190ae268e27182a5ecd6712cc066179c02ff078e537a3016b8",
+      "source_window": [
+        0,
+        0.45
+      ],
+      "downsample": 3
+    },
+    "shield": {
+      "id": "impacts/shield-block",
+      "w": 74,
+      "h": 52,
+      "cols": 8,
+      "frames": 14,
+      "pivot": [
+        20,
+        44
+      ],
+      "fps": 30,
+      "sha256": "36ca335d16426fbd74fd042f537813721375055dfa9e5a43264e07d8405bab19",
+      "source_window": [
+        0,
+        0.45
+      ],
+      "downsample": 2
+    },
+    "bomb": {
+      "id": "explosions/small-explosion",
+      "w": 75,
+      "h": 60,
+      "cols": 8,
+      "frames": 20,
+      "pivot": [
+        37.5,
+        49
+      ],
+      "fps": 30,
+      "sha256": "0e35478c8a67421e1bff0f09686a6d5e68f04350c9d9e73b3a891344636d8bdc",
+      "source_window": [
+        0,
+        0.65
+      ],
+      "downsample": 4
+    },
+    "fire": {
+      "id": "fire/fire-ring",
+      "w": 75,
+      "h": 43,
+      "cols": 8,
+      "frames": 22,
+      "pivot": [
+        37.333333333333336,
+        30.666666666666668
+      ],
+      "fps": 30,
+      "sha256": "9195eae424d0b15e8e4e4ca183494c44906bdc673305a6ea89d844f09b1a830c",
+      "source_window": [
+        0.4,
+        1.1
+      ],
+      "downsample": 3
+    },
+    "ice": {
+      "id": "ice/frost-nova",
+      "w": 96,
+      "h": 64,
+      "cols": 8,
+      "frames": 23,
+      "pivot": [
+        48,
+        50
+      ],
+      "fps": 30,
+      "sha256": "a87b84d54240cacea2c91b568e87d4f1af1a9a2881a4d54cc8e45562cccd3ba3",
+      "source_window": [
+        0.35,
+        1.1
+      ],
+      "downsample": 3
+    },
+    "death": {
+      "id": "spawn/poof",
+      "w": 56,
+      "h": 46,
+      "cols": 8,
+      "frames": 20,
+      "pivot": [
+        28,
+        40
+      ],
+      "fps": 30,
+      "sha256": "5ed0af2f8f3c388a04e48a8c56490fa1ac824c0e3dfaa6ceb906b602cce67848",
+      "source_window": [
+        0,
+        0.65
+      ],
+      "downsample": 2
+    },
+    "dust": {
+      "id": "explosions/dirt-explosion",
+      "w": 87,
+      "h": 80,
+      "cols": 8,
+      "frames": 19,
+      "pivot": [
+        43.333333333333336,
+        68.66666666666667
+      ],
+      "fps": 30,
+      "sha256": "b2cba248e7ebd87c7d29ce0c355a62332d9476911bf7a4afa3e22fd9998dbf34",
+      "source_window": [
+        0,
+        0.6
+      ],
+      "downsample": 3
+    }
+  }
+}

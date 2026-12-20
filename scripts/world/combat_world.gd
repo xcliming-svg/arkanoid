@@ -7,6 +7,8 @@ const Profile = preload("res://scripts/world/stage_enemy_profile.gd")
 const Drops = preload("res://scripts/world/drop_world.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
 const SEASONS := [&"spring",&"summer",&"autumn",&"winter"]
+const FX = preload("res://scripts/world/combat_fx_state.gd")
+var fx := FX.new()
 var sim: Sim = Sim.new()
 var player := Player.new()
 var drops := Drops.new()
@@ -40,7 +42,15 @@ func start_v3(stage_id: int, seed: int, wall_sink: Callable, database: RefCounte
 	battle_seed = seed
 	return true
 
+func enable_fx() -> void:
+	fx.enabled = true
+	fx.field = Rect2(0,0,float(sim.profile.field_width),float(sim.profile.wall_top))
+	sim.fx_sink = fx.event
+
 func clear() -> void:
+	fx.reset()
+	fx.enabled = false
+	sim.fx_sink = Callable()
 	player.clear()
 	sim.clear()
 	drops.reset()
@@ -58,8 +68,10 @@ func matches_field(id: StringName) -> bool:
 # Empty rules are reserved for standalone physics fixtures.
 func step(shield_width: float, rules: Dictionary = {}) -> bool:
 	player.shield_half_width = maxf(0.0,shield_width)
+	fx.step()
 	var previous := sim.boss_id
 	var ok := sim.step([],[],player.tick,player.apply_frontstop)
+	fx.capture(player.balls,sim._projectiles)
 	if previous==0 and sim.boss_id!=0:
 		player.clear_target_marks()
 	if rules.is_empty():
@@ -89,6 +101,7 @@ func advance_battle(model: Model) -> String:
 			return "defeat"
 		if not drops.pending():
 			return "settled"
+		fx.step()
 		settlement_ticks += 1
 		if not drops.advance():
 			fault = "unapproved settlement batch"

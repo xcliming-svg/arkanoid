@@ -614,12 +614,23 @@ func apply_castle_damage(amount: float) -> Dictionary:
 	_shield_hp -= absorbed
 	if _shield_hp <= 0.0:
 		_shield_time = 0.0
+	var before_hp := _hp
 	_hp = maxf(0.0, _hp - damage + absorbed)
+	var lost := before_hp - _hp
+	var damaged_hp := _hp
 	if _hp == 0.0:
 		end_battle()
-		return _result(true)
+		var terminal := _result(true)
+		terminal["hp_loss"] = lost
+		terminal["absorbed"] = absorbed
+		terminal["actual_heal"] = 0.0
+		return terminal
 	_try_emergency()
-	return _publish()
+	var result := _publish()
+	result["hp_loss"] = lost
+	result["absorbed"] = absorbed
+	result["actual_heal"] = maxf(0.0,_hp-damaged_hp)
+	return result
 
 ## World-owned status, independent of UI scene lifetime.
 func set_health(current: float, maximum: float) -> Dictionary:

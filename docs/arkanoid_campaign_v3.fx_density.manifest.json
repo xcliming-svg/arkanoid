@@ -1,0 +1,834 @@
+{
+  "status": "unapproved_fixture_only",
+  "source_sha": "95b103639dbf02f5478a730d380edd25880d55d8210bd45aae89c7dff3cbaa77",
+  "cap_sha": "afbdf3a296bb6a0c1eda8f5b7ec30a87d742e38a18ae74ec9bb7860194721128",
+  "fan_sha": "2a1d166dfef8e3c40df3c9e1584caaa5229aa05d2e10b72f19820704c5d270ec",
+  "stages": [
+    {
+      "stage": 1,
+      "before": 2,
+      "experimental": 64
+    },
+    {
+      "stage": 2,
+      "before": 2,
+      "experimental": 64
+    },
+    {
+      "stage": 3,
+      "before": 4,
+      "experimental": 96
+    },
+    {
+      "stage": 4,
+      "before": 4,
+      "experimental": 128
+    },
+    {
+      "stage": 5,
+      "before": 6,
+      "experimental": 128
+    },
+    {
+      "stage": 6,
+      "before": 6,
+      "experimental": 160
+    },
+    {
+      "stage": 7,
+      "before": 8,
+      "experimental": 192
+    },
+    {
+      "stage": 8,
+      "before": 8,
+      "experimental": 256
+    },
+    {
+      "stage": 9,
+      "before": 10,
+      "experimental": 256
+    },
+    {
+      "stage": 10,
+      "before": 10,
+      "experimental": 288
+    },
+    {
+      "stage": 11,
+      "before": 12,
+      "experimental": 320
+    },
+    {
+      "stage": 12,
+      "before": 12,
+      "experimental": 384
+    },
+    {
+      "stage": 13,
+      "before": 14,
+      "experimental": 384
+    },
+    {
+      "stage": 14,
+      "before": 14,
+      "experimental": 512
+    },
+    {
+      "stage": 15,
+      "before": 16,
+      "experimental": 640
+    },
+    {
+      "stage": 16,
+      "before": 18,
+      "experimental": 768
+    }
+  ],
+  "attacks": [
+    {
+      "original": "attack_cd03acd81aa9",
+      "candidate": "fx_density_attack_cd03acd81aa9",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.278,
+      "new_damage": 0.055600000000000004
+    },
+    {
+      "original": "attack_53a0a07482ff",
+      "candidate": "fx_density_attack_53a0a07482ff",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.345,
+      "new_damage": 0.06899999999999999
+    },
+    {
+      "original": "attack_84fcd0319c29",
+      "candidate": "fx_density_attack_84fcd0319c29",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.846,
+      "new_damage": 0.1692
+    },
+    {
+      "original": "attack_8108b184879b",
+      "candidate": "fx_density_attack_8108b184879b",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.254,
+      "new_damage": 0.2508
+    },
+    {
+      "original": "attack_278c6237d20c",
+      "candidate": "fx_density_attack_278c6237d20c",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.734,
+      "new_damage": 0.14679999999999999
+    },
+    {
+      "original": "attack_adabdfc14a5f",
+      "candidate": "fx_density_attack_adabdfc14a5f",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 0.576,
+      "new_damage": 0.19199999999999998
+    },
+    {
+      "original": "attack_98ca33e454f6",
+      "candidate": "fx_density_attack_98ca33e454f6",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.804,
+      "new_damage": 0.3608
+    },
+    {
+      "original": "attack_573f1b2c3e0c",
+      "candidate": "fx_density_attack_573f1b2c3e0c",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.881,
+      "new_damage": 0.3762
+    },
+    {
+      "original": "attack_76a5bd12954a",
+      "candidate": "fx_density_attack_76a5bd12954a",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.958,
+      "new_damage": 0.3916
+    },
+    {
+      "original": "attack_163e489f5964",
+      "candidate": "fx_density_attack_163e489f5964",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 2.975,
+      "new_damage": 0.595
+    },
+    {
+      "original": "attack_ec94549bb7f2",
+      "candidate": "fx_density_attack_ec94549bb7f2",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 3.25,
+      "new_damage": 0.65
+    },
+    {
+      "original": "attack_6bd5af331a2a",
+      "candidate": "fx_density_attack_6bd5af331a2a",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 3.525,
+      "new_damage": 0.705
+    },
+    {
+      "original": "attack_8a1cec4b454c",
+      "candidate": "fx_density_attack_8a1cec4b454c",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.3,
+      "new_damage": 0.06
+    },
+    {
+      "original": "attack_1e03b25dae19",
+      "candidate": "fx_density_attack_1e03b25dae19",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 3.8,
+      "new_damage": 0.76
+    },
+    {
+      "original": "attack_48239ae2186c",
+      "candidate": "fx_density_attack_48239ae2186c",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 3.8,
+      "new_damage": 1.2666666666666666
+    },
+    {
+      "original": "attack_b290c8d461c3",
+      "candidate": "fx_density_attack_b290c8d461c3",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 3.8,
+      "new_damage": 1.2666666666666666
+    },
+    {
+      "original": "attack_47ad51c553a7",
+      "candidate": "fx_density_attack_47ad51c553a7",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.322,
+      "new_damage": 0.0644
+    },
+    {
+      "original": "attack_3840b0a67d38",
+      "candidate": "fx_density_attack_3840b0a67d38",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 4.075,
+      "new_damage": 0.8150000000000001
+    },
+    {
+      "original": "attack_bab38de576b4",
+      "candidate": "fx_density_attack_bab38de576b4",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.345,
+      "new_damage": 0.06899999999999999
+    },
+    {
+      "original": "attack_bca8640f0fd7",
+      "candidate": "fx_density_attack_bca8640f0fd7",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 4.35,
+      "new_damage": 0.8699999999999999
+    },
+    {
+      "original": "attack_ec69e45b581f",
+      "candidate": "fx_density_attack_ec69e45b581f",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 4.35,
+      "new_damage": 0.8699999999999999
+    },
+    {
+      "original": "attack_f8ffd2defaff",
+      "candidate": "fx_density_attack_f8ffd2defaff",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 4.35,
+      "new_damage": 0.8699999999999999
+    },
+    {
+      "original": "attack_d125e8396aa5",
+      "candidate": "fx_density_attack_d125e8396aa5",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.367,
+      "new_damage": 0.07339999999999999
+    },
+    {
+      "original": "attack_7cf2bba682f9",
+      "candidate": "fx_density_attack_7cf2bba682f9",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.367,
+      "new_damage": 0.07339999999999999
+    },
+    {
+      "original": "attack_111a3c2388d3",
+      "candidate": "fx_density_attack_111a3c2388d3",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 4.625,
+      "new_damage": 1.5416666666666667
+    },
+    {
+      "original": "attack_017115a3c026",
+      "candidate": "fx_density_attack_017115a3c026",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.389,
+      "new_damage": 0.07780000000000001
+    },
+    {
+      "original": "attack_f85ecce4cd6f",
+      "candidate": "fx_density_attack_f85ecce4cd6f",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.389,
+      "new_damage": 0.07780000000000001
+    },
+    {
+      "original": "attack_9fdc511e9ffc",
+      "candidate": "fx_density_attack_9fdc511e9ffc",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.897,
+      "new_damage": 0.1794
+    },
+    {
+      "original": "attack_e154d88a518f",
+      "candidate": "fx_density_attack_e154d88a518f",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 4.9,
+      "new_damage": 1.6333333333333335
+    },
+    {
+      "original": "attack_23d2030ba385",
+      "candidate": "fx_density_attack_23d2030ba385",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.411,
+      "new_damage": 0.0822
+    },
+    {
+      "original": "attack_59a17de5ba18",
+      "candidate": "fx_density_attack_59a17de5ba18",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.411,
+      "new_damage": 0.0822
+    },
+    {
+      "original": "attack_d8a97711bf09",
+      "candidate": "fx_density_attack_d8a97711bf09",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.948,
+      "new_damage": 0.1896
+    },
+    {
+      "original": "attack_f971bf361ce5",
+      "candidate": "fx_density_attack_f971bf361ce5",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 2.31,
+      "new_damage": 0.77
+    },
+    {
+      "original": "attack_5fadf9029216",
+      "candidate": "fx_density_attack_5fadf9029216",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 2.31,
+      "new_damage": 0.462
+    },
+    {
+      "original": "attack_771740e6cc92",
+      "candidate": "fx_density_attack_771740e6cc92",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 5.175,
+      "new_damage": 1.7249999999999999
+    },
+    {
+      "original": "attack_5dd80e6b74ab",
+      "candidate": "fx_density_attack_5dd80e6b74ab",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.433,
+      "new_damage": 0.0866
+    },
+    {
+      "original": "attack_12aeabe48940",
+      "candidate": "fx_density_attack_12aeabe48940",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.433,
+      "new_damage": 0.0866
+    },
+    {
+      "original": "attack_a76ac090d2d2",
+      "candidate": "fx_density_attack_a76ac090d2d2",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.999,
+      "new_damage": 0.1998
+    },
+    {
+      "original": "attack_818040d7dde8",
+      "candidate": "fx_density_attack_818040d7dde8",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 2.45,
+      "new_damage": 0.8166666666666668
+    },
+    {
+      "original": "attack_f45ffa3b4e57",
+      "candidate": "fx_density_attack_f45ffa3b4e57",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 2.45,
+      "new_damage": 0.49000000000000005
+    },
+    {
+      "original": "attack_35d9a0e04ba2",
+      "candidate": "fx_density_attack_35d9a0e04ba2",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 5.45,
+      "new_damage": 1.8166666666666667
+    },
+    {
+      "original": "attack_d77add22f25d",
+      "candidate": "fx_density_attack_d77add22f25d",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.455,
+      "new_damage": 0.091
+    },
+    {
+      "original": "attack_bcacbabb3956",
+      "candidate": "fx_density_attack_bcacbabb3956",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.455,
+      "new_damage": 0.091
+    },
+    {
+      "original": "attack_ea03c8d450e4",
+      "candidate": "fx_density_attack_ea03c8d450e4",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.05,
+      "new_damage": 0.21000000000000002
+    },
+    {
+      "original": "attack_26273b2a7dcd",
+      "candidate": "fx_density_attack_26273b2a7dcd",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 2.59,
+      "new_damage": 0.8633333333333333
+    },
+    {
+      "original": "attack_9ab4a3d62621",
+      "candidate": "fx_density_attack_9ab4a3d62621",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 2.59,
+      "new_damage": 0.518
+    },
+    {
+      "original": "attack_76c2816fbf22",
+      "candidate": "fx_density_attack_76c2816fbf22",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 5.725,
+      "new_damage": 1.908333333333333
+    },
+    {
+      "original": "attack_67d055deebe1",
+      "candidate": "fx_density_attack_67d055deebe1",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.477,
+      "new_damage": 0.0954
+    },
+    {
+      "original": "attack_86f4e4f93387",
+      "candidate": "fx_density_attack_86f4e4f93387",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.477,
+      "new_damage": 0.0954
+    },
+    {
+      "original": "attack_2a53064f6073",
+      "candidate": "fx_density_attack_2a53064f6073",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.101,
+      "new_damage": 0.2202
+    },
+    {
+      "original": "attack_fcb33fb68e2d",
+      "candidate": "fx_density_attack_fcb33fb68e2d",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 2.73,
+      "new_damage": 0.91
+    },
+    {
+      "original": "attack_ce67826eda66",
+      "candidate": "fx_density_attack_ce67826eda66",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 2.73,
+      "new_damage": 0.546
+    },
+    {
+      "original": "attack_0f4179fb601b",
+      "candidate": "fx_density_attack_0f4179fb601b",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 6,
+      "new_damage": 2
+    },
+    {
+      "original": "attack_e2ea67d94287",
+      "candidate": "fx_density_attack_e2ea67d94287",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.499,
+      "new_damage": 0.0998
+    },
+    {
+      "original": "attack_f1e230b5c99d",
+      "candidate": "fx_density_attack_f1e230b5c99d",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.499,
+      "new_damage": 0.0998
+    },
+    {
+      "original": "attack_e0877858f3c7",
+      "candidate": "fx_density_attack_e0877858f3c7",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.152,
+      "new_damage": 0.2304
+    },
+    {
+      "original": "attack_480aae87439a",
+      "candidate": "fx_density_attack_480aae87439a",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.768,
+      "new_damage": 0.15360000000000001
+    },
+    {
+      "original": "attack_b1dc71f40c21",
+      "candidate": "fx_density_attack_b1dc71f40c21",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 2.87,
+      "new_damage": 0.9566666666666667
+    },
+    {
+      "original": "attack_ec2a24123c51",
+      "candidate": "fx_density_attack_ec2a24123c51",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 6.275,
+      "new_damage": 2.091666666666667
+    },
+    {
+      "original": "attack_da751b846aad",
+      "candidate": "fx_density_attack_da751b846aad",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 6.275,
+      "new_damage": 2.091666666666667
+    },
+    {
+      "original": "attack_d4dbbaf7e9a0",
+      "candidate": "fx_density_attack_d4dbbaf7e9a0",
+      "old_count": 5,
+      "new_count": 15,
+      "old_damage": 6.275,
+      "new_damage": 2.091666666666667
+    },
+    {
+      "original": "attack_61b03893340c",
+      "candidate": "fx_density_attack_61b03893340c",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.521,
+      "new_damage": 0.1042
+    },
+    {
+      "original": "attack_db9608f86edc",
+      "candidate": "fx_density_attack_db9608f86edc",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.521,
+      "new_damage": 0.1042
+    },
+    {
+      "original": "attack_84cf8b4f4675",
+      "candidate": "fx_density_attack_84cf8b4f4675",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.203,
+      "new_damage": 0.2406
+    },
+    {
+      "original": "attack_82bf750709ca",
+      "candidate": "fx_density_attack_82bf750709ca",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.802,
+      "new_damage": 0.16040000000000001
+    },
+    {
+      "original": "attack_be3c353b8df2",
+      "candidate": "fx_density_attack_be3c353b8df2",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 0.602,
+      "new_damage": 0.20066666666666666
+    },
+    {
+      "original": "attack_157d9a45d284",
+      "candidate": "fx_density_attack_157d9a45d284",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 3.01,
+      "new_damage": 1.0033333333333332
+    },
+    {
+      "original": "attack_59a769d9c7f9",
+      "candidate": "fx_density_attack_59a769d9c7f9",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 6.55,
+      "new_damage": 2.183333333333333
+    },
+    {
+      "original": "attack_c7ebb758e2e3",
+      "candidate": "fx_density_attack_c7ebb758e2e3",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.543,
+      "new_damage": 0.1086
+    },
+    {
+      "original": "attack_33472497df59",
+      "candidate": "fx_density_attack_33472497df59",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.543,
+      "new_damage": 0.1086
+    },
+    {
+      "original": "attack_988a18829c9e",
+      "candidate": "fx_density_attack_988a18829c9e",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.254,
+      "new_damage": 0.2508
+    },
+    {
+      "original": "attack_e203c3d8c3c3",
+      "candidate": "fx_density_attack_e203c3d8c3c3",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.836,
+      "new_damage": 0.1672
+    },
+    {
+      "original": "attack_7d871d1f7780",
+      "candidate": "fx_density_attack_7d871d1f7780",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 0.627,
+      "new_damage": 0.209
+    },
+    {
+      "original": "attack_258f737f6362",
+      "candidate": "fx_density_attack_258f737f6362",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.881,
+      "new_damage": 0.3762
+    },
+    {
+      "original": "attack_6ef0e0d9313b",
+      "candidate": "fx_density_attack_6ef0e0d9313b",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 3.15,
+      "new_damage": 1.05
+    },
+    {
+      "original": "attack_85aba04fa0ba",
+      "candidate": "fx_density_attack_85aba04fa0ba",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 6.825,
+      "new_damage": 2.2750000000000004
+    },
+    {
+      "original": "attack_8177896e42e0",
+      "candidate": "fx_density_attack_8177896e42e0",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 6.825,
+      "new_damage": 2.275
+    },
+    {
+      "original": "attack_55fe3289d2ce",
+      "candidate": "fx_density_attack_55fe3289d2ce",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.566,
+      "new_damage": 0.1132
+    },
+    {
+      "original": "attack_d82a46a640e6",
+      "candidate": "fx_density_attack_d82a46a640e6",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.566,
+      "new_damage": 0.1132
+    },
+    {
+      "original": "attack_4b2ce3e3ab75",
+      "candidate": "fx_density_attack_4b2ce3e3ab75",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.305,
+      "new_damage": 0.261
+    },
+    {
+      "original": "attack_2e3a2f7de6d1",
+      "candidate": "fx_density_attack_2e3a2f7de6d1",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.305,
+      "new_damage": 0.261
+    },
+    {
+      "original": "attack_8719e301120a",
+      "candidate": "fx_density_attack_8719e301120a",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.87,
+      "new_damage": 0.174
+    },
+    {
+      "original": "attack_1e1949c7405a",
+      "candidate": "fx_density_attack_1e1949c7405a",
+      "old_count": 3,
+      "new_count": 9,
+      "old_damage": 0.652,
+      "new_damage": 0.21733333333333332
+    },
+    {
+      "original": "attack_60118a61dbfa",
+      "candidate": "fx_density_attack_60118a61dbfa",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.958,
+      "new_damage": 0.3916
+    },
+    {
+      "original": "attack_7d767b0c6023",
+      "candidate": "fx_density_attack_7d767b0c6023",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 1.958,
+      "new_damage": 0.3916
+    },
+    {
+      "original": "attack_6ed9c3cfab92",
+      "candidate": "fx_density_attack_6ed9c3cfab92",
+      "old_count": 2,
+      "new_count": 6,
+      "old_damage": 3.29,
+      "new_damage": 1.0966666666666667
+    },
+    {
+      "original": "attack_a4589de9704f",
+      "candidate": "fx_density_attack_a4589de9704f",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 7.1,
+      "new_damage": 1.42
+    },
+    {
+      "original": "mb_attack_410a7e1bf160",
+      "candidate": "fx_density_mb_attack_410a7e1bf160",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.846,
+      "new_damage": 0.1692
+    },
+    {
+      "original": "mb_attack_ab8210cff08a",
+      "candidate": "fx_density_mb_attack_ab8210cff08a",
+      "old_count": 1,
+      "new_count": 5,
+      "old_damage": 0.734,
+      "new_damage": 0.14679999999999999
+    }
+  ],
+  "boss_density": {
+    "stage": 16,
+    "waves_per_source": 4,
+    "body_shots_per_wave": 64,
+    "guard_shots_per_source_per_wave": 48,
+    "windup_s": 0.8,
+    "period_s": 2.4,
+    "inter_volley_s": 0.12,
+    "range_px": 992,
+    "records": [
+      {
+        "id": "fx_density_s16_body_fan",
+        "old_count": 1,
+        "new_count": 64,
+        "waves": 4,
+        "old_damage": 7.1,
+        "new_damage": 0.021334134615384612,
+        "range_px": 992
+      },
+      {
+        "id": "fx_density_s16_guards_fan",
+        "old_count": 3,
+        "new_count": 48,
+        "waves": 4,
+        "old_damage": 0.652,
+        "new_damage": 0.00806930693069307,
+        "range_px": 992
+      }
+    ],
+    "status": "experimental_not_approved"
+  },
+  "notes": "General fan attacks preserve nominal damage per volley. ST16 boss sequence divides nominal cycle damage over its waves and scales by configured period ratio; real cycle duration, wall damage, and interception can differ. No default activation."
+}

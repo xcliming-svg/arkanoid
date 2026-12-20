@@ -197,6 +197,24 @@ func _capacity(projectile_id: String) -> int:
 		return 1
 	return 1 + projectile.split.child_angles_deg.size() * _capacity(projectile.split.child_projectile_id)
 
+func pending_warnings(tick: int, by_id: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _plan.is_empty():
+		return out
+	var due := int(_plan.ready_tick)
+	for index in range(int(_plan.index),_plan.volleys.size()):
+		var volley: Dictionary = _plan.volleys[index]
+		if index > int(_plan.index):
+			due += Rules.ticks(volley.delay_after_previous_s)
+		for shot: Dictionary in volley.shots:
+			var source: Dictionary = by_id.get(int(shot.source_id),{})
+			if source.is_empty() or not source.get("alive",true) or source.get("stopped",false):
+				continue
+			if shot.kind=="projectile":
+				var origin: Vector2 = shot.origin if shot.freeze_origin else Vector2(source.position)+Vector2(shot.offset_px)
+				out.append({"owner":shot.source_id,"origin":origin,"angle":shot.angle_deg,"ticks":maxi(0,due-tick)})
+	return out
+
 func needs_tick(tick:int, source:Dictionary, allow_new:bool)->bool:
 	return not fault.is_empty() or is_pending() or (allow_new and not _attack_ids.is_empty() and tick>=_next_attack_tick and float(source.get("distance_to_castle",INF))<=_max_range)
 

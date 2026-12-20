@@ -388,6 +388,7 @@ func _spawn_batch(placements: Array, parent: int = 0) -> bool:
 		var u := fresh[i]
 		var p: Dictionary = placements[i]
 		_units[u.instance_id] = u
+		fx_event("spawn",{"position":u.center(),"radius":u.rect.size.x*0.4})
 		_grid_put(_world_grid, u, _grid_rect(u.rect))
 		if not u.squad_key.is_empty():
 			if not _squads.has(u.squad_key):
@@ -527,6 +528,7 @@ func _update_phase() -> void:
 		body.program.manual(change.exits, _by_id.get(boss_id, body.state(_front_limit(), profile.wall_top, now_tick)), _states, _context)
 		body.program.manual(change.enters, _by_id.get(boss_id, body.state(_front_limit(), profile.wall_top, now_tick)), _states, _context)
 		body.boss_phase_two = change.phase_id != boss_profile.phases[0].id
+		fx_event("phase",{"position":body.center(),"radius":body.rect.size.x*0.5})
 
 func _update_links() -> void:
 	if not boss_id:
@@ -773,7 +775,10 @@ func _program_commands(u: V3Unit, commands: Array) -> void:
 						if result.get("applied",false) or result.has("instant"):
 							_record_learning_action(u,"apply_effect")
 						if result.get("instant") == "heal":
+							var prior := target.hp
 							target.hp = minf(float(target.stats.max_hp), target.hp + float(result.amount))
+							if target.hp>prior:
+								fx_event("heal",{"position":target.center(),"target_id":target.instance_id,"actual_heal":target.hp-prior})
 							target.heal_flash_until = now_tick + 6
 						elif result.get("instant") == "damage":
 							hit(target_id, result.amount, result.damage_type, false)
@@ -869,7 +874,7 @@ func _special_admit() -> void:
 				required_blocked=true
 	_special_pending = waiting
 
-func hit(id: int, amount: float, element: String, frontal: bool, contact: String = "") -> bool:
+func hit(id: int, amount: float, element: String, frontal: bool, contact: String = "", fx_context: Dictionary = {}) -> bool:
 	var u := _vunit(id)
 	if ended or _candidate != null or _in_sink or u == null or not is_finite(amount) or amount < 0:
 		return false
@@ -881,7 +886,8 @@ func hit(id: int, amount: float, element: String, frontal: bool, contact: String
 	var before := u.hp
 	var old_barrier := u.innate_barrier_hp
 	var old_effect_barriers := u.effects.barrier_by_kind()
-	u.receive_damage(amount, element, frontal, now_tick)
+	var hp_loss := u.receive_damage(amount, element, frontal, now_tick)
+	_fx_hit(u,hp_loss,element,fx_context)
 	u.hit_flash_until = now_tick + 6
 	var state := u.state(_front_limit(), profile.wall_top, now_tick)
 	u.program.begin_tick(now_tick)
@@ -919,6 +925,7 @@ func _kill(runtime: Runtime, cause: String) -> void:
 	if u == null or u.emitted:
 		return
 	u.emitted = true
+	_fx_death(u,cause)
 	metrics.kills += 1
 	metrics.removed_cells += roundi(u.rect.get_area() / 1024.0)
 	var reward: Dictionary = database.definition("reward_profiles", u.resolved.reward.profile_id)
@@ -979,7 +986,7 @@ func _make_projectile(shot: Dictionary, damage: float) -> Dictionary:
 		"velocity":Vector2.DOWN.rotated(deg_to_rad(shot.angle_deg))*float(def.speed_px_s),
 		"radius":def.radius_px,"damage":damage,"angle":shot.angle_deg,"expires":now_tick+V3Rules.ticks(def.lifetime_s),
 		"capacity":_projectile_capacity(shot.projectile_id),"definition":def,"effects":shot.on_hit_effect_ids,
-		"launch_tick":now_tick}
+		"launch_tick":now_tick,"element":shot.get("damage",{}).get("type","physical")}
 	if def.split != null:
 		p.split_y = lerpf(origin.y, float(arena.wall_top_px), float(def.split.at_fraction))
 	_next_projectile += 1
@@ -1092,9 +1099,11 @@ func _attack_step(allow_new: bool) -> void:
 				_record_learning_action(source,"attack")
 				var damage := float(shot.damage.amount)*source.modifier("attack_damage_mult")
 				if shot.kind == "melee":
-					_deliver(damage, "melee")
+					_deliver(damage, "melee",source.center())
 				else:
-					_projectiles.append(_make_projectile(shot, damage))
+					var projectile := _make_projectile(shot, damage)
+					_projectiles.append(projectile)
+					fx_event("launch",{"position":projectile.position,"velocity":projectile.velocity,"radius":projectile.radius})
 				if ended:
 					return
 			if volley.cycle_anchor:
@@ -1108,7 +1117,71 @@ func _attack_step(allow_new: bool) -> void:
 			_fail(u.attack.fault)
 			return
 
+# Swept-path broadphase for dense waves. Only rejects candidates whose
+# radius-expanded swept AABBs cannot share a 64 px cell. The exact continuous
+# collision and its time interval remain the authority, in original path order.
+const INTERCEPT_CELL := 64.0
+
+static func _intercept_cells(a: Vector2,b: Vector2,radius: float) -> Rect2i:
+	var margin := radius+EPS
+	var low := Vector2i(floori((minf(a.x,b.x)-margin)/INTERCEPT_CELL),floori((minf(a.y,b.y)-margin)/INTERCEPT_CELL))
+	var high := Vector2i(floori((maxf(a.x,b.x)+margin)/INTERCEPT_CELL),floori((maxf(a.y,b.y)+margin)/INTERCEPT_CELL))
+	return Rect2i(low,high-low+Vector2i.ONE)
+
+static func _intercept_grid(balls: Array) -> Dictionary:
+	var grid := {}
+	for i in range(balls.size()):
+		var path: Dictionary = balls[i]
+		var a: Vector2 = path.from
+		var b: Vector2 = path.to
+		var radius := float(path.radius)
+		var t0 := float(path.get("t0",0.0))
+		var t1 := float(path.get("t1",1.0))
+		# Nonstandard/injected paths fall back to the unfiltered exact scan.
+		if not a.is_finite() or not b.is_finite() or not is_finite(radius) or radius<0.0 or not is_finite(t0) or not is_finite(t1) or t0<0.0 or t1>1.0 or t0>t1:
+			return {}
+		var cells := _intercept_cells(a,b,radius)
+		if cells.get_area()>4096:
+			return {}
+		for y in range(cells.position.y,cells.end.y):
+			for x in range(cells.position.x,cells.end.x):
+				var key := Vector2i(x,y)
+				if not grid.has(key):
+					grid[key] = []
+				grid[key].append(i)
+	return grid
+
+static func _intercept_time(from: Vector2,to: Vector2,radius: float,balls: Array,grid: Dictionary) -> float:
+	var candidates := balls
+	if not grid.is_empty():
+		var cells := _intercept_cells(from,to,radius)
+		if cells.get_area()<=4096:
+			var seen := {}
+			var indices: Array[int] = []
+			for y in range(cells.position.y,cells.end.y):
+				for x in range(cells.position.x,cells.end.x):
+					var key := Vector2i(x,y)
+					if not grid.has(key):
+						continue
+					for index: int in grid[key]:
+						if not seen.has(index):
+							seen[index] = true
+							indices.append(index)
+			indices.sort()
+			candidates = []
+			for index in indices:
+				candidates.append(balls[index])
+	var ball_t := INF
+	for b: Dictionary in candidates:
+		var t0 := float(b.get("t0",0.0))
+		var t1 := float(b.get("t1",1.0))
+		var local := swept_circle(from.lerp(to,t0),from.lerp(to,t1),b.from,b.to,radius+float(b.radius))
+		if local != INF:
+			ball_t = minf(ball_t,lerpf(t0,t1,local))
+	return ball_t
+
 func _advance_projectiles(balls: Array) -> void:
+	var grid := _intercept_grid(balls) if balls.size()*_projectiles.size()>4096 else {}
 	var survivors: Array[Dictionary] = []
 	var impacts: Array[Dictionary] = []
 	for p: Dictionary in _projectiles:
@@ -1125,31 +1198,28 @@ func _advance_projectiles(balls: Array) -> void:
 			edge_t = clampf((float(arena.width_px)-from.x)/(to.x-from.x),0.0,1.0)
 		var ball_t := INF
 		if p.definition.interceptable_by_ball:
-			for b: Dictionary in balls:
-				var t0 := float(b.get("t0",0.0))
-				var t1 := float(b.get("t1",1.0))
-				var local := swept_circle(from.lerp(to,t0),from.lerp(to,t1),b.from,b.to,float(p.radius)+float(b.radius))
-				if local != INF:
-					ball_t = minf(ball_t,lerpf(t0,t1,local))
+			ball_t = _intercept_time(from,to,float(p.radius),balls,grid)
 		var split_t := INF
 		if p.has("split_y") and to.y >= p.split_y:
 			split_t = clampf((float(p.split_y)-from.y)/(to.y-from.y),0.0,1.0)
 		if ball_t != INF and ball_t <= minf(minf(wall_t,edge_t),split_t)+EPS:
 			metrics.intercepted += 1
+			fx_event("intercept",{"position":from.lerp(to,ball_t),"radius":p.radius})
 		elif split_t != INF and split_t <= minf(wall_t,edge_t):
+			fx_event("split",{"position":from.lerp(to,split_t),"radius":p.radius})
 			var child_data: Dictionary = p.definition.split
 			for angle: float in child_data.child_angles_deg:
 				var child := _make_projectile({"source_id":p.owner,"origin":from.lerp(to,split_t),"angle_deg":angle,"projectile_id":child_data.child_projectile_id,"on_hit_effect_ids":p.effects},float(p.damage)*float(child_data.child_damage_mult))
 				survivors.append(child)
 		elif wall_t != INF and wall_t <= edge_t + EPS:
-			impacts.append({"t":wall_t,"p":p})
+			impacts.append({"t":wall_t,"p":p,"position":from.lerp(to,wall_t)})
 		elif edge_t == INF:
 			p.position = to
 			survivors.append(p)
 	_projectiles = survivors
 	impacts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.p.id < b.p.id if a.t == b.t else a.t < b.t)
 	for impact: Dictionary in impacts:
-		_deliver(impact.p.damage, "boss" if impact.p.owner == boss_id else "projectile")
+		_deliver(impact.p.damage, "boss" if impact.p.owner == boss_id else "projectile",impact.position)
 		if ended:
 			return
 		for id: String in impact.p.effects:
@@ -1260,14 +1330,11 @@ func snapshot() -> Dictionary:
 			"squad":u.squad,"squad_id":u.squad_key,"role":u.resolved.role,"rect":u.rect,"atlas":u.definition.atlas_rect(),"hp":u.hp,
 			"max_hp":u.stats.max_hp,"barrier":u.innate_barrier_hp,"temp_barrier":u.effects.barrier_total(),
 			"windup":_telegraphs.has(id),"charge_warning":(not u.dash.is_empty() and now_tick<u.charge_start) or now_tick<u.reform_until or u.path.charge_warning(u.move_clock),"motion":u.motion,
-			"healing":now_tick<u.heal_flash_until,"boss_phase_two":u.boss_phase_two,"hit_flash":now_tick<u.hit_flash_until,
+			"healing":now_tick<u.heal_flash_until,"slow":u.slow_strength if now_tick<u.slow_expiry else 0.0,"stopped":u.stopped(now_tick),"knock":u.knock_remaining,"boss_phase_two":u.boss_phase_two,"hit_flash":now_tick<u.hit_flash_until,
 			"front_shield":u.definition.barrier=="front" or u.front_reduction()>0,
 			"attack_aura":u.modifier("attack_damage_mult")>1,"defense_aura":u.modifier("incoming_damage_mult")<1,"speed_aura":u.modifier("move_speed_mult")>1})
 		if _telegraphs.has(id):
-			for volley: Dictionary in _telegraphs[id].volleys:
-				for shot: Dictionary in volley.shots:
-					if shot.kind == "projectile":
-						warnings.append({"owner":shot.source_id,"origin":shot.origin,"angle":shot.angle_deg,"ticks":maxi(0,int(_telegraphs[id].windup_end)-now_tick)})
+			warnings.append_array(u.attack.pending_warnings(now_tick,_by_id))
 	return {"phase":"boss" if boss_id else "normal","seconds":display_seconds(),"boss":boss_status(),"warnings":warnings,"tick":now_tick,
 		"blockade_active":blockade_active(),"blockade_y":profile.get("blockade_y",0),"ended":ended,"outcome":outcome,"metrics":metrics.duplicate(true),
 		"units":values,"legions":[],"projectiles":_projectiles.duplicate(true),"pending":_queue.size(),"pending_split_parents":_special_pending.size()}

@@ -93,3 +93,29 @@ of the original next to check_pack.gd as source.json.
   natural event admission, and final balance/Web/Guide verification remain
   separate from implementation and have not been declared complete.
 
+
+## PixelFX battle visuals and density experiments
+
+Default campaign selection, damage, cooldowns and progression are unchanged
+except for incoming-direction knockback. The live BattleScreen renders actual
+player/enemy cores, trails, damage and status feedback, and death remnants.
+The PixelFX source is pinned; see assets/fx/pixelfx/SOURCE.md and catalog.json.
+
+The two explicit V3 fixtures have separate save namespaces and are not
+production balance approvals:
+
+```powershell
+godot --path . -- --campaign-v3-data=res://docs/arkanoid_campaign_v3.fx_cap_only.candidate.json
+godot --path . -- --campaign-v3-data=res://docs/arkanoid_campaign_v3.fx_density.candidate.json
+```
+
+Cap-only changes the reserved projectile cap. Density additionally references
+new fan attacks and an experimental S16 boss/guard sequence. General fans
+conserve nominal damage per volley; S16 divides nominal cycle damage across
+waves and scales it by the configured period ratio. Actual wall damage,
+interception and effective attack cadence are not guaranteed equivalent. The
+manifest records experimental values and hashes.
+The original candidate and active selector are never overwritten by the
+generator. Offline builds: `node tools/build_pixel_fx.mjs` and
+`node tools/build_fx_density.mjs`. Narrow local QA:
+`powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify_pixel_fx.ps1`.

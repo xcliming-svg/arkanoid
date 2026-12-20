@@ -30,6 +30,27 @@ var _motion := {}
 var _support_used := false
 var _basic_delay := 0
 var _wall_sink: Callable
+var fx_sink: Callable
+var fx_wall_result: Dictionary = {}
+
+func fx_event(kind: String, data: Dictionary) -> void:
+	if fx_sink.is_valid():
+		fx_sink.call(kind,data)
+
+func _fx_hit(u: Runtime, hp_loss: float, element: String, context: Dictionary) -> void:
+	if not fx_sink.is_valid():
+		return
+	var incoming: Vector2 = context.get("velocity",Vector2.ZERO)
+	if incoming.is_finite() and not incoming.is_zero_approx():
+		u.last_fx_velocity = incoming
+	u.last_fx_element = element
+	fx_event("hit",{"target_id":u.instance_id,"position":context.get("position",u.center()),"velocity":u.last_fx_velocity,"element":element,"skill":context.get("skill",""),"hp_loss":hp_loss,"absorbed":u.last_absorbed,"radius":12})
+	if u.last_barrier_broken:
+		fx_event("barrier_break",{"target_id":u.instance_id,"position":context.get("position",u.center()),"radius":u.rect.size.x*0.5})
+
+func _fx_death(u: Runtime, cause: String) -> void:
+	if fx_sink.is_valid():
+		fx_event("death",{"target_id":u.instance_id,"position":u.center(),"rect":u.rect,"atlas":u.definition.atlas_rect(),"velocity":u.last_fx_velocity,"element":u.last_fx_element,"cause":cause,"radius":u.rect.size.x*0.5})
 var _schedule: Array[Dictionary] = []
 var _queue: Array[Dictionary] = []
 var _cursor := 0
@@ -169,7 +190,7 @@ func snapshot() -> Dictionary:
 		_preview(warnings,u.volley,u.windup_end)
 		values.append({"effect":u.stats.effect,"front_active":u.front_reduction()>0 and now_tick>=u.exposed_until,"exposed":now_tick<u.exposed_until,"instance_id":id,"id":u.definition.id,"variant":u.variant,"legion":u.legion_id,"squad":u.squad,"rect":u.rect,"atlas":u.definition.atlas_rect(),"hp":u.hp,"max_hp":u.stats.max_hp,"barrier":u.innate_barrier_hp,"temp_barrier":u.temp_barrier_hp,"windup":u.windup_end >= 0,
 			"charge_warning":(u.variant=="B" and not _motion.is_empty() and now_tick<=_motion.start) or u.charge_start >= 0 and now_tick <= u.charge_start and u.charge_until > u.charge_start,
-			"motion":u.motion,"healing":now_tick < u.heal_flash_until,
+			"motion":u.motion,"healing":now_tick < u.heal_flash_until,"slow":u.slow_strength if now_tick<u.slow_expiry else 0.0,"stopped":u.stopped(now_tick),"knock":u.knock_remaining,
 			"boss_phase_two":u.boss_phase_two,"hit_flash":now_tick < u.hit_flash_until,"front_shield":u.definition.barrier=="front" or u.front_reduction()>0,"attack_aura":u.attack_buff>0,"defense_aura":u.defense_buff>0,"speed_aura":u.speed_buff>0})
 	var groups: Array[Dictionary] = []
 	for legion in _legions:
@@ -222,7 +243,10 @@ func stop(id: int, ticks: int) -> bool:
 
 func knockback(id: int, direction: Vector2, distance: float) -> bool:
 	var u := unit(id)
-	return not ended and not _in_sink and u != null and u.apply_knockback(direction,distance)
+	var ok := not ended and not _in_sink and u != null and u.apply_knockback(direction,distance)
+	if ok and not u.knock_remaining.is_zero_approx():
+		fx_event("knock",{"position":u.center(),"velocity":direction,"radius":u.rect.size.x*0.35})
+	return ok
 
 func release_contact(contact: String) -> void:
 	if not _in_sink:
@@ -230,7 +254,7 @@ func release_contact(contact: String) -> void:
 
 ## External hit entry: use a stable contact key until separation; empty key is an
 ## independent hit (e.g. periodic skill). Actual collision detection is external.
-func hit(id: int, amount: float, element: String, frontal: bool, contact: String = "") -> bool:
+func hit(id: int, amount: float, element: String, frontal: bool, contact: String = "", fx_context: Dictionary = {}) -> bool:
 	var u := unit(id)
 	if ended or _candidate != null or _in_sink or u == null or not is_finite(amount) or amount < 0.0:
 		return false
@@ -238,7 +262,8 @@ func hit(id: int, amount: float, element: String, frontal: bool, contact: String
 		if _contacts.has(contact):
 			return false
 		_contacts[contact] = id
-	u.receive_damage(amount,element,frontal,now_tick)
+	var hp_loss := u.receive_damage(amount,element,frontal,now_tick)
+	_fx_hit(u,hp_loss,element,fx_context)
 	if amount > 0.0:
 		u.hit_flash_until = now_tick + 6
 	if u.dead:
@@ -254,6 +279,7 @@ func _kill(u: Runtime, cause: String) -> void:
 	if u.emitted:
 		return
 	u.emitted = true
+	_fx_death(u,cause)
 	metrics.kills += 1
 	var cells := floori(float(u.size)/32.0)
 	metrics.removed_cells += cells*cells
@@ -334,6 +360,7 @@ func _spawn_special(id: int, variant: String, size: int, center: Vector2, side: 
 		_fail("bad boss or escort configuration")
 		return null
 	_units[_next_id] = u
+	fx_event("spawn",{"position":u.center(),"radius":u.rect.size.x*0.4})
 	_next_id += 1
 	metrics.boss_cells += roundi(size*size/1024.0)
 	return u
@@ -401,6 +428,7 @@ func _admit() -> void:
 	var ids: Array[int] = []
 	for u in fresh:
 		_units[u.instance_id] = u
+		fx_event("spawn",{"position":u.center(),"radius":u.rect.size.x*0.4})
 		ids.append(u.instance_id)
 		if u.variant == "B":
 			metrics.boss_entry_tick = now_tick
@@ -639,7 +667,7 @@ func _eligible(u: Runtime) -> bool:
 			return false
 	return true
 
-func _deliver(amount: float, source: String = "melee") -> void:
+func _deliver(amount: float, source: String = "melee", location: Vector2 = Vector2.INF) -> void:
 	if ended or amount <= 0.0:
 		return
 	metrics.wall_damage_events += 1
@@ -648,8 +676,14 @@ func _deliver(amount: float, source: String = "melee") -> void:
 	if int(metrics.first_wall_damage_event_tick) < 0:
 		metrics.first_wall_damage_event_tick = now_tick
 	_in_sink = true
+	fx_wall_result.clear()
 	var alive: Variant = _wall_sink.call(amount)
 	_in_sink = false
+	if fx_sink.is_valid() and not fx_wall_result.is_empty():
+		var payload := fx_wall_result.duplicate()
+		payload.position = Vector2(location.x if location.is_finite() else float(profile.field_width)*0.5,float(profile.wall_top))
+		payload.radius = 12.0
+		fx_event("wall",payload)
 	if not alive is bool:
 		_fail("wall sink must return bool")
 	elif not alive:
@@ -958,6 +992,7 @@ func _fire(batch: Array) -> bool:
 		shot.launch_tick = now_tick
 		shot.expires = now_tick+Data.ticks((float(profile.wall_top)+64.0)/shot.velocity.y+1)
 		_projectiles.append(shot)
+		fx_event("launch",{"position":shot.position,"velocity":shot.velocity,"radius":shot.radius})
 		_next_projectile += 1
 	return true
 
@@ -1002,7 +1037,7 @@ func _attacks() -> void:
 			continue
 		if u.follow_tick >= 0 and now_tick >= u.follow_tick:
 			u.follow_tick = -1
-			_deliver(u.stats.damage*u.stats.damage_mult*(1.0+u.attack_buff))
+			_deliver(u.stats.damage*u.stats.damage_mult*(1.0+u.attack_buff),"melee",u.center())
 			if ended:
 				return
 		if u.windup_end < 0 and now_tick >= u.next_attack_tick:
@@ -1028,7 +1063,7 @@ func _attacks() -> void:
 		if u.stats.effect=="두 번째 타격" and not u.triggered:
 			u.triggered = true
 			u.follow_tick = now_tick+Data.ticks(u.stats.delay_s)
-		_deliver(damage)
+		_deliver(damage,"melee",u.center())
 		if ended:
 			return
 		if _guide_exits_enabled():
@@ -1144,6 +1179,7 @@ func _support() -> void:
 			var prior := caster.hp
 			caster.heal(ratio,false)
 			if caster.hp > prior:
+				fx_event("heal",{"position":caster.center(),"target_id":caster.instance_id,"actual_heal":caster.hp-prior})
 				caster.heal_flash_until = now_tick+18
 			continue
 		if grid.is_empty():
@@ -1161,7 +1197,10 @@ func _support() -> void:
 	for id in healed:
 		var target := unit(id)
 		if target.hp < target.stats.max_hp and now_tick-target.external_heal_tick >= int(heal_intervals[id]):
+			var prior := target.hp
 			target.heal(healed[id],true)
+			if target.hp>prior:
+				fx_event("heal",{"position":target.center(),"target_id":target.instance_id,"actual_heal":target.hp-prior})
 			target.external_heal_tick = now_tick
 			target.heal_flash_until = now_tick+18
 	for id in protected:
@@ -1220,8 +1259,9 @@ func _advance_projectiles(balls: Array) -> void:
 		if p.get("split",false) and end.y>=p.split_y:
 			split_t = clampf((float(p.split_y)-start.y)/(end.y-start.y),0,1)
 		if ball_t != INF and ball_t <= minf(minf(wall_t,edge_t),split_t)+EPS:
-			impacts.append({"t":ball_t,"id":p.id,"kind":"ball","damage":0.0})
+			impacts.append({"t":ball_t,"id":p.id,"kind":"ball","damage":0.0,"position":start.lerp(end,ball_t)})
 		elif split_t != INF and split_t <= minf(wall_t,edge_t):
+			fx_event("split",{"position":start.lerp(end,split_t),"radius":p.radius})
 			for angle: float in profile.boss.params.child_angles_deg:
 				var child := p.duplicate()
 				child.id = _next_projectile
@@ -1234,7 +1274,7 @@ func _advance_projectiles(balls: Array) -> void:
 				child.launch_tick = now_tick
 				remaining.append(child)
 		elif wall_t != INF and wall_t <= edge_t+EPS:
-			impacts.append({"t":wall_t,"id":p.id,"kind":"wall","damage":p.damage,"delay":p.get("delay",0),"owner":p.get("owner",0)})
+			impacts.append({"t":wall_t,"id":p.id,"kind":"wall","damage":p.damage,"delay":p.get("delay",0),"owner":p.get("owner",0),"position":start.lerp(end,wall_t)})
 		elif edge_t == INF:
 			p.position = end
 			remaining.append(p)
@@ -1242,8 +1282,9 @@ func _advance_projectiles(balls: Array) -> void:
 	for impact in impacts:
 		if impact.kind == "ball":
 			metrics.intercepted += 1
+			fx_event("intercept",{"position":impact.position})
 		else:
-			_deliver(impact.damage,"boss" if boss_id and impact.owner==boss_id else "projectile")
+			_deliver(impact.damage,"boss" if boss_id and impact.owner==boss_id else "projectile",impact.position)
 			_basic_delay = maxi(_basic_delay,impact.delay)
 			if ended:
 				return
@@ -1298,6 +1339,7 @@ func _enter_splits() -> void:
 			children.append(u)
 		for child in children:
 			_units[child.instance_id] = child
+			fx_event("spawn",{"position":child.center(),"radius":child.rect.size.x*0.4})
 			legion.ids.append(child.instance_id)
 		legion.grids = []
 		_next_id += 2
@@ -1400,7 +1442,7 @@ func step(hits: Array = [], balls: Array = [], player_step: Callable = Callable(
 			for id in unit_ids():
 				var u := unit(id)
 				if u.variant!="B" and u.definition.attack_mode=="melee" and not u.stopped(now_tick) and u.windup_end>=0 and u.windup_end<=now_tick:
-					_deliver(float(u.stats.damage)*(1.0+u.attack_buff))
+					_deliver(float(u.stats.damage)*(1.0+u.attack_buff),"melee",u.center())
 					if ended:
 						break
 		since = _record_cost("attacks",since)

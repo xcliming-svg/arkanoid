@@ -39,6 +39,10 @@ var motion := Vector2.ZERO
 var heal_flash_until := 0
 var stats: Dictionary
 var hp: float
+var last_absorbed := 0.0
+var last_barrier_broken := false
+var last_fx_element := "physical"
+var last_fx_velocity := Vector2.ZERO
 var innate_barrier_hp: float
 var temp_barrier_hp := 0.0
 var barrier_expiry := 0
@@ -134,6 +138,8 @@ func apply_stop(ticks: int, now: int) -> bool:
 
 ## Damage is already scaled by the calling skill. Directionless effects pass frontal=false.
 func receive_damage(amount: float, element: String, frontal: bool, now: int = 0) -> float:
+	last_absorbed = 0.0
+	last_barrier_broken = false
 	if dead or not is_finite(amount) or amount < 0.0:
 		return 0.0
 	var damage := amount
@@ -147,12 +153,15 @@ func receive_damage(amount: float, element: String, frontal: bool, now: int = 0)
 	var prior_temp := temp_barrier_hp
 	var prior_shield := innate_barrier_hp
 	var shielded := minf(temp_barrier_hp,damage)
+	last_absorbed += shielded
 	temp_barrier_hp -= shielded
 	damage -= shielded
 	if frontal or definition.barrier != "front":
 		shielded = minf(innate_barrier_hp,damage)
+		last_absorbed += shielded
 		innate_barrier_hp -= shielded
 		damage -= shielded
+	last_barrier_broken = (prior_temp>0 and temp_barrier_hp<=0) or (prior_shield>0 and innate_barrier_hp<=0)
 	var prior := hp
 	hp = maxf(0.0,hp - damage)
 	# Round off residue from repeated fractional resistance calculations.

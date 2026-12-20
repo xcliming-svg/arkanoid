@@ -652,6 +652,7 @@ func _ensure_combat() -> bool:
 			push_error("Combat stage failed to start")
 			return false
 		_combat = candidate
+		_combat.enable_fx()
 		_combat_accumulator = 0.0
 		model.set_world_adapter(_accept_world_request)
 		model.set_combat_status(0,_combat.seconds_left(),false)
@@ -679,6 +680,8 @@ func _wall_damage(amount: float) -> bool:
 		return false
 	var model := _session.ui_model()
 	var result := model.apply_castle_damage(amount)
+	if _combat != null and result.ok:
+		_combat.sim.fx_wall_result = {"hp_loss":result.get("hp_loss",0.0),"absorbed":result.get("absorbed",0.0),"actual_heal":result.get("actual_heal",0.0)}
 	return bool(result.ok) and float(model.snapshot().hp) > 0.0
 
 func _physics_process(delta: float) -> void:

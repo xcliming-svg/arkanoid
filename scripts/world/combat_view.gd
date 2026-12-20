@@ -2,6 +2,7 @@ extends Node2D
 ## Draw from the real world snapshot inside the existing battlefield camera.
 const Combat = preload("res://scripts/world/combat_world.gd")
 const SHEET_PATH := "res://local/legion/spritesheet.png"
+const FX_FONT = preload("res://assets/ui/fonts/fusion-pixel-10px-proportional-latin.ttf")
 var combat: Combat
 var field_id: StringName
 var sheet: Texture2D
@@ -9,6 +10,9 @@ var drop_textures: Dictionary = {}
 var environment: BattlefieldEnvironment
 var _snapshot: Dictionary = {}
 var _overlay: Node2D
+var _cores: Dictionary = {}
+var _fx_textures: Dictionary = {}
+var _fx_catalog: Dictionary = {}
 
 func _ready() -> void:
 	_overlay = Node2D.new()
@@ -16,6 +20,7 @@ func _ready() -> void:
 	_overlay.z_index = 2 # Relative to CombatView (world z=3).
 	add_child(_overlay)
 	_overlay.draw.connect(_draw_overlay)
+	_load_fx()
 	visibility_changed.connect(_prepare_frame)
 
 func configure(value: Combat, id: StringName) -> void:
@@ -26,6 +31,8 @@ func configure(value: Combat, id: StringName) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if sheet == null and ResourceLoader.exists(SHEET_PATH,"Texture2D"):
 		sheet = ResourceLoader.load(SHEET_PATH,"Texture2D") as Texture2D
+	if combat != null:
+		combat.fx.configure_atlas(sheet)
 	if sheet == null and value != null:
 		push_warning("Monster atlas unavailable, using fallback and skipping shadows: " + SHEET_PATH)
 	if drop_textures.is_empty():
@@ -65,20 +72,13 @@ func _draw() -> void:
 	if data.enemy.blockade_active:
 		var line_y: float = data.enemy.blockade_y
 		draw_line(Vector2(0,line_y),Vector2(p.field_width,line_y),Color("#80e6ff"),3.0)
-	for warning in data.enemy.warnings:
-		var origin: Vector2 = warning.origin
-		var ray := Vector2.DOWN.rotated(deg_to_rad(warning.angle))
-		var length := (float(p.wall_top)-origin.y)/ray.y
-		if not is_zero_approx(ray.x):
-			length = minf(length,((float(p.field_width) if ray.x>0 else 0.0)-origin.x)/ray.x)
-		var color := Color("#ffd078") if warning.ticks>15 else Color("#ff7956")
-		draw_line(origin,origin+ray*length,Color(color,0.52),2.0)
-		draw_arc(origin,6,0,TAU,12,color,2)
+	_draw_corpses()
 	for f in data.player.fields:
 		if combat.sim.ended:
 			break
 		var tint := Color(0.95,0.35,0.10,0.20) if f.kind == "field" else Color(0.32,0.75,1.0,0.20)
-		draw_circle(f.position,f.radius,tint)
+		draw_colored_polygon(_ring_points(f.position,f.radius),tint)
+		draw_polyline(_ring_points(f.position,f.radius,true),Color(tint,0.68),2.0)
 	for u in data.enemy.units:
 		var r: Rect2 = u.rect
 		if sheet != null:
@@ -106,6 +106,7 @@ func _draw() -> void:
 		if u.windup:
 			draw_circle(r.get_center(),minf(r.size.x,r.size.y)*0.38,Color(1.0,0.35,0.23,0.25))
 		_draw_effects(u,r)
+		_draw_status(u,r,data.player.get("burns",{}),int(data.enemy.tick))
 
 func _draw_overlay() -> void:
 	if _snapshot.is_empty() or combat == null:
@@ -125,19 +126,19 @@ func _draw_overlay() -> void:
 			_overlay.draw_string(ThemeDB.fallback_font,Vector2(effect.position)+Vector2(-8,-14),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#DC3C46"))
 		else:
 			_overlay.draw_circle(effect.position,3.0,Color(1,1,1,0.55))
+	_draw_bursts()
 	for projectile in data.enemy.projectiles:
-		var color: Color = {"fire":Color("#ff9955"),"ice":Color("#7ed9ff"),"magic":Color("#c09aff"),"siege":Color("#e9a6c0")}.get(projectile.element,Color.WHITE)
-		_overlay.draw_circle(projectile.position,projectile.radius,color)
-	for ball in data.player.balls:
-		if combat.sim.ended:
-			break
-		var texture: Texture2D = drop_textures.get(ball.visual_key)
-		var size := Vector2.ONE * float(ball.radius)*2.0
-		if texture != null:
-			_overlay.draw_texture_rect(texture,Rect2(Vector2(ball.position)-size*0.5,size),false)
-		else:
-			var color: Color = {"fire":Color("#F59632"),"explosion":Color("#F59632"),"ice":Color("#468CE6")}.get(ball.visual_key,Color("#F0EEF5"))
-			_overlay.draw_circle(ball.position,ball.radius,color)
+		_draw_trail(projectile,combat.fx.enemy_trails,Color("#ed5578"))
+	if not combat.sim.ended:
+		for ball in data.player.balls:
+			_draw_trail(ball,combat.fx.player_trails,_ball_tint(ball))
+	_draw_warnings(data.enemy.warnings,p)
+	for projectile in data.enemy.projectiles:
+		_draw_core(projectile,true)
+	if not combat.sim.ended:
+		for ball in data.player.balls:
+			_draw_core(ball,false)
+	_draw_labels()
 	var half_width: float = data.player.shield_half_width
 	if not combat.sim.ended and half_width > 0:
 		var center := float(p.field_width)*0.5
@@ -159,12 +160,12 @@ func _draw_effects(u: Dictionary, r: Rect2) -> void:
 	if u.exposed:
 		draw_line(r.position,r.end,Color("#ffae65"),2)
 		draw_line(Vector2(r.end.x,r.position.y),Vector2(r.position.x,r.end.y),Color("#ffae65"),2)
-	if u.effect in ["공격력 증가","양옆 공격 강화","속도 증가","양옆 가속"]:
-		var direction := Vector2.RIGHT if u.effect in ["속도 증가","양옆 가속"] else Vector2.UP
+	if u.attack_aura or u.speed_aura:
+		var direction := Vector2.RIGHT if u.speed_aura else Vector2.UP
 		draw_polyline(PackedVector2Array([c-direction*5+direction.orthogonal()*6,c+direction*5,c-direction*5-direction.orthogonal()*6]),Color("#fff5bb"),3)
-	if u.effect in ["피해 감소","3초 보호막"]:
+	if u.defense_aura or u.temp_barrier>0:
 		draw_rect(Rect2(c-Vector2(6,6),Vector2(12,12)),Color("#afeaff"),false,2)
-	if u.healing or u.effect in ["치유","자기 회복"]:
+	if u.healing:
 		draw_rect(Rect2(c-Vector2(7,2),Vector2(14,4)),Color("#68ffae"))
 		draw_rect(Rect2(c-Vector2(2,7),Vector2(4,14)),Color("#68ffae"))
 	var mark := r.position + Vector2(5,6)
@@ -174,3 +175,186 @@ func _draw_effects(u: Dictionary, r: Rect2) -> void:
 		draw_rect(Rect2(mark+Vector2(-3,5),Vector2(6,6)),Color("#7abaff"))
 	if u.speed_aura:
 		draw_circle(mark+Vector2(0,16),3.0,Color("#ffe066"))
+
+# Procedural 15px cores are generated once, not per projectile. PixelFX sheets are
+# reserved for transient effects; no animated actor or decorative danger bullets.
+func _load_fx() -> void:
+	var folder := "res://assets/fx/pixelfx/"
+	if FileAccess.file_exists(folder+"catalog.json"):
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder+"catalog.json"))
+		if data is Dictionary:
+			_fx_catalog = data.get("effects",{})
+			for name: String in _fx_catalog:
+				var path := folder+name+".png"
+				if ResourceLoader.exists(path,"Texture2D"):
+					_fx_textures[name] = load(path)
+	if _fx_textures.size()!=8:
+		push_warning("PixelFX catalog incomplete: %d/8 sheets" % _fx_textures.size())
+	for key in ["normal","aux","fire","ice","explosion","crit","knock","pierce","icicle","enemy","enemy_fire","enemy_ice","enemy_magic","enemy_siege"]:
+		var enemy: bool = key.begins_with("enemy")
+		var base: Color = {"normal":Color("#80d9f5"),"aux":Color("#6598ff"),"fire":Color("#ff783b"),"ice":Color("#67bff5"),"explosion":Color("#ffa938"),"crit":Color("#fbc85c"),"knock":Color("#d6a6ff"),"pierce":Color("#7fffe2"),"icicle":Color("#a3f0ff"),"enemy":Color("#ee4b73"),"enemy_fire":Color("#ff783b"),"enemy_ice":Color("#6599dc"),"enemy_magic":Color("#b67cff"),"enemy_siege":Color("#e59caa")}.get(key,Color.WHITE)
+		var img := Image.create(15,15,false,Image.FORMAT_RGBA8)
+		for y in range(15):
+			for x in range(15):
+				var d := Vector2(x-7,y-7)
+				var distance := d.length()
+				if enemy:
+					distance = absf(d.x)+absf(d.y)
+				elif key=="icicle" or key=="pierce":
+					distance = absf(d.x)*1.45+absf(d.y)*0.8
+				if distance>7.0:
+					continue
+				var tint := Color("#31192f") if enemy else Color("#29405e")
+				if distance<=5.6:
+					tint=base
+				if distance<=3.4:
+					tint=Color("#ffd2ac") if enemy else Color("#f2fcff")
+				if distance<=2 and not enemy:
+					tint=Color.WHITE
+				img.set_pixel(x,y,tint)
+		_cores[key] = ImageTexture.create_from_image(img)
+
+func _ball_tint(ball: Dictionary) -> Color:
+	return {"fire":Color("#ffa64e"),"ice":Color("#81eaff"),"explosion":Color("#ffcc75"),"crit":Color("#fff29a")}.get(ball.get("skill","") if ball.get("skill","")=="crit" else ball.get("visual_key","normal"),Color("#8cdaff"))
+
+func _draw_core(p: Dictionary, enemy: bool) -> void:
+	var key := str(p.get("visual_key","normal"))
+	if enemy:
+		key = "enemy"
+		var element := str(p.get("element","physical"))
+		if _cores.has("enemy_"+element):
+			key = "enemy_"+element
+	else:
+		match str(p.get("skill","")):
+			"crit","knock","pierce":
+				key = str(p.skill)
+			"icicle","icicle_child":
+				key = "icicle"
+			_:
+				if p.get("render_role","")=="aux" and key=="normal":
+					key="aux"
+	var texture: Texture2D = _cores.get(key)
+	var center: Vector2 = p.position
+	var radius := float(p.radius)
+	var size := Vector2.ONE*radius*2.0
+	if texture != null:
+		_overlay.draw_texture_rect(texture,Rect2(center-size*0.5,size),false)
+	else:
+		_overlay.draw_rect(Rect2(center-size*0.5,size),Color("#ee4b73") if enemy else Color("#a4eaff"))
+	if not enemy and p.get("skill","")=="chainbomb":
+		_overlay.draw_polyline(_ring_points(center,radius+2.0,true),Color("#ffb44e"),1)
+
+func _draw_trail(p: Dictionary, trails: Dictionary, tint: Color) -> void:
+	var samples: PackedVector2Array = trails.get(p.id,PackedVector2Array())
+	if samples.size()<2:
+		return
+	var radius := float(p.radius)
+	for i in range(samples.size()-1):
+		var factor := float(i+1)/float(samples.size())
+		var width := maxf(1.0,radius*factor*0.85)
+		_overlay.draw_line(samples[i].round(),samples[i+1].round(),Color(tint,0.12+factor*0.37),width)
+
+func _ring_points(center: Vector2,radius: float,close: bool=false) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in range(17 if close else 16):
+		points.append((center+Vector2.from_angle(TAU*float(i)/16.0)*radius).round())
+	return points
+
+func _draw_warnings(warnings: Array, p: Dictionary) -> void:
+	for warning: Dictionary in warnings:
+		var origin: Vector2 = warning.origin
+		var ray := Vector2.DOWN.rotated(deg_to_rad(warning.angle))
+		if ray.y<=0.0001:
+			continue
+		var length := maxf(0.0,(float(p.wall_top)-origin.y)/ray.y)
+		if not is_zero_approx(ray.x):
+			length = maxf(0.0,minf(length,((float(p.field_width) if ray.x>0 else 0.0)-origin.x)/ray.x))
+		var color := Color("#ffbd70") if int(warning.ticks)>15 else Color("#ff7956")
+		_overlay.draw_dashed_line(origin,origin+ray*length,Color(color,0.36),1.0,9.0)
+		_overlay.draw_rect(Rect2(origin-Vector2(2,2),Vector2(4,4)),color)
+
+func _draw_status(u: Dictionary,r: Rect2,burns: Dictionary,tick: int) -> void:
+	var id: int = u.instance_id
+	if burns.has(id) and int(burns[id].end)>tick:
+		for i in range(4):
+			var phase := float((tick+id*7+i*5)%24)/24.0
+			var pos := Vector2(r.position.x+r.size.x*(float(i)+0.5)/4.0,r.end.y-r.size.y*phase)
+			draw_rect(Rect2(pos.round(),Vector2(2,4)*(1.0-phase*0.4)),Color("#ff9c38") if i%2==0 else Color("#ffe6a0"))
+	if float(u.get("slow",0))>0 or u.get("stopped",false):
+		for i in range(4):
+			var point := Vector2(r.position.x+r.size.x*float(i)/3.0,r.end.y-3).round()
+			draw_colored_polygon(PackedVector2Array([point+Vector2(-2,1),point+Vector2(0,-5),point+Vector2(3,1)]),Color("#93edff"))
+	if u.get("stopped",false):
+		draw_rect(r.grow(-2),Color("#a8e8ff"),false,1.0)
+	var motion: Vector2 = u.get("motion",Vector2.ZERO)
+	var knock: Vector2 = u.get("knock",Vector2.ZERO)
+	if not knock.is_zero_approx() and not motion.is_zero_approx() and motion.dot(knock)>0.0:
+		var backward := -motion.normalized()
+		for i in range(3):
+			var point := r.get_center()+backward*(r.size.x*0.4+float(i)*4.0)+backward.orthogonal()*float(i-1)*5.0
+			draw_rect(Rect2(point.round(),Vector2(3,2)),Color("#cab2a2",0.6))
+
+func _draw_corpses() -> void:
+	for corpse: Dictionary in combat.fx.corpses:
+		var clock := combat.fx.clock
+		var u := clampf(float(clock-corpse.start)/float(corpse.settle-corpse.start),0,1)
+		var fade := clampf(float(corpse.end-clock)/48.0,0,1)
+		for piece: Dictionary in corpse.pieces:
+			if u>=1.0 and not piece.settle:
+				continue
+			var position: Vector2 = Vector2(piece.origin).lerp(piece.dest,1.0-pow(1.0-u,2.0))
+			position.y -= sin(u*PI)*10.0
+			position = position.clamp(combat.fx.field.position,combat.fx.field.end-Vector2.ONE*3)
+			var tint: Color = piece.tint
+			if u>=1.0:
+				tint = tint.darkened(0.45)
+			tint.a = fade if piece.settle else 1.0-u*0.95
+			draw_rect(Rect2(position.round(),Vector2.ONE*float(piece.size)),tint)
+
+func _draw_bursts() -> void:
+	var tick := combat.fx.clock
+	for burst: Dictionary in combat.fx.bursts:
+		var u := clampf(float(tick-burst.start)/float(burst.end-burst.start),0,1)
+		var style: String = burst.style
+		var pos: Vector2 = burst.position
+		var radius := float(burst.radius)
+		var texture: Texture2D = _fx_textures.get(style)
+		if texture!=null and burst.kind in ["hit","death","burst","wall","knock","phase","barrier_break"]:
+			var meta: Dictionary = _fx_catalog[style]
+			var frame := mini(int(meta.frames)-1,floori(u*float(meta.frames)))
+			var size := Vector2(meta.w,meta.h)
+			var factor := clampf(radius*2.0/size.x,0.4,3.5)
+			if burst.kind=="burst":
+				factor = clampf(radius*3.1/size.x,0.5,6.0)
+			var region := Rect2(Vector2(frame%int(meta.cols),floori(float(frame)/float(meta.cols)))*size,size)
+			var pivot := Vector2(meta.pivot[0],meta.pivot[1])
+			_overlay.draw_texture_rect_region(texture,Rect2((pos-pivot*factor).round(),size*factor),region,Color(1,1,1,1.0-u*0.35))
+		elif burst.kind=="heal":
+			var tint := Color("#a6ffb5",1.0-u)
+			_overlay.draw_rect(Rect2(pos+Vector2(-5,-1),Vector2(10,2)),tint)
+			_overlay.draw_rect(Rect2(pos+Vector2(-1,-5),Vector2(2,10)),tint)
+		else:
+			var tint := Color(burst.tint,1.0-u)
+			for i in range(4):
+				var d := Vector2.from_angle(TAU*float(i)/4.0+float(burst.seq%7)*0.17)
+				var point := (pos+d*(radius*0.5+u*8)).round()
+				_overlay.draw_rect(Rect2(point,Vector2(2,2)),tint)
+
+func _draw_labels() -> void:
+	var font := FX_FONT
+	var zoom := maxf(0.1,get_global_transform_with_canvas().get_scale().x)
+	for entry: Dictionary in combat.fx.labels:
+		var u := clampf(float(combat.fx.clock-entry.start)/float(entry.end-entry.start),0,1)
+		var size := maxi(8,roundi((15.0 if entry.crit or entry.kind=="wall" else 11.0)/zoom))
+		var label: String = combat.fx.amount_text(entry.amount)
+		if entry.kind=="block":
+			label="0"
+		elif entry.kind=="heal":
+			label="+"+label
+		elif entry.kind=="wall":
+			label="-"+label
+		var pos := Vector2(entry.position) + Vector2(-4,-6-u*19)/zoom
+		pos = pos.clamp(Vector2.ZERO,combat.fx.field.end-Vector2(28,0))
+		var alpha := clampf((1.0-u)*3,0,1)
+		_overlay.draw_string(font,pos+Vector2.ONE/zoom,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(0.04,0.03,0.06,alpha))
+		_overlay.draw_string(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(entry.tint,alpha))
