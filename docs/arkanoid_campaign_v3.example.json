@@ -1,0 +1,1031 @@
+{
+  "meta": {
+    "schema_version": 3,
+    "content_revision": "example-2026-12-18",
+    "profile": "fixture",
+    "tick_hz": 60,
+    "description": "S08 부분 구조 예시. 전체 49종/16맵 또는 V3 전체 병력표가 아니며 production 로드 및 배포 금지."
+  },
+  "campaign": {
+    "stage_order": [
+      8
+    ],
+    "expected_enemy_ids": [
+      "2",
+      "20",
+      "24",
+      "25",
+      "27"
+    ],
+    "boss_per_stage": 1
+  },
+  "rules": {
+    "grid_px": 32,
+    "field_safe_zone_px": 64,
+    "primary_lane_min_px": 64,
+    "cross_lane_min_px": 32,
+    "clock": {
+      "normal": "countdown",
+      "boss": "elapsed",
+      "boss_time_limit_s": null,
+      "normal_end": "enter_boss",
+      "boss_end": "body_defeated",
+      "castle_death_priority": true
+    },
+    "transition": {
+      "clear_normal_units": true,
+      "clear_normal_pending": true,
+      "clear_projectiles": true,
+      "preserve_player_state": true,
+      "preserve_earned_drops": true,
+      "clear_boss_adds_on_victory": true,
+      "settlement_max_ticks": 90
+    },
+    "limits": {
+      "max_pending_per_admission_group": 1,
+      "max_actions_per_unit_tick": 8,
+      "max_event_chain_depth": 8,
+      "max_events_per_tick": 4096,
+      "max_projectile_generation": 1,
+      "max_spawn_generation": 1
+    },
+    "seed_policy": {
+      "mode": "campaign_seed",
+      "persist_on_retry": true
+    }
+  },
+  "arena_profiles": {
+    "summer": {
+      "width_px": 1280,
+      "wall_top_px": 608,
+      "stop_y_px": 544,
+      "blockade_y_px": 256,
+      "lanes": {
+        "left": {
+          "x_cell": 1,
+          "width_cells": 11
+        },
+        "center": {
+          "x_cell": 14,
+          "width_cells": 12
+        },
+        "right": {
+          "x_cell": 28,
+          "width_cells": 11
+        }
+      }
+    }
+  },
+  "damage_types": {
+    "physical": {},
+    "fire": {},
+    "ice": {},
+    "magic": {}
+  },
+  "projectiles": {
+    "boss_shot": {
+      "speed_px_s": 165,
+      "radius_px": 9,
+      "trajectory": {
+        "kind": "straight"
+      },
+      "lifetime_s": 10,
+      "interceptable_by_ball": true,
+      "pierce_count": 0,
+      "split": null
+    }
+  },
+  "effects": {
+    "heal_5": {
+      "kind": "heal",
+      "amount": {
+        "basis": "target_max_hp_pct",
+        "value": 5
+      },
+      "duration_s": 0,
+      "stacking": {
+        "group": "heal",
+        "policy": "independent",
+        "max_stacks": 1
+      },
+      "allow_boss_body": false
+    }
+  },
+  "attacks": {
+    "melee_2": {
+      "kind": "melee",
+      "damage": {
+        "amount": 0.389,
+        "type": "physical"
+      },
+      "target": {
+        "kind": "castle"
+      },
+      "range_px": 64,
+      "windup_s": 0.55,
+      "period_s": 2.62,
+      "projectile_id": null,
+      "angles_deg": [],
+      "on_hit_effect_ids": [],
+      "cancel_on": [
+        "death",
+        "stop"
+      ],
+      "priority": 20,
+      "channel": "attack"
+    },
+    "melee_20": {
+      "kind": "melee",
+      "damage": {
+        "amount": 0.598,
+        "type": "physical"
+      },
+      "target": {
+        "kind": "castle"
+      },
+      "range_px": 64,
+      "windup_s": 0.55,
+      "period_s": 2.62,
+      "projectile_id": null,
+      "angles_deg": [],
+      "on_hit_effect_ids": [],
+      "cancel_on": [
+        "death",
+        "stop"
+      ],
+      "priority": 20,
+      "channel": "attack"
+    },
+    "melee_25": {
+      "kind": "melee",
+      "damage": {
+        "amount": 0.598,
+        "type": "physical"
+      },
+      "target": {
+        "kind": "castle"
+      },
+      "range_px": 64,
+      "windup_s": 0.55,
+      "period_s": 3,
+      "projectile_id": null,
+      "angles_deg": [],
+      "on_hit_effect_ids": [],
+      "cancel_on": [
+        "death",
+        "stop"
+      ],
+      "priority": 20,
+      "channel": "attack"
+    },
+    "boss24_shot": {
+      "kind": "projectile",
+      "damage": {
+        "amount": 4.9,
+        "type": "physical"
+      },
+      "target": {
+        "kind": "castle"
+      },
+      "range_px": 400,
+      "windup_s": 1.14,
+      "period_s": 4.16,
+      "projectile_id": "boss_shot",
+      "angles_deg": [
+        -12,
+        12
+      ],
+      "on_hit_effect_ids": [],
+      "cancel_on": [
+        "death",
+        "stop"
+      ],
+      "priority": 100,
+      "channel": "attack"
+    }
+  },
+  "movements": {
+    "march": {
+      "base_mult": 1,
+      "loop": false,
+      "steps": [
+        {
+          "op": "advance",
+          "speed_mult": 1,
+          "until": {
+            "op": "at_front_limit"
+          }
+        }
+      ]
+    },
+    "shield_march": {
+      "base_mult": 0.8,
+      "loop": false,
+      "steps": [
+        {
+          "op": "advance",
+          "speed_mult": 1,
+          "until": {
+            "op": "at_front_limit"
+          }
+        }
+      ]
+    },
+    "support_follow": {
+      "base_mult": 0.8,
+      "loop": false,
+      "steps": [
+        {
+          "op": "follow_allies",
+          "selector": {
+            "scope": "same_encounter",
+            "tags_all": [
+              "frontline"
+            ],
+            "max_targets": 4,
+            "sort": "nearest",
+            "exclude_self": true,
+            "include_boss_body": false
+          },
+          "desired_offset_px": [
+            0,
+            -64
+          ],
+          "max_speed_mult": 1.1
+        }
+      ]
+    },
+    "hold_range": {
+      "base_mult": 1,
+      "loop": false,
+      "steps": [
+        {
+          "op": "advance",
+          "speed_mult": 1,
+          "until": {
+            "op": "at_attack_range"
+          }
+        },
+        {
+          "op": "hold",
+          "duration_s": null
+        }
+      ]
+    }
+  },
+  "abilities": {
+    "heal_nearby": {
+      "trigger": {
+        "event": "interval",
+        "interval_s": 3,
+        "start_delay_s": 3
+      },
+      "condition": {
+        "op": "always"
+      },
+      "channel": "support",
+      "priority": 25,
+      "cooldown_s": 0,
+      "max_uses": null,
+      "cancel_on": [
+        "death",
+        "stop"
+      ],
+      "actions": [
+        {
+          "op": "apply_effect",
+          "effect_id": "heal_5",
+          "target": {
+            "scope": "same_encounter",
+            "tags_all": [
+              "frontline"
+            ],
+            "radius_px": 95,
+            "max_targets": 6,
+            "sort": "lowest_hp_ratio",
+            "exclude_self": true,
+            "include_boss_body": false
+          }
+        }
+      ]
+    },
+    "boss24_rage": {
+      "trigger": {
+        "event": "manual"
+      },
+      "condition": {
+        "op": "always"
+      },
+      "channel": "phase",
+      "priority": 100,
+      "cooldown_s": 0,
+      "max_uses": 1,
+      "cancel_on": [
+        "death"
+      ],
+      "actions": [
+        {
+          "op": "set_modifier",
+          "key": "boss24_period",
+          "attribute": "attack_period_mult",
+          "value": 0.82,
+          "duration_s": null
+        },
+        {
+          "op": "dash",
+          "direction": [
+            0,
+            1
+          ],
+          "distance_px": 96,
+          "warning_s": 1.14,
+          "duration_s": 1.1
+        }
+      ]
+    }
+  },
+  "reward_profiles": {
+    "normal_reward": {
+      "coin_mode": "stage_scaled",
+      "heart_policy": "existing_normal",
+      "eligible_causes": [
+        "damage"
+      ],
+      "grant_once": true
+    },
+    "boss_reward": {
+      "coin_mode": "fixed",
+      "heart_policy": "existing_boss",
+      "eligible_causes": [
+        "boss_victory"
+      ],
+      "grant_once": true
+    },
+    "no_reward": {
+      "coin_mode": "none",
+      "heart_policy": "none",
+      "eligible_causes": [],
+      "grant_once": true
+    }
+  },
+  "presentation_profiles": {
+    "monster_default": {
+      "sprite_source": "existing_enemy_catalog",
+      "telegraph_id": "default_role",
+      "sound_id": null,
+      "show_local_hp": "on_hit"
+    },
+    "boss_default": {
+      "sprite_source": "existing_enemy_catalog",
+      "telegraph_id": "boss",
+      "sound_id": null,
+      "show_local_hp": "boss_hud"
+    }
+  },
+  "variants": {
+    "normal": {
+      "role": "regular",
+      "stats_patch": {},
+      "inherit_attacks": true,
+      "inherit_abilities": true,
+      "reward_profile_id": "normal_reward",
+      "presentation_id": "monster_default"
+    },
+    "boss": {
+      "role": "boss_body",
+      "stats_patch": {},
+      "inherit_attacks": false,
+      "inherit_abilities": false,
+      "reward_profile_id": "boss_reward",
+      "presentation_id": "boss_default"
+    },
+    "boss_guard": {
+      "role": "dedicated_guard",
+      "stats_patch": {},
+      "inherit_attacks": true,
+      "inherit_abilities": true,
+      "reward_profile_id": "no_reward",
+      "presentation_id": "monster_default"
+    },
+    "boss_add": {
+      "role": "reinforcement",
+      "stats_patch": {},
+      "inherit_attacks": true,
+      "inherit_abilities": true,
+      "reward_profile_id": "no_reward",
+      "presentation_id": "monster_default"
+    }
+  },
+  "enemies": {
+    "2": {
+      "name": "푸른 유령",
+      "first_stage": 1,
+      "tags": [
+        "light",
+        "fast"
+      ],
+      "allowed_variants": [
+        "normal",
+        "boss_add"
+      ],
+      "stats": {
+        "hp": 19,
+        "size_px": 32,
+        "move_speed_px_s": 40.52,
+        "barrier": {
+          "kind": "none",
+          "hp": 0
+        },
+        "resist_pct": {}
+      },
+      "attack_ids": [
+        "melee_2"
+      ],
+      "movement_id": "march",
+      "ability_ids": [],
+      "reward": {
+        "profile_id": "normal_reward",
+        "coin_base": 1
+      },
+      "presentation_id": "monster_default"
+    },
+    "20": {
+      "name": "암흑 가시귀",
+      "first_stage": 8,
+      "tags": [
+        "frontline",
+        "shield"
+      ],
+      "allowed_variants": [
+        "normal",
+        "boss_guard",
+        "boss_add"
+      ],
+      "stats": {
+        "hp": 22,
+        "size_px": 32,
+        "move_speed_px_s": 22,
+        "barrier": {
+          "kind": "front",
+          "hp": 10
+        },
+        "resist_pct": {
+          "physical": 30
+        }
+      },
+      "attack_ids": [
+        "melee_20"
+      ],
+      "movement_id": "shield_march",
+      "ability_ids": [],
+      "reward": {
+        "profile_id": "normal_reward",
+        "coin_base": 4
+      },
+      "presentation_id": "monster_default"
+    },
+    "24": {
+      "name": "광폭 야수",
+      "first_stage": 8,
+      "tags": [
+        "boss"
+      ],
+      "allowed_variants": [
+        "boss"
+      ],
+      "stats": {
+        "hp": 45,
+        "size_px": 32,
+        "move_speed_px_s": 30.1,
+        "barrier": {
+          "kind": "none",
+          "hp": 0
+        },
+        "resist_pct": {}
+      },
+      "attack_ids": [],
+      "movement_id": "hold_range",
+      "ability_ids": [],
+      "reward": {
+        "profile_id": "normal_reward",
+        "coin_base": 4
+      },
+      "presentation_id": "monster_default"
+    },
+    "25": {
+      "name": "녹색 포식자",
+      "first_stage": 8,
+      "tags": [
+        "frontline",
+        "tank"
+      ],
+      "allowed_variants": [
+        "normal",
+        "boss_add"
+      ],
+      "stats": {
+        "hp": 45,
+        "size_px": 32,
+        "move_speed_px_s": 22,
+        "barrier": {
+          "kind": "none",
+          "hp": 0
+        },
+        "resist_pct": {}
+      },
+      "attack_ids": [
+        "melee_25"
+      ],
+      "movement_id": "shield_march",
+      "ability_ids": [],
+      "reward": {
+        "profile_id": "normal_reward",
+        "coin_base": 4
+      },
+      "presentation_id": "monster_default"
+    },
+    "27": {
+      "name": "역병 망령",
+      "first_stage": 8,
+      "tags": [
+        "support",
+        "healer"
+      ],
+      "allowed_variants": [
+        "normal",
+        "boss_add"
+      ],
+      "stats": {
+        "hp": 32,
+        "size_px": 32,
+        "move_speed_px_s": 22,
+        "barrier": {
+          "kind": "none",
+          "hp": 0
+        },
+        "resist_pct": {}
+      },
+      "attack_ids": [],
+      "movement_id": "support_follow",
+      "ability_ids": [
+        "heal_nearby"
+      ],
+      "reward": {
+        "profile_id": "normal_reward",
+        "coin_base": 2
+      },
+      "presentation_id": "monster_default"
+    }
+  },
+  "formations": {
+    "heal_cell": {
+      "mode": "explicit_slots",
+      "mirror": false,
+      "slots": [
+        {
+          "x_cell": 0,
+          "y_cell": 0,
+          "role": "front"
+        },
+        {
+          "x_cell": 1,
+          "y_cell": 0,
+          "role": "support"
+        },
+        {
+          "x_cell": 2,
+          "y_cell": 0,
+          "role": "front"
+        },
+        {
+          "x_cell": 0,
+          "y_cell": 2,
+          "role": "front"
+        },
+        {
+          "x_cell": 1,
+          "y_cell": 2,
+          "role": "front"
+        },
+        {
+          "x_cell": 2,
+          "y_cell": 2,
+          "role": "front"
+        }
+      ]
+    },
+    "raid_block": {
+      "mode": "row_grid",
+      "columns": 4,
+      "row_roles": [
+        "light",
+        "light"
+      ]
+    }
+  },
+  "squads": {
+    "heal_squad": {
+      "formation_id": "heal_cell",
+      "movement_id": "support_follow",
+      "speed_mult": 1,
+      "members_by_role": {
+        "front": [
+          {
+            "enemy_id": "20",
+            "variant_id": "normal",
+            "count": 5,
+            "movement_id": "shield_march"
+          }
+        ],
+        "support": [
+          {
+            "enemy_id": "27",
+            "variant_id": "normal",
+            "count": 1,
+            "movement_id": "support_follow"
+          }
+        ]
+      },
+      "break_rule": {
+        "survivor_ratio_lte": 0.5,
+        "frontline_lost": true,
+        "mode": "individual"
+      }
+    },
+    "normal_raid": {
+      "formation_id": "raid_block",
+      "movement_id": "march",
+      "speed_mult": 1.2,
+      "members_by_role": {
+        "light": [
+          {
+            "enemy_id": "2",
+            "variant_id": "normal",
+            "count": "fill"
+          }
+        ]
+      },
+      "break_rule": {
+        "survivor_ratio_lte": 0.5,
+        "frontline_lost": false,
+        "mode": "individual"
+      }
+    },
+    "boss_raid": {
+      "formation_id": "raid_block",
+      "movement_id": "march",
+      "speed_mult": 0.85,
+      "members_by_role": {
+        "light": [
+          {
+            "enemy_id": "2",
+            "variant_id": "boss_add",
+            "count": "fill"
+          }
+        ]
+      },
+      "break_rule": {
+        "survivor_ratio_lte": 0.5,
+        "frontline_lost": false,
+        "mode": "individual"
+      }
+    },
+    "boss_heal_squad": {
+      "formation_id": "heal_cell",
+      "movement_id": "support_follow",
+      "speed_mult": 1,
+      "members_by_role": {
+        "front": [
+          {
+            "enemy_id": "20",
+            "variant_id": "boss_add",
+            "count": 5,
+            "movement_id": "shield_march"
+          }
+        ],
+        "support": [
+          {
+            "enemy_id": "27",
+            "variant_id": "boss_add",
+            "count": 1,
+            "movement_id": "support_follow"
+          }
+        ]
+      },
+      "break_rule": {
+        "survivor_ratio_lte": 0.5,
+        "frontline_lost": true,
+        "mode": "individual"
+      }
+    }
+  },
+  "encounters": {
+    "intro_heal": {
+      "squad_instances": [
+        {
+          "id": "c",
+          "squad_id": "heal_squad",
+          "lane_id": "center",
+          "anchor": "top_center",
+          "offset_cells": [
+            0,
+            0
+          ],
+          "admission_group": "center"
+        }
+      ],
+      "tactical_tags": [
+        "F07",
+        "teach_heal"
+      ]
+    },
+    "normal_wings": {
+      "squad_instances": [
+        {
+          "id": "l",
+          "squad_id": "normal_raid",
+          "lane_id": "left",
+          "anchor": "top_center",
+          "offset_cells": [
+            0,
+            0
+          ],
+          "admission_group": "wings"
+        },
+        {
+          "id": "r",
+          "squad_id": "normal_raid",
+          "lane_id": "right",
+          "anchor": "top_center",
+          "offset_cells": [
+            0,
+            0
+          ],
+          "admission_group": "wings"
+        }
+      ],
+      "tactical_tags": [
+        "F08"
+      ]
+    },
+    "boss_wings": {
+      "squad_instances": [
+        {
+          "id": "l",
+          "squad_id": "boss_raid",
+          "lane_id": "left",
+          "anchor": "top_center",
+          "offset_cells": [
+            0,
+            0
+          ],
+          "admission_group": "boss_wings"
+        },
+        {
+          "id": "r",
+          "squad_id": "boss_raid",
+          "lane_id": "right",
+          "anchor": "top_center",
+          "offset_cells": [
+            0,
+            0
+          ],
+          "admission_group": "boss_wings"
+        }
+      ],
+      "tactical_tags": [
+        "boss_add"
+      ]
+    },
+    "boss_support": {
+      "squad_instances": [
+        {
+          "id": "l",
+          "squad_id": "boss_heal_squad",
+          "lane_id": "left",
+          "anchor": "top_center",
+          "offset_cells": [
+            0,
+            0
+          ],
+          "admission_group": "boss_support"
+        },
+        {
+          "id": "r",
+          "squad_id": "boss_heal_squad",
+          "lane_id": "right",
+          "anchor": "top_center",
+          "offset_cells": [
+            0,
+            0
+          ],
+          "admission_group": "boss_support"
+        }
+      ],
+      "tactical_tags": [
+        "boss_add",
+        "support"
+      ]
+    }
+  },
+  "boss_profiles": {
+    "s08_boss": {
+      "body": {
+        "enemy_id": "24",
+        "variant_id": "boss",
+        "anchor": "top_center"
+      },
+      "initial_guards": [
+        {
+          "id": "guard_l",
+          "enemy_id": "20",
+          "variant_id": "boss_guard",
+          "offset_px": [
+            -128,
+            0
+          ],
+          "link_id": "guard_pair"
+        },
+        {
+          "id": "guard_r",
+          "enemy_id": "20",
+          "variant_id": "boss_guard",
+          "offset_px": [
+            128,
+            0
+          ],
+          "link_id": "guard_pair"
+        }
+      ],
+      "phases": [
+        {
+          "id": "base",
+          "hp_pct_lte": 100,
+          "on_enter_ability_ids": []
+        },
+        {
+          "id": "rage",
+          "hp_pct_lte": 50,
+          "on_enter_ability_ids": [
+            "boss24_rage"
+          ]
+        }
+      ],
+      "initial_encounter_ids": [
+        "boss_wings"
+      ],
+      "reinforcement_events": [
+        {
+          "id": "boss_pulse",
+          "clock": "boss_elapsed",
+          "at_s": 15,
+          "repeat_every_s": 15,
+          "until_s": null,
+          "max_runs": null,
+          "encounter_id": "boss_wings",
+          "priority": 20,
+          "ttl_s": 5,
+          "overflow": "wait_then_expire",
+          "tags": [],
+          "learn_ids": [],
+          "alternatives": [
+            {
+              "condition": {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "phase_is",
+                    "phase_id": "rage"
+                  },
+                  {
+                    "op": "occurrence_mod",
+                    "modulus": 2,
+                    "remainder": 0
+                  }
+                ]
+              },
+              "encounter_id": "boss_support"
+            }
+          ]
+        }
+      ],
+      "reinforcement_limits": {
+        "max_alive_units": 112,
+        "max_alive_cells": 149,
+        "max_pending_groups": 1,
+        "include_dedicated_guards": false
+      },
+      "victory": "body_defeated",
+      "guard_links": [
+        {
+          "id": "guard_pair",
+          "member_ids": [
+            "guard_l",
+            "guard_r"
+          ],
+          "active_when": "all_alive",
+          "respawn": false
+        }
+      ]
+    }
+  },
+  "difficulty_profiles": {
+    "standard": {
+      "mode": "fixed",
+      "hp_mult": 1,
+      "damage_mult": 1,
+      "speed_mult": 1,
+      "reward_mult": 1
+    }
+  },
+  "stages": [
+    {
+      "id": 8,
+      "arena_profile_id": "summer",
+      "normal_duration_s": 600,
+      "difficulty_profile_id": "standard",
+      "reference": {
+        "attack": 13,
+        "castle_hp": 140
+      },
+      "movement_base_px_s": 12.6,
+      "bullet_limit": 8,
+      "normal_coin_scale": 1.9976,
+      "density_budget": {
+        "initial_cells": 238,
+        "window_target_pct": 58,
+        "peak_target_pct": 66,
+        "soft_cap_pct": 71
+      },
+      "stat_overrides": [
+        {
+          "enemy_id": "24",
+          "variant_id": "boss",
+          "stats_patch": {
+            "hp": 1196,
+            "size_px": 96,
+            "move_speed_px_s": 38.8
+          },
+          "replace_attack_ids": [
+            "boss24_shot"
+          ],
+          "replace_ability_ids": [],
+          "movement_id": "hold_range",
+          "reward_patch": {
+            "coin_base": 64
+          }
+        }
+      ],
+      "normal_events": [
+        {
+          "id": "start_wings",
+          "clock": "normal_elapsed",
+          "at_s": 0,
+          "repeat_every_s": null,
+          "until_s": null,
+          "max_runs": 1,
+          "encounter_id": "normal_wings",
+          "priority": 20,
+          "ttl_s": 14,
+          "overflow": "wait_then_expire",
+          "tags": [
+            "opening"
+          ],
+          "learn_ids": []
+        },
+        {
+          "id": "teach_heal",
+          "clock": "normal_elapsed",
+          "at_s": 170,
+          "repeat_every_s": null,
+          "until_s": null,
+          "max_runs": 1,
+          "encounter_id": "intro_heal",
+          "priority": 80,
+          "ttl_s": 20,
+          "overflow": "required_report",
+          "tags": [
+            "learn"
+          ],
+          "learn_ids": [
+            "27"
+          ]
+        }
+      ],
+      "boss_profile_id": "s08_boss"
+    }
+  ],
+  "qa": {
+    "allow_production": false,
+    "expected_events": [
+      "start_wings",
+      "teach_heal",
+      "boss_pulse"
+    ],
+    "notes": [
+      "예시 16기 시작은 V3 목표 238셀을 충족하지 않도록 축소한 검증용 레코드다.",
+      "release profile에서는 49종/S01~S16, 실제 편성 전체, 실제 intro 게이트 및 점유 검증이 필수다.",
+      "보스 초기·반복·강화 병력도 예시용 축소 수량이다. 실제 V3의 S08 I/R/cap 및 시간표는 전개한 production 데이터에서 검증한다."
+    ]
+  }
+}

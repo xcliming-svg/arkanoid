@@ -6,6 +6,7 @@ const Screen = preload("res://scripts/ui/screen.gd")
 const Overlay = preload("res://scripts/ui/overlay.gd")
 const Session = preload("res://scripts/session/game_session.gd")
 const Combat = preload("res://scripts/world/combat_world.gd")
+const CampaignV3 = preload("res://scripts/world/campaign_v3_data.gd")
 const BattleScreen = preload("res://scripts/ui/battle_screen.gd")
 const Store = preload("res://scripts/persistence/json_store.gd")
 const Schemas = preload("res://scripts/persistence/schemas.gd")
@@ -21,6 +22,8 @@ var _audio := AudioSettings.new()
 var _router: Router
 var _session: Session
 var _combat: Combat
+var _campaign_v3_database: RefCounted
+var _campaign_v3_hash := ""
 var _battle_stage := 1
 # Runtime campaign boundary. Zero means the tree is only a mid-battle visit.
 var _next_stage := 0
@@ -49,10 +52,15 @@ func _ready() -> void:
 	get_window().focus_exited.connect(_clear_held_pause)
 	TranslationServer.set_locale("ko")
 	var font_ready: bool = _configure_ui_font()
+	if not _select_candidate():
+		var failure: VBoxContainer = Layout.column(_screen_host)
+		Layout.label(failure, &"UI_INIT_FAILED")
+		return
+	var prefix: String = "user://" if _campaign_v3_hash.is_empty() else "user://v3_candidate_"+_campaign_v3_hash+"_"
 	if _progress == null:
-		_progress = Store.new("user://progress_v1.json", Schemas.progress)
+		_progress = Store.new(prefix+"progress_v1.json", Schemas.progress)
 	if _settings_store == null:
-		_settings_store = Store.new("user://settings_v1.json", Schemas.settings)
+		_settings_store = Store.new(prefix+"settings_v1.json", Schemas.settings)
 	_router = Router.new(_screen_host, _scene_overrides if not _scene_overrides.is_empty() else Router.SCENES)
 	var stored: Dictionary = _settings_store.read()
 	_settings = stored.data if stored.status == Store.OK_STATUS else Schemas.default_settings()
@@ -67,6 +75,35 @@ func _ready() -> void:
 		return
 	_initialized = true
 	print("ARKANOID_SETUP_READY")
+
+## Candidate-only opt-in. Validate before even opening progress/settings.
+## Default production retains the V2 path. The hash namespace prevents a
+## candidate from loading or overwriting normal progress or another revision.
+func _select_candidate() -> bool:
+	var path := ""
+	var schema_path:=CampaignV3.SCHEMA_SOURCE
+	if OS.has_feature("campaign_v3_candidate"):
+		path="res://data/campaign/arkanoid_campaign_v3.candidate.json"
+		schema_path="res://data/campaign/arkanoid_campaign_v3.schema.json"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--campaign-v3-data="):
+			if not path.is_empty():
+				push_error("Duplicate V3 candidate source")
+				return false
+			path=arg.trim_prefix("--campaign-v3-data=")
+			if path.is_empty():
+				push_error("Empty V3 candidate source")
+				return false
+	if path.is_empty():
+		return true
+	var r:=CampaignV3.load_file(path,schema_path,true)
+	if not r.error.is_empty():
+		push_error("V3 candidate rejected: "+r.error)
+		return false
+	_campaign_v3_database=r.database
+	_campaign_v3_hash=_campaign_v3_database.source_hash
+	print("ARKANOID_V3_CANDIDATE_READY ",_campaign_v3_hash)
+	return true
 
 func _configure_ui_font() -> bool:
 	var bundled: FontFile = null
@@ -184,6 +221,12 @@ func _request_new() -> void:
 			_notice(&"UI_SAVE_FAILED")
 
 func _campaign_ready() -> bool:
+	if _campaign_v3_database!=null:
+		for stage in range(1,17):
+			if _campaign_v3_database.stage(stage).is_empty():
+				_notice(&"UI_SCREEN_FAILED")
+				return false
+		return true
 	if not Combat.Profile.Data.ensure():
 		_notice(&"UI_SCREEN_FAILED")
 		return false
@@ -293,7 +336,7 @@ func _transition_session_screen(target: String) -> bool:
 	var next_world: Combat = null
 	if advancing:
 		next_world = Combat.new()
-		if not candidate is BattleScreen or not next_world.start(_next_stage,_session.layout_seed(),_wall_damage):
+		if not candidate is BattleScreen or not _start_world(next_world,_next_stage,_session.layout_seed()):
 			_router.abort()
 			_notice(&"UI_SCREEN_FAILED")
 			return false
@@ -568,6 +611,11 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_clear_held_pause()
 
+func _start_world(world: Combat, stage: int, seed: int) -> bool:
+	if _campaign_v3_database != null:
+		return world.start_v3(stage, seed, _wall_damage, _campaign_v3_database)
+	return world.start(stage, seed, _wall_damage)
+
 func _ensure_combat() -> bool:
 	if _session == null or current_screen_id() != Session.BATTLE:
 		return false
@@ -579,7 +627,7 @@ func _ensure_combat() -> bool:
 		return false
 	if _combat == null:
 		var candidate := Combat.new()
-		if not candidate.start(_battle_stage,_session.layout_seed(),_wall_damage):
+		if not _start_world(candidate,_battle_stage,_session.layout_seed()):
 			push_error("Combat stage failed to start")
 			return false
 		_combat = candidate

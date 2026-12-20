@@ -1,6 +1,7 @@
 extends RefCounted
 ## Chunked, random-access replay file. Only one chunk is decoded at a time.
 const MAGIC := 0x4D475232
+const MAGIC_V3 := 0x4D475233
 const MAX_RAW := 64 * 1024 * 1024
 var stride := 0
 var chunk_frames := 0
@@ -11,8 +12,12 @@ var offsets: Array[Vector3i] = []
 var cached_index := -1
 var cached_frames: Array = []
 
-func open(data: PackedByteArray, stage: int, expected_duration: int) -> bool:
-	if data.size() < 20 or data.decode_u32(0) != MAGIC or data.decode_u32(4) != stage:
+func open(data: PackedByteArray, stage: int, expected_duration: int, expected_v3_hash: String="") -> bool:
+	var header_size:=20 if expected_v3_hash.is_empty() else 84
+	var expected_magic:=MAGIC if expected_v3_hash.is_empty() else MAGIC_V3
+	if data.size() < header_size or data.decode_u32(0) != expected_magic or data.decode_u32(4) != stage:
+		return false
+	if expected_magic==MAGIC_V3 and (expected_v3_hash.length()!=64 or data.slice(20,84).get_string_from_ascii()!=expected_v3_hash):
 		return false
 	stride = data.decode_u32(8)
 	chunk_frames = data.decode_u32(12)
@@ -23,7 +28,7 @@ func open(data: PackedByteArray, stage: int, expected_duration: int) -> bool:
 	offsets.clear()
 	cached_index = -1
 	cached_frames.clear()
-	var pos := 20
+	var pos := header_size
 	while pos + 8 <= data.size():
 		var size := data.decode_u32(pos)
 		var raw := data.decode_u32(pos + 4)

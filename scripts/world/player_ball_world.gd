@@ -177,6 +177,8 @@ func _boundary(start: Vector2, delta: Vector2, radius: float) -> Dictionary:
 func _candidate_ids(area: Rect2) -> Array:
 	if not _in_tick:
 		return sim.unit_ids()
+	if sim.has_method("query_enemy_ids"):
+		return sim.call("query_enemy_ids",area)
 	if not _query_ready:
 		for id in sim.unit_ids():
 			var u := sim.unit(id)

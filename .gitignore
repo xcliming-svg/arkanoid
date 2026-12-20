@@ -5,6 +5,7 @@
 # Build output and local tools
 /build/
 /dist/
+__pycache__/
 # Keep private working files ignored except the runtime atlas and its provenance.
 /local/*
 !/local/legion/

@@ -1,12 +1,13 @@
 extends RefCounted
 ## Ephemeral session-owned world. Model retains HP and economy ownership.
 const Sim = preload("res://scripts/world/legion_simulation.gd")
+const SimV3 = preload("res://scripts/world/campaign_v3_simulation.gd")
 const Player = preload("res://scripts/world/player_ball_world.gd")
 const Profile = preload("res://scripts/world/stage_enemy_profile.gd")
 const Drops = preload("res://scripts/world/drop_world.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
 const SEASONS := [&"spring",&"summer",&"autumn",&"winter"]
-var sim := Sim.new()
+var sim: Sim = Sim.new()
 var player := Player.new()
 var drops := Drops.new()
 var stage := 0
@@ -17,8 +18,23 @@ var _paying := false
 
 func start(stage_id: int, seed: int, wall_sink: Callable) -> bool:
 	clear()
+	if sim is SimV3:
+		sim = Sim.new()
 	if not sim.start(stage_id,seed,wall_sink):
 		return false
+	player.configure(sim)
+	stage = stage_id
+	battle_seed = seed
+	return true
+
+## Explicit verified-data entry for V3. Production activation remains
+## gated until official content and acceptance checks are complete.
+func start_v3(stage_id: int, seed: int, wall_sink: Callable, database: RefCounted) -> bool:
+	clear()
+	var next := SimV3.new()
+	if not next.set_database(database) or not next.start(stage_id, seed, wall_sink):
+		return false
+	sim = next
 	player.configure(sim)
 	stage = stage_id
 	battle_seed = seed

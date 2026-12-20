@@ -49,3 +49,33 @@ For a manual Web export, first run
 then import and export using the Web preset. The ignored data/campaign copy is
 generated from validated source bytes. For isolated pack checks place a copy
 of the original next to check_pack.gd as source.json.
+
+## Campaign V3 — development candidate (not production)
+
+- The default launch/export still uses Campaign V2. The V3 candidate is
+  independently editable in [arkanoid_campaign_v3.candidate.json](docs/arkanoid_campaign_v3.candidate.json)
+  and validated against [arkanoid_campaign_v3.schema.json](docs/arkanoid_campaign_v3.schema.json).
+  The example JSON is a validation fixture, not the campaign. Candidate data
+  remains explicitly marked fixture/non-production until all acceptance checks pass.
+- Local opt-in candidate (Godot 4.7.2):
+  `godot --path . -- --campaign-v3-data=res://docs/arkanoid_campaign_v3.candidate.json`.
+  Omit the argument to play the unchanged V2 path. The candidate namespaces
+  progress/settings by JSON SHA-256; modifying the data selects a separate
+  candidate save. Do not manually replace V2 progress with candidate progress.
+- Native Guide candidate (live):
+  `godot --path . res://tests/ui/monster_guide.tscn -- --monster-guide-v3-data=res://docs/arkanoid_campaign_v3.candidate.json`.
+  Add `--monster-guide-replay-dir=<directory>` for complete matching MGR3 replay
+  files. A candidate replay must match the exact JSON hash and stage duration.
+- Candidate source/compiler and acceptance: [content manifest](docs/ARKANOID_CAMPAIGN_V3_CONTENT_MANIFEST.md),
+  [acceptance report](docs/ARKANOID_CAMPAIGN_V3_ACCEPTANCE_REPORT.md).
+  Check the report and exact run logs before claiming any full PASS. Native
+  smoke, isolated Web export, JSON-only fixture tests, and natural full-duration
+  play are distinct checks. Current candidate is not approved for deployment.
+- Current implementation revision: `v3_design_candidate_5` (49 enemies,
+  16 maps, 10 formations, 975 planned events). Member speed/delay, timed
+  movement, formation reform, and learning admission/action tracking are
+  JSON-driven. The latest Godot 4.7.2 functional smoke checks passed;
+  additional performance checks were waived by the user. Full acceptance,
+  natural event admission, and final balance/Web/Guide verification remain
+  separate from implementation and have not been declared complete.
+

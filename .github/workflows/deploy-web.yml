@@ -121,6 +121,38 @@ jobs:
           godot --headless --path . --script res://tests/campaign_v2_runner.gd 2>&1 | tee "$RUNNER_TEMP/campaign.log"
           grep -q ARKANOID_CAMPAIGN_V2_OK "$RUNNER_TEMP/campaign.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:|instances were leaked' "$RUNNER_TEMP/campaign.log"; then exit 1; fi
+      - name: Check isolated Campaign V3 JSON candidate (not production)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files --error-unmatch docs/arkanoid_campaign_v3.candidate.json docs/arkanoid_campaign_v3.schema.json
+          dir="$RUNNER_TEMP/campaign-v3-fast"
+          mkdir -p "$dir"
+          python3 tools/convert_campaign_v2.py --source docs/arkanoid_campaign.json --fixture "$dir/migrated.json" --report "$dir/migration.json"
+          python3 tools/build_campaign_v3_test_fixtures.py --example docs/arkanoid_campaign_v3.example.json --candidate docs/arkanoid_campaign_v3.candidate.json --t1 "$dir/t1.json" --stress "$dir/stress.json" --suite-dir "$dir/suite"
+          run_v3() {
+            local label="$1" marker="$2" seconds="$3"
+            shift 3
+            timeout "$seconds" godot --headless --path . --script "$@" 2>&1 | tee "$dir/$label.log"
+            grep -q "$marker" "$dir/$label.log"
+            if grep -Eq 'SCRIPT ERROR:|^ERROR:|instances were leaked' "$dir/$label.log"; then exit 1; fi
+          }
+          run_v3 schema ARKANOID_CAMPAIGN_V3_SCHEMA_FOUNDATION_OK 240 res://tests/campaign_v3_schema_runner.gd -- --migrated "$dir/migrated.json"
+          run_v3 behavior ARKANOID_CAMPAIGN_V3_BEHAVIOR_FOUNDATION_OK 120 res://tests/campaign_v3_behavior_runner.gd
+          run_v3 combat ARKANOID_CAMPAIGN_V3_COMBAT_FIXTURE_OK 120 res://tests/campaign_v3_combat_fixture_runner.gd
+          run_v3 boss ARKANOID_CAMPAIGN_V3_BOSS_FIXTURE_OK 300 res://tests/campaign_v3_boss_fixture_runner.gd -- --migrated "$dir/migrated.json"
+          run_v3 legacy ARKANOID_V3_LEGACY_EDGE_OK 300 res://tests/campaign_v3_legacy_edge_runner.gd -- --migrated "$dir/migrated.json"
+          run_v3 initial ARKANOID_CAMPAIGN_V3_CANDIDATE_SMOKE_OK 300 res://tests/campaign_v3_candidate_runner.gd -- --candidate docs/arkanoid_campaign_v3.candidate.json
+          run_v3 melee-lane ARKANOID_V3_MELEE_LANE_OK 300 res://tests/campaign_v3_melee_lane_runner.gd -- --candidate docs/arkanoid_campaign_v3.candidate.json
+          run_v3 queue-priority ARKANOID_V3_QUEUE_PRIORITY_OK 180 res://tests/campaign_v3_queue_priority_runner.gd -- --candidate docs/arkanoid_campaign_v3.candidate.json
+          run_v3 economy-manifest ARKANOID_V3_ECONOMY_MANIFEST_OK 240 res://tests/campaign_v3_economy_manifest_runner.gd -- --candidate docs/arkanoid_campaign_v3.candidate.json --legacy docs/arkanoid_campaign.json
+          run_v3 corridor ARKANOID_V3_CORRIDOR_OK 300 res://tests/campaign_v3_corridor_runner.gd -- --candidate docs/arkanoid_campaign_v3.candidate.json
+          run_v3 motion-equivalence ARKANOID_CAMPAIGN_V3_MOTION_EQ_OK 180 res://tests/campaign_v3_motion_equivalence_runner.gd -- --stress "$dir/stress.json"
+          run_v3 t1 ARKANOID_CAMPAIGN_V3_T1_FIXTURE_OK 120 res://tests/campaign_v3_data_only_runner.gd -- --t1 "$dir/t1.json"
+          run_v3 t2-t10 ARKANOID_CAMPAIGN_V3_T2_T10_FIXTURE_OK 120 res://tests/campaign_v3_data_only_suite_runner.gd -- --suite "$dir/suite"
+          # Full 240 balance, 1225-cell performance, Native/Web and full V3
+          # recordings remain separate acceptance gates; this fast checker
+          # does not change the release campaign data or replay generation.
       - name: Check combat drop rules and integration
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         shell: bash

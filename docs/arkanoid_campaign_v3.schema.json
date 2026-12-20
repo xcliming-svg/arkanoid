@@ -1,0 +1,4083 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Arkanoid Campaign V3",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "$ref": "#/$defs/meta"
+    },
+    "campaign": {
+      "$ref": "#/$defs/campaign"
+    },
+    "rules": {
+      "$ref": "#/$defs/rules"
+    },
+    "damage_types": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stage"
+      },
+      "minItems": 1
+    },
+    "qa": {
+      "$ref": "#/$defs/qa"
+    },
+    "arena_profiles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/arena"
+      }
+    },
+    "projectiles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/projectile"
+      }
+    },
+    "effects": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/effect"
+      }
+    },
+    "attacks": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/attack"
+      }
+    },
+    "movements": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/movement"
+      }
+    },
+    "abilities": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/ability"
+      }
+    },
+    "reward_profiles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/reward"
+      }
+    },
+    "presentation_profiles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/presentation"
+      }
+    },
+    "variants": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/variant"
+      }
+    },
+    "enemies": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/enemy"
+      }
+    },
+    "formations": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/formation"
+      }
+    },
+    "squads": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/squad"
+      }
+    },
+    "encounters": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/encounter"
+      }
+    },
+    "boss_profiles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/boss"
+      }
+    },
+    "difficulty_profiles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/difficulty"
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "campaign",
+    "rules",
+    "damage_types",
+    "stages",
+    "qa",
+    "arena_profiles",
+    "projectiles",
+    "effects",
+    "attacks",
+    "movements",
+    "abilities",
+    "reward_profiles",
+    "presentation_profiles",
+    "variants",
+    "enemies",
+    "formations",
+    "squads",
+    "encounters",
+    "boss_profiles",
+    "difficulty_profiles"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9_]*|[0-9]+)$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 3
+        },
+        "content_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "enum": [
+            "production",
+            "fixture"
+          ]
+        },
+        "tick_hz": {
+          "const": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "content_revision",
+        "profile",
+        "tick_hz"
+      ],
+      "additionalProperties": false
+    },
+    "campaign": {
+      "type": "object",
+      "properties": {
+        "stage_order": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "expected_enemy_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "boss_per_stage": {
+          "const": 1
+        }
+      },
+      "required": [
+        "stage_order",
+        "expected_enemy_ids",
+        "boss_per_stage"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "grid_px": {
+          "const": 32
+        },
+        "field_safe_zone_px": {
+          "const": 64
+        },
+        "primary_lane_min_px": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 1000000000
+        },
+        "cross_lane_min_px": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 1000000000
+        },
+        "clock": {
+          "type": "object",
+          "properties": {
+            "normal": {
+              "const": "countdown"
+            },
+            "boss": {
+              "const": "elapsed"
+            },
+            "boss_time_limit_s": {
+              "const": null
+            },
+            "normal_end": {
+              "const": "enter_boss"
+            },
+            "boss_end": {
+              "const": "body_defeated"
+            },
+            "castle_death_priority": {
+              "const": true
+            }
+          },
+          "required": [
+            "normal",
+            "boss",
+            "boss_time_limit_s",
+            "normal_end",
+            "boss_end",
+            "castle_death_priority"
+          ],
+          "additionalProperties": false
+        },
+        "transition": {
+          "type": "object",
+          "properties": {
+            "clear_normal_units": {
+              "const": true
+            },
+            "clear_normal_pending": {
+              "const": true
+            },
+            "clear_projectiles": {
+              "const": true
+            },
+            "preserve_player_state": {
+              "const": true
+            },
+            "preserve_earned_drops": {
+              "const": true
+            },
+            "clear_boss_adds_on_victory": {
+              "const": true
+            },
+            "settlement_max_ticks": {
+              "const": 90
+            }
+          },
+          "required": [
+            "clear_normal_units",
+            "clear_normal_pending",
+            "clear_projectiles",
+            "preserve_player_state",
+            "preserve_earned_drops",
+            "clear_boss_adds_on_victory",
+            "settlement_max_ticks"
+          ],
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "max_pending_per_admission_group": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "max_actions_per_unit_tick": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "max_event_chain_depth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            },
+            "max_events_per_tick": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "max_projectile_generation": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "max_spawn_generation": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            }
+          },
+          "required": [
+            "max_pending_per_admission_group",
+            "max_actions_per_unit_tick",
+            "max_event_chain_depth",
+            "max_events_per_tick",
+            "max_projectile_generation",
+            "max_spawn_generation"
+          ],
+          "additionalProperties": false
+        },
+        "seed_policy": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "const": "campaign_seed"
+            },
+            "persist_on_retry": {
+              "const": true
+            }
+          },
+          "required": [
+            "mode",
+            "persist_on_retry"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "grid_px",
+        "field_safe_zone_px",
+        "primary_lane_min_px",
+        "cross_lane_min_px",
+        "clock",
+        "transition",
+        "limits",
+        "seed_policy"
+      ],
+      "additionalProperties": false
+    },
+    "arena": {
+      "type": "object",
+      "properties": {
+        "width_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "wall_top_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "stop_y_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "blockade_y_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "lanes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "x_cell": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "width_cells": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "x_cell",
+              "width_cells"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "melee_windup_limit": {
+          "type": "object",
+          "properties": {
+            "lane_px": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "max_windups": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          "required": [
+            "lane_px",
+            "max_windups"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "width_px",
+        "wall_top_px",
+        "stop_y_px",
+        "blockade_y_px",
+        "lanes"
+      ],
+      "additionalProperties": false
+    },
+    "selector": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "enum": [
+            "self",
+            "own_squad",
+            "same_encounter",
+            "team",
+            "dedicated_guards",
+            "boss_body"
+          ]
+        },
+        "tags_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "tags_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "exclude_tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "variant_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "radius_px": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "max_targets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "sort": {
+          "enum": [
+            "nearest",
+            "lowest_hp_ratio",
+            "highest_hp_ratio",
+            "frontmost",
+            "stable_id"
+          ]
+        },
+        "exclude_self": {
+          "type": "boolean"
+        },
+        "include_boss_body": {
+          "type": "boolean"
+        },
+        "include_full_hp": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "always"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "all"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "op",
+            "conditions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "any"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "op",
+            "conditions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "not"
+            },
+            "condition": {
+              "$ref": "#/$defs/condition"
+            }
+          },
+          "required": [
+            "op",
+            "condition"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "hp_pct_lte"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "hp_pct_gt"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "at_attack_range"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "at_front_limit"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "phase_is"
+            },
+            "phase_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "op",
+            "phase_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "guard_link_active"
+            },
+            "link_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "op",
+            "link_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "alive_count_gte"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "op",
+            "selector",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "alive_count_lte"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "op",
+            "selector",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "has_effect"
+            },
+            "effect_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "op",
+            "effect_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "lacks_effect"
+            },
+            "effect_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "op",
+            "effect_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "occurrence_mod"
+            },
+            "modulus": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "remainder": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "op",
+            "modulus",
+            "remainder"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "attack_count_mod"
+            },
+            "modulus": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "remainder": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "phase_only": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "op",
+            "modulus",
+            "remainder",
+            "phase_only"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "guard_alive_count_lte"
+            },
+            "link_id": {
+              "$ref": "#/$defs/id"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "op",
+            "link_id",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "projectile": {
+      "type": "object",
+      "properties": {
+        "speed_px_s": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "radius_px": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "trajectory": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "straight"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "lifetime_s": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "interceptable_by_ball": {
+          "type": "boolean"
+        },
+        "pierce_count": {
+          "const": 0
+        },
+        "split": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "at_fraction": {
+                  "type": "number",
+                  "minimum": 1e-06,
+                  "maximum": 0.999999
+                },
+                "child_projectile_id": {
+                  "$ref": "#/$defs/id"
+                },
+                "child_angles_deg": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -89.99,
+                    "maximum": 89.99
+                  },
+                  "minItems": 2,
+                  "maxItems": 64
+                },
+                "child_damage_mult": {
+                  "type": "number",
+                  "minimum": 1e-06,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "at_fraction",
+                "child_projectile_id",
+                "child_angles_deg",
+                "child_damage_mult"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "speed_px_s",
+        "radius_px",
+        "trajectory",
+        "lifetime_s",
+        "interceptable_by_ball",
+        "pierce_count",
+        "split"
+      ],
+      "additionalProperties": false
+    },
+    "effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "heal"
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stacking": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "$ref": "#/$defs/id"
+                },
+                "policy": {
+                  "enum": [
+                    "independent",
+                    "no_stack",
+                    "refresh",
+                    "replace_stronger",
+                    "stack_capped"
+                  ]
+                },
+                "max_stacks": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "group",
+                "policy",
+                "max_stacks"
+              ],
+              "additionalProperties": false
+            },
+            "allow_boss_body": {
+              "type": "boolean"
+            },
+            "amount": {
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "target_max_hp_pct",
+                    "flat"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "basis",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "apply_to": {
+              "enum": [
+                "impacted_enemy",
+                "castle_player_bridge"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "duration_s",
+            "stacking",
+            "allow_boss_body",
+            "amount"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "barrier"
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stacking": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "$ref": "#/$defs/id"
+                },
+                "policy": {
+                  "enum": [
+                    "independent",
+                    "no_stack",
+                    "refresh",
+                    "replace_stronger",
+                    "stack_capped"
+                  ]
+                },
+                "max_stacks": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "group",
+                "policy",
+                "max_stacks"
+              ],
+              "additionalProperties": false
+            },
+            "allow_boss_body": {
+              "type": "boolean"
+            },
+            "amount": {
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "target_max_hp_pct",
+                    "flat"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "basis",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "barrier_kind": {
+              "enum": [
+                "temporary",
+                "all"
+              ]
+            },
+            "apply_to": {
+              "enum": [
+                "impacted_enemy",
+                "castle_player_bridge"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "duration_s",
+            "stacking",
+            "allow_boss_body",
+            "amount",
+            "barrier_kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "stat_modifier"
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stacking": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "$ref": "#/$defs/id"
+                },
+                "policy": {
+                  "enum": [
+                    "independent",
+                    "no_stack",
+                    "refresh",
+                    "replace_stronger",
+                    "stack_capped"
+                  ]
+                },
+                "max_stacks": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "group",
+                "policy",
+                "max_stacks"
+              ],
+              "additionalProperties": false
+            },
+            "allow_boss_body": {
+              "type": "boolean"
+            },
+            "amount": {
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "multiplier",
+                    "flat"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "basis",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "attribute": {
+              "enum": [
+                "move_speed_mult",
+                "attack_damage_mult",
+                "incoming_damage_mult",
+                "attack_period_mult",
+                "front_protection_mult"
+              ]
+            },
+            "apply_to": {
+              "enum": [
+                "impacted_enemy",
+                "castle_player_bridge"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "duration_s",
+            "stacking",
+            "allow_boss_body",
+            "amount",
+            "attribute"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "status"
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stacking": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "$ref": "#/$defs/id"
+                },
+                "policy": {
+                  "enum": [
+                    "independent",
+                    "no_stack",
+                    "refresh",
+                    "replace_stronger",
+                    "stack_capped"
+                  ]
+                },
+                "max_stacks": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "group",
+                "policy",
+                "max_stacks"
+              ],
+              "additionalProperties": false
+            },
+            "allow_boss_body": {
+              "type": "boolean"
+            },
+            "amount": {
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "flat"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "basis",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "status_id": {
+              "enum": [
+                "slow",
+                "stop",
+                "base_launch_delay"
+              ]
+            },
+            "apply_to": {
+              "enum": [
+                "impacted_enemy",
+                "castle_player_bridge"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "duration_s",
+            "stacking",
+            "allow_boss_body",
+            "amount",
+            "status_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "damage"
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stacking": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "$ref": "#/$defs/id"
+                },
+                "policy": {
+                  "enum": [
+                    "independent",
+                    "no_stack",
+                    "refresh",
+                    "replace_stronger",
+                    "stack_capped"
+                  ]
+                },
+                "max_stacks": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "group",
+                "policy",
+                "max_stacks"
+              ],
+              "additionalProperties": false
+            },
+            "allow_boss_body": {
+              "type": "boolean"
+            },
+            "amount": {
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "flat",
+                    "target_max_hp_pct"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "basis",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "damage_type": {
+              "$ref": "#/$defs/id"
+            },
+            "apply_to": {
+              "enum": [
+                "impacted_enemy",
+                "castle_player_bridge"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "duration_s",
+            "stacking",
+            "allow_boss_body",
+            "amount",
+            "damage_type"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "attack": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "melee"
+            },
+            "damage": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "type": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "amount",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "castle"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "range_px": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "windup_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "period_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "on_hit_effect_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "cancel_on": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "death",
+                  "stop",
+                  "transition",
+                  "settlement"
+                ]
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "channel": {
+              "const": "attack"
+            },
+            "projectile_id": {
+              "const": null
+            },
+            "angles_deg": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "minItems": 0,
+              "maxItems": 0
+            },
+            "condition": {
+              "$ref": "#/$defs/condition"
+            },
+            "sequence_ability_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "damage",
+            "target",
+            "range_px",
+            "windup_s",
+            "period_s",
+            "on_hit_effect_ids",
+            "cancel_on",
+            "priority",
+            "channel",
+            "projectile_id",
+            "angles_deg"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "projectile"
+            },
+            "damage": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "type": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "amount",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "castle"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "range_px": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "windup_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "period_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "on_hit_effect_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "cancel_on": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "death",
+                  "stop",
+                  "transition",
+                  "settlement"
+                ]
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "channel": {
+              "const": "attack"
+            },
+            "projectile_id": {
+              "$ref": "#/$defs/id"
+            },
+            "angles_deg": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -89.99,
+                "maximum": 89.99
+              },
+              "minItems": 1,
+              "maxItems": 64
+            },
+            "condition": {
+              "$ref": "#/$defs/condition"
+            },
+            "sequence_ability_id": {
+              "$ref": "#/$defs/id"
+            },
+            "origin_offsets_px": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -100000,
+                  "maximum": 100000
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1,
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "kind",
+            "damage",
+            "target",
+            "range_px",
+            "windup_s",
+            "period_s",
+            "on_hit_effect_ids",
+            "cancel_on",
+            "priority",
+            "channel",
+            "projectile_id",
+            "angles_deg"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "movement_step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "advance"
+            },
+            "speed_mult": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "until": {
+              "$ref": "#/$defs/condition"
+            },
+            "duration_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "op",
+            "speed_mult",
+            "until"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "hold"
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 1e-06,
+                  "maximum": 1000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "duration_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "waypoint"
+            },
+            "offset_cells": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "speed_mult": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "hold_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "travel_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "axis": {
+              "enum": [
+                "both",
+                "x",
+                "y"
+              ]
+            },
+            "drift_y_mult": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "required": [
+            "op",
+            "offset_cells",
+            "speed_mult",
+            "hold_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "ping_pong"
+            },
+            "axis": {
+              "enum": [
+                "x",
+                "y"
+              ]
+            },
+            "amplitude_px": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "period_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "speed_mult": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "cycles": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "waveform": {
+              "enum": [
+                "sine",
+                "out_and_back"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "axis",
+            "amplitude_px",
+            "period_s",
+            "speed_mult",
+            "cycles"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "follow_allies"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "desired_offset_px": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "max_speed_mult": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "op",
+            "selector",
+            "desired_offset_px",
+            "max_speed_mult"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "charge"
+            },
+            "distance_px": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "warning_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "duration_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "recover_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "return_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "repeat_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          "required": [
+            "op",
+            "distance_px",
+            "warning_s",
+            "duration_s",
+            "recover_s"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "movement": {
+      "type": "object",
+      "properties": {
+        "base_mult": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/movement_step"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "loop_anchor": {
+          "enum": [
+            "initial",
+            "current"
+          ]
+        },
+        "start_delay_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "base_mult",
+        "loop",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "trigger": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "manual"
+            }
+          },
+          "required": [
+            "event"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_enter"
+            }
+          },
+          "required": [
+            "event"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_hit"
+            }
+          },
+          "required": [
+            "event"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_death"
+            }
+          },
+          "required": [
+            "event"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_attack_due"
+            }
+          },
+          "required": [
+            "event"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_attack_end"
+            }
+          },
+          "required": [
+            "event"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_move_end"
+            }
+          },
+          "required": [
+            "event"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_squad_break"
+            }
+          },
+          "required": [
+            "event"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "interval"
+            },
+            "interval_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "start_delay_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "event",
+            "interval_s",
+            "start_delay_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "hp_cross_down"
+            },
+            "threshold_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "event",
+            "threshold_pct"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "every_n_hits"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "reset_on_phase_change": {
+              "type": "boolean"
+            },
+            "ignore_while_effect_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "event",
+            "count",
+            "reset_on_phase_change",
+            "ignore_while_effect_ids"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "every_n_attacks"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          "required": [
+            "event",
+            "count"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_guard_link_broken"
+            },
+            "link_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "event",
+            "link_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_guard_member_death"
+            },
+            "link_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "event",
+            "link_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_guard_return"
+            },
+            "link_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "event",
+            "link_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "const": "on_barrier_break"
+            },
+            "barrier_kind": {
+              "enum": [
+                "temporary",
+                "all",
+                "front"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "barrier_kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "volley": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_selector": {
+          "$ref": "#/$defs/selector"
+        },
+        "attack_id": {
+          "$ref": "#/$defs/id"
+        },
+        "delay_after_previous_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "range_policy": {
+          "enum": [
+            "own",
+            "boss_body"
+          ]
+        },
+        "freeze_origin": {
+          "type": "boolean"
+        },
+        "cancel_on_missing_source": {
+          "type": "boolean"
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "angle_override_deg": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -89.99,
+            "maximum": 89.99
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "origin_offsets_px": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "on_hit_effect_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "source_selector",
+        "attack_id",
+        "delay_after_previous_s",
+        "range_policy",
+        "freeze_origin",
+        "cancel_on_missing_source"
+      ],
+      "additionalProperties": false
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "apply_effect"
+            },
+            "effect_id": {
+              "$ref": "#/$defs/id"
+            },
+            "target": {
+              "$ref": "#/$defs/selector"
+            }
+          },
+          "required": [
+            "op",
+            "effect_id",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "remove_effect"
+            },
+            "effect_id": {
+              "$ref": "#/$defs/id"
+            },
+            "target": {
+              "$ref": "#/$defs/selector"
+            }
+          },
+          "required": [
+            "op",
+            "effect_id",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "set_modifier"
+            },
+            "key": {
+              "$ref": "#/$defs/id"
+            },
+            "attribute": {
+              "enum": [
+                "move_speed_mult",
+                "attack_damage_mult",
+                "incoming_damage_mult",
+                "attack_period_mult",
+                "front_protection_mult"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "key",
+            "attribute",
+            "value",
+            "duration_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "clear_modifier"
+            },
+            "key": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "op",
+            "key"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "attack"
+            },
+            "attack_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "op",
+            "attack_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "volley_sequence"
+            },
+            "volleys": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/volley"
+              },
+              "minItems": 1,
+              "maxItems": 32
+            },
+            "cycle_anchor": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "op",
+            "volleys",
+            "cycle_anchor"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "dash"
+            },
+            "direction": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "distance_px": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "warning_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "duration_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "return_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "repeat_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          "required": [
+            "op",
+            "direction",
+            "distance_px",
+            "warning_s",
+            "duration_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "move_override"
+            },
+            "movement_id": {
+              "$ref": "#/$defs/id"
+            },
+            "duration_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "op",
+            "movement_id",
+            "duration_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "hold"
+            },
+            "duration_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "op",
+            "duration_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "spawn_encounter"
+            },
+            "encounter_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "op",
+            "encounter_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "spawn_boss_relative"
+            },
+            "enemy_id": {
+              "$ref": "#/$defs/id"
+            },
+            "variant_id": {
+              "$ref": "#/$defs/id"
+            },
+            "offsets_px": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -100000,
+                  "maximum": 100000
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1,
+              "maxItems": 32
+            },
+            "ttl_s": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "enemy_id",
+            "variant_id",
+            "offsets_px",
+            "ttl_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "spawn_children"
+            },
+            "enemy_id": {
+              "$ref": "#/$defs/id"
+            },
+            "variant_id": {
+              "$ref": "#/$defs/id"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "placement": {
+              "const": "parent_slots"
+            }
+          },
+          "required": [
+            "op",
+            "enemy_id",
+            "variant_id",
+            "count",
+            "placement"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "wait"
+            },
+            "duration_s": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "op",
+            "duration_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "emit_signal"
+            },
+            "signal_id": {
+              "enum": [
+                "on_squad_break",
+                "on_move_end",
+                "on_attack_end",
+                "on_guard_link_broken",
+                "on_guard_member_death",
+                "on_guard_return",
+                "on_barrier_break"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "signal_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ability": {
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "$ref": "#/$defs/trigger"
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "channel": {
+          "enum": [
+            "attack",
+            "movement",
+            "support",
+            "phase"
+          ]
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "cooldown_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "max_uses": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cancel_on": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "death",
+              "stop",
+              "transition",
+              "settlement"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "trigger",
+        "condition",
+        "channel",
+        "priority",
+        "cooldown_s",
+        "max_uses",
+        "cancel_on",
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "reward": {
+      "type": "object",
+      "properties": {
+        "coin_mode": {
+          "enum": [
+            "stage_scaled",
+            "fixed",
+            "none"
+          ]
+        },
+        "heart_policy": {
+          "enum": [
+            "existing_normal",
+            "existing_boss",
+            "none"
+          ]
+        },
+        "eligible_causes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "damage",
+              "boss_victory"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "grant_once": {
+          "const": true
+        }
+      },
+      "required": [
+        "coin_mode",
+        "heart_policy",
+        "eligible_causes",
+        "grant_once"
+      ],
+      "additionalProperties": false
+    },
+    "presentation": {
+      "type": "object",
+      "properties": {
+        "sprite_source": {
+          "anyOf": [
+            {
+              "const": "existing_enemy_catalog"
+            },
+            {
+              "type": "string",
+              "pattern": "^catalog_(?:[1-9]|[1-4][0-9])$"
+            }
+          ]
+        },
+        "telegraph_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sound_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "show_local_hp": {
+          "enum": [
+            "on_hit",
+            "boss_hud",
+            "never"
+          ]
+        }
+      },
+      "required": [
+        "sprite_source",
+        "telegraph_id",
+        "sound_id",
+        "show_local_hp"
+      ],
+      "additionalProperties": false
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "hp": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "size_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "move_speed_px_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "barrier": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "none",
+                "front",
+                "all"
+              ]
+            },
+            "hp": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "kind",
+            "hp"
+          ],
+          "additionalProperties": false
+        },
+        "resist_pct": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "required": [
+        "hp",
+        "size_px",
+        "move_speed_px_s",
+        "barrier",
+        "resist_pct"
+      ],
+      "additionalProperties": false
+    },
+    "stats_patch": {
+      "type": "object",
+      "properties": {
+        "hp": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "size_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "move_speed_px_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "barrier": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "none",
+                "front",
+                "all"
+              ]
+            },
+            "hp": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "kind",
+            "hp"
+          ],
+          "additionalProperties": false
+        },
+        "resist_pct": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "variant": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "enum": [
+            "regular",
+            "elite",
+            "miniboss",
+            "boss_body",
+            "dedicated_guard",
+            "reinforcement"
+          ]
+        },
+        "stats_patch": {
+          "$ref": "#/$defs/stats_patch"
+        },
+        "inherit_attacks": {
+          "type": "boolean"
+        },
+        "inherit_abilities": {
+          "type": "boolean"
+        },
+        "reward_profile_id": {
+          "$ref": "#/$defs/id"
+        },
+        "presentation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "replace_attack_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "replace_ability_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "movement_id": {
+          "$ref": "#/$defs/id"
+        },
+        "reward_patch": {
+          "type": "object",
+          "properties": {
+            "coin_base": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "coin_base"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "role",
+        "stats_patch",
+        "inherit_attacks",
+        "inherit_abilities",
+        "reward_profile_id",
+        "presentation_id"
+      ],
+      "additionalProperties": false
+    },
+    "enemy": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "first_stage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "allowed_variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "stats": {
+          "$ref": "#/$defs/stats"
+        },
+        "attack_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "movement_id": {
+          "$ref": "#/$defs/id"
+        },
+        "ability_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "reward": {
+          "type": "object",
+          "properties": {
+            "profile_id": {
+              "$ref": "#/$defs/id"
+            },
+            "coin_base": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "profile_id",
+            "coin_base"
+          ],
+          "additionalProperties": false
+        },
+        "presentation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "variant_unlocks": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "min_stage": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              "allowed_phase": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "normal",
+                    "boss"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "min_stage",
+              "allowed_phase"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "name",
+        "first_stage",
+        "tags",
+        "allowed_variants",
+        "stats",
+        "attack_ids",
+        "movement_id",
+        "ability_ids",
+        "reward",
+        "presentation_id"
+      ],
+      "additionalProperties": false
+    },
+    "formation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "const": "explicit_slots"
+            },
+            "slots": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x_cell": {
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
+                  },
+                  "y_cell": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "role": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "x_cell",
+                  "y_cell",
+                  "role"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "mirror": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "mode",
+            "slots",
+            "mirror"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "const": "row_grid"
+            },
+            "columns": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                },
+                {
+                  "const": "lane_fit"
+                }
+              ]
+            },
+            "row_roles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "mirror": {
+              "const": false
+            }
+          },
+          "required": [
+            "mode",
+            "columns",
+            "row_roles"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "squad": {
+      "type": "object",
+      "properties": {
+        "formation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "movement_id": {
+          "$ref": "#/$defs/id"
+        },
+        "speed_mult": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "members_by_role": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enemy_id": {
+                  "$ref": "#/$defs/id"
+                },
+                "variant_id": {
+                  "$ref": "#/$defs/id"
+                },
+                "count": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000
+                    },
+                    {
+                      "const": "fill"
+                    }
+                  ]
+                },
+                "movement_id": {
+                  "$ref": "#/$defs/id"
+                },
+                "speed_mult": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 3
+                },
+                "phase_offset_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "enemy_id",
+                "variant_id",
+                "count"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "break_rule": {
+          "type": "object",
+          "properties": {
+            "survivor_ratio_lte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "frontline_lost": {
+              "type": "boolean"
+            },
+            "mode": {
+              "const": "individual"
+            },
+            "link_id": {
+              "$ref": "#/$defs/id"
+            },
+            "on_break_ability_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "survivor_ratio_lte",
+            "frontline_lost",
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        "reform_rule": {
+          "type": "object",
+          "properties": {
+            "front_remaining_ratio_lte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "delay_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "speed_mult": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 3
+            },
+            "movement_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "front_remaining_ratio_lte",
+            "delay_s",
+            "roles",
+            "speed_mult",
+            "movement_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "formation_id",
+        "movement_id",
+        "speed_mult",
+        "members_by_role",
+        "break_rule"
+      ],
+      "additionalProperties": false
+    },
+    "encounter": {
+      "type": "object",
+      "properties": {
+        "squad_instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "squad_id": {
+                "$ref": "#/$defs/id"
+              },
+              "lane_id": {
+                "$ref": "#/$defs/id"
+              },
+              "anchor": {
+                "enum": [
+                  "top_center",
+                  "top_left",
+                  "top_right"
+                ]
+              },
+              "offset_cells": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -100000,
+                  "maximum": 100000
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "admission_group": {
+                "$ref": "#/$defs/id"
+              },
+              "phase_offset_s": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "mirror_of": {
+                "$ref": "#/$defs/id"
+              },
+              "path_override_id": {
+                "$ref": "#/$defs/id"
+              },
+              "tactical_tag": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "squad_id",
+              "lane_id",
+              "anchor",
+              "offset_cells",
+              "admission_group"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "tactical_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "squad_instances",
+        "tactical_tags"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "clock": {
+          "enum": [
+            "normal_elapsed",
+            "boss_elapsed"
+          ]
+        },
+        "at_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "repeat_every_s": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "until_s": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_runs": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "encounter_id": {
+          "$ref": "#/$defs/id"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "ttl_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "overflow": {
+          "enum": [
+            "wait_then_expire",
+            "required_report"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "learn_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "encounter_id": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "condition",
+              "encounter_id"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "weighted_choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "encounter_id": {
+                "$ref": "#/$defs/id"
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 1e-06,
+                "maximum": 1000000000
+              }
+            },
+            "required": [
+              "encounter_id",
+              "weight"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "clock",
+        "at_s",
+        "repeat_every_s",
+        "until_s",
+        "max_runs",
+        "encounter_id",
+        "priority",
+        "ttl_s",
+        "overflow",
+        "tags",
+        "learn_ids"
+      ],
+      "additionalProperties": false
+    },
+    "boss": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "properties": {
+            "enemy_id": {
+              "$ref": "#/$defs/id"
+            },
+            "variant_id": {
+              "const": "boss"
+            },
+            "anchor": {
+              "const": "top_center"
+            }
+          },
+          "required": [
+            "enemy_id",
+            "variant_id",
+            "anchor"
+          ],
+          "additionalProperties": false
+        },
+        "initial_guards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "enemy_id": {
+                "$ref": "#/$defs/id"
+              },
+              "variant_id": {
+                "const": "boss_guard"
+              },
+              "offset_px": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -100000,
+                  "maximum": 100000
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "link_id": {
+                "$ref": "#/$defs/id"
+              },
+              "movement_id": {
+                "$ref": "#/$defs/id"
+              },
+              "follow_body": {
+                "type": "boolean"
+              },
+              "side_sign": {
+                "enum": [
+                  -1,
+                  1
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "enemy_id",
+              "variant_id",
+              "offset_px",
+              "link_id"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "guard_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "member_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "active_when": {
+                "enum": [
+                  "all_alive",
+                  "any_alive"
+                ]
+              },
+              "respawn": {
+                "const": false
+              }
+            },
+            "required": [
+              "id",
+              "member_ids",
+              "active_when",
+              "respawn"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "hp_pct_lte": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "on_enter_ability_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "replace_attack_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "replace_ability_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "movement_id": {
+                "$ref": "#/$defs/id"
+              },
+              "on_exit_ability_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "hp_pct_lte",
+              "on_enter_ability_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "initial_encounter_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "reinforcement_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 0
+        },
+        "reinforcement_limits": {
+          "type": "object",
+          "properties": {
+            "max_alive_units": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "max_alive_cells": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "max_pending_groups": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "include_dedicated_guards": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "max_alive_units",
+            "max_alive_cells",
+            "max_pending_groups",
+            "include_dedicated_guards"
+          ],
+          "additionalProperties": false
+        },
+        "victory": {
+          "const": "body_defeated"
+        }
+      },
+      "required": [
+        "body",
+        "initial_guards",
+        "guard_links",
+        "phases",
+        "initial_encounter_ids",
+        "reinforcement_events",
+        "reinforcement_limits",
+        "victory"
+      ],
+      "additionalProperties": false
+    },
+    "difficulty": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "const": "fixed"
+        },
+        "hp_mult": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "damage_mult": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "speed_mult": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "reward_mult": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "mode",
+        "hp_mult",
+        "damage_mult",
+        "speed_mult",
+        "reward_mult"
+      ],
+      "additionalProperties": false
+    },
+    "stage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "arena_profile_id": {
+          "$ref": "#/$defs/id"
+        },
+        "normal_duration_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "boss_profile_id": {
+          "$ref": "#/$defs/id"
+        },
+        "difficulty_profile_id": {
+          "$ref": "#/$defs/id"
+        },
+        "reference": {
+          "type": "object",
+          "properties": {
+            "attack": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            },
+            "castle_hp": {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "attack",
+            "castle_hp"
+          ],
+          "additionalProperties": false
+        },
+        "movement_base_px_s": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1000000000
+        },
+        "bullet_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "normal_coin_scale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "density_budget": {
+          "type": "object",
+          "properties": {
+            "initial_cells": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "window_target_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "peak_target_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "soft_cap_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "required_lookahead_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 600
+            }
+          },
+          "required": [
+            "initial_cells",
+            "window_target_pct",
+            "peak_target_pct",
+            "soft_cap_pct"
+          ],
+          "additionalProperties": false
+        },
+        "stat_overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "enemy_id": {
+                "$ref": "#/$defs/id"
+              },
+              "variant_id": {
+                "$ref": "#/$defs/id"
+              },
+              "stats_patch": {
+                "$ref": "#/$defs/stats_patch"
+              },
+              "replace_attack_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "replace_ability_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "movement_id": {
+                "$ref": "#/$defs/id"
+              },
+              "reward_patch": {
+                "type": "object",
+                "properties": {
+                  "coin_base": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  }
+                },
+                "required": [
+                  "coin_base"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "enemy_id",
+              "variant_id",
+              "stats_patch"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "normal_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "arena_profile_id",
+        "normal_duration_s",
+        "boss_profile_id",
+        "difficulty_profile_id",
+        "reference",
+        "movement_base_px_s",
+        "bullet_limit",
+        "normal_coin_scale",
+        "density_budget",
+        "stat_overrides",
+        "normal_events"
+      ],
+      "additionalProperties": false
+    },
+    "qa": {
+      "type": "object",
+      "properties": {
+        "allow_production": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "expected_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "allow_production"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

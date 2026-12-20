@@ -6,6 +6,7 @@ const ReplayCombat = preload("res://tests/ui/monster_guide_replay_world.gd")
 const ReplayReader = preload("res://tests/ui/monster_guide_replay_reader.gd")
 const CombatView = preload("res://scripts/world/combat_view.gd")
 const Profile = preload("res://scripts/world/stage_enemy_profile.gd")
+const DataV3 = preload("res://scripts/world/campaign_v3_data.gd")
 const SPEEDS: Array[float] = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
 const SEED := 0
 const BUILD_ID := "local"
@@ -28,6 +29,8 @@ var replay_finished := false
 var replay_request: HTTPRequest
 var replay_qa := false
 var replay_dir := ""
+var v3_database: RefCounted
+var v3_source_hash := ""
 var view: CombatView
 var stages: OptionButton
 var speeds: OptionButton
@@ -81,9 +84,28 @@ func _ready() -> void:
 	_build_controls()
 	_set_shadows(false)
 	_set_speed(2)
+	if OS.has_feature("monster_guide_v3_candidate"):
+		var packed := DataV3.load_file("res://data/campaign/arkanoid_campaign_v3.candidate.json",DataV3.SCHEMA_PACKED,true)
+		if not packed.error.is_empty():
+			_error("V3 candidate rejected: "+packed.error)
+			return
+		v3_database=packed.database
+		v3_source_hash=v3_database.source_hash
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--monster-guide-replay-dir="):
 			replay_dir = arg.trim_prefix("--monster-guide-replay-dir=")
+		elif arg.begins_with("--monster-guide-v3-data="):
+			if v3_database!=null:
+				_error("Duplicate V3 candidate source")
+				return
+			var path:=arg.trim_prefix("--monster-guide-v3-data=")
+			var loaded:=DataV3.load_file(path,DataV3.SCHEMA_SOURCE,true)
+			if not loaded.error.is_empty():
+				_error("V3 candidate rejected: "+loaded.error)
+				return
+			v3_database=loaded.database
+			v3_source_hash=v3_database.source_hash
+	var requested_stage:=1
 	replay_mode = OS.has_feature("web") or not replay_dir.is_empty()
 	if OS.has_feature("web"):
 		var window := JavaScriptBridge.get_interface("window")
@@ -97,9 +119,18 @@ func _ready() -> void:
 			_set_speed(SPEEDS.size() - 1)
 			render_options.select(2)
 			_set_render_fps(2)
+		# Browser acceptance can request one stage through the same actual
+		# viewer startup. Ordinary product/Guide startup remains Stage 01.
+		if browser_qa!=null:
+			var requested:Variant=window.monsterGuideStage
+			if (requested is int or requested is float) and float(requested)==floor(float(requested)) and int(requested)>=1 and int(requested)<=Profile.STAGE_COUNT:
+				requested_stage=int(requested)
 	mode_options.select(0 if replay_mode else 1)
-	_start_stage(1)
-	if "--monster-guide-smoke" in OS.get_cmdline_user_args():
+	stages.select(requested_stage-1)
+	_start_stage(requested_stage)
+	if "--monster-guide-v3-smoke" in OS.get_cmdline_user_args():
+		_smoke_v3.call_deferred()
+	elif "--monster-guide-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
 
 func _build_controls() -> void:
@@ -267,7 +298,8 @@ func _start_stage(value: int) -> bool:
 	var candidate := environment.prepare_environment(definition, environment.pillar_id, detail_enabled)
 	if candidate == null or not field.configure(definition) or not environment.commit_environment(candidate):
 		return _error("Battlefield setup failed")
-	if not combat.start(value, SEED, _wall_sink):
+	var started := combat.start(value,SEED,_wall_sink) if v3_database==null else combat.start_v3(value,SEED,_wall_sink,v3_database)
+	if not started:
 		return _error("Combat setup failed")
 	combat.sim.exit_after_wall_attack = true
 	stage_id = value
@@ -293,7 +325,7 @@ func _load_replay() -> bool:
 	_set_paused(true)
 	status.text = "Loading replay Stage %02d..." % stage_id
 	var filename := "stage-%02d.bin" % stage_id
-	var embedded := "res://scenes/debug/replays/" + filename
+	var embedded := ("res://scenes/debug/replays/" if v3_database==null else "res://scenes/debug/replays_v3/") + filename
 	if FileAccess.file_exists(embedded):
 		return _accept_replay(FileAccess.get_file_as_bytes(embedded))
 	if OS.has_feature("web"):
@@ -319,8 +351,8 @@ func _replay_error(message: String) -> bool:
 	return false
 
 func _accept_replay(data: PackedByteArray) -> bool:
-	if not replay.open(data, stage_id, int(combat.sim.profile.boss_at_tick)) or not replay.reaches_boss(int(combat.sim.profile.boss.id)):
-		return _replay_error("Invalid or incomplete V2 replay; select Live or Restart")
+	if not replay.open(data,stage_id,int(combat.sim.profile.boss_at_tick),v3_source_hash) or not replay.reaches_boss(int(combat.sim.profile.boss.id)):
+		return _replay_error("Invalid, incomplete or mismatched replay; select Live or Restart")
 	ready_to_run = true
 	if not _apply_replay_frame(0):
 		return false
@@ -478,7 +510,7 @@ func _report_browser_frame() -> void:
 		if browser_qa_departed.has(int(u.instance_id)):
 			still_rendered += 1
 	browser_qa.monsterGuideReport = JSON.stringify({
-		"build": BUILD_ID, "tick": combat.sim.now_tick, "exits": combat.sim.wall_exits,
+		"build": BUILD_ID, "candidate_sha256":v3_source_hash, "stage":stage_id, "tick": combat.sim.now_tick, "exits": combat.sim.wall_exits,
 		"hits": wall_hits, "departed": browser_qa_departed.size(),
 		"contact": browser_qa_contact, "still_rendered": still_rendered,
 		"rendered": rendered, "active": combat.recorded.enemy.units.size() if replay_mode else combat.sim.active_count(),
@@ -605,6 +637,87 @@ func _smoke() -> void:
 	ok = ok and field.environment.show_stones
 	if ok:
 		print("ARKANOID_MONSTER_GUIDE_OK")
+	get_tree().quit(0 if ok else 1)
+
+## Separate candidate integration smoke. Does not replace the V2 smoke,
+## all full-duration V3 recordings, or real browser/player QA.
+func _smoke_v3() -> void:
+	var ok:=v3_database!=null
+	if ok and not replay_dir.is_empty():
+		ok=replay_mode and replay.reaches_boss(int(combat.sim.profile.boss.id))
+		if ok:
+			ok=_apply_replay_frame(replay.frame_count-1)
+			_render_frame(true)
+			ok=ok and combat.recorded.enemy.phase=="boss"
+	replay_mode=false
+	mode_options.select(1)
+	for i in range(1,Profile.STAGE_COUNT+1):
+		if not ok or not _start_stage(i):
+			ok=false
+			break
+		_set_paused(true)
+		for tick in range(60):
+			if not _tick_once():
+				ok=false
+				break
+		_render_frame(true)
+		ok=ok and combat.sim.now_tick==60 and combat.matches_field(field.definition.id) and not view._snapshot.is_empty()
+	if ok and _start_stage(1):
+		_set_paused(true)
+		var normal_ticks:=int(combat.sim.profile.boss_at_tick)
+		for tick in range(normal_ticks):
+			if not _tick_once():
+				ok=false
+				break
+		ok=ok and combat.sim.wall_exits>0 and wall_damage>0 and int(combat.sim.metrics.kills)==0
+		print("V3_GUIDE_LIVE exits=",combat.sim.wall_exits," ticks=",combat.sim.now_tick," damage=",wall_damage)
+		ok=ok and combat.sim.now_tick==normal_ticks and combat.sim.boss_id>0
+		var initial_adds:=int(combat.sim.metrics.boss_reinforcements)
+		# Natural transition and a full minute of live boss reinforcements,
+		# including a fixed repeat. Never force the clock to the boundary.
+		for tick in range(3600):
+			if not _tick_once():
+				ok=false
+				break
+		_render_frame(true)
+		ok=ok and combat.sim.boss_id>0 and initial_adds>0 and int(combat.sim.metrics.get("boss_reinforcements",0))>initial_adds and combat.sim.now_tick==normal_ticks+3600 and view._snapshot.enemy.phase=="boss"
+	else:
+		ok=false
+	for index in range(SPEEDS.size()):
+		if not ok or not _start_stage(1):
+			ok=false
+			break
+		_set_paused(true)
+		speeds.select(index)
+		_set_speed(index)
+		ok=ok and is_equal_approx(Engine.time_scale,SPEEDS[index])
+		ok=ok and _advance_ticks((SPEEDS[index]+0.5)*DT)
+		ok=ok and combat.sim.now_tick==int(SPEEDS[index]+0.5)
+		ok=ok and accumulator>=0.0 and accumulator<DT
+	# Capture the real boss renderer and matching live status, not the last speed fixture.
+	if ok and _start_stage(1):
+		_set_paused(true)
+		speeds.select(2)
+		_set_speed(2)
+		combat.sim.now_tick=int(combat.sim.profile.boss_at_tick)
+		combat.sim.call("_enter_boss")
+		for tick in range(240):
+			if not _tick_once():
+				ok=false
+				break
+		_render_frame(true)
+		_update_status()
+		ok=ok and status.text.begins_with("Boss +") and view._snapshot.enemy.phase=="boss"
+	else:
+		ok=false
+	for arg in OS.get_cmdline_user_args():
+		if ok and arg.begins_with("--monster-guide-v3-capture="):
+			_render_frame(true)
+			await RenderingServer.frame_post_draw
+			var capture:=get_viewport().get_texture().get_image()
+			ok=capture!=null and not capture.is_empty() and capture.save_png(arg.trim_prefix("--monster-guide-v3-capture="))==OK
+	if ok:
+		print("ARKANOID_V3_MONSTER_GUIDE_SMOKE_OK")
 	get_tree().quit(0 if ok else 1)
 
 func _exit_tree() -> void:
