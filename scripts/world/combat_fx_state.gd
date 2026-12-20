@@ -16,12 +16,16 @@ var _atlas_image: Image
 var _atlas_cache: Dictionary = {}
 var field := Rect2()
 var enabled := false
+var dense := false
+var _corpse_pool: Array[Dictionary] = []
 
 func reset() -> void:
 	clock = 0
 	sequence = 0
 	bursts.clear()
 	corpses.clear()
+	_corpse_pool.clear()
+	dense = false
 	labels.clear()
 	player_trails.clear()
 	enemy_trails.clear()
@@ -41,6 +45,8 @@ func step() -> void:
 			bursts.remove_at(i)
 	for i in range(corpses.size()-1,-1,-1):
 		if clock >= int(corpses[i].end):
+			if dense and _corpse_pool.size()<160:
+				_corpse_pool.append(corpses[i])
 			corpses.remove_at(i)
 	for i in range(labels.size()-1,-1,-1):
 		if clock >= int(labels[i].end):
@@ -52,7 +58,7 @@ func step() -> void:
 func capture(player: Array, enemy: Array) -> void:
 	if not enabled:
 		return
-	var limit := 4 if player.size()+enemy.size()>450 else 7
+	var limit := 4 if player.size()+enemy.size()>450 else (9 if dense else 7)
 	player_trails = _trail_set(player,player_trails,limit)
 	enemy_trails = _trail_set(enemy,enemy_trails,limit)
 
@@ -118,6 +124,9 @@ func event(kind: String, data: Dictionary) -> void:
 				life = 20
 		_:
 			return
+	if dense and kind in ["hit","death","bounce","launch","intercept"]:
+		radius *= 1.55 if kind in ["death","hit"] else 1.25
+		life += 5
 	if bursts.size() >= MAX_BURSTS:
 		bursts.pop_front()
 	bursts.append({"kind":kind,"style":style,"position":pos,"radius":radius,"tint":tint,"start":clock,"end":clock+life,"direction":data.get("velocity",Vector2.ZERO),"seq":sequence})
@@ -134,7 +143,8 @@ func _label(data: Dictionary, kind: String, amount: float, tint: Color, pos: Vec
 		var expired: Dictionary = labels.pop_front()
 		if _label_index.get(expired.key,{}) == expired:
 			_label_index.erase(expired.key)
-	var entry := {"key":key,"kind":kind,"amount":amount,"position":pos,"tint":tint,"start":clock,"end":clock+42,"crit":data.get("skill","")=="crit"}
+	var offset := Vector2(float(sequence%5-2)*7.0,-float(sequence%3)*4.0) if dense else Vector2.ZERO
+	var entry := {"key":key,"kind":kind,"amount":amount,"position":pos+offset,"tint":tint,"start":clock,"end":clock+(34 if dense else 42),"crit":data.get("skill","")=="crit"}
 	labels.append(entry)
 	_label_index[key] = entry
 
@@ -160,9 +170,17 @@ func _corpse(data: Dictionary) -> void:
 	var samples := _samples(data)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([sequence,clock,data.get("target_id",0)])
+	var record: Dictionary = _corpse_pool.pop_back() if dense and not _corpse_pool.is_empty() else {}
+	if dense and corpses.size()>=160:
+		record = corpses.pop_front()
 	var pieces: Array[Dictionary] = []
+	if record.has("pieces"):
+		pieces = record.pieces
+		pieces.clear()
 	var count := 20 if rect.size.x <= 32 else (40 if rect.size.x <= 96 else 96)
 	var lifetime := 330 if count==20 else (450 if count==40 else 570)
+	if dense:
+		lifetime = 210 if count==20 else 360
 	var direction: Vector2 = data.get("velocity",Vector2.ZERO)
 	for i in range(count):
 		var sample: Dictionary = samples[rng.randi_range(0,samples.size()-1)] if not samples.is_empty() else {"uv":Vector2(rng.randf(),rng.randf()),"tint":_palette[i%_palette.size()]}
@@ -173,7 +191,8 @@ func _corpse(data: Dictionary) -> void:
 		pieces.append({"origin":origin,"dest":dest,"tint":sample.tint,"size":rng.randi_range(1,3),"settle":i%4==0})
 	if corpses.size() >= MAX_CORPSES:
 		corpses.pop_front()
-	corpses.append({"pieces":pieces,"start":clock,"settle":clock+30,"end":clock+lifetime})
+	record.merge({"pieces":pieces,"start":clock,"settle":clock+30,"end":clock+lifetime},true)
+	corpses.append(record)
 
 static func color_for(element: String) -> Color:
 	return {"fire":Color("#ff9e45"),"ice":Color("#8eeaff"),"explosion":Color("#ffd08a"),"crit":Color("#fff2a0")}.get(element,Color("#aedfff"))

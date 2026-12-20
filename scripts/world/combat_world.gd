@@ -37,6 +37,7 @@ func start_v3(stage_id: int, seed: int, wall_sink: Callable, database: RefCounte
 	if not next.set_database(database) or not next.start(stage_id, seed, wall_sink):
 		return false
 	sim = next
+	drops.dense = bool(sim.profile.get("early_density",false))
 	player.configure(sim)
 	stage = stage_id
 	battle_seed = seed
@@ -44,6 +45,7 @@ func start_v3(stage_id: int, seed: int, wall_sink: Callable, database: RefCounte
 
 func enable_fx() -> void:
 	fx.enabled = true
+	fx.dense = bool(sim.profile.get("early_density",false))
 	fx.field = Rect2(0,0,float(sim.profile.field_width),float(sim.profile.wall_top))
 	sim.fx_sink = fx.event
 
@@ -106,6 +108,7 @@ func advance_battle(model: Model) -> String:
 		if not drops.advance():
 			fault = "unapproved settlement batch"
 	else:
+		model.early_rate_scale = [0.80,0.73,0.66,0.60][stage-1] if bool(sim.profile.get("early_density",false)) else 1.0
 		model.tick(1.0/60.0)
 		if not step(model.shield_reflection_half_width(float(sim.profile.field_width)),model.economy_rules()):
 			fault = "combat/drop step failed: "+fault

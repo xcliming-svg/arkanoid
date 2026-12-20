@@ -115,6 +115,8 @@ func _draw_overlay() -> void:
 	var p: Dictionary = combat.sim.profile
 	for token in data.drops:
 		var size := Vector2(9,9) if token.kind == "coin" else Vector2(9,8)
+		if combat.fx.dense and token.kind == "coin":
+			size *= 1.6
 		var texture: Texture2D = drop_textures.get(token.kind)
 		if texture != null:
 			_overlay.draw_texture_rect(texture,Rect2(Vector2(token.position)-size*0.5,size),false)
@@ -126,6 +128,9 @@ func _draw_overlay() -> void:
 			_overlay.draw_string(ThemeDB.fallback_font,Vector2(effect.position)+Vector2(-8,-14),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#DC3C46"))
 		else:
 			_overlay.draw_circle(effect.position,3.0,Color(1,1,1,0.55))
+			if combat.fx.dense and effect.kind == "coin":
+				var progress := 1.0-clampf(float(effect.until-combat.drops.tick)/12.0,0,1)
+				_overlay.draw_polyline(_ring_points(effect.position,5.0+12.0*progress,true),Color(1,0.82,0.22,1.0-progress),2.0)
 	_draw_bursts()
 	for projectile in data.enemy.projectiles:
 		_draw_trail(projectile,combat.fx.enemy_trails,Color("#ed5578"))
@@ -345,7 +350,10 @@ func _draw_labels() -> void:
 	var zoom := maxf(0.1,get_global_transform_with_canvas().get_scale().x)
 	for entry: Dictionary in combat.fx.labels:
 		var u := clampf(float(combat.fx.clock-entry.start)/float(entry.end-entry.start),0,1)
-		var size := maxi(8,roundi((15.0 if entry.crit or entry.kind=="wall" else 11.0)/zoom))
+		var font_px := 15.0 if entry.crit or entry.kind=="wall" else 11.0
+		if combat.fx.dense:
+			font_px = 23.0 if entry.crit or entry.kind=="wall" else (20.0 if float(entry.amount)>=20.0 else 16.0)
+		var size := maxi(8,roundi(font_px/zoom))
 		var label: String = combat.fx.amount_text(entry.amount)
 		if entry.kind=="block":
 			label="0"
@@ -356,5 +364,8 @@ func _draw_labels() -> void:
 		var pos := Vector2(entry.position) + Vector2(-4,-6-u*19)/zoom
 		pos = pos.clamp(Vector2.ZERO,combat.fx.field.end-Vector2(28,0))
 		var alpha := clampf((1.0-u)*3,0,1)
-		_overlay.draw_string(font,pos+Vector2.ONE/zoom,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(0.04,0.03,0.06,alpha))
+		if combat.fx.dense:
+			_overlay.draw_string_outline(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,maxi(1,roundi(2.0/zoom)),Color(0.04,0.03,0.06,alpha))
+		else:
+			_overlay.draw_string(font,pos+Vector2.ONE/zoom,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(0.04,0.03,0.06,alpha))
 		_overlay.draw_string(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(entry.tint,alpha))

@@ -1,5 +1,6 @@
 extends RefCounted
 const Rules = preload("res://scripts/world/drop_rules.gd")
+var dense := false
 var coin_remainder := 0
 var tick := 0
 var tokens: Array[Dictionary] = []
@@ -11,6 +12,7 @@ var _next_batch := 1
 var _seen: Dictionary = {}
 
 func reset() -> void:
+	dense = false
 	coin_remainder = 0
 	tick = 0
 	tokens.clear()
@@ -44,7 +46,7 @@ func spawn(death: Dictionary, rules: Dictionary, seed: int, width: float, wall: 
 		var coin: bool = i < reward.coins.size()
 		var amount: int = reward.coins[i] if coin else 2
 		var origin: Vector2 = death.center
-		var spread := 32.0 if boss else 12.0
+		var spread := 32.0 if boss else (28.0 if dense else 12.0)
 		var target := Vector2(clampf(origin.x+rng.randf_range(-spread,spread),4.5,width-4.5),wall-(4.5 if coin else 4.0))
 		var duration := ceili(60.0*clampf(0.35+maxf(0.0,target.y-origin.y)/900.0,0.45,1.25))
 		var delay: int = [0,7,15][i % 3] if boss else 0
@@ -75,7 +77,7 @@ func advance() -> bool:
 			var t := float(elapsed)/float(token.duration_ticks)
 			var origin: Vector2 = token.start_pos
 			var target: Vector2 = token.target_pos
-			var lift := 8.0*sin(PI*clampf(float(elapsed)/12.0,0.0,1.0))
+			var lift := (18.0 if dense else 8.0)*sin(PI*clampf(float(elapsed)/12.0,0.0,1.0))
 			token.position = Vector2(lerpf(origin.x,target.x,t),maxf(0.0,lerpf(origin.y,target.y,t*t)-lift))
 		remaining.append(token)
 	tokens = remaining

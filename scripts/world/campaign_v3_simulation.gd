@@ -72,6 +72,7 @@ func start(stage: int, seed: int, wall_sink: Callable) -> bool:
 		"boss": {"id": int(body.enemy_id), "name": body.name, "hp": body.stats.hp, "size_px": body.stats.size_px},
 		"coin_scale": roundi(stage_data.normal_coin_scale * 10000),
 		"ref_attack": stage_data.reference.attack, "ref_castle_hp": stage_data.reference.castle_hp}
+	profile["early_density"] = stage <= 4 and database.root().meta.content_revision == "v3_early_density_1"
 	_seed = seed
 	_wall_sink = wall_sink
 	_event_budget = int(database.root().rules.limits.max_events_per_tick)
@@ -564,9 +565,11 @@ func _v3_velocity(u: V3Unit) -> Vector2:
 			var correction := (target - u.center()).limit_length(speed*DT*maxf(0.1,1.0-u.slow_strength))*60.0
 			desired = correction if not oscillation.is_empty() else correction + Vector2(desired.x, 0)
 	if not u.knock_remaining.is_zero_approx():
-		var move := u.knock_remaining.limit_length(float(u.stats.individual_speed) * DT)
+		var dense := bool(profile.get("early_density",false))
+		var speed := maxf(130.0,float(u.stats.individual_speed)) if dense else float(u.stats.individual_speed)
+		var move := u.knock_remaining.limit_length(speed * DT)
 		u.knock_remaining -= move
-		desired = move / DT
+		desired = desired * 0.35 + move / DT if dense else move / DT
 	return desired
 
 func _guard_returns() -> void:

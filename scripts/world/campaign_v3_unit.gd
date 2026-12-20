@@ -111,6 +111,9 @@ func configure_v3(db: RefCounted, id: int, parent: int, stage_id: int, data: Dic
 			break
 	program.configure(db, id, tick, data.ability_ids)
 	attack.configure(db, id, data.attack_records, data.attack_ids, tick)
+	if stage_id <= 4 and db.root().meta.content_revision == "v3_early_density_1" and data.role == "regular":
+		attack._next_attack_tick += (id * 17) % 36
+		stats.knock_mult = 0.55 if "frontline" in data.tags else 1.0
 	return true
 
 func state(front: float, wall: float, now: int) -> Dictionary:
