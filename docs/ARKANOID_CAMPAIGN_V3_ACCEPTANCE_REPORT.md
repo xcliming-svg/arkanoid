@@ -681,3 +681,9 @@ godot --path . res://tests/ui/monster_guide.tscn -- --monster-guide-v3-data=res:
 - `scripts/main.gd`는 기존 엄격한 V3 loader 및 별도 저장 namespace를 유지한다. `--campaign-v2` 또는 selector version 2로 기존 V2 경로를 사용할 수 있다. `--campaign-v3-data=...` override도 유지한다.
 - Web export preset 및 기존 `tools/generate_campaign.gd`에서 실제 V3 JSON/schema를 pack 경로에 포함하도록 연결했다. 로컬 pack 경로에 동일 원본을 복사했다. 별도 가이드 뷰어는 기존 V2 기본값과 V3 명시 옵션을 유지한다.
 - V3 후보의 콘텐츠와 profile은 그대로 유지했다. 사용자 요청으로 게임 실행·전체 검증·밸런스·성능 재검증 및 추가 배포를 실행하지 않았다. 이전 인수 판정과 측정값을 변경하지 않는다. 이 전환은 production acceptance를 뜻하지 않는다.
+
+
+### Phase 16 CI 실패 진단 및 수정 (2026-12-20 KST)
+- `b37622b9e3282d3b098530461f7cd32b469cbb20` push의 GitHub Actions run `50583405924`, build job `156081652447`: V2 16개 replay 기록 PASS, default V3 초기화 marker 및 V2 runner, V3 schema/behavior/combat/boss/legacy/initial/melee/queue/economy/corridor/motion/T1~T10 PASS, drop economy PASS. Web export/deploy는 이전 단계 중단으로 미실행.
+- 기존 `combat_integration_runner.gd`는 S01 초기 적 36, S16 초기 적 50, V2 24개 격파 보상 기준 및 재도전 구매를 검사한다. V3 default 변경 후 V2 전용 fixture가 V3를 로드하여 550 checks / 5 failures (`actual world + automatic player ball`, `S16 real first legion`, `earned retry purchase funds`, `edit growth before retry`, `retry starts fresh with growth`). 기존 `47021ec` run `50568264048`에서는 동일 기준 550/0 및 배포 PASS였다.
+- CI에서 V2 통합 runner에 `-- --campaign-v2`를 전달하도록 수정하고, 기존 검사/기대값은 모두 유지한다. 별도로 기존 V3 product runner를 override 없이 실행해 기본 selector, 실제 전투/보스/증원/다음 맵/격리 저장·계속하기를 검사하며 소스 및 export pack의 default V3 marker를 확인한다. 게임 규칙 및 JSON은 변경하지 않는다. 수정 후 새 CI 재실행 결과는 아직 확인하지 않았다.

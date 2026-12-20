@@ -117,6 +117,7 @@ jobs:
           godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           godot --headless --path . --quit-after 10 2>&1 | tee "$RUNNER_TEMP/smoke.log"
           grep -q ARKANOID_SETUP_READY "$RUNNER_TEMP/smoke.log"
+          grep -q ARKANOID_V3_CANDIDATE_READY "$RUNNER_TEMP/smoke.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:|instances were leaked' "$RUNNER_TEMP/"{import,smoke}.log; then exit 1; fi
           godot --headless --path . --script res://tests/campaign_v2_runner.gd 2>&1 | tee "$RUNNER_TEMP/campaign.log"
           grep -q ARKANOID_CAMPAIGN_V2_OK "$RUNNER_TEMP/campaign.log"
@@ -159,10 +160,22 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless --path . --script res://tests/drop_economy_runner.gd 2>&1 | tee "$RUNNER_TEMP/drop.log"
-          godot --headless --path . --script res://tests/combat_integration_runner.gd 2>&1 | tee "$RUNNER_TEMP/combat.log"
+          # This regression runner validates the original V2 enemy counts, rewards,
+          # and retry fixtures. Keep those assertions unchanged when V3 is active.
+          godot --headless --path . --script res://tests/combat_integration_runner.gd -- --campaign-v2 2>&1 | tee "$RUNNER_TEMP/combat.log"
           grep -q ARKANOID_DROP_ECONOMY_OK "$RUNNER_TEMP/drop.log"
           grep -q ARKANOID_COMBAT_INTEGRATION_OK "$RUNNER_TEMP/combat.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:|instances were leaked' "$RUNNER_TEMP/"{drop,combat}.log; then exit 1; fi
+      - name: Check active V3 application route
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No override: verify the actual default JSON selector, isolated save/continue,
+          # battle route, boss and reinforcements, and next-stage transition.
+          timeout 120 godot --headless --path . --script res://tests/campaign_v3_product_runner.gd 2>&1 | tee "$RUNNER_TEMP/v3-product.log"
+          grep -q ARKANOID_V3_CANDIDATE_READY "$RUNNER_TEMP/v3-product.log"
+          grep -q ARKANOID_V3_PRODUCT_OK "$RUNNER_TEMP/v3-product.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:|instances were leaked' "$RUNNER_TEMP/v3-product.log"; then exit 1; fi
       - name: Export and validate Web pack
         shell: bash
         run: |
@@ -174,6 +187,7 @@ jobs:
           test -s "$RUNNER_TEMP/web/index.pck"
           godot --headless --main-pack "$RUNNER_TEMP/web/index.pck" --quit-after 10 2>&1 | tee "$RUNNER_TEMP/pack.log"
           grep -q ARKANOID_SETUP_READY "$RUNNER_TEMP/pack.log"
+          grep -q ARKANOID_V3_CANDIDATE_READY "$RUNNER_TEMP/pack.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{export,pack}.log; then exit 1; fi
           touch "$RUNNER_TEMP/web/.nojekyll"
       - name: Require approved textures in isolated deployment pack
