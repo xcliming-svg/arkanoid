@@ -7,6 +7,9 @@ const SCHEMA_PACKED := "res://data/campaign/arkanoid_campaign_v3.schema.json"
 const ACTIVE_CAMPAIGN := "res://data/campaign/active_campaign.json"
 const CANDIDATE_SOURCE := "res://docs/arkanoid_campaign_v3.candidate.json"
 const CANDIDATE_PACKED := "res://data/campaign/arkanoid_campaign_v3.candidate.json"
+# Gameplay data is independent of the last approved shared guide reference.
+const GAMEPLAY_SOURCE := "res://docs/arkanoid_campaign_v3.gameplay.json"
+const GAMEPLAY_PACKED := "res://data/campaign/arkanoid_campaign_v3.gameplay.json"
 const SOURCE := "res://docs/arkanoid_campaign.json"
 const PACKED := "res://data/campaign/arkanoid_campaign.json"
 const REF_FIELDS := {

@@ -28,7 +28,7 @@ func _run() -> void:
 ## Short active-campaign smoke; no aim updates, purchases, artificial
 ## kills, clock skips, guide runs or performance measurements.
 func _swarm_smoke() -> void:
-	var loaded := Data.load_file(Data.CANDIDATE_SOURCE,Data.SCHEMA_SOURCE,true)
+	var loaded := Data.load_file(Data.GAMEPLAY_SOURCE,Data.SCHEMA_SOURCE,true)
 	if not loaded.error.is_empty():
 		printerr("SWARM_FAIL ",loaded.error)
 		quit(1)

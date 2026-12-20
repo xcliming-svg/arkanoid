@@ -53,14 +53,15 @@ of the original next to check_pack.gd as source.json.
 ## Campaign V3 — active development candidate (not production-accepted)
 
 - The default game launch selects V3 through [active_campaign.json](data/campaign/active_campaign.json) (`version: 3`).
-  Replace/edit [arkanoid_campaign_v3.candidate.json](docs/arkanoid_campaign_v3.candidate.json)
+  Replace/edit [arkanoid_campaign_v3.gameplay.json](docs/arkanoid_campaign_v3.gameplay.json)
   to change the active V3 content; it uses [arkanoid_campaign_v3.schema.json](docs/arkanoid_campaign_v3.schema.json).
   The example JSON is a validation fixture, not the active campaign. Current
   content retains its fixture profile; activation is not full acceptance.
 - Local default launch (Godot 4.7.2): `godot --path .`.
   For the preserved V2 path, use `godot --path . -- --campaign-v2` or change
   the selector version to 2. An explicit V3 data override remains supported:
-  `godot --path . -- --campaign-v3-data=res://docs/arkanoid_campaign_v3.candidate.json`.
+  `godot --path . -- --campaign-v3-data=res://docs/arkanoid_campaign_v3.gameplay.json`.
+  The shared guide reference remains `arkanoid_campaign_v3.candidate.json`.
   V3 namespaces progress/settings by JSON SHA-256; modifying the data selects
   a separate candidate save. V2 progress is not overwritten.
 - Before Web export, run the existing `godot --headless --path . --script res://tools/generate_campaign.gd`

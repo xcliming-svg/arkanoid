@@ -84,7 +84,7 @@ func _select_candidate() -> bool:
 	var schema_path := CampaignV3.SCHEMA_SOURCE
 	var legacy := false
 	if OS.has_feature("campaign_v3_candidate"):
-		path = CampaignV3.CANDIDATE_PACKED
+		path = CampaignV3.GAMEPLAY_PACKED
 		schema_path = CampaignV3.SCHEMA_PACKED
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--campaign-v2":
@@ -114,9 +114,9 @@ func _select_candidate() -> bool:
 			push_error("Unsupported active campaign version")
 			return false
 		if OS.has_feature("editor"):
-			path = CampaignV3.CANDIDATE_SOURCE
+			path = CampaignV3.GAMEPLAY_SOURCE
 		else:
-			path = CampaignV3.CANDIDATE_PACKED
+			path = CampaignV3.GAMEPLAY_PACKED
 			schema_path = CampaignV3.SCHEMA_PACKED
 	var r := CampaignV3.load_file(path, schema_path, true)
 	if not r.error.is_empty():
@@ -125,7 +125,7 @@ func _select_candidate() -> bool:
 	_campaign_v3_database = r.database
 	_campaign_stage_combat = {}
 	# Only the active source/packed counterpart receives production overlays.
-	if path in [CampaignV3.CANDIDATE_SOURCE,CampaignV3.CANDIDATE_PACKED]:
+	if path in [CampaignV3.GAMEPLAY_SOURCE,CampaignV3.GAMEPLAY_PACKED]:
 		var active: Variant = JSON.parse_string(FileAccess.get_file_as_string(CampaignV3.ACTIVE_CAMPAIGN))
 		if not active is Dictionary:
 			push_error("Invalid active campaign selector")
