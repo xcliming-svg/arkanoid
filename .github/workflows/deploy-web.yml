@@ -29,7 +29,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: replay-cache
-          key: full-replay-v2-boss-entry-godot-${{ env.GODOT_VERSION }}-stage-${{ matrix.stage }}-${{ hashFiles('scripts/**', 'docs/arkanoid_campaign.json', 'data/**', 'project.godot', 'tools/ui/monster_guide_record.gd', 'tests/ui/monster_guide_replay_reader.gd') }}
+          key: full-replay-v3-boss-entry-godot-${{ env.GODOT_VERSION }}-stage-${{ matrix.stage }}-${{ hashFiles('scripts/**', 'docs/arkanoid_campaign.json', 'docs/arkanoid_campaign_v3.candidate.json', 'docs/arkanoid_campaign_v3.schema.json', 'data/**', 'project.godot', 'tools/ui/monster_guide_v3_record.gd', 'tests/ui/monster_guide_replay_reader.gd', 'tests/monster_guide_v3_replay_runner.gd') }}
       - name: Install Godot for recording
         if: steps.replay_cache.outputs.cache-hit != 'true'
         shell: bash
@@ -41,7 +41,7 @@ jobs:
           mkdir -p "$HOME/.local/bin"
           install -m 755 "$RUNNER_TEMP/godot/Godot_v${tag}_linux.x86_64" "$HOME/.local/bin/godot"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Record entire normal phase through V2 boss entry
+      - name: Record and verify complete V3 normal phase through boss entry
         if: steps.replay_cache.outputs.cache-hit != 'true'
         shell: bash
         env:
@@ -52,13 +52,16 @@ jobs:
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/record-import.log"; then exit 1; fi
           mkdir -p replay-cache
           file="replay-cache/stage-$(printf "%02d" "$STAGE").bin"
-          timeout 18000 godot --headless --path . --script res://tools/ui/monster_guide_record.gd -- "$file" "$STAGE" 2>&1 | tee "$RUNNER_TEMP/record.log"
-          grep -q ARKANOID_MONSTER_REPLAY_OK "$RUNNER_TEMP/record.log"
-          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/record.log"; then exit 1; fi
+          candidate="res://docs/arkanoid_campaign_v3.candidate.json"
+          timeout 18000 godot --headless --path . --script res://tools/ui/monster_guide_v3_record.gd -- "$file" "$STAGE" --candidate "$candidate" 2>&1 | tee "$RUNNER_TEMP/record.log"
+          grep -q ARKANOID_V3_MONSTER_REPLAY_OK "$RUNNER_TEMP/record.log"
           test -s "$file"
+          timeout 18000 godot --headless --path . --script res://tests/monster_guide_v3_replay_runner.gd -- "$file" "$STAGE" --candidate "$candidate" 2>&1 | tee "$RUNNER_TEMP/replay-verify.log"
+          grep -q ARKANOID_V3_MONSTER_GUIDE_REPLAY_VERIFY_OK "$RUNNER_TEMP/replay-verify.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{record,replay-verify}.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: monster-replay-stage-${{ matrix.stage }}
+          name: monster-v3-replay-stage-${{ matrix.stage }}
           path: replay-cache/stage-*.bin
           if-no-files-found: error
           compression-level: 0
@@ -66,7 +69,7 @@ jobs:
     needs: record_replays
     if: ${{ always() && (needs.record_replays.result == 'success' || needs.record_replays.result == 'skipped') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
       - name: Install Godot
@@ -206,18 +209,21 @@ jobs:
         with:
           name: arkanoid-web
           path: ${{ runner.temp }}/web
-      - name: Monster guide native smoke
+      - name: Monster guide native functional smoke (V2 regression and active V3)
         shell: bash
         run: |
           set -euo pipefail
-          timeout 120 godot --headless --path . res://tests/ui/monster_guide.tscn -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-native.log"
-          grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-native.log"
-          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/monster-guide-native.log"; then exit 1; fi
+          timeout 120 godot --headless --path . res://tests/ui/monster_guide.tscn -- --monster-guide-v2 --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-v2-native.log"
+          grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-v2-native.log"
+          timeout 300 godot --headless --path . res://tests/ui/monster_guide.tscn -- --monster-guide-v3-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-native.log"
+          grep -q ARKANOID_V3_MONSTER_GUIDE_READY "$RUNNER_TEMP/monster-guide-native.log"
+          grep -q ARKANOID_V3_MONSTER_GUIDE_SMOKE_OK "$RUNNER_TEMP/monster-guide-native.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-v2-native,monster-guide-native}.log; then exit 1; fi
       - name: Download complete stage replays
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         uses: actions/download-artifact@v4
         with:
-          pattern: monster-replay-stage-*
+          pattern: monster-v3-replay-stage-*
           path: ${{ runner.temp }}/monster-guide-recordings
           merge-multiple: true
       - name: Validate complete stage recording set
@@ -237,9 +243,9 @@ jobs:
           mkdir -p "$preview" "$RUNNER_TEMP/monster-guide-web"
           rsync -a --exclude=.git --exclude=.godot --exclude=build ./ "$preview/"
           cd "$preview"
-          mkdir -p scenes/debug/replays
-          cp "$RUNNER_TEMP/monster-guide-recordings/"stage-*.bin scenes/debug/replays/
-          sed -i 's@^include_filter="@include_filter="scenes/debug/replays/*.bin,@' export_presets.cfg
+          mkdir -p scenes/debug/replays_v3
+          cp "$RUNNER_TEMP/monster-guide-recordings/"stage-*.bin scenes/debug/replays_v3/
+          sed -i 's@^include_filter="@include_filter="scenes/debug/replays_v3/*.bin,@' export_presets.cfg
           cp tests/ui/monster_guide*.gd scenes/debug/
           sed -i 's@res://tests/ui/monster_guide_replay_@res://scenes/debug/monster_guide_replay_@g' scenes/debug/monster_guide.gd
           version="${GITHUB_SHA:0:10}"
@@ -253,17 +259,22 @@ jobs:
           test -s "$output.wasm"
           test -s "$output.pck"
           cp "$output.html" "$RUNNER_TEMP/monster-guide-web/index.html"
-          timeout 120 godot --headless --main-pack "$output.pck" -- --monster-guide-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
-          grep -q ARKANOID_MONSTER_GUIDE_OK "$RUNNER_TEMP/monster-guide-pack.log"
+          timeout 300 godot --headless --main-pack "$output.pck" -- --monster-guide-v3-smoke 2>&1 | tee "$RUNNER_TEMP/monster-guide-pack.log"
+          grep -q ARKANOID_V3_MONSTER_GUIDE_SMOKE_OK "$RUNNER_TEMP/monster-guide-pack.log"
+          grep -Fq "ARKANOID_V3_MONSTER_GUIDE_READY $(sha256sum docs/arkanoid_campaign_v3.candidate.json | cut -d ' ' -f1)" "$RUNNER_TEMP/monster-guide-pack.log"
+          test "$(grep -c '^V3_GUIDE_FULL_REPLAY_OK stage=' "$RUNNER_TEMP/monster-guide-pack.log")" -eq 16
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
-      - name: Verify enemy exits in real Web browser
+      - name: Verify V3 enemy exits in real Web browser (functional)
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
         shell: bash
         run: |
           set -euo pipefail
-          timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/live" "${GITHUB_SHA:0:10}" live
-          timeout 180 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/replay" "${GITHUB_SHA:0:10}" replay
-          timeout 90 node tools/ui/monster_guide_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/normal" "${GITHUB_SHA:0:10}" normal
+          export ARKANOID_V3_EXPECTED_HASH="$(sha256sum docs/arkanoid_campaign_v3.candidate.json | cut -d ' ' -f1)"
+          # The user waived performance acceptance. The diagnostic allows the
+          # same real live wall-exit checks to finish without claiming a 120s PASS.
+          timeout 660 node tools/ui/monster_guide_v3_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/live" "${GITHUB_SHA:0:10}" live 1 --diagnostic-600s
+          timeout 180 node tools/ui/monster_guide_v3_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/replay" "${GITHUB_SHA:0:10}" replay 1
+          timeout 90 node tools/ui/monster_guide_v3_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/normal" "${GITHUB_SHA:0:10}" normal 1
       - uses: actions/upload-artifact@v4
         if: always() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'))
         with:

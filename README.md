@@ -65,17 +65,26 @@ of the original next to check_pack.gd as source.json.
   a separate candidate save. V2 progress is not overwritten.
 - Before Web export, run the existing `godot --headless --path . --script res://tools/generate_campaign.gd`
   command to refresh the packed V2/V3 JSON and schema copies from the source.
-  The default game pack includes the same selector. The separate monster-guide
-  replay viewer keeps its existing V2 default until explicitly switched.
-- Native Guide candidate (live):
-  `godot --path . res://tests/ui/monster_guide.tscn -- --monster-guide-v3-data=res://docs/arkanoid_campaign_v3.candidate.json`.
-  Add `--monster-guide-replay-dir=<directory>` for complete matching MGR3 replay
-  files. A candidate replay must match the exact JSON hash and stage duration.
+  The game and monster guide read the same selector.
+- Default Native Guide (V3 Live):
+  `godot --path . res://tests/ui/monster_guide.tscn`.
+  Use `--monster-guide-v2` for the preserved V2 Guide, or
+  `--monster-guide-v3-data=res://docs/arkanoid_campaign_v3.candidate.json`
+  to explicitly override the V3 data. Add `--monster-guide-replay-dir=<directory>`
+  for complete matching MGR3 replay files.
+- Web Guide uses the exact same V3 JSON and complete MGR3 recordings for all
+  16 stages by default. CI regenerates recordings through each actual boss
+  entry when source/JSON/schema changes; validates the recorded source hash;
+  and embeds them under `scenes/debug/replays_v3/`. V2 replay files are not
+  compatible. Regenerating the full recordings can take substantial time.
+  Live browser functional verification is separate from the waived speed
+  acceptance; the 120-second performance criterion is not claimed as PASS.
 - Candidate source/compiler and acceptance: [content manifest](docs/ARKANOID_CAMPAIGN_V3_CONTENT_MANIFEST.md),
   [acceptance report](docs/ARKANOID_CAMPAIGN_V3_ACCEPTANCE_REPORT.md).
   Check the report and exact run logs before claiming any full PASS. Native
   smoke, isolated Web export, JSON-only fixture tests, and natural full-duration
-  play are distinct checks. Current candidate is not approved for deployment.
+  play are distinct checks. The user requested default activation and deployment;
+  this does not mean the full V3 acceptance criteria passed.
 - Current implementation revision: `v3_design_candidate_5` (49 enemies,
   16 maps, 10 formations, 975 planned events). Member speed/delay, timed
   movement, formation reform, and learning admission/action tracking are

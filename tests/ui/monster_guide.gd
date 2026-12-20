@@ -84,27 +84,8 @@ func _ready() -> void:
 	_build_controls()
 	_set_shadows(false)
 	_set_speed(2)
-	if OS.has_feature("monster_guide_v3_candidate"):
-		var packed := DataV3.load_file("res://data/campaign/arkanoid_campaign_v3.candidate.json",DataV3.SCHEMA_PACKED,true)
-		if not packed.error.is_empty():
-			_error("V3 candidate rejected: "+packed.error)
-			return
-		v3_database=packed.database
-		v3_source_hash=v3_database.source_hash
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--monster-guide-replay-dir="):
-			replay_dir = arg.trim_prefix("--monster-guide-replay-dir=")
-		elif arg.begins_with("--monster-guide-v3-data="):
-			if v3_database!=null:
-				_error("Duplicate V3 candidate source")
-				return
-			var path:=arg.trim_prefix("--monster-guide-v3-data=")
-			var loaded:=DataV3.load_file(path,DataV3.SCHEMA_SOURCE,true)
-			if not loaded.error.is_empty():
-				_error("V3 candidate rejected: "+loaded.error)
-				return
-			v3_database=loaded.database
-			v3_source_hash=v3_database.source_hash
+	if not _select_campaign():
+		return
 	var requested_stage:=1
 	replay_mode = OS.has_feature("web") or not replay_dir.is_empty()
 	if OS.has_feature("web"):
@@ -132,6 +113,52 @@ func _ready() -> void:
 		_smoke_v3.call_deferred()
 	elif "--monster-guide-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
+
+## Use the same active JSON selector as the game. Explicit fixture/legacy
+## overrides are retained for the separate verification tools.
+func _select_campaign() -> bool:
+	var path := ""
+	var schema_path := DataV3.SCHEMA_SOURCE
+	var legacy := false
+	if OS.has_feature("monster_guide_v3_candidate"):
+		path = DataV3.CANDIDATE_PACKED
+		schema_path = DataV3.SCHEMA_PACKED
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--monster-guide-replay-dir="):
+			replay_dir = arg.trim_prefix("--monster-guide-replay-dir=")
+		elif arg == "--monster-guide-v2":
+			if legacy or not path.is_empty():
+				return _error("Conflicting Guide campaign selection")
+			legacy = true
+		elif arg.begins_with("--monster-guide-v3-data="):
+			if legacy or not path.is_empty():
+				return _error("Conflicting Guide campaign selection")
+			path = arg.trim_prefix("--monster-guide-v3-data=")
+			if path.is_empty():
+				return _error("Empty V3 Guide source")
+	if legacy:
+		return true
+	if path.is_empty():
+		var selection: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataV3.ACTIVE_CAMPAIGN))
+		if not selection is Dictionary:
+			return _error("Missing or invalid active campaign JSON")
+		var version: Variant = selection.get("version")
+		if version == 2:
+			return true
+		if version != 3:
+			return _error("Unsupported active campaign version")
+		if OS.has_feature("editor"):
+			path = DataV3.CANDIDATE_SOURCE
+		else:
+			path = DataV3.CANDIDATE_PACKED
+			schema_path = DataV3.SCHEMA_PACKED
+	var loaded := DataV3.load_file(path, schema_path, true)
+	if not loaded.error.is_empty():
+		return _error("V3 candidate rejected: " + loaded.error)
+	v3_database = loaded.database
+	v3_source_hash = v3_database.source_hash
+	print("ARKANOID_V3_MONSTER_GUIDE_READY ", v3_source_hash)
+	return true
 
 func _build_controls() -> void:
 	toolbar = PanelContainer.new()
@@ -289,10 +316,18 @@ func _start_stage(value: int) -> bool:
 	browser_qa_contact = true
 	view.configure(null, field.definition.id if field.definition != null else &"spring")
 	combat.clear()
-	var profile := Profile.get_stage(value)
-	if profile.is_empty():
-		return _error("Unknown stage")
-	var id: StringName = Combat.SEASONS[int(profile.season) - 1]
+	var season: int
+	if v3_database == null:
+		var profile := Profile.get_stage(value)
+		if profile.is_empty():
+			return _error("Unknown stage")
+		season = int(profile.season)
+	else:
+		if value < 1 or value > Profile.STAGE_COUNT or v3_database.stage(value).is_empty():
+			return _error("Unknown V3 stage")
+		# V3 combat uses the same approved four-stage seasonal rule.
+		season = floori(float(value - 1) / 4.0) + 1
+	var id: StringName = Combat.SEASONS[season - 1]
 	var definition := BattlefieldDefinition.load_definition(id)
 	var environment := field.environment
 	var candidate := environment.prepare_environment(definition, environment.pillar_id, detail_enabled)
@@ -643,7 +678,24 @@ func _smoke() -> void:
 ## all full-duration V3 recordings, or real browser/player QA.
 func _smoke_v3() -> void:
 	var ok:=v3_database!=null
-	if ok and not replay_dir.is_empty():
+	var packed_replay := FileAccess.file_exists("res://scenes/debug/replays_v3/stage-01.bin")
+	if ok and packed_replay:
+		# Check all embedded recordings against the same active source and each
+		# actual V3 boss boundary. The recording jobs decode every frame.
+		for stage: int in range(1, Profile.STAGE_COUNT + 1):
+			var stage_data: Dictionary = v3_database.stage(stage)
+			var boss: Dictionary = v3_database.definition("boss_profiles", stage_data.boss_profile_id)
+			var reader := ReplayReader.new()
+			var data := FileAccess.get_file_as_bytes("res://scenes/debug/replays_v3/stage-%02d.bin" % stage)
+			ok = ok and reader.open(data, stage, int(stage_data.normal_duration_s) * 60, v3_source_hash) and reader.reaches_boss(int(boss.body.enemy_id))
+			if not ok:
+				break
+			print("V3_GUIDE_FULL_REPLAY_OK stage=%d ticks=%d" % [stage, reader.duration])
+		if ok:
+			replay_mode = true
+			mode_options.select(0)
+			ok = _start_stage(1) and replay_mode
+	if ok and (packed_replay or not replay_dir.is_empty()):
 		ok=replay_mode and replay.reaches_boss(int(combat.sim.profile.boss.id))
 		if ok:
 			ok=_apply_replay_frame(replay.frame_count-1)
