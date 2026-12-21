@@ -807,7 +807,12 @@ func _advance_swarm() -> void:
 				target = lerpf(target,group_x,float(_movement.formation_strength))
 			desired.x += clampf((target-u.center().x)*0.6,-speed*0.7,speed*0.7)
 		var separation := Vector2.ZERO
-		for other_id: int in query_enemy_ids(u.rect.grow(u.rect.size.x*0.6)):
+		# In the final approach, nearby units ahead create soft queue pressure.
+		# A vacated front immediately releases the following rank.
+		var queue_depth := float(_movement.get("wall_queue_depth_px",0.0))
+		var queue_zone := queue_depth>0.0 and front-u.rect.end.y<queue_depth
+		var ahead_pressure := 0.0
+		for other_id: int in query_enemy_ids(u.rect.grow(u.rect.size.x*(0.9 if queue_zone else 0.6))):
 			if other_id==id:
 				continue
 			var other := _vunit(other_id)
@@ -821,12 +826,24 @@ func _advance_swarm() -> void:
 				var away := delta/distance if distance>EPS else Vector2.RIGHT*(1.0 if id>other_id else -1.0)
 				var pressure := clampf((spacing+radius*0.15-distance)/maxf(1.0,spacing),0.0,2.0)
 				separation += away*pressure*speed*float(_movement.separation_strength)
+			if queue_zone and other.free_movement:
+				var forward_gap := -delta.y
+				var queue_spacing := spacing+radius*0.35
+				# Near-equal front positions yield deterministically instead of
+				# pressing into one horizontal line. No tile is owned by a unit.
+				if (forward_gap>2.0 or (forward_gap>=-2.0 and id>other_id)) and absf(delta.x)<radius*0.85 and forward_gap<queue_spacing:
+					var lateral := 1.0-absf(delta.x)/(radius*0.85)
+					var longitudinal := clampf(1.0-forward_gap/maxf(1.0,queue_spacing),0.0,1.0)
+					ahead_pressure = maxf(ahead_pressure,lateral*longitudinal)
 			if not _movement.allow_overtake and delta.y<0 and absf(delta.x)<spacing and distance<radius*1.4:
 				desired.y = minf(desired.y,maxf(0.0,other.motion.y/DT))
-		# Forward velocity is never cancelled by a row of neighbours in
-		# overtaking mode. Near the wall, lateral separation redistributes.
+		# Full steering near the castle allows several softly spaced ranks.
+		# Keep free overtaking away from the wall, and preserve knockback.
+		if queue_zone and not knocking and desired.y>=0.0:
+			desired.y *= 1.0-clampf(ahead_pressure*2.0,0.0,1.0)
+			separation.y -= ahead_pressure*speed*1.5
 		var steering := separation.limit_length(speed*0.85)
-		if _movement.allow_overtake and desired.y>0 and not knocking:
+		if not queue_zone and _movement.allow_overtake and desired.y>0 and not knocking:
 			steering.y = maxf(steering.y,-desired.y*0.35)
 		velocities[id] = desired+steering
 	for id: int in ids:

@@ -7,6 +7,9 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	if "--pacing-smoke" in OS.get_cmdline_user_args():
+		_pacing_smoke()
+		return
 	if "--swarm-smoke" in OS.get_cmdline_user_args():
 		_swarm_smoke()
 		return
@@ -24,6 +27,84 @@ func _run() -> void:
 				return
 	print("EARLY_DENSITY_OK")
 	quit(0)
+
+## Targeted ST01-ST04 opening, final approach and boss support smoke.
+## Boss entry is invoked explicitly after the normal sample; this is not a
+## full-stage balance or boss-duration playtest.
+func _pacing_smoke() -> void:
+	var loaded := Data.load_file(Data.GAMEPLAY_SOURCE,Data.SCHEMA_SOURCE,true)
+	if not loaded.error.is_empty():
+		printerr("PACING_FAIL ",loaded.error)
+		quit(1)
+		return
+	var selection: Variant = JSON.parse_string(FileAccess.get_file_as_string(Data.ACTIVE_CAMPAIGN))
+	var rules := Data.load_stage_combat(selection,loaded.database)
+	if not rules.error.is_empty():
+		printerr("PACING_FAIL ",rules.error)
+		quit(1)
+		return
+	var expected_open := [6,8,10,10]
+	var expected_hp := [600,900,1300,1800]
+	var ok := true
+	for stage in range(1,5):
+		var world := World.new()
+		# A non-ending wall sink isolates movement and timed admissions.
+		if not world.start_v3(stage,1234,func(_amount:float)->bool:return true,loaded.database,rules.stages[stage]):
+			printerr("PACING_FAIL start ",stage)
+			ok = false
+			continue
+		var sim = world.sim
+		sim.step()
+		var opening: int = sim.active_count()
+		var spread_seen := false
+		var overlap_seen := false
+		var front_seen := false
+		for tick in range(60*55):
+			if not sim.step():
+				break
+			if tick%60!=0:
+				continue
+			var front: float = sim.call("_front_limit")
+			var nearest := 0
+			var rear := 0
+			for id: int in sim.unit_ids():
+				var u = sim.unit(id)
+				if not u.free_movement:
+					continue
+				var gap: float = front-u.rect.end.y
+				if gap<5.0:
+					nearest += 1
+				elif gap<90.0:
+					rear += 1
+				if not overlap_seen:
+					for other_id: int in sim.call("query_enemy_ids",u.rect):
+						if other_id>id and sim.unit(other_id).free_movement and u.rect.intersects(sim.unit(other_id).rect):
+							overlap_seen = true
+			front_seen = front_seen or nearest>0
+			spread_seen = spread_seen or (nearest>0 and rear>0)
+		var normal_fault: String = sim.fault
+		# Exercise actual boss entry and its support events without running
+		# the remaining normal minutes, which are not part of this smoke.
+		sim.now_tick = int(sim.profile.boss_at_tick)
+		sim.call("_enter_boss")
+		var body_hp: int = 0
+		if sim.boss_id!=0:
+			body_hp = int(sim.unit(sim.boss_id).stats.max_hp)
+		var captain_seen := false
+		for tick in range(60*43):
+			if not sim.step():
+				break
+			if tick%30==0:
+				for id: int in sim.unit_ids():
+					if sim.unit(id).resolved.variant_id=="boss_elite":
+						captain_seen = true
+		var support: int = sim.metrics.boss_reinforcements
+		var passed: bool = opening==expected_open[stage-1] and body_hp==expected_hp[stage-1] and captain_seen and support>opening and normal_fault.is_empty() and sim.fault.is_empty()
+		print("PACING_STAGE ",stage," opening=",opening," front=",front_seen," rows=",spread_seen," overlap=",overlap_seen," boss_hp=",body_hp," support=",support," captain=",captain_seen," fault=",normal_fault,"/",sim.fault)
+		ok = passed and ok
+		world.clear()
+	print("ARKANOID_PACING_SMOKE_OK" if ok else "ARKANOID_PACING_SMOKE_FAIL")
+	quit(0 if ok else 1)
 
 ## Short active-campaign smoke; no aim updates, purchases, artificial
 ## kills, clock skips, guide runs or performance measurements.

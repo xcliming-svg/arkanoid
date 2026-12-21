@@ -84,9 +84,9 @@ static func load_stage_combat(selection: Dictionary, db: RefCounted) -> Dictiona
 		return {"error":"stage_combat must be an object"}
 	var result := {}
 	var movement_defaults := {"mode":"formation","overlap_ratio":0.4,"separation_strength":0.9,"formation_strength":0.15,
-		"allow_group_overlap":true,"allow_overtake":true,"speed_variance":0.2,"path_variance_px":48.0,"goal_variance_px":80.0}
+		"allow_group_overlap":true,"allow_overtake":true,"speed_variance":0.2,"path_variance_px":48.0,"goal_variance_px":80.0,"wall_queue_depth_px":0.0}
 	var movement_limits := {"overlap_ratio":Vector2(0,0.8),"separation_strength":Vector2(0.1,4),"formation_strength":Vector2(0,1),
-		"speed_variance":Vector2(0,0.75),"path_variance_px":Vector2(0,256),"goal_variance_px":Vector2(0,512)}
+		"speed_variance":Vector2(0,0.75),"path_variance_px":Vector2(0,256),"goal_variance_px":Vector2(0,512),"wall_queue_depth_px":Vector2(0,256)}
 	var wave_limits := {"hp_scale":Vector2(0.05,4),"speed_scale":Vector2(0.1,3),"repeat_interval_scale":Vector2(0.25,10),
 		"attack_period_scale":Vector2(0.25,5),"coin_scale":Vector2(0,10)}
 	for key: Variant in stages:
