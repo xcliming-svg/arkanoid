@@ -344,7 +344,9 @@ jobs:
         with:
           path: ${{ runner.temp }}/web
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # A skipped, intentionally disabled replay job is an indirect dependency.
+    # Deploy only a successful build, including when its replay job was skipped.
+    if: ${{ always() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
