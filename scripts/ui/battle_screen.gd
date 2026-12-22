@@ -268,7 +268,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not prepared or not is_visible_in_tree() or not can_process() or not bool(_display.get("interactive", false)) or bool(_display.get("settling", false)):
 		return
 	var point: Vector2
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != -1:
+	if event is InputEventMouseMotion and event.device != -1:
+		point = event.position
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != -1:
 		point = event.position
 	elif event is InputEventScreenTouch and event.pressed and event.device != -1:
 		point = event.position
