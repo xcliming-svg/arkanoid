@@ -85,6 +85,7 @@ func start_campaign(stage: int, seed: int, wall_sink: Callable, stage_combat: Di
 	profile["early_density"] = stage <= 4 and database.root().meta.content_revision == "v3_early_density_1"
 	profile["movement_mode"] = _movement.get("mode","formation")
 	profile["enhanced_debris"] = _campaign_combat.get("enhanced_debris",false)
+	profile["learning_combat"] = not _campaign_combat.is_empty()
 	# Normal-wave economy is scoped separately; restore original scale at boss entry.
 	if _wave.has("coin_scale"):
 		profile.coin_scale = roundi(float(_wave.coin_scale)*10000)
@@ -1553,6 +1554,13 @@ func snapshot() -> Dictionary:
 			"healing":now_tick<u.heal_flash_until,"slow":u.slow_strength if now_tick<u.slow_expiry else 0.0,"stopped":u.stopped(now_tick),"knock":u.knock_remaining,"boss_phase_two":u.boss_phase_two,"hit_flash":now_tick<u.hit_flash_until,
 			"front_shield":u.definition.barrier=="front" or u.front_reduction()>0,
 			"attack_aura":u.modifier("attack_damage_mult")>1,"defense_aura":u.modifier("incoming_damage_mult")<1,"speed_aura":u.modifier("move_speed_mult")>1})
+		if profile.get("learning_combat",false):
+			values[-1]["learning_attack_mode"] = u.definition.attack_mode
+			var first_attack_id: String = u.resolved.attack_ids[0] if not u.resolved.attack_ids.is_empty() else ""
+			var first_attack: Dictionary = u.resolved.attack_records.get(first_attack_id,{})
+			values[-1]["learning_heavy"] = u.size>32 or float(first_attack.get("windup_s",0.0))>=0.9
+			values[-1]["learning_armored"] = float(u.resolved.stats.resist_pct.get("physical",0.0))>0.0
+			values[-1]["learning_captain"] = u.resolved.role=="miniboss" or u.resolved.variant_id=="boss_elite"
 		if _telegraphs.has(id):
 			warnings.append_array(u.attack.pending_warnings(now_tick,_by_id))
 	return {"phase":"boss" if boss_id else "normal","seconds":display_seconds(),"boss":boss_status(),"warnings":warnings,"tick":now_tick,

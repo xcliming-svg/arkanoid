@@ -96,15 +96,35 @@ func _draw() -> void:
 			var hp_bar := Rect2(r.position+Vector2(0,2),Vector2(r.size.x,5))
 			draw_rect(hp_bar,Color("#322638"))
 			draw_rect(Rect2(hp_bar.position,Vector2(hp_bar.size.x*float(u.hp)/float(u.max_hp),5)),Color("#ed7388"))
+		if u.get("learning_captain",false):
+			draw_rect(r.grow(-1),Color("#eacb6a"),false,2.0)
+			var captain_bar := Rect2(r.position+Vector2(0,2),Vector2(r.size.x,4))
+			draw_rect(captain_bar,Color("#322638"))
+			draw_rect(Rect2(captain_bar.position,Vector2(captain_bar.size.x*float(u.hp)/float(u.max_hp),4)),Color("#eacb6a"))
 		if u.barrier > 0 or u.front_active:
 			if u.front_shield:
 				draw_line(Vector2(r.position.x,r.end.y-1),r.end-Vector2(0,1),Color("#d6bc70"),2.0)
 			else:
 				draw_rect(r.grow(-2),Color("#77abef"),false,2.0)
+		if u.get("learning_armored",false) and not u.front_shield:
+			# Small metal corner guard makes physical resistance readable.
+			draw_line(r.position+Vector2(r.size.x-10,3),r.position+Vector2(r.size.x-3,3),Color("#c8d6e3"),2.0)
+			draw_line(r.position+Vector2(r.size.x-3,3),r.position+Vector2(r.size.x-3,10),Color("#c8d6e3"),2.0)
 		if u.temp_barrier > 0:
 			draw_rect(r.grow(-4),Color("#6fd9ce"),false,1.0)
 		if u.windup:
-			draw_circle(r.get_center(),minf(r.size.x,r.size.y)*0.38,Color(1.0,0.35,0.23,0.25))
+			var radius := minf(r.size.x,r.size.y)*0.38
+			var mode: String = u.get("learning_attack_mode","")
+			if mode=="ranged":
+				draw_circle(r.get_center(),radius,Color(0.25,0.65,1.0,0.20))
+				draw_arc(r.get_center(),radius,0.0,TAU,24,Color("#80d7ff"),2.0)
+				draw_line(r.get_center(),r.get_center()+Vector2(0,radius),Color("#80d7ff"),2.0)
+			elif mode=="melee" and u.get("learning_heavy",false):
+				draw_circle(r.get_center(),radius,Color(1.0,0.72,0.12,0.24))
+				draw_arc(r.get_center(),radius,0.0,TAU,24,Color("#ffcd60"),2.5)
+				draw_line(Vector2(r.position.x+3,r.end.y-3),Vector2(r.end.x-3,r.end.y-3),Color("#ffcd60"),3.0)
+			else:
+				draw_circle(r.get_center(),radius,Color(1.0,0.35,0.23,0.25))
 		_draw_effects(u,r)
 		_draw_status(u,r,data.player.get("burns",{}),int(data.enemy.tick))
 

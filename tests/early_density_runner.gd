@@ -56,10 +56,14 @@ func _pacing_smoke() -> void:
 		var sim = world.sim
 		sim.step()
 		var opening: int = sim.active_count()
+		var center_open := true
+		for id: int in sim.unit_ids():
+			var center_x: float = sim.unit(id).center().x
+			center_open = center_open and absf(center_x-float(sim.profile.field_width)*0.5)<180.0
 		var spread_seen := false
 		var overlap_seen := false
 		var front_seen := false
-		for tick in range(60*55):
+		for tick in range(60*(130 if stage==1 else 55)):
 			if not sim.step():
 				break
 			if tick%60!=0:
@@ -83,6 +87,10 @@ func _pacing_smoke() -> void:
 			front_seen = front_seen or nearest>0
 			spread_seen = spread_seen or (nearest>0 and rear>0)
 		var normal_fault: String = sim.fault
+		var actions: Dictionary = sim.metrics.learn_action_seen.duplicate(true)
+		var learned_first := true
+		if stage==1:
+			learned_first = actions.has("1") and actions.has("2") and actions.has("3") and int(actions["1"].tick)<48*60 and int(actions["2"].tick)<92*60 and int(actions["3"].tick)<132*60
 		# Exercise actual boss entry and its support events without running
 		# the remaining normal minutes, which are not part of this smoke.
 		sim.now_tick = int(sim.profile.boss_at_tick)
@@ -99,8 +107,8 @@ func _pacing_smoke() -> void:
 					if sim.unit(id).resolved.variant_id=="boss_elite":
 						captain_seen = true
 		var support: int = sim.metrics.boss_reinforcements
-		var passed: bool = opening==expected_open[stage-1] and body_hp==expected_hp[stage-1] and captain_seen and support>opening and normal_fault.is_empty() and sim.fault.is_empty()
-		print("PACING_STAGE ",stage," opening=",opening," front=",front_seen," rows=",spread_seen," overlap=",overlap_seen," boss_hp=",body_hp," support=",support," captain=",captain_seen," fault=",normal_fault,"/",sim.fault)
+		var passed: bool = opening==expected_open[stage-1] and center_open and learned_first and body_hp==expected_hp[stage-1] and captain_seen and support>opening and normal_fault.is_empty() and sim.fault.is_empty()
+		print("PACING_STAGE ",stage," opening=",opening," centered=",center_open," learn_actions=",actions," front=",front_seen," rows=",spread_seen," overlap=",overlap_seen," boss_hp=",body_hp," support=",support," captain=",captain_seen," fault=",normal_fault,"/",sim.fault)
 		ok = passed and ok
 		world.clear()
 	print("ARKANOID_PACING_SMOKE_OK" if ok else "ARKANOID_PACING_SMOKE_FAIL")
