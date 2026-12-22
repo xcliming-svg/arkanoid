@@ -63,7 +63,7 @@ func apply_battlefield(value: Variant) -> bool:
 		previous_rects.append(control.get_rect())
 	if _try_relayout() and environment.commit_environment(candidate):
 		if is_instance_valid(_combat_view):
-			_combat_view.configure(_combat_view.combat,_battlefield.definition.id)
+			_combat_view.configure(_combat_view.combat,_battlefield.definition.id,model)
 		return true
 	# Restore both projected geometry and the actual controls on late failure.
 	_battlefield.configure(previous)
@@ -90,7 +90,7 @@ func bind_combat(value: Combat) -> void:
 		_combat_view.environment = _battlefield.environment
 		_battlefield.add_child(_combat_view)
 		field_pointer.connect(_on_combat_pointer)
-	_combat_view.configure(value,_battlefield.definition.id)
+	_combat_view.configure(value,_battlefield.definition.id,model)
 	_stage_label.text = "ST %02d" % value.stage
 	_relayout()
 
@@ -281,6 +281,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var caption_area := Rect2(_health.position - Vector2(0, _health.get_theme_default_font_size() + T.TIGHT), Vector2(_health.size.x, _health.get_theme_default_font_size() + T.TIGHT))
 	if caption_area.has_point(local_point):
 		return
+	if is_instance_valid(_boss_panel) and _boss_panel.visible and _boss_panel_rect().has_point(local_point):
+		return
 	var field_point: Variant = field_point_at(local_point)
 	if field_point != null:
 		field_pointer.emit(field_point)
@@ -359,6 +361,10 @@ func _process(_delta: float) -> void:
 		if active:
 			_boss_panel.queue_redraw()
 
+func _boss_panel_rect() -> Rect2:
+	var field := _view_to_local_rect(_battlefield.display)
+	return Rect2(field.position+Vector2(12,10),Vector2(minf(340,field.size.x*0.39),58))
+
 func _draw_boss() -> void:
 	if not is_instance_valid(_combat_view) or _combat_view.combat == null:
 		return
@@ -366,9 +372,9 @@ func _draw_boss() -> void:
 	var b := sim.boss_status()
 	if b.is_empty():
 		return
-	var field := _view_to_local_rect(_battlefield.display)
-	var origin := field.position+Vector2(12,10)
-	var width := minf(340,field.size.x*0.39)
+	var panel_rect := _boss_panel_rect()
+	var origin := panel_rect.position
+	var width := panel_rect.size.x
 	var panel := _boss_panel
 	var font := _time.get_theme_font("font")
 	var seconds := sim.display_seconds()

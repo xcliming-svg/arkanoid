@@ -494,6 +494,10 @@ func _submit(request: Dictionary) -> bool:
 func _ball_request(source: String, id: String, amount: int, coefficient: float, diameter: float) -> Dictionary:
 	return {"source": source, "kind": "ball", "id": id, "r": rank(id), "t": int(_bonus.get(id, 0)), "e": rank(id) + int(_bonus.get(id, 0)), "count": amount, "base_damage": value("attack"), "damage_coefficient": coefficient, "damage": value("attack") * coefficient, "diameter": diameter, "speed": value("speed"), "lifetime": value("life"), "pierce": 0, "effect": {}}
 
+# Same request for automatic fire and the read-only trajectory preview.
+func basic_ball_request() -> Dictionary:
+	return _ball_request("main", "", int(value("count")), 1.0, 14.0)
+
 func skill_request(id: String) -> Dictionary:
 	if not eligible(id):
 		return {}
@@ -569,7 +573,7 @@ func tick(delta: float) -> void:
 	while _basic_time+1e-9 >= interval:
 		_main_delayed = false
 		_basic_time -= interval
-		_submit(_ball_request("main", "", int(value("count")), 1.0, 14.0))
+		_submit(basic_ball_request())
 	if rank("aux") > 0:
 		_aux_time += delta
 		var aux_interval: float = float(_defs.aux.effect.interval)

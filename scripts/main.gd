@@ -647,7 +647,10 @@ func _notification(what: int) -> void:
 
 func _start_world(world: Combat, stage: int, seed: int) -> bool:
 	if _campaign_v3_database != null:
-		return world.start_v3(stage, seed, _wall_damage, _campaign_v3_database, _campaign_stage_combat.get(stage,{}))
+		if not world.start_v3(stage, seed, _wall_damage, _campaign_v3_database, _campaign_stage_combat.get(stage,{})):
+			return false
+		world.player.gameplay_collision_enabled = true
+		return true
 	return world.start(stage, seed, _wall_damage)
 
 func _ensure_combat() -> bool:

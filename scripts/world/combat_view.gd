@@ -1,6 +1,11 @@
 extends Node2D
 ## Draw from the real world snapshot inside the existing battlefield camera.
 const Combat = preload("res://scripts/world/combat_world.gd")
+const Model = preload("res://scripts/session/phase6_model.gd")
+const AIM_DOT_SPACING := 12.0
+const AIM_DOT_RADIUS := 2.0
+const AIM_ALPHA := [0.85,0.50,0.25]
+const AIM_REFRESH_TICKS := 3
 const SHEET_PATH := "res://local/legion/spritesheet.png"
 const FX_FONT = preload("res://assets/ui/fonts/fusion-pixel-10px-proportional-latin.ttf")
 var combat: Combat
@@ -13,6 +18,11 @@ var _overlay: Node2D
 var _cores: Dictionary = {}
 var _fx_textures: Dictionary = {}
 var _fx_catalog: Dictionary = {}
+var _aim_model: Model
+var _aim_segments: Array[Dictionary] = []
+var _aim_tick := -1
+var _aim_point := Vector2.INF
+var _aim_shield := -1.0
 
 func _ready() -> void:
 	_overlay = Node2D.new()
@@ -23,7 +33,12 @@ func _ready() -> void:
 	_load_fx()
 	visibility_changed.connect(_prepare_frame)
 
-func configure(value: Combat, id: StringName) -> void:
+func configure(value: Combat, id: StringName, aim_model: Model = null) -> void:
+	_aim_model = aim_model
+	_aim_segments.clear()
+	_aim_tick = -1
+	_aim_point = Vector2.INF
+	_aim_shield = -1.0
 	if combat != value and is_instance_valid(environment):
 		environment.clear_dynamic(self)
 	combat = value
@@ -47,6 +62,8 @@ func _process(_delta: float) -> void:
 
 func _prepare_frame() -> void:
 	if not is_visible_in_tree() or combat == null or not combat.matches_field(field_id):
+		_aim_segments.clear()
+		_aim_tick = -1
 		if _snapshot.is_empty():
 			return
 		_snapshot = {}
@@ -54,11 +71,49 @@ func _prepare_frame() -> void:
 			environment.clear_dynamic(self)
 	else:
 		_snapshot = combat.snapshot()
+		_update_aim_preview()
 		if is_instance_valid(environment):
 			environment.submit_monsters(self,sheet,_snapshot.enemy.units)
 	queue_redraw()
 	if is_instance_valid(_overlay):
 		_overlay.queue_redraw()
+
+func _update_aim_preview() -> void:
+	if _aim_model == null or not combat.player.gameplay_collision_enabled or combat.commands_locked():
+		_aim_segments.clear()
+		_aim_tick = -1
+		return
+	var tick := combat.sim.now_tick
+	var point := combat.player.aim
+	var shield := _aim_model.shield_reflection_half_width(float(combat.sim.profile.field_width))
+	# Aim and shield changes are immediate; moving enemies refresh at 20 Hz.
+	if _aim_tick >= 0 and tick >= _aim_tick and tick-_aim_tick < AIM_REFRESH_TICKS and point == _aim_point and shield == _aim_shield:
+		return
+	_aim_tick = tick
+	_aim_point = point
+	_aim_shield = shield
+	_aim_segments = combat.player.aim_preview(_aim_model.basic_ball_request(),shield)
+
+func _draw_aim_preview() -> void:
+	if _aim_segments.is_empty() or combat.sim.ended:
+		return
+	var offset := 0.0
+	var field := Rect2(0,0,float(combat.sim.profile.field_width),float(combat.sim.profile.wall_top))
+	for segment in _aim_segments:
+		var start: Vector2 = segment.from
+		var end: Vector2 = segment.to
+		var length := start.distance_to(end)
+		var direction := start.direction_to(end)
+		var tint := Color(0.72,0.91,1.0,AIM_ALPHA[int(segment.reflections)])
+		while offset <= length:
+			_overlay.draw_circle(start+direction*offset,AIM_DOT_RADIUS,tint)
+			offset += AIM_DOT_SPACING
+		offset -= length
+		if segment.has("marker"):
+			var inset := field.grow(-5.0)
+			var marker: Vector2 = segment.marker
+			marker = marker.clamp(inset.position,inset.end)
+			_overlay.draw_arc(marker,4.0,0.0,TAU,20,tint,1.5,true)
 
 func _exit_tree() -> void:
 	if is_instance_valid(environment) and environment.is_node_ready():
@@ -133,6 +188,7 @@ func _draw_overlay() -> void:
 		return
 	var data := _snapshot
 	var p: Dictionary = combat.sim.profile
+	_draw_aim_preview()
 	for token in data.drops:
 		var size := Vector2(9,9) if token.kind == "coin" else Vector2(9,8)
 		if combat.fx.dense and token.kind == "coin":
