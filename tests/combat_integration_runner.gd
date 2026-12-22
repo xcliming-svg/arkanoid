@@ -360,8 +360,11 @@ func _app() -> void:
 		check(battle != null and battle._combat_view != null and battle._combat_view.sheet != null,"original sheet loaded in world view")
 		for i in range(62):
 			app._physics_process(1.0/60.0)
-		check(world.sim.active_count() == 36 and world.player.balls.size() >= 1 and world.sim.now_tick == 62,"actual world + automatic player ball")
+		check(world.sim.active_count() == 36 and world.player.balls.is_empty() and world.sim.now_tick == 62,"actual world before slower automatic fire")
 		check(model.snapshot().seconds == 179,"HUD remaining time")
+		for i in range(42):
+			app._physics_process(1.0/60.0)
+		check(world.player.balls.size() >= 1 and world.sim.now_tick == 104,"actual world + automatic player ball")
 		battle.field_pointer.emit(Vector2(300,100))
 		check(world.player.aim == Vector2(300,100),"aim signal through actual screen")
 		var tick := world.sim.now_tick

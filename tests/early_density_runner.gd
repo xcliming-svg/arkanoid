@@ -7,6 +7,9 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	if "--ball-smoke" in OS.get_cmdline_user_args():
+		_ball_smoke()
+		return
 	if "--pacing-smoke" in OS.get_cmdline_user_args():
 		_pacing_smoke()
 		return
@@ -27,6 +30,55 @@ func _run() -> void:
 				return
 	print("EARLY_DENSITY_OK")
 	quit(0)
+
+## Short actual campaign opening: verify two unupgraded basic launches per stage.
+func _ball_smoke() -> void:
+	var loaded := Data.load_file(Data.GAMEPLAY_SOURCE,Data.SCHEMA_SOURCE,true)
+	if not loaded.error.is_empty():
+		printerr("BALL_FAIL ",loaded.error)
+		quit(1)
+		return
+	var selection: Variant = JSON.parse_string(FileAccess.get_file_as_string(Data.ACTIVE_CAMPAIGN))
+	var rules := Data.load_stage_combat(selection,loaded.database)
+	if not rules.error.is_empty():
+		printerr("BALL_FAIL ",rules.error)
+		quit(1)
+		return
+	var ok := true
+	for stage in range(1,5):
+		var model := Model.new()
+		var world := World.new()
+		model.activate("battle")
+		var sink := func(amount: float) -> bool:
+			var result := model.apply_castle_damage(amount)
+			return bool(result.ok) and float(model.snapshot().hp)>0
+		if not world.start_v3(stage,1234,sink,loaded.database,rules.stages[stage]):
+			printerr("BALL_FAIL start ",stage)
+			ok = false
+			continue
+		model.set_world_adapter(world.player.accept)
+		var launch_ticks: Array[int] = []
+		var last_id: int = world.player._next_id
+		var first_ok := false
+		for tick in range(210):
+			if world.advance_battle(model)!="running":
+				break
+			if world.player._next_id>last_id:
+				launch_ticks.append(world.sim.now_tick)
+				if launch_ticks.size()==1 and not world.player.balls.is_empty():
+					var ball: Dictionary = world.player.balls[0]
+					first_ok = is_equal_approx(float(ball.radius),7.0) and is_equal_approx(float(ball.damage),10.0) and is_equal_approx(Vector2(ball.velocity).length(),330.0) and int(ball.pierce)==0 and int(ball.expires)-world.sim.now_tick in [319,320] and world.player._next_id==last_id+1
+				last_id = world.player._next_id
+		var stage_ok := first_ok and launch_ticks.size()==2
+		if stage_ok:
+			stage_ok = launch_ticks[0] in [101,102,103] and launch_ticks[1]-launch_ticks[0] in [101,102,103]
+		print("BALL_STAGE ",stage," launches=",launch_ticks," stats=",first_ok," pass=",stage_ok)
+		ok = ok and stage_ok
+		model.set_world_adapter(Callable())
+		world.clear()
+	if ok:
+		print("ARKANOID_BALL_SMOKE_OK")
+	quit(0 if ok else 1)
 
 ## Targeted ST01-ST04 opening, final approach and boss support smoke.
 ## Boss entry is invoked explicitly after the normal sample; this is not a
@@ -167,7 +219,7 @@ func _swarm_smoke() -> void:
 			status = world.advance_battle(model)
 			if not first_ball and not world.player.balls.is_empty():
 				var ball: Dictionary = world.player.balls[0]
-				first_ball = is_equal_approx(float(ball.radius),7.0) and is_equal_approx(float(ball.damage),10.0) and is_equal_approx(Vector2(ball.velocity).length(),360.0) and int(ball.pierce)==0 and not ball.has("returns") and world.player._next_id==2 and int(ball.expires)-world.sim.now_tick in [479,480] and world.sim.now_tick in [50,51,52]
+				first_ball = is_equal_approx(float(ball.radius),7.0) and is_equal_approx(float(ball.damage),10.0) and is_equal_approx(Vector2(ball.velocity).length(),330.0) and int(ball.pierce)==0 and not ball.has("returns") and world.player._next_id==2 and int(ball.expires)-world.sim.now_tick in [319,320] and world.sim.now_tick in [101,102,103]
 			if not world.fx.corpses.is_empty():
 				var corpse: Dictionary = world.fx.corpses[-1]
 				debris = debris or (corpse.pieces.size()>=76 and int(corpse.end-corpse.start)>=720)
