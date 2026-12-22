@@ -5,8 +5,14 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      refresh_monster_guide:
+        description: Re-record, verify and export the monster guide
+        type: boolean
+        default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: web-${{ github.ref }}
   cancel-in-progress: true
@@ -14,7 +20,7 @@ env:
   GODOT_VERSION: "4.7.2"
 jobs:
   record_replays:
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.refresh_monster_guide) || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -210,6 +216,7 @@ jobs:
           name: arkanoid-web
           path: ${{ runner.temp }}/web
       - name: Monster guide native functional smoke (V2 regression and active V3)
+        if: needs.record_replays.result == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -220,14 +227,14 @@ jobs:
           grep -q ARKANOID_V3_MONSTER_GUIDE_SMOKE_OK "$RUNNER_TEMP/monster-guide-native.log"
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-v2-native,monster-guide-native}.log; then exit 1; fi
       - name: Download complete stage replays
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: needs.record_replays.result == 'success'
         uses: actions/download-artifact@v4
         with:
           pattern: monster-v3-replay-stage-*
           path: ${{ runner.temp }}/monster-guide-recordings
           merge-multiple: true
       - name: Validate complete stage recording set
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: needs.record_replays.result == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -235,7 +242,7 @@ jobs:
           du -sh "$RUNNER_TEMP/monster-guide-recordings"
           test "$(du -sb "$RUNNER_TEMP/monster-guide-recordings" | cut -f1)" -lt 850000000
       - name: Export separate monster guide Web preview
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: needs.record_replays.result == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -265,7 +272,7 @@ jobs:
           test "$(grep -c '^V3_GUIDE_FULL_REPLAY_OK stage=' "$RUNNER_TEMP/monster-guide-pack.log")" -eq 16
           if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{monster-guide-import,monster-guide-export,monster-guide-pack}.log; then exit 1; fi
       - name: Verify V3 enemy exits in real Web browser (functional)
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: needs.record_replays.result == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -276,15 +283,54 @@ jobs:
           timeout 180 node tools/ui/monster_guide_v3_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/replay" "${GITHUB_SHA:0:10}" replay 1
           timeout 90 node tools/ui/monster_guide_v3_browser.mjs "$RUNNER_TEMP/monster-guide-web" "$RUNNER_TEMP/monster-guide-browser/normal" "${GITHUB_SHA:0:10}" normal 1
       - uses: actions/upload-artifact@v4
-        if: always() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216'))
+        if: always() && needs.record_replays.result == 'success'
         with:
           name: arkanoid-monster-guide-browser
           path: ${{ runner.temp }}/monster-guide-browser
+      # Ordinary game pushes retain the last successfully published guide
+      # byte-for-byte. Only an explicit guide refresh reruns its replay gates.
+      - name: Find last successful monster guide artifact
+        if: needs.record_replays.result == 'skipped' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: previous_guide
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-web.yml/runs?branch=main&status=success&per_page=50" --jq '.workflow_runs[].id')"
+          for run in $runs; do
+            artifact="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=arkanoid-monster-guide-web&per_page=100" --jq '.artifacts[] | select(.name == "arkanoid-monster-guide-web" and .expired == false) | .id' | head -n 1)"
+            if [[ -n "$artifact" ]]; then
+              echo "run_id=$run" >> "$GITHUB_OUTPUT"
+              echo "Reusing the verified guide from successful run $run."
+              exit 0
+            fi
+          done
+          echo "::error::No unexpired verified guide artifact exists. Run this workflow manually with refresh_monster_guide=true."
+          exit 1
+      - name: Restore unchanged monster guide Web artifact
+        if: needs.record_replays.result == 'skipped' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/download-artifact@v4
+        with:
+          name: arkanoid-monster-guide-web
+          run-id: ${{ steps.previous_guide.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/monster-guide-web
+      - name: Validate retained guide files
+        if: needs.record_replays.result == 'skipped' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/monster-guide-web"
+          test -s "$dir/index.html"
+          test "$(find "$dir" -maxdepth 1 -name 'guide-*.pck' -size +0c | wc -l)" -ge 1
+          test "$(find "$dir" -maxdepth 1 -name 'guide-*.wasm' -size +0c | wc -l)" -ge 1
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'preview/monster-guide-20261216')
+        if: needs.record_replays.result == 'success' || (github.ref == 'refs/heads/main' && github.event_name != 'pull_request')
         with:
           name: arkanoid-monster-guide-web
           path: ${{ runner.temp }}/monster-guide-web
+          if-no-files-found: error
       - name: Include guide under a separate Pages path
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         shell: bash
