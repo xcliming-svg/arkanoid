@@ -1,0 +1,66 @@
+name: Build devel Godot Web
+on:
+  push:
+    branches: [devel]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: web-devel-export
+  cancel-in-progress: true
+env:
+  GODOT_VERSION: "4.7.2"
+jobs:
+  build:
+    if: github.ref == 'refs/heads/devel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GODOT_VERSION}-stable"
+          base="https://github.com/godotengine/godot-builds/releases/download/$tag"
+          curl -fL --retry 3 "$base/Godot_v${tag}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          mkdir -p "$HOME/.local/bin"
+          install -m 755 "$RUNNER_TEMP/godot/Godot_v${tag}_linux.x86_64" "$HOME/.local/bin/godot"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Cache export templates
+        id: templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: godot-web-${{ env.GODOT_VERSION }}-stable
+      - name: Install Web templates
+        if: steps.templates.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GODOT_VERSION}-stable"
+          base="https://github.com/godotengine/godot-builds/releases/download/$tag"
+          curl -fL --retry 3 "$base/Godot_v${tag}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          target="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$target"
+          unzip -jo "$RUNNER_TEMP/templates.tpz" "templates/web*" -d "$target"
+      # No private drop texture restoration, game launches, or replay/QA runs.
+      # The preview uses the public assets and the existing single-threaded preset.
+      - name: Prepare campaign and export
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --version | grep -E '^4\.7\.2\.stable'
+          godot --headless --path . --script res://tools/generate_campaign.gd 2>&1 | tee "$RUNNER_TEMP/generate.log"
+          godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          mkdir -p "$RUNNER_TEMP/devel-web"
+          godot --headless --path . --export-release Web "$RUNNER_TEMP/devel-web/index.html" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/"{generate,import,export}.log; then exit 1; fi
+          for ext in html wasm pck js; do test -s "$RUNNER_TEMP/devel-web/index.$ext"; done
+          printf '{"branch":"devel","commit":"%s"}\n' "$GITHUB_SHA" > "$RUNNER_TEMP/devel-web/build-info.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arkanoid-devel-web
+          path: ${{ runner.temp }}/devel-web
+          if-no-files-found: error

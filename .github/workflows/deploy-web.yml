@@ -331,33 +331,4 @@ jobs:
           name: arkanoid-monster-guide-web
           path: ${{ runner.temp }}/monster-guide-web
           if-no-files-found: error
-      - name: Include guide under a separate Pages path
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/web/monster-guide"
-          cp -a "$RUNNER_TEMP/monster-guide-web/." "$RUNNER_TEMP/web/monster-guide/"
-          test -s "$RUNNER_TEMP/web/monster-guide/index.html"
-      - uses: actions/upload-pages-artifact@v4
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          path: ${{ runner.temp }}/web
-  deploy:
-    # A skipped, intentionally disabled replay job is an indirect dependency.
-    # Deploy only a successful build, including when its replay job was skipped.
-    if: ${{ always() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/configure-pages@v5
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+      # The main game and guide artifacts are published by publish-pages.yml.

@@ -1,0 +1,99 @@
+name: Publish main and devel Pages
+on:
+  workflow_run:
+    workflows: ["Build and deploy Godot Web", "Build devel Godot Web"]
+    types: [completed]
+    branches: [main, devel]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+# One complete Pages snapshot: never replace the root with only the preview.
+# Re-read the newest successful artifacts after the publication lock is acquired.
+concurrency:
+  group: arkanoid-pages-publication
+  cancel-in-progress: false
+jobs:
+  assemble:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Select verified main and preview artifacts
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          find_run() {
+            local workflow="$1" branch="$2" run artifacts name
+            shift 2
+            for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=$branch&status=success&per_page=50" --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id'); do
+              artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false) | .name')"
+              local complete=true
+              for name in "$@"; do
+                if ! grep -Fxq "$name" <<< "$artifacts"; then complete=false; break; fi
+              done
+              if [[ "$complete" == true ]]; then printf '%s\n' "$run"; return 0; fi
+            done
+            echo "::error::No complete, unexpired artifact set for $branch. Rebuild that branch; the currently published site is unchanged." >&2
+            return 1
+          }
+          main_run="$(find_run deploy-web.yml main arkanoid-web arkanoid-monster-guide-web)"
+          devel_run="$(find_run build-devel.yml devel arkanoid-devel-web)"
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$main_run" --jq '.head_sha')"
+          devel_sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$devel_run" --jq '.head_sha')"
+          echo "main_run=$main_run" >> "$GITHUB_OUTPUT"
+          echo "devel_run=$devel_run" >> "$GITHUB_OUTPUT"
+          echo "main_sha=$main_sha" >> "$GITHUB_OUTPUT"
+          echo "devel_sha=$devel_sha" >> "$GITHUB_OUTPUT"
+          echo "Main: $main_sha / $main_run"
+          echo "Devel: $devel_sha / $devel_run"
+      - name: Assemble root, guide and preview without changing game files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN_RUN: ${{ steps.select.outputs.main_run }}
+          DEVEL_RUN: ${{ steps.select.outputs.devel_run }}
+          MAIN_SHA: ${{ steps.select.outputs.main_sha }}
+          DEVEL_SHA: ${{ steps.select.outputs.devel_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site"
+          gh run download "$MAIN_RUN" -R "$GITHUB_REPOSITORY" -n arkanoid-web -D "$site"
+          gh run download "$MAIN_RUN" -R "$GITHUB_REPOSITORY" -n arkanoid-monster-guide-web -D "$site/monster-guide"
+          gh run download "$DEVEL_RUN" -R "$GITHUB_REPOSITORY" -n arkanoid-devel-web -D "$site/devel"
+          for dir in "$site" "$site/devel"; do
+            for ext in html wasm pck js; do test -s "$dir/index.$ext"; done
+          done
+          test -s "$site/monster-guide/index.html"
+          test "$(find "$site/monster-guide" -maxdepth 1 -name 'guide-*.pck' -size +0c | wc -l)" -ge 1
+          test "$(find "$site/monster-guide" -maxdepth 1 -name 'guide-*.wasm' -size +0c | wc -l)" -ge 1
+          jq -e --arg sha "$DEVEL_SHA" '.branch == "devel" and .commit == $sha' "$site/devel/build-info.json"
+          printf '{"main":"%s","devel":"%s"}\n' "$MAIN_SHA" "$DEVEL_SHA" > "$site/build-info.json"
+          touch "$site/.nojekyll"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: assemble
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
