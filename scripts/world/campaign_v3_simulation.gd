@@ -6,6 +6,8 @@ const V3Unit = preload("res://scripts/world/campaign_v3_unit.gd")
 const V3Rules = preload("res://scripts/world/campaign_v3_rules.gd")
 const V3Phase = preload("res://scripts/world/campaign_v3_phase.gd")
 const V3Timeline = preload("res://scripts/world/campaign_v3_timeline.gd")
+const CompactArena = preload("res://scripts/world/compact_arena.gd")
+var _compact_mode := false
 
 var database: RefCounted
 var stage_data: Dictionary
@@ -61,7 +63,7 @@ func set_database(db: RefCounted) -> bool:
 func start(stage: int, seed: int, wall_sink: Callable) -> bool:
 	return start_campaign(stage,seed,wall_sink,{})
 
-func start_campaign(stage: int, seed: int, wall_sink: Callable, stage_combat: Dictionary) -> bool:
+func start_campaign(stage: int, seed: int, wall_sink: Callable, stage_combat: Dictionary, compact_mode: bool = false) -> bool:
 	if database == null or _stepping or not wall_sink.is_valid():
 		return false
 	var next: Dictionary = database.stage(stage)
@@ -74,6 +76,17 @@ func start_campaign(stage: int, seed: int, wall_sink: Callable, stage_combat: Di
 	_wave = _campaign_combat.get("normal_wave",{})
 	arena = database.definition("arena_profiles", stage_data.arena_profile_id)
 	boss_profile = database.definition("boss_profiles", stage_data.boss_profile_id)
+	_compact_mode = compact_mode
+	if _compact_mode:
+		if not CompactArena.prepare(String(database.root().meta.content_revision)):
+			return false
+		arena = CompactArena.geometry(stage, arena)
+		if arena.is_empty():
+			return false
+		boss_profile = boss_profile.duplicate(true)
+		var limit := floori(float(arena.width_px * arena.stop_y_px) / 1024.0 * 0.45)
+		boss_profile.reinforcement_limits.max_alive_cells = mini(int(boss_profile.reinforcement_limits.max_alive_cells), limit)
+		boss_profile.reinforcement_limits.max_alive_units = mini(int(boss_profile.reinforcement_limits.max_alive_units), limit)
 	var body: Dictionary = database.resolve_unit(stage, boss_profile.body.enemy_id, boss_profile.body.variant_id, "boss")
 	profile = {"stage": stage, "season": floori(float(stage - 1) / 4.0) + 1,
 		"field_width": arena.width_px, "wall_top": arena.wall_top_px, "stop_y": arena.stop_y_px,
@@ -103,7 +116,7 @@ func start_campaign(stage: int, seed: int, wall_sink: Callable, stage_combat: Di
 				if not choice.encounter_id in options:options.append(choice.encounter_id)
 			var maximum:=0
 			for id:String in options:
-				var expanded:Dictionary=database.expand_encounter(stage,id,"normal")
+				var expanded:Dictionary=_expand_encounter(stage,id,"normal")
 				if not expanded.error.is_empty():
 					fault=expanded.error
 					return false
@@ -174,6 +187,7 @@ func clear() -> void:
 	_learned.clear()
 	_pending_trace.clear()
 	_next_encounter = 1
+	_compact_mode = false
 	stage_data = {}
 	arena = {}
 	boss_profile = {}
@@ -244,8 +258,14 @@ func _reserve_due() -> void:
 	if not timeline.fault.is_empty():
 		_fail(timeline.fault)
 
+func _expand_encounter(stage: int, id: String, phase: String) -> Dictionary:
+	var original: Dictionary = database.expand_encounter(stage,id,phase)
+	if not _compact_mode:
+		return original
+	return CompactArena.expand(stage,id,phase,original,arena,database.definition("encounters",id))
+
 func _queue_encounter(event: Dictionary, combat_phase: String) -> void:
-	var expansion: Dictionary = database.expand_encounter(profile.stage, event.encounter_id, combat_phase)
+	var expansion: Dictionary = _expand_encounter(profile.stage, event.encounter_id, combat_phase)
 	if not expansion.error.is_empty():
 		_fail(expansion.error)
 		return

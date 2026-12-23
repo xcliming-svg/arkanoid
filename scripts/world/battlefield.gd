@@ -12,7 +12,7 @@ var projection_zoom := Vector2.ONE
 func configure(candidate: BattlefieldDefinition) -> bool:
 	if candidate == null or not candidate.is_valid() or not is_instance_valid(camera):
 		return false
-	var canonical := BattlefieldDefinition.load_definition(candidate.id)
+	var canonical := BattlefieldDefinition.load_definition(candidate.id, candidate.compact)
 	if canonical == null or candidate.world_size != canonical.world_size or candidate.cell_size != canonical.cell_size or candidate.wall_top != canonical.wall_top or candidate.wall_bottom != canonical.wall_bottom:
 		return false
 	var world := Vector2(candidate.world_size)
@@ -27,7 +27,13 @@ func configure(candidate: BattlefieldDefinition) -> bool:
 		return false
 	# Logical projection and input remain 1024x576. Only the battle raster
 	# changes. The original full-size viewport is retained for legacy probes.
-	if viewport.size != PIXEL_RASTER_SIZE and viewport.size != Vector2i(VIEW_SIZE):
+	# Compact geometry renders at native world resolution before nearest
+	# presentation scaling: the first 512x288 map is exactly doubled.
+	if candidate.compact:
+		viewport.size = candidate.world_size
+	elif definition != null and definition.compact:
+		viewport.size = PIXEL_RASTER_SIZE
+	elif viewport.size != PIXEL_RASTER_SIZE and viewport.size != Vector2i(VIEW_SIZE):
 		return false
 	var raster_scale := Vector2(viewport.size)/VIEW_SIZE
 	definition = canonical

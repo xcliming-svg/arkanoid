@@ -7,6 +7,8 @@ const Overlay = preload("res://scripts/ui/overlay.gd")
 const Session = preload("res://scripts/session/game_session.gd")
 const Combat = preload("res://scripts/world/combat_world.gd")
 const CampaignV3 = preload("res://scripts/world/campaign_v3_data.gd")
+const CompactArena = preload("res://scripts/world/compact_arena.gd")
+var _compact_campaign := false
 const BattleScreen = preload("res://scripts/ui/battle_screen.gd")
 const Store = preload("res://scripts/persistence/json_store.gd")
 const Schemas = preload("res://scripts/persistence/schemas.gd")
@@ -135,7 +137,11 @@ func _select_candidate() -> bool:
 			push_error(combat_rules.error)
 			return false
 		_campaign_stage_combat = combat_rules.stages
-	_campaign_v3_hash = _campaign_v3_database.source_hash
+		if not CompactArena.prepare(String(_campaign_v3_database.root().meta.content_revision)):
+			push_error("Compact campaign encounters missing or stale")
+			return false
+		_compact_campaign = true
+	_campaign_v3_hash = _campaign_v3_database.source_hash + ("_compact1" if _compact_campaign else "")
 	print("ARKANOID_V3_CANDIDATE_READY ", _campaign_v3_hash)
 	return true
 
@@ -284,7 +290,7 @@ func _new_game(overwrite: bool) -> bool:
 	if Schemas.progress(candidate.snapshot()) != Store.OK_STATUS:
 		_notice(&"UI_SAVE_FAILED")
 		return false
-	var data: Dictionary = {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "notice": &"UI_TEMP_SESSION" if temporary else &""}
+	var data: Dictionary = {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "compact_field": _compact_campaign, "notice": &"UI_TEMP_SESSION" if temporary else &""}
 	if _prepare(Session.BATTLE, data) == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
@@ -330,7 +336,7 @@ func _continue_game() -> bool:
 			if not retry:
 				stage -= 1
 		candidate.battlefield_id = Combat.SEASONS[floori(float(stage-1)/4.0)]
-	var screen := _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id})
+	var screen := _prepare(candidate.resume_point(), {"session_id": candidate.session_id(), "ui_model": candidate.ui_model(), "battlefield_id": candidate.battlefield_id, "compact_field": _compact_campaign})
 	if screen == null:
 		_notice(&"UI_SCREEN_FAILED")
 		return false
@@ -361,7 +367,7 @@ func _transition_session_screen(target: String) -> bool:
 	var field: StringName = _session.battlefield_id
 	if advancing:
 		field = Combat.SEASONS[floori(float(_next_stage-1)/4.0)]
-	var data: Dictionary = {"session_id": _session.session_id(), "ui_model": _session.ui_model(), "battlefield_id": field, "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
+	var data: Dictionary = {"session_id": _session.session_id(), "ui_model": _session.ui_model(), "battlefield_id": field, "compact_field": _compact_campaign, "notice": &"UI_TEMP_SESSION" if _temporary_session else &""}
 	var candidate := _prepare(target, data)
 	if candidate == null:
 		_notice(&"UI_SCREEN_FAILED")
@@ -647,7 +653,7 @@ func _notification(what: int) -> void:
 
 func _start_world(world: Combat, stage: int, seed: int) -> bool:
 	if _campaign_v3_database != null:
-		if not world.start_v3(stage, seed, _wall_damage, _campaign_v3_database, _campaign_stage_combat.get(stage,{})):
+		if not world.start_v3(stage, seed, _wall_damage, _campaign_v3_database, _campaign_stage_combat.get(stage,{}), _compact_campaign):
 			return false
 		world.player.gameplay_collision_enabled = true
 		return true

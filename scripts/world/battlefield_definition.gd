@@ -7,6 +7,7 @@ const CAP_HEIGHT := 22
 const CASTLE_MARGIN := 36
 
 @export var id: StringName
+@export var compact: bool = false
 @export var world_size: Vector2i
 @export var cell_size: int = CELL
 @export var wall_top: int
@@ -27,19 +28,22 @@ static func validate_catalog(resources: Array) -> Dictionary:
 		result[candidate.id] = candidate
 	return result
 
-static func load_definition(value: Variant) -> BattlefieldDefinition:
+static func load_definition(value: Variant, compact_mode: bool = false) -> BattlefieldDefinition:
 	if not (value is String or value is StringName) or not StringName(value) in IDS:
 		return null
 	var resources: Array = []
 	for key in IDS:
-		var path: String = "res://data/battlefields/%s.tres" % key
+		var path: String = "res://data/battlefields/%s%s.tres" % ["compact_" if compact_mode else "", key]
 		if not ResourceLoader.exists(path):
 			return null
 		var resource := ResourceLoader.load(path) as BattlefieldDefinition
-		if resource == null or resource.id != key:
+		if resource == null or resource.id != key or resource.compact != compact_mode:
 			return null
 		resources.append(resource)
 	return validate_catalog(resources).get(StringName(value)) as BattlefieldDefinition
+
+func cache_key() -> String:
+	return "%s:%s" % [id, str(compact)]
 
 func field_rect() -> Rect2:
 	return Rect2(Vector2.ZERO, Vector2(world_size))

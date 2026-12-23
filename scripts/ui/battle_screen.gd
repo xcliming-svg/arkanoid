@@ -35,7 +35,7 @@ func _ready() -> void:
 	_world = $World
 	_world_viewport = $World/WorldViewport
 	_battlefield = $World/WorldViewport/Battlefield
-	var definition := BattlefieldDefinition.load_definition(_data.get("battlefield_id", &"spring"))
+	var definition := BattlefieldDefinition.load_definition(_data.get("battlefield_id", &"spring"), bool(_data.get("compact_field",false)))
 	var environment := _battlefield.environment
 	var candidate := environment.prepare_environment(definition,environment.pillar_id,environment.show_stones)
 	if candidate == null or not _battlefield.configure(definition) or not environment.commit_environment(candidate):
@@ -50,7 +50,7 @@ func apply_battlefield(value: Variant) -> bool:
 		return false
 	var previous := _battlefield.definition
 	var environment := _battlefield.environment
-	var next := BattlefieldDefinition.load_definition(value)
+	var next := BattlefieldDefinition.load_definition(value, previous.compact)
 	var candidate := environment.prepare_environment(next,environment.pillar_id,environment.show_stones)
 	if candidate == null or not _battlefield.configure(next):
 		return false

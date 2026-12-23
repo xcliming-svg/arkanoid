@@ -31,10 +31,10 @@ func start(stage_id: int, seed: int, wall_sink: Callable) -> bool:
 
 ## Explicit verified-data entry for V3. Production activation remains
 ## gated until official content and acceptance checks are complete.
-func start_v3(stage_id: int, seed: int, wall_sink: Callable, database: RefCounted, stage_combat: Dictionary = {}) -> bool:
+func start_v3(stage_id: int, seed: int, wall_sink: Callable, database: RefCounted, stage_combat: Dictionary = {}, compact_mode: bool = false) -> bool:
 	clear()
 	var next := SimV3.new()
-	if not next.set_database(database) or not next.start_campaign(stage_id, seed, wall_sink, stage_combat):
+	if not next.set_database(database) or not next.start_campaign(stage_id, seed, wall_sink, stage_combat, compact_mode):
 		return false
 	sim = next
 	drops.dense = bool(sim.profile.get("early_density",false))

@@ -40,7 +40,7 @@ func _ready() -> void:
 func prepare_environment(candidate: BattlefieldDefinition, pillar: int, stones: bool) -> Prepared:
 	if candidate == null or not candidate.is_valid() or not pillar in PILLARS or not is_node_ready():
 		return null
-	var canonical := BattlefieldDefinition.load_definition(candidate.id)
+	var canonical := BattlefieldDefinition.load_definition(candidate.id, candidate.compact)
 	if canonical == null or canonical.world_size != candidate.world_size or canonical.wall_top != candidate.wall_top or canonical.wall_bottom != candidate.wall_bottom or canonical.cell_size != candidate.cell_size:
 		return null
 	if _atlas == null:
@@ -51,7 +51,8 @@ func prepare_environment(candidate: BattlefieldDefinition, pillar: int, stones: 
 		if not castle.prepare(atlas):
 			return null
 		_atlas = atlas
-	if not _ground_cache.has(canonical.id):
+	var cache_key := canonical.cache_key()
+	if not _ground_cache.has(cache_key):
 		var path := ART_ROOT + String(canonical.id) + ".tres"
 		if not ResourceLoader.exists(path):
 			return null
@@ -59,10 +60,17 @@ func prepare_environment(candidate: BattlefieldDefinition, pillar: int, stones: 
 		if art == null:
 			return null
 		var image := art.decode()
-		if not art.valid_ground(canonical,image):
+		var original := BattlefieldDefinition.load_definition(canonical.id)
+		if not art.valid_ground(original,image):
 			return null
-		_ground_cache[canonical.id] = {"art":art,"texture":ImageTexture.create_from_image(image)}
-	var entry: Dictionary = _ground_cache[canonical.id]
+		if canonical.compact:
+			var cropped := _crop_ground(art,image,canonical)
+			art = cropped.art
+			image = cropped.image
+			if not art.valid_ground(canonical,image):
+				return null
+		_ground_cache[cache_key] = {"art":art,"texture":ImageTexture.create_from_image(image)}
+	var entry: Dictionary = _ground_cache[cache_key]
 	var result := Prepared.new()
 	result.owner_id = get_instance_id()
 	result.generation = _generation
@@ -76,16 +84,45 @@ func prepare_environment(candidate: BattlefieldDefinition, pillar: int, stones: 
 		return null
 	return result
 
+## Crop the approved seasonal artwork at its original texel size. The stone
+## overlays are relocated only when their full 32px patch fits the new field.
+static func _crop_ground(source: BattlefieldArtwork, image: Image, next: BattlefieldDefinition) -> Dictionary:
+	var width := next.world_size.x
+	var height := next.world_size.y
+	var x := (source.field.size.x-width)/2
+	var y := source.wall_top-next.wall_top
+	var output := Image.create_empty(width,height+32,false,Image.FORMAT_RGBA8)
+	output.fill(Color.TRANSPARENT)
+	output.blit_rect(image,Rect2i(x,y,width,next.wall_top),Vector2i.ZERO)
+	output.blit_rect(image,Rect2i(x,source.wall_top,width,next.wall_bottom-next.wall_top),Vector2i(0,next.wall_top))
+	var band_height := height-next.wall_bottom
+	output.blit_rect(image,Rect2i(x,source.field.size.y-band_height,width,band_height),Vector2i(0,next.wall_bottom))
+	var art := BattlefieldArtwork.new()
+	art.field = Rect2i(Vector2i.ZERO,next.world_size)
+	art.wall_top = next.wall_top
+	art.wall_bottom = next.wall_bottom
+	var crop := Rect2i(x,y,width,next.wall_top)
+	for i in range(0,source.sites.size(),2):
+		var patch := Rect2i(source.sites[i],source.sites[i+1],32,32)
+		if not crop.encloses(patch) or art.sites.size()*16+32 > width:
+			continue
+		var patch_x := art.sites.size()*16
+		output.blit_rect(image,Rect2i(i*16,source.field.size.y,32,32),Vector2i(patch_x,height))
+		art.sites.append(patch.position.x-x)
+		art.sites.append(patch.position.y-y)
+	return {"art":art,"image":output}
+
 func commit_environment(prepared: Prepared) -> bool:
 	if prepared == null or prepared.owner_id != get_instance_id() or prepared.generation != _generation or not is_instance_valid(_static_caster):
 		return false
 	var next := prepared.definition
 	if next == null or prepared.art == null or prepared.ground_texture == null or prepared.castle_texture == null or not prepared.pillar_id in PILLARS:
 		return false
-	var canonical := BattlefieldDefinition.load_definition(next.id)
-	if next != canonical or not _ground_cache.has(next.id):
+	var canonical := BattlefieldDefinition.load_definition(next.id, next.compact)
+	var cache_key := next.cache_key()
+	if next != canonical or not _ground_cache.has(cache_key):
 		return false
-	var entry: Dictionary = _ground_cache[next.id]
+	var entry: Dictionary = _ground_cache[cache_key]
 	if prepared.art != entry.art or prepared.ground_texture != entry.texture or prepared.castle_texture != castle.compose(next,prepared.pillar_id):
 		return false
 	if definition == next and pillar_id == prepared.pillar_id and show_stones == prepared.show_stones:

@@ -33,7 +33,7 @@ func prepare(art: BattlefieldArtwork) -> bool:
 func compose(layout: BattlefieldDefinition, roof: int) -> ImageTexture:
 	if not roof in ROOFS or layout == null or _parts.is_empty():
 		return null
-	var key := "%s:%d" % [layout.id, roof]
+	var key := "%s:%d" % [layout.cache_key(), roof]
 	if _cache.has(key):
 		return _cache[key] as ImageTexture
 	var top := layout.wall_top
