@@ -2,6 +2,7 @@ extends Node2D
 class_name Battlefield
 
 const VIEW_SIZE := Vector2(1024, 576)
+const PIXEL_RASTER_SIZE := Vector2i(512, 288)
 var definition: BattlefieldDefinition
 var display := Rect2()
 var projection_zoom := Vector2.ONE
@@ -22,13 +23,18 @@ func configure(candidate: BattlefieldDefinition) -> bool:
 	if not dimensions.is_finite() or not next_zoom.is_finite() or dimensions.x <= 0 or dimensions.y <= 0 or next_zoom.x <= 0 or next_zoom.y <= 0:
 		return false
 	var viewport := get_viewport() as SubViewport
-	if viewport == null or viewport.size != Vector2i(VIEW_SIZE) or not camera.enabled or camera.get_viewport() != viewport:
+	if viewport == null or not camera.enabled or camera.get_viewport() != viewport:
 		return false
+	# Logical coordinates stay 1024×576 (HUD and input). Only the real
+	# SubViewport raster is smaller; full-size legacy probes remain supported.
+	if viewport.size != PIXEL_RASTER_SIZE and viewport.size != Vector2i(VIEW_SIZE):
+		return false
+	var raster_scale := Vector2(viewport.size) / VIEW_SIZE
 	definition = canonical
 	display = Rect2(inset, dimensions)
 	projection_zoom = next_zoom
 	camera.position = world / 2.0
-	camera.zoom = next_zoom
+	camera.zoom = next_zoom * raster_scale
 	camera.make_current()
 	camera.force_update_scroll()
 	return true

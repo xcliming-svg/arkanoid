@@ -3,7 +3,7 @@ extends Sprite2D
 
 const LIGHT_X := 0.069
 const LIGHT_Y := 0.30
-@export var ink := Color(0.1294118, 0.1098039, 0.1372549, 0.18)
+@export var ink := Color(0.125, 0.149, 0.224, 0.26)
 var _mask := SubViewport.new()
 var _casters: Dictionary = {}
 var _last_frame: int = -1
