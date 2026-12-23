@@ -32,8 +32,8 @@ static var _lit_source: Texture2D
 static var _lit_texture: Texture2D
 
 static func lit_monsters(source: Texture2D) -> Texture2D:
-	# 7x7 atlas, 32px cells. No resampling, silhouette or alpha changes;
-	# shadow footprints and corpse extraction continue to use the original.
+	# Convert each 32x32 cell into a blocky 16x16 presentation sprite.
+	# Retain atlas coordinates, original source, shadow and corpse data.
 	if source == null:
 		return null
 	if source == _lit_source and _lit_texture != null:
@@ -65,6 +65,50 @@ static func lit_monsters(source: Texture2D) -> Texture2D:
 				var rim := Color("#8ca9b7",c.a)
 				body = body.lerp(rim,0.36 if top else 0.23)
 			output.set_pixel(x,y,body)
+	# Visibly larger, uniform pixel blocks. Choose an actual occupied color
+	# per 2x2 area (not a blurred blend); keep bright eyes/metal accents.
+	# This is done on a copy one time, never on the gameplay/source sheet.
+	var chunky := Image.create_empty(w,h,false,Image.FORMAT_RGBA8)
+	chunky.fill(Color.TRANSPARENT)
+	for y in range(0,h,2):
+		for x in range(0,w,2):
+			var block := Rect2i(x,y,mini(2,w-x),mini(2,h-y))
+			var c := _block_color(output,block)
+			if c.a > 0.0:
+				chunky.fill_rect(block,c)
 	_lit_source = source
-	_lit_texture = ImageTexture.create_from_image(output)
+	_lit_texture = ImageTexture.create_from_image(chunky)
 	return _lit_texture
+
+static func _block_color(source: Image, block: Rect2i) -> Color:
+	var colors: Array[Color] = []
+	var mean := Vector3.ZERO
+	var accent := Color.TRANSPARENT
+	var accent_score := -1.0
+	for y in range(block.position.y,block.end.y):
+		for x in range(block.position.x,block.end.x):
+			var c := source.get_pixel(x,y)
+			if c.a < 0.5:
+				continue
+			colors.append(c)
+			mean += Vector3(c.r,c.g,c.b)
+			# Strong saturated and bright pixels often carry the eyes/emblems.
+			var score := c.v+c.s*0.28
+			if score > accent_score:
+				accent_score = score
+				accent = c
+	if colors.is_empty():
+		return Color.TRANSPARENT
+	mean /= float(colors.size())
+	var result := colors[0]
+	var closest := INF
+	for c: Color in colors:
+		var distance := Vector3(c.r,c.g,c.b).distance_squared_to(mean)
+		if distance < closest:
+			closest = distance
+			result = c
+	var mean_peak := maxf(mean.x,maxf(mean.y,mean.z))
+	if accent.v > mean_peak+0.24 and (accent.s > 0.30 or accent.v > 0.78):
+		result = accent
+	# A compact color ramp reinforces the pixel art without removing hues.
+	return Color(roundf(result.r*15.0)/15.0,roundf(result.g*15.0)/15.0,roundf(result.b*15.0)/15.0,1.0)

@@ -3,7 +3,6 @@ extends Node2D
 const Combat = preload("res://scripts/world/combat_world.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
 const AIM_DOT_SPACING := 12.0
-const AIM_DOT_RADIUS := 2.0
 const AIM_ALPHA := [0.85,0.50,0.25]
 const AIM_REFRESH_TICKS := 3
 const SHEET_PATH := "res://local/legion/spritesheet.png"
@@ -101,6 +100,8 @@ func _draw_aim_preview() -> void:
 	if _aim_segments.is_empty() or combat.sim.ended:
 		return
 	var offset := 0.0
+	var px := _world_pixel()
+	var spacing := maxf(AIM_DOT_SPACING,px*4.0)
 	var field := Rect2(0,0,float(combat.sim.profile.field_width),float(combat.sim.profile.wall_top))
 	for segment in _aim_segments:
 		var start: Vector2 = segment.from
@@ -110,17 +111,16 @@ func _draw_aim_preview() -> void:
 		var tint := Color(0.72,0.91,1.0,AIM_ALPHA[int(segment.reflections)])
 		while offset <= length:
 			var at := start+direction*offset
-			var px := _world_pixel()
-			var dot := Vector2.ONE*maxf(AIM_DOT_RADIUS*2.0,px*3.0)
+			var dot := Vector2.ONE*px*2.0
 			_overlay.draw_rect(Rect2(at-dot*0.5,dot),Color("#263440",tint.a))
 			_overlay.draw_rect(Rect2(at-Vector2.ONE*px*0.5,Vector2.ONE*px),tint)
-			offset += AIM_DOT_SPACING
+			offset += spacing
 		offset -= length
 		if segment.has("marker"):
 			var inset := field.grow(-5.0)
 			var marker: Vector2 = segment.marker
 			marker = marker.clamp(inset.position,inset.end)
-			_overlay.draw_arc(marker,4.0,0.0,TAU,20,tint,1.5,true)
+			_overlay.draw_rect(Rect2(marker-Vector2.ONE*px*1.5,Vector2.ONE*px*3.0),tint,false,px)
 
 # Use the exact blockade coordinate, in a deliberate engraved / dashed
 # style rather than an unframed cyan debug-looking line. No collision change.
@@ -356,7 +356,7 @@ func _draw_core(p: Dictionary, enemy: bool) -> void:
 	# The primary player's ball never becomes sub-pixel at late-season zoom.
 	# Enemy shot dimensions and game collision radii stay untouched.
 	if not enemy and p.get("render_role","") != "aux":
-		size = Vector2.ONE*maxf(size.x,_world_pixel()*7.0)
+		size = Vector2.ONE*maxf(size.x,_world_pixel()*3.0)
 	if texture != null:
 		_overlay.draw_texture_rect(texture,Rect2(center-size*0.5,size),false)
 	else:
@@ -369,10 +369,12 @@ func _draw_trail(p: Dictionary, trails: Dictionary, tint: Color) -> void:
 	if samples.size()<2:
 		return
 	var radius := float(p.radius)
-	for i in range(samples.size()-1):
+	var px := _world_pixel()
+	for i in range(samples.size()):
 		var factor := float(i+1)/float(samples.size())
-		var width := maxf(1.0,radius*factor*0.85)
-		_overlay.draw_line(samples[i].round(),samples[i+1].round(),Color(tint,0.12+factor*0.37),width)
+		var width := px*maxi(1,roundi(radius*factor*0.85/px))
+		var size := Vector2.ONE*width
+		_overlay.draw_rect(Rect2(samples[i]-size*0.5,size),Color(tint,0.17+factor*0.39))
 
 func _ring_points(center: Vector2,radius: float,close: bool=false) -> PackedVector2Array:
 	var points := PackedVector2Array()
@@ -462,12 +464,16 @@ func _draw_bursts() -> void:
 
 func _draw_labels() -> void:
 	var font := FX_FONT
-	var zoom := maxf(0.1,get_global_transform_with_canvas().get_scale().x)
+	var zoom := maxf(0.01,get_global_transform_with_canvas().get_scale().x)
+	# Font sizes are in raster pixels, scaled down with the actual viewport so
+	# damage labels don't become three times larger after nearest enlargement.
+	var raster_scale := get_viewport().get_visible_rect().size.x/Battlefield.VIEW_SIZE.x
 	for entry: Dictionary in combat.fx.labels:
 		var u := clampf(float(combat.fx.clock-entry.start)/float(entry.end-entry.start),0,1)
 		var font_px := 15.0 if entry.crit or entry.kind=="wall" else 11.0
 		if combat.fx.dense:
 			font_px = 23.0 if entry.crit or entry.kind=="wall" else (20.0 if float(entry.amount)>=20.0 else 16.0)
+		font_px = maxf(5.0,roundf(font_px*raster_scale))
 		var size := maxi(8,roundi(font_px/zoom))
 		var label: String = combat.fx.amount_text(entry.amount)
 		if entry.kind=="block":
@@ -476,11 +482,11 @@ func _draw_labels() -> void:
 			label="+"+label
 		elif entry.kind=="wall":
 			label="-"+label
-		var pos := Vector2(entry.position) + Vector2(-4,-6-u*19)/zoom
+		var pos := Vector2(entry.position) + Vector2(-4,-6-u*19)*raster_scale/zoom
 		pos = pos.clamp(Vector2.ZERO,combat.fx.field.end-Vector2(28,0))
 		var alpha := clampf((1.0-u)*3,0,1)
 		if combat.fx.dense:
-			_overlay.draw_string_outline(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,maxi(1,roundi(2.0/zoom)),Color(0.04,0.03,0.06,alpha))
+			_overlay.draw_string_outline(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,maxi(1,roundi(maxf(1.0,2.0*raster_scale)/zoom)),Color(0.04,0.03,0.06,alpha))
 		else:
 			_overlay.draw_string(font,pos+Vector2.ONE/zoom,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(0.04,0.03,0.06,alpha))
 		_overlay.draw_string(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(entry.tint,alpha))

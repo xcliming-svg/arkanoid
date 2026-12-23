@@ -28,7 +28,7 @@ void fragment() {
 	} else {
 		// Center-lit arena with pixel-stepped side falloff. Preserve the
 		// texture's original local differences: pebbles, grass, cracks, snow.
-		float raster_scale = 1024.0 / max(extent.x,1.0);
+		float raster_scale = 1.0 / (SCREEN_PIXEL_SIZE.x * max(extent.x,1.0));
 		vec2 display_pixel = floor(art_position*raster_scale);
 		vec2 p = clamp(floor(display_pixel/4.0)*4.0 / max(extent*raster_scale,vec2(1.0)),vec2(0.0),vec2(1.0));
 		float radial = length((p - vec2(0.50,0.56))*vec2(1.65,0.86));
@@ -36,7 +36,7 @@ void fragment() {
 		float warm_base = smoothstep(0.75,1.0,p.y);
 		// Ordered two-by-two transitions are based on the source pixel grid,
 		// not a screen-wide blur; the original atlas still uses nearest.
-		vec2 pattern = mod(display_pixel,2.0);
+		vec2 pattern = mod(floor(FRAGCOORD.xy),2.0);
 		float dither = (pattern.x*2.0 + pattern.y)*0.25;
 		float stepped = floor(clamp(focus_light,0.0,1.0)*10.0+dither)/10.0;
 		vec3 detail = (original.rgb-source_mid.rgb)*1.23;
