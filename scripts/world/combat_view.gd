@@ -3,13 +3,16 @@ extends Node2D
 const Combat = preload("res://scripts/world/combat_world.gd")
 const Model = preload("res://scripts/session/phase6_model.gd")
 const AIM_DOT_SPACING := 12.0
+const AIM_DOT_RADIUS := 2.0
 const AIM_ALPHA := [0.85,0.50,0.25]
 const AIM_REFRESH_TICKS := 3
 const SHEET_PATH := "res://local/legion/spritesheet.png"
 const FX_FONT = preload("res://assets/ui/fonts/fusion-pixel-10px-proportional-latin.ttf")
+const PixelArt = preload("res://scripts/world/environment/pixel_siege_art.gd")
 var combat: Combat
 var field_id: StringName
 var sheet: Texture2D
+var _lit_sheet: Texture2D
 var drop_textures: Dictionary = {}
 var environment: BattlefieldEnvironment
 var _snapshot: Dictionary = {}
@@ -45,6 +48,7 @@ func configure(value: Combat, id: StringName, aim_model: Model = null) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if sheet == null and ResourceLoader.exists(SHEET_PATH,"Texture2D"):
 		sheet = ResourceLoader.load(SHEET_PATH,"Texture2D") as Texture2D
+		_lit_sheet = PixelArt.lit_monsters(sheet)
 	if combat != null:
 		combat.fx.configure_atlas(sheet)
 	if sheet == null and value != null:
@@ -93,16 +97,10 @@ func _update_aim_preview() -> void:
 	_aim_shield = shield
 	_aim_segments = combat.player.aim_preview(_aim_model.basic_ball_request(),shield)
 
-func _world_pixel() -> float:
-	# One actual raster pixel in world units, including seasonal zoom.
-	return 1.0 / maxf(0.01,get_global_transform_with_canvas().get_scale().x)
-
 func _draw_aim_preview() -> void:
 	if _aim_segments.is_empty() or combat.sim.ended:
 		return
 	var offset := 0.0
-	var pixel := _world_pixel()
-	var dot := Vector2.ONE*pixel*2.0
 	var field := Rect2(0,0,float(combat.sim.profile.field_width),float(combat.sim.profile.wall_top))
 	for segment in _aim_segments:
 		var start: Vector2 = segment.from
@@ -111,14 +109,36 @@ func _draw_aim_preview() -> void:
 		var direction := start.direction_to(end)
 		var tint := Color(0.72,0.91,1.0,AIM_ALPHA[int(segment.reflections)])
 		while offset <= length:
-			_overlay.draw_rect(Rect2(start+direction*offset-dot*0.5,dot),tint)
-			offset += maxf(AIM_DOT_SPACING,pixel*4.0)
+			var at := start+direction*offset
+			var px := _world_pixel()
+			var dot := Vector2.ONE*maxf(AIM_DOT_RADIUS*2.0,px*3.0)
+			_overlay.draw_rect(Rect2(at-dot*0.5,dot),Color("#263440",tint.a))
+			_overlay.draw_rect(Rect2(at-Vector2.ONE*px*0.5,Vector2.ONE*px),tint)
+			offset += AIM_DOT_SPACING
 		offset -= length
 		if segment.has("marker"):
 			var inset := field.grow(-5.0)
 			var marker: Vector2 = segment.marker
 			marker = marker.clamp(inset.position,inset.end)
-			_overlay.draw_rect(Rect2(marker-Vector2.ONE*pixel*2.0,Vector2.ONE*pixel*4.0),tint,false,pixel)
+			_overlay.draw_arc(marker,4.0,0.0,TAU,20,tint,1.5,true)
+
+# Use the exact blockade coordinate, in a deliberate engraved / dashed
+# style rather than an unframed cyan debug-looking line. No collision change.
+func _draw_blockade(y: float, width: float) -> void:
+	var px := _world_pixel()
+	draw_rect(Rect2(0,y-px,width,px*2.0),Color("#243d47",0.92))
+	var dash := px*24.0
+	var offset := 0.0
+	while offset < width:
+		var end := minf(width,offset+dash*0.68)
+		draw_rect(Rect2(offset,y-px*0.5,end-offset,px),Color("#add5ce",0.95))
+		offset += dash
+	# Small end brackets define the boundary without suggesting hazards.
+	for x: float in [px*2.0,width-px*4.0]:
+		draw_rect(Rect2(x,y-px*4.0,px*2.0,px*8.0),Color("#d9c79a"))
+
+func _world_pixel() -> float:
+	return 1.0/maxf(0.01,get_global_transform_with_canvas().get_scale().x)
 
 func _exit_tree() -> void:
 	if is_instance_valid(environment) and environment.is_node_ready():
@@ -131,7 +151,7 @@ func _draw() -> void:
 	var p: Dictionary = combat.sim.profile
 	if data.enemy.blockade_active:
 		var line_y: float = data.enemy.blockade_y
-		draw_line(Vector2(0,line_y),Vector2(p.field_width,line_y),Color("#80e6ff"),3.0)
+		_draw_blockade(line_y,float(p.field_width))
 	_draw_corpses()
 	for f in data.player.fields:
 		if combat.sim.ended:
@@ -143,7 +163,7 @@ func _draw() -> void:
 		var r: Rect2 = u.rect
 		if sheet != null:
 			var modulate_color := Color(1.0,0.70,0.70) if u.hit_flash else Color.WHITE
-			draw_texture_rect_region(sheet,r,Rect2(u.atlas),modulate_color)
+			draw_texture_rect_region(_lit_sheet if _lit_sheet != null else sheet,r,Rect2(u.atlas),modulate_color)
 		else:
 			# Missing private local asset is visible, never an invalid preload.
 			draw_rect(r.grow(-2),Color("#722f41"))
@@ -228,7 +248,16 @@ func _draw_overlay() -> void:
 	var half_width: float = data.player.shield_half_width
 	if not combat.sim.ended and half_width > 0:
 		var center := float(p.field_width)*0.5
-		_overlay.draw_line(Vector2(maxf(0,center-half_width),p.wall_top-1),Vector2(minf(p.field_width,center+half_width),p.wall_top-1),Color("#91daf0"),3.0)
+		var px := _world_pixel()
+		var left := maxf(0.0,center-half_width)
+		var right := minf(float(p.field_width),center+half_width)
+		var y := float(p.wall_top)-px
+		# Dark backing, cyan core and light end caps. Actual shield span unchanged.
+		_overlay.draw_rect(Rect2(left,y-px,right-left,px*3.0),Color("#223c52"))
+		_overlay.draw_rect(Rect2(left,y-px,right-left,px),Color("#99e7f4"))
+		_overlay.draw_rect(Rect2(left,y,right-left,px),Color("#4c9fc7"))
+		for x: float in [left,maxf(left,right-px*3.0)]:
+			_overlay.draw_rect(Rect2(x,y-px*3.0,px*3.0,px*4.0),Color("#e2fbff"))
 
 # Indicators remain inside the sprite, away from the shield and boss HP bar.
 func _draw_effects(u: Dictionary, r: Rect2) -> void:
@@ -262,7 +291,7 @@ func _draw_effects(u: Dictionary, r: Rect2) -> void:
 	if u.speed_aura:
 		draw_circle(mark+Vector2(0,16),3.0,Color("#ffe066"))
 
-# Procedural 9px cores are generated once, not per projectile. PixelFX sheets are
+# Procedural 15px cores are generated once, not per projectile. PixelFX sheets are
 # reserved for transient effects; no animated actor or decorative danger bullets.
 func _load_fx() -> void:
 	var folder := "res://assets/fx/pixelfx/"
@@ -279,24 +308,24 @@ func _load_fx() -> void:
 	for key in ["normal","aux","fire","ice","explosion","crit","knock","pierce","icicle","enemy","enemy_fire","enemy_ice","enemy_magic","enemy_siege"]:
 		var enemy: bool = key.begins_with("enemy")
 		var base: Color = {"normal":Color("#80d9f5"),"aux":Color("#6598ff"),"fire":Color("#ff783b"),"ice":Color("#67bff5"),"explosion":Color("#ffa938"),"crit":Color("#fbc85c"),"knock":Color("#d6a6ff"),"pierce":Color("#7fffe2"),"icicle":Color("#a3f0ff"),"enemy":Color("#ee4b73"),"enemy_fire":Color("#ff783b"),"enemy_ice":Color("#6599dc"),"enemy_magic":Color("#b67cff"),"enemy_siege":Color("#e59caa")}.get(key,Color.WHITE)
-		var img := Image.create_empty(9,9,false,Image.FORMAT_RGBA8)
+		var img := Image.create_empty(15,15,false,Image.FORMAT_RGBA8)
 		img.fill(Color.TRANSPARENT)
-		for y in range(9):
-			for x in range(9):
-				var d := Vector2(x-4,y-4)
+		for y in range(15):
+			for x in range(15):
+				var d := Vector2(x-7,y-7)
 				var distance := d.length()
 				if enemy:
 					distance = absf(d.x)+absf(d.y)
 				elif key=="icicle" or key=="pierce":
 					distance = absf(d.x)*1.45+absf(d.y)*0.8
-				if distance>4.2:
+				if distance>7.0:
 					continue
 				var tint := Color("#31192f") if enemy else Color("#29405e")
-				if distance<=3.4:
+				if distance<=5.6:
 					tint=base
-				if distance<=2.0:
+				if distance<=3.4:
 					tint=Color("#ffd2ac") if enemy else Color("#f2fcff")
-				if distance<=0.8 and not enemy:
+				if distance<=2 and not enemy:
 					tint=Color.WHITE
 				img.set_pixel(x,y,tint)
 		_cores[key] = ImageTexture.create_from_image(img)
@@ -323,7 +352,11 @@ func _draw_core(p: Dictionary, enemy: bool) -> void:
 	var texture: Texture2D = _cores.get(key)
 	var center: Vector2 = p.position
 	var radius := float(p.radius)
-	var size := Vector2.ONE*maxf(radius*2.0,_world_pixel())
+	var size := Vector2.ONE*radius*2.0
+	# The primary player's ball never becomes sub-pixel at late-season zoom.
+	# Enemy shot dimensions and game collision radii stay untouched.
+	if not enemy and p.get("render_role","") != "aux":
+		size = Vector2.ONE*maxf(size.x,_world_pixel()*7.0)
 	if texture != null:
 		_overlay.draw_texture_rect(texture,Rect2(center-size*0.5,size),false)
 	else:
@@ -336,14 +369,10 @@ func _draw_trail(p: Dictionary, trails: Dictionary, tint: Color) -> void:
 	if samples.size()<2:
 		return
 	var radius := float(p.radius)
-	# Discrete square afterimages; no smooth translucent streaks.
-	var pixel := _world_pixel()
-	for i in range(samples.size()):
+	for i in range(samples.size()-1):
 		var factor := float(i+1)/float(samples.size())
-		var steps := maxi(1,roundi(radius*factor*0.7/pixel))
-		var size := Vector2.ONE*pixel*steps
-		var alpha := 0.24 if factor < 0.5 else 0.58
-		_overlay.draw_rect(Rect2(samples[i]-size*0.5,size),Color(tint,alpha))
+		var width := maxf(1.0,radius*factor*0.85)
+		_overlay.draw_line(samples[i].round(),samples[i+1].round(),Color(tint,0.12+factor*0.37),width)
 
 func _ring_points(center: Vector2,radius: float,close: bool=false) -> PackedVector2Array:
 	var points := PackedVector2Array()
@@ -416,10 +445,7 @@ func _draw_bursts() -> void:
 			var size := Vector2(meta.w,meta.h)
 			var factor := clampf(radius*2.0/size.x,0.4,3.5)
 			if burst.kind=="burst":
-				factor = clampf(radius*3.0/size.x,0.5,5.0)
-			# Align the effect extent to the raster without altering its timing.
-			var pixel := _world_pixel()
-			factor = maxf(pixel,roundf(size.x*factor/pixel)*pixel)/size.x
+				factor = clampf(radius*3.1/size.x,0.5,6.0)
 			var region := Rect2(Vector2(frame%int(meta.cols),floori(float(frame)/float(meta.cols)))*size,size)
 			var pivot := Vector2(meta.pivot[0],meta.pivot[1])
 			_overlay.draw_texture_rect_region(texture,Rect2((pos-pivot*factor).round(),size*factor),region,Color(1,1,1,1.0-u*0.35))
@@ -439,10 +465,9 @@ func _draw_labels() -> void:
 	var zoom := maxf(0.1,get_global_transform_with_canvas().get_scale().x)
 	for entry: Dictionary in combat.fx.labels:
 		var u := clampf(float(combat.fx.clock-entry.start)/float(entry.end-entry.start),0,1)
-		# Font sizes are in 512×288 raster pixels before nearest enlargement.
-		var font_px := 8.0 if entry.crit or entry.kind=="wall" else 6.0
+		var font_px := 15.0 if entry.crit or entry.kind=="wall" else 11.0
 		if combat.fx.dense:
-			font_px = 10.0 if entry.crit or entry.kind=="wall" else (9.0 if float(entry.amount)>=20.0 else 7.0)
+			font_px = 23.0 if entry.crit or entry.kind=="wall" else (20.0 if float(entry.amount)>=20.0 else 16.0)
 		var size := maxi(8,roundi(font_px/zoom))
 		var label: String = combat.fx.amount_text(entry.amount)
 		if entry.kind=="block":
@@ -451,7 +476,7 @@ func _draw_labels() -> void:
 			label="+"+label
 		elif entry.kind=="wall":
 			label="-"+label
-		var pos := Vector2(entry.position) + Vector2(-2,-3-u*10)/zoom
+		var pos := Vector2(entry.position) + Vector2(-4,-6-u*19)/zoom
 		pos = pos.clamp(Vector2.ZERO,combat.fx.field.end-Vector2(28,0))
 		var alpha := clampf((1.0-u)*3,0,1)
 		if combat.fx.dense:

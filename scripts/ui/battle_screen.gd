@@ -118,6 +118,9 @@ func _build() -> void:
 	_header = $Hud/Navigation
 	_header.add_theme_constant_override("separation", T.GAP)
 	_stage_label = UI.label(_header, "ST 01")
+	_stage_label.add_theme_color_override("font_color",Color("#eac782"))
+	_stage_label.add_theme_color_override("font_outline_color",Color("#202532"))
+	_stage_label.add_theme_constant_override("outline_size",2)
 	_first_focus = UI.role_button(_header, Text.get_text(&"UI_TREE"), func() -> void: intent.emit(&"skill_tree"), Vector2(T.BUTTON_MIN_WIDTH, T.BUTTON_HEIGHT), &"Phase6Command")
 	UI.role_button(_header, Text.get_text(&"UI_PAUSE"), func() -> void: intent.emit(&"pause"), Vector2(T.BUTTON_MIN_WIDTH, T.BUTTON_HEIGHT), &"Phase6Command")
 	_group = $Hud/Arsenal

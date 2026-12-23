@@ -1,7 +1,6 @@
 class_name BattlefieldEnvironment
 extends Node2D
 
-# Legacy atlas path retained for the read-only reference probes.
 const ART_ROOT := "res://local/battlefield_environment/art/"
 const PixelArt = preload("res://scripts/world/environment/pixel_siege_art.gd")
 const PILLARS: Array[int] = [5,2,8,3,6]
@@ -10,6 +9,7 @@ var pillar_id: int = 5
 var show_stones: bool = true
 var _generation: int = 0
 var _ground_cache: Dictionary = {}
+var _atlas: BattlefieldArtwork
 var _static_caster: Sprite2D
 var _dynamic: Dictionary = {}
 var _foot_cache: Dictionary = {}
@@ -43,11 +43,23 @@ func prepare_environment(candidate: BattlefieldDefinition, pillar: int, stones: 
 	var canonical := BattlefieldDefinition.load_definition(candidate.id)
 	if canonical == null or canonical.world_size != candidate.world_size or canonical.wall_top != candidate.wall_top or canonical.wall_bottom != candidate.wall_bottom or canonical.cell_size != candidate.cell_size:
 		return null
+	if _atlas == null:
+		var path := ART_ROOT + "castle.tres"
+		if not ResourceLoader.exists(path):
+			return null
+		var atlas := load(path) as BattlefieldArtwork
+		if not castle.prepare(atlas):
+			return null
+		_atlas = atlas
 	if not _ground_cache.has(canonical.id):
-		var generated := PixelArt.ground(canonical)
-		var art: BattlefieldArtwork = generated.art
-		var image: Image = generated.image
-		if art == null or not art.valid_ground(canonical,image):
+		var path := ART_ROOT + String(canonical.id) + ".tres"
+		if not ResourceLoader.exists(path):
+			return null
+		var art := load(path) as BattlefieldArtwork
+		if art == null:
+			return null
+		var image := art.decode()
+		if not art.valid_ground(canonical,image):
 			return null
 		_ground_cache[canonical.id] = {"art":art,"texture":ImageTexture.create_from_image(image)}
 	var entry: Dictionary = _ground_cache[canonical.id]
@@ -91,6 +103,10 @@ func commit_environment(prepared: Prepared) -> bool:
 		var r := next.bottom_band_rect()
 		band.polygon = PackedVector2Array([r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)])
 	ground.apply(prepared.art,prepared.ground_texture,prepared.show_stones)
+	if definition != next or ground.material == null:
+		ground.material = PixelArt.ground_grade(next)
+	if definition != next or castle.material == null:
+		castle.material = PixelArt.castle_grade(prepared.castle_texture.get_size())
 	castle.texture = prepared.castle_texture
 	castle.position = new_position
 	definition = next
