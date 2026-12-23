@@ -28,7 +28,13 @@ Font provenance: [official Fusion Pixel release](https://github.com/TakWolf/fusi
 V5 requirements: [original plan](docs/SKILL_SYSTEM_V5_IMPLEMENTATION_PLAN.md), [development spec](docs/SKILL_SYSTEM_V5_DEVELOPMENT_SPEC.md). Local V5 acceptance: `tools/ui/final_acceptance.ps1 -Godot <console executable> -V5`. Logs and captures: `build/v5_acceptance/`, browser output `build/web_qa_*/`. Local export is not deployment.
 
 ## GitHub Pages
-Configure Settings > Pages > Build and deployment > Source = GitHub Actions. Push to main triggers import, startup smoke test, Web export and deploy. PRs build but do not deploy. Verify the Actions job succeeded, then open the Pages URL. Web export is single-threaded for static hosting; no cross-origin isolation headers are required for threads.
+Configure Settings > Pages > Build and deployment > Source = GitHub Actions.
+
+- [Main game](https://xcliming-svg.github.io/arkanoid/) — main branch, existing production verification gates.
+- [Development game](https://xcliming-svg.github.io/arkanoid/devel/) — devel branch, export-only experimental build using public assets (no private drop-texture restoration).
+- [Monster guide](https://xcliming-svg.github.io/arkanoid/monster-guide/) — retained verified guide from main.
+
+The two build workflows publish separate artifacts. The default-branch `publish-pages.yml` collects the latest successful, unexpired main game, main guide and devel artifacts into a single Pages snapshot, preserving both paths on either branch's updates. Pull requests build but do not deploy. If a required artifact has expired, rebuild that branch (or explicitly refresh the main guide if required) and retry publication; a failed assembly does not replace the live site. The devel export performs campaign generation, import, export and file checks, not gameplay/QA. Verify both the build and publish jobs succeeded before opening the deployed URL. Web export is single-threaded for static hosting; no cross-origin isolation headers are required for threads.
 
 ## Workflow
 SE edits local files → validate locally → commit/push → Actions builds → Pages preview. The repository is public; only cleared assets may be committed. No forced pushes.
